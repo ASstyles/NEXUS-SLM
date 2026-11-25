@@ -8,7 +8,6 @@ Proves:
 5. Invalid, corrupted, incomplete downloads and Zip-Slip attacks are rejected.
 """
 
-import io
 import json
 import os
 import shutil
@@ -23,7 +22,6 @@ import scripts.training.submit_kaggle_gpu_job as kaggle_job
 from scripts.training.submit_kaggle_gpu_job import (
     DEFAULT_KERNEL_SLUG,
     DEFAULT_NOTEBOOK_SRC,
-    PROTECTED_MODEL_DIRS,
     check_protected_path,
     prepare_kernel_bundle,
     retrieve_artifacts_and_evaluate,

@@ -1,9 +1,7 @@
 """Comprehensive tests for the shadow pilot pipeline, privacy redaction, and evaluation protocol."""
 
-import asyncio
 import json
 import pytest
-from pathlib import Path
 from src.pilot.privacy_redactor import PrivacyRedactor
 from src.pilot.shadow_pipeline import ShadowPipeline
 from src.pilot.evaluation_protocol import PilotEvaluationProtocol, compute_wilson_ci

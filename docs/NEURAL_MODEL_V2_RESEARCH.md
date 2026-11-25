@@ -1,7 +1,7 @@
 # NEXUS-SLM — Neural Model V2 Deep Error Analysis, Diverse Data Architecture & Multitask Research
 
 > **Status:** `EXPERIMENTAL_NOT_PROMOTED` (Validated locally; awaiting priority rubric resolution and independent human eval V2 `N >= 300`).
-> **Artifacts:** [neural_error_taxonomy_v2.json](file:///C:/Users/avira/Desktop/NEXUS-SLM/experiments/artifacts/neural_error_taxonomy_v2.json) | [runs_v2.json](file:///C:/Users/avira/Desktop/NEXUS-SLM/experiments/runs_v2.json) | [dataset_v3_manifest.json](file:///C:/Users/avira/Desktop/NEXUS-SLM/data/v3_diverse/dataset_v3_manifest.json) | [v2_multiclass_calibration_report.json](file:///C:/Users/avira/Desktop/NEXUS-SLM/experiments/artifacts/v2_multiclass_calibration_report.json)
+> **Artifacts:** [neural_error_taxonomy_v2.json](../experiments/artifacts/neural_error_taxonomy_v2.json) | [runs_v2.json](../experiments/runs_v2.json) | [dataset_v3_manifest.json](../data/v3_diverse/dataset_v3_manifest.json) | [v2_multiclass_calibration_report.json](../experiments/artifacts/v2_multiclass_calibration_report.json)
 
 ---
 
@@ -45,14 +45,14 @@ Before designing any new architecture or dataset, we reproduced both the contami
 
 ## 2. Workstream 3.2 — V3 Syntactically Diverse Dataset Protocol
 
-We constructed `data/v3_diverse/` ([build_v3_diverse_dataset.py](file:///C:/Users/avira/Desktop/NEXUS-SLM/scripts/data/build_v3_diverse_dataset.py)) strictly disjoint from all quarantined evaluation splits (`test_clean`, `val_clean`, `human_eval_v1`, `high_risk_challenge_set`, `v1 test`) using `LeakageDetector`:
+We constructed `data/v3_diverse/` ([build_v3_diverse_dataset.py](../scripts/data/build_v3_diverse_dataset.py)) strictly disjoint from all quarantined evaluation splits (`test_clean`, `val_clean`, `human_eval_v1`, `high_risk_challenge_set`, `v1 test`) using `LeakageDetector`:
 
 | Split File | Samples | Unique De-numbered | EN / HI / Hinglish | SHA-256 (prefix) | Leakage Check vs 1,507 Quarantined |
 |---|---:|---:|---:|---|---|
-| [train_v3.jsonl](file:///C:/Users/avira/Desktop/NEXUS-SLM/data/v3_diverse/train_v3.jsonl) | 680 | 680 (`100%`) | 224 / 228 / 228 | `d72cba8975c1bb01...` | `0` overlaps |
-| [val_v3.jsonl](file:///C:/Users/avira/Desktop/NEXUS-SLM/data/v3_diverse/val_v3.jsonl) | 252 | 252 (`100%`) | 84 / 84 / 84 | `51cf413c9e2e1d99...` | `0` overlaps |
-| [cal_v3.jsonl](file:///C:/Users/avira/Desktop/NEXUS-SLM/data/v3_diverse/cal_v3.jsonl) | 84 | 84 (`100%`) | 28 / 28 / 28 | `af638a6e21c671f3...` | `0` overlaps |
-| [dev_audit_v3.jsonl](file:///C:/Users/avira/Desktop/NEXUS-SLM/data/v3_diverse/dev_audit_v3.jsonl) | 84 | 84 (`100%`) | 28 / 28 / 28 | `0a28299713712c99...` | `0` overlaps |
+| [train_v3.jsonl](../data/v3_diverse/train_v3.jsonl) | 680 | 680 (`100%`) | 224 / 228 / 228 | `d72cba8975c1bb01...` | `0` overlaps |
+| [val_v3.jsonl](../data/v3_diverse/val_v3.jsonl) | 252 | 252 (`100%`) | 84 / 84 / 84 | `51cf413c9e2e1d99...` | `0` overlaps |
+| [cal_v3.jsonl](../data/v3_diverse/cal_v3.jsonl) | 84 | 84 (`100%`) | 28 / 28 / 28 | `af638a6e21c671f3...` | `0` overlaps |
+| [dev_audit_v3.jsonl](../data/v3_diverse/dev_audit_v3.jsonl) | 84 | 84 (`100%`) | 28 / 28 / 28 | `0a28299713712c99...` | `0` overlaps |
 
 Internal cross-split overlap (`train_vs_val`, `train_vs_cal`, `train_vs_audit`, `val_vs_cal`, `val_vs_audit`, `cal_vs_audit`) is strictly **`0`**. Equal coverage spans all 14 categories (`6` per class in `cal_v3`/`dev_audit_v3`, `18` per class in `val_v3`, `44–64` per class in `train_v3`), incorporating informal shorthand, typos, formal Hindi, Romanized Hinglish, multi-intent tickets, and negative controls. All V3 records remain explicitly labeled `synthetic_v3_diverse` (NOT real customer tickets).
 
@@ -60,7 +60,7 @@ Internal cross-split overlap (`train_vs_val`, `train_vs_cal`, `train_vs_audit`, 
 
 ## 3. Workstream 3.3 — Architecture & Data Ablation Experiments (`experiments/runs_v2.json`)
 
-Implemented in [src/models/multitask_v2.py](file:///C:/Users/avira/Desktop/NEXUS-SLM/src/models/multitask_v2.py) and executed in [run_v2_architecture_experiments.py](file:///C:/Users/avira/Desktop/NEXUS-SLM/scripts/experiments_v2/run_v2_architecture_experiments.py) on Windows x64 CPU (`torch 2.9.0+cpu`, Python `3.10.9`). Model selection was performed **strictly on combined validation (`val_clean` + `val_v3`, `N=701`)** without ever selecting on `test_clean`.
+Implemented in [src/models/multitask_v2.py](../src/models/multitask_v2.py) and executed in [run_v2_architecture_experiments.py](../scripts/experiments_v2/run_v2_architecture_experiments.py) on Windows x64 CPU (`torch 2.9.0+cpu`, Python `3.10.9`). Model selection was performed **strictly on combined validation (`val_clean` + `val_v3`, `N=701`)** without ever selecting on `test_clean`.
 
 ### 3.1 Controlled Ablation Leaderboard
 

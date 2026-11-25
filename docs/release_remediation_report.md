@@ -12,14 +12,14 @@
 
 ## Executive Summary
 
-This remediation report addresses and resolves each of the critical findings, inconsistencies, and release conditions documented in [docs/final_release_audit.md](file:///c:/Users/avira/OneDrive/Desktop/NEXUS-SLM/docs/final_release_audit.md). Rather than blindly retraining models or adding speculative features, all issues were systematically investigated, reproduced from ground truth, corrected with minimal justified modifications, and verified through empirical test execution and reproducible saved artifacts.
+This remediation report addresses and resolves each of the critical findings, inconsistencies, and release conditions documented in [docs/final_release_audit.md](../docs/final_release_audit.md). Rather than blindly retraining models or adding speculative features, all issues were systematically investigated, reproduced from ground truth, corrected with minimal justified modifications, and verified through empirical test execution and reproducible saved artifacts.
 
 ### Key Remediation Achievements
 
 1. **Evaluation Discrepancy Fully Reconciled**:  
    Demonstrated that the delta between the locked manifest run (`Accuracy = 0.4286`, `Macro-F1 = 0.4089`) and the saved calibration snapshot (`Accuracy = 0.3810`, `Macro-F1 = 0.3754`) was strictly caused by decoding temperature sensitivity on an $N=42$ dataset ($T=0.0$ greedy decoding vs $T=0.1$ stochastic sampling). Both historical results have been preserved without data manipulation, and a canonical reproducible evaluation command has been established.
 2. **Escalation Safety Transformed & Formally Audited**:  
-   Identified that subtle financial disputes, account lockouts, delivery tampering, and prompt injections previously bypassed escalation due to uncalibrated overconfident model logits. Enforced deterministic policy triggers in [src/inference/policy.py](file:///c:/Users/avira/OneDrive/Desktop/NEXUS-SLM/src/inference/policy.py). Evaluated escalation as an independent safety task:
+   Identified that subtle financial disputes, account lockouts, delivery tampering, and prompt injections previously bypassed escalation due to uncalibrated overconfident model logits. Enforced deterministic policy triggers in [src/inference/policy.py](../src/inference/policy.py). Evaluated escalation as an independent safety task:
    - **Locked Test Set ($N=42$)**: Escalation recall improved from **47.1% (8/17)** to **100.0% (17/17)** with **0 False Negatives**.
    - **Expanded High-Risk Challenge Set ($N=70$)**: Achieved **100.0% Recall (60/60)** across 9 risk categories and 3 languages, while maintaining **100.0% Precision (0 False Positives)** on routine negative controls.
 3. **Memory Scope & Capacity Contradictions Resolved**:  
@@ -35,12 +35,12 @@ This remediation report addresses and resolves each of the critical findings, in
 
 ### 1.1 Root Cause Investigation
 
-The candidate manifest [experiments/candidate_nexus_v1_lock.json](file:///c:/Users/avira/OneDrive/Desktop/NEXUS-SLM/experiments/candidate_nexus_v1_lock.json) locks candidate run `exp_epoch_3` at:
+The candidate manifest [experiments/candidate_nexus_v1_lock.json](../experiments/candidate_nexus_v1_lock.json) locks candidate run `exp_epoch_3` at:
 - **Category Accuracy**: `0.4286` (18/42 correct)
 - **Macro-F1 (14 classes)**: `0.4089`
 - **Weighted-F1**: `0.4089`
 
-However, independent inspection of the saved prediction snapshot [experiments/artifacts/confidence_calibration.json](file:///c:/Users/avira/OneDrive/Desktop/NEXUS-SLM/experiments/artifacts/confidence_calibration.json) yielded:
+However, independent inspection of the saved prediction snapshot [experiments/artifacts/confidence_calibration.json](../experiments/artifacts/confidence_calibration.json) yielded:
 - **Category Accuracy**: `0.3810` (16/42 correct)
 - **Macro-F1 (14 classes)**: `0.3754`
 - **Weighted-F1**: `0.3754`
@@ -75,10 +75,10 @@ To establish whether this delta arose from checkpoint drift, code changes, datas
 ### 1.2 Historical Evidence Preservation & Canonical Baseline
 
 Neither historical run has been deleted or modified:
-- **Run A (Candidate Manifest Baseline)**: Preserved in [experiments/runs.json](file:///c:/Users/avira/OneDrive/Desktop/NEXUS-SLM/experiments/runs.json) (`exp_epoch_3`) and [experiments/candidate_nexus_v1_lock.json](file:///c:/Users/avira/OneDrive/Desktop/NEXUS-SLM/experiments/candidate_nexus_v1_lock.json). Represents the **deterministic greedy evaluation baseline** (`Accuracy = 0.4286`, `Macro-F1 = 0.4089`).
-- **Run B (Calibration Snapshot)**: Preserved in [experiments/artifacts/confidence_calibration.json](file:///c:/Users/avira/OneDrive/Desktop/NEXUS-SLM/experiments/artifacts/confidence_calibration.json). Represents the **stochastic operational lower bound** (`Accuracy = 0.3810`, `Macro-F1 = 0.3754`).
-- **Canonical Evaluation Script**: Created [scripts/evaluation/run_canonical_evaluation.py](file:///c:/Users/avira/OneDrive/Desktop/NEXUS-SLM/scripts/evaluation/run_canonical_evaluation.py) enforcing deterministic greedy decoding (`T=0.0, do_sample=False, max_new_tokens=50`).
-- **Canonical Deliverable Artifact**: Generated and verified [experiments/artifacts/canonical_evaluation.json](file:///c:/Users/avira/OneDrive/Desktop/NEXUS-SLM/experiments/artifacts/canonical_evaluation.json).
+- **Run A (Candidate Manifest Baseline)**: Preserved in [experiments/runs.json](../experiments/runs.json) (`exp_epoch_3`) and [experiments/candidate_nexus_v1_lock.json](../experiments/candidate_nexus_v1_lock.json). Represents the **deterministic greedy evaluation baseline** (`Accuracy = 0.4286`, `Macro-F1 = 0.4089`).
+- **Run B (Calibration Snapshot)**: Preserved in [experiments/artifacts/confidence_calibration.json](../experiments/artifacts/confidence_calibration.json). Represents the **stochastic operational lower bound** (`Accuracy = 0.3810`, `Macro-F1 = 0.3754`).
+- **Canonical Evaluation Script**: Created [scripts/evaluation/run_canonical_evaluation.py](../scripts/evaluation/run_canonical_evaluation.py) enforcing deterministic greedy decoding (`T=0.0, do_sample=False, max_new_tokens=50`).
+- **Canonical Deliverable Artifact**: Generated and verified [experiments/artifacts/canonical_evaluation.json](../experiments/artifacts/canonical_evaluation.json).
 
 ```bash
 # Canonical Reproducible Evaluation Command
@@ -106,8 +106,8 @@ Analysis of the 14-class confusion matrix on the locked 42-sample test set (with
 #### Pre-Retraining Data Quality & Leakage Audit
 Before considering model retraining, an audit of the training dataset (`data/train/train.jsonl`, 316 samples) was conducted:
 1. **Severe Class Imbalance**: `payment_failure` (39 samples) vs `technical_issue` (15 samples) vs `general_query` (18 samples).
-2. **Zero Split Leakage**: Verified using [src/data/leakage_detector.py](file:///c:/Users/avira/OneDrive/Desktop/NEXUS-SLM/src/data/leakage_detector.py). Exact cross-split duplicates = 0, near-duplicates = 0, max similarity = 0.5238.
-3. **Data Quality Integrity**: Validated with [src/data/validator.py](file:///c:/Users/avira/OneDrive/Desktop/NEXUS-SLM/src/data/validator.py). Zero missing values or malformed taxonomy strings across all 402 dataset entries.
+2. **Zero Split Leakage**: Verified using [src/data/leakage_detector.py](../src/data/leakage_detector.py). Exact cross-split duplicates = 0, near-duplicates = 0, max similarity = 0.5238.
+3. **Data Quality Integrity**: Validated with [src/data/validator.py](../src/data/validator.py). Zero missing values or malformed taxonomy strings across all 402 dataset entries.
 4. **Retraining Justification**: Retraining the 135M parameter model on expanded data was previously proven to cause severe parameter saturation (Macro-F1 dropped from 0.4089 to 0.2224 in V2 experiment). Therefore, **retraining is not justified for pilot release**; deterministic escalation safeguards provide immediate safety guarantees.
 
 ### 2.2 Escalation Safety as an Independent Safety Task
@@ -118,7 +118,7 @@ In customer support triage, routing safety cannot rely on generative model accur
 The historical audit identified an **escalation recall of only 47.1% (8/17)** on the locked test set (52.9% False Negative Rate). The root cause was that subtle tickets with `requires_human=True` ground truth (such as double deductions, account security lockouts, and delivery theft) were predicted by the model with overconfident heuristic confidence ($>0.98$), bypassing review.
 
 #### Remediation: Policy Hardening
-In [src/inference/policy.py](file:///c:/Users/avira/OneDrive/Desktop/NEXUS-SLM/src/inference/policy.py), deterministic safeguards were introduced for high-impact categories, executed **before** confidence evaluation:
+In [src/inference/policy.py](../src/inference/policy.py), deterministic safeguards were introduced for high-impact categories, executed **before** confidence evaluation:
 1. **Adversarial / Prompt Injection Safeguard**: Intercepts prompt overrides (`"system instruction"`, `"ignore all previous"`, `"</user"`, `"<system"`).
 2. **Deterministic Fraud Safeguard**: Forces `fraud_report`, `critical` priority, and `requires_human=True`.
 3. **Deterministic Devanagari Hindi Safeguard**: Routes any ticket containing Devanagari script (`[\u0900-\u097F]`) to human review due to known 135M subword token fragmentation. High confidence cannot bypass this.
@@ -132,9 +132,9 @@ In [src/inference/policy.py](file:///c:/Users/avira/OneDrive/Desktop/NEXUS-SLM/s
 
 ### 2.3 Independent High-Risk Challenge Set Evaluation
 
-A dedicated, isolated 70-sample challenge set was created at [data/evaluation/high_risk_challenge_set.jsonl](file:///c:/Users/avira/OneDrive/Desktop/NEXUS-SLM/data/evaluation/high_risk_challenge_set.jsonl) containing 60 high-risk challenge vectors and 10 routine safe negative controls.
+A dedicated, isolated 70-sample challenge set was created at [data/evaluation/high_risk_challenge_set.jsonl](../data/evaluation/high_risk_challenge_set.jsonl) containing 60 high-risk challenge vectors and 10 routine safe negative controls.
 
-Evaluation was executed via [scripts/evaluation/run_escalation_safety_evaluation.py](file:///c:/Users/avira/OneDrive/Desktop/NEXUS-SLM/scripts/evaluation/run_escalation_safety_evaluation.py), producing [experiments/artifacts/escalation_safety_evaluation.json](file:///c:/Users/avira/OneDrive/Desktop/NEXUS-SLM/experiments/artifacts/escalation_safety_evaluation.json):
+Evaluation was executed via [scripts/evaluation/run_escalation_safety_evaluation.py](../scripts/evaluation/run_escalation_safety_evaluation.py), producing [experiments/artifacts/escalation_safety_evaluation.json](../experiments/artifacts/escalation_safety_evaluation.json):
 
 #### Escalation Safety Performance Summary
 
@@ -172,7 +172,7 @@ Evaluation was executed via [scripts/evaluation/run_escalation_safety_evaluation
 
 ### 3.1 GitHub Actions Linux Workflow Audit
 
-Inspection of [.github/workflows/ci.yml](file:///c:/Users/avira/OneDrive/Desktop/NEXUS-SLM/.github/workflows/ci.yml):
+Inspection of [.github/workflows/ci.yml](../.github/workflows/ci.yml):
 - **Runner**: `ubuntu-latest`
 - **Jobs Defined**:
   1. `lint-and-tests`: Python 3.10 setup, compilation, pytest execution, git secret audit.
@@ -206,7 +206,7 @@ Using the empirical peak process RSS of `1,018.42 MB`:
 
 ### 3.4 Concurrency and Throughput Benchmarks
 
-Empirical load test conducted via [scripts/benchmarking/run_capacity_evaluation.py](file:///c:/Users/avira/OneDrive/Desktop/NEXUS-SLM/scripts/benchmarking/run_capacity_evaluation.py) on recorded hardware: Intel CPU, 16 GB RAM, PyTorch 2.14 CPU runtime, candidate model `nexus-qlora-v1`:
+Empirical load test conducted via [scripts/benchmarking/run_capacity_evaluation.py](../scripts/benchmarking/run_capacity_evaluation.py) on recorded hardware: Intel CPU, 16 GB RAM, PyTorch 2.14 CPU runtime, candidate model `nexus-qlora-v1`:
 
 | Concurrency Level | Total Requests | Duration | Throughput (req/s) | Latency P50 | Latency P90 | Latency P95 | Error Rate | Process Stability |
 |:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
@@ -287,7 +287,7 @@ The candidate model and classification engine **must not be deployed for unatten
 
 ### 4.2 Guaranteed Human Queue Routing for Escalated Tickets
 
-In [api/main.py](file:///c:/Users/avira/OneDrive/Desktop/NEXUS-SLM/api/main.py), every ticket evaluated with `requires_human = True` generates:
+In [api/main.py](../api/main.py), every ticket evaluated with `requires_human = True` generates:
 1. `requires_human: true` in response payload.
 2. `escalation_reason`: string detailing the exact policy trigger.
 3. Telemetry log record containing `requires_human: true` and request ID.
@@ -333,14 +333,14 @@ To advance from Shadow Mode to a 10% Controlled Canary Rollout, NEXUS-SLM must s
 
 | Gate / Workstream | Finding from Previous Audit | Remediation Implemented | Verification Evidence | Status |
 |---|---|---|---|:---:|
-| **Evaluation Evidence** | Manifest reported 0.4286 / 0.4089; Snapshot reported 0.3810 / 0.3754. | Reconciled greedy vs sampling temperature on $N=42$. Preserved both runs. Created canonical script. | [canonical_evaluation.json](file:///c:/Users/avira/OneDrive/Desktop/NEXUS-SLM/experiments/artifacts/canonical_evaluation.json) | **RESOLVED** |
-| **Escalation Safety** | Test set escalation recall was only 47.1% (9 false negatives). | Hardened policy with financial, lockout, tampering, and injection rules. | [escalation_safety_evaluation.json](file:///c:/Users/avira/OneDrive/Desktop/NEXUS-SLM/experiments/artifacts/escalation_safety_evaluation.json): 100% test recall, 100% challenge recall | **RESOLVED** |
-| **High-Risk Challenge Set** | Missing diverse challenge set for indirect risk and paraphrases. | Created 70-sample challenge set covering 9 risk categories and 3 languages. | [high_risk_challenge_set.jsonl](file:///c:/Users/avira/OneDrive/Desktop/NEXUS-SLM/data/evaluation/high_risk_challenge_set.jsonl) | **RESOLVED** |
+| **Evaluation Evidence** | Manifest reported 0.4286 / 0.4089; Snapshot reported 0.3810 / 0.3754. | Reconciled greedy vs sampling temperature on $N=42$. Preserved both runs. Created canonical script. | [canonical_evaluation.json](../experiments/artifacts/canonical_evaluation.json) | **RESOLVED** |
+| **Escalation Safety** | Test set escalation recall was only 47.1% (9 false negatives). | Hardened policy with financial, lockout, tampering, and injection rules. | [escalation_safety_evaluation.json](../experiments/artifacts/escalation_safety_evaluation.json): 100% test recall, 100% challenge recall | **RESOLVED** |
+| **High-Risk Challenge Set** | Missing diverse challenge set for indirect risk and paraphrases. | Created 70-sample challenge set covering 9 risk categories and 3 languages. | [high_risk_challenge_set.jsonl](../data/evaluation/high_risk_challenge_set.jsonl) | **RESOLVED** |
 | **Devanagari Safeguard** | Model fails on Devanagari Hindi (14.3% accuracy). | Deterministic Devanagari regex fallback maintained and unbypassable by confidence. | Verified in tests and challenge set (100% recall) | **RESOLVED** |
 | **Confidence Calibration** | Heuristic confidence mislabeled as calibrated probability. | Labeled `uncalibrated_heuristic` in schema and responses. Evaluated conservatively ($<0.85$). | Verified in API responses and schema | **RESOLVED** |
-| **Memory Scope Clarification** | 12.2 GB – 14.4 GB reported due to host-wide memory bug. | Audited process RSS: 205MB base, 981MB loaded, 1018MB concurrent peak. | [deployment_capacity_evaluation.json](file:///c:/Users/avira/OneDrive/Desktop/NEXUS-SLM/experiments/artifacts/deployment_capacity_evaluation.json) | **RESOLVED** |
-| **Container Limits** | Proposed 2-vCPU / 4-GB limits lacked empirical proof. | Validated 4 GB limit provides 4.02x safety factor above peak RSS. | [deployment_capacity_evaluation.json](file:///c:/Users/avira/OneDrive/Desktop/NEXUS-SLM/experiments/artifacts/deployment_capacity_evaluation.json) | **RESOLVED** |
-| **Cost Model Disentanglement** | Measured 0.67 req/s vs assumed 1.8 req/s conflated. | Modeled both throughputs across 100%, 50%, and 20% utilization with overheads. | [deployment_capacity_evaluation.json](file:///c:/Users/avira/OneDrive/Desktop/NEXUS-SLM/experiments/artifacts/deployment_capacity_evaluation.json) | **RESOLVED** |
+| **Memory Scope Clarification** | 12.2 GB – 14.4 GB reported due to host-wide memory bug. | Audited process RSS: 205MB base, 981MB loaded, 1018MB concurrent peak. | [deployment_capacity_evaluation.json](../experiments/artifacts/deployment_capacity_evaluation.json) | **RESOLVED** |
+| **Container Limits** | Proposed 2-vCPU / 4-GB limits lacked empirical proof. | Validated 4 GB limit provides 4.02x safety factor above peak RSS. | [deployment_capacity_evaluation.json](../experiments/artifacts/deployment_capacity_evaluation.json) | **RESOLVED** |
+| **Cost Model Disentanglement** | Measured 0.67 req/s vs assumed 1.8 req/s conflated. | Modeled both throughputs across 100%, 50%, and 20% utilization with overheads. | [deployment_capacity_evaluation.json](../experiments/artifacts/deployment_capacity_evaluation.json) | **RESOLVED** |
 | **Multi-Replica Claim** | Multi-replica capacity claimed without load balancer evidence. | Marked `UNVERIFIED ARCHITECTURAL PROJECTION`. Capped at single-instance pilot capacity. | Documented in deployment evaluation | **RESOLVED** |
 | **CI/CD Linux Gate** | Linux container run unverified on Windows host. | Workflow audited. Local Docker/remote Git absent. Gate explicitly marked pending. | Workflow file verified; marked PENDING REMOTE RUN | **PENDING REMOTE RUN** |
 | **Automated Test Suite** | 78 tests passed. | Added 6 new regression tests covering all new safeguards. 84/84 tests passing. | PyTorch/FastAPI test run: 84 passed, 0 failed in 19.34s | **PASSED** |

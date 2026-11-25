@@ -24,8 +24,8 @@ A full local end-to-end demonstration was conducted on the running FastAPI appli
 
 Per strict repository governance rules:
 1. `nexus-qlora-v1` **remains the active production model** serving 100% of production traffic.
-2. Both Qwen GGUF candidates remain classified as **experimental** in [models/registry.json](file:///c:/Users/avira/OneDrive/Desktop/NEXUS-SLM/models/registry.json).
-3. Live production ticket ingestion and shadow-pilot activation remain **BLOCKED** due to unresolved operational prerequisites ([BLK-01](file:///c:/Users/avira/OneDrive/Desktop/NEXUS-SLM/docs/operations/activation_blocker_tracker.md#blk-01--data-protection--crm-authorization), [BLK-02](file:///c:/Users/avira/OneDrive/Desktop/NEXUS-SLM/docs/operations/activation_blocker_tracker.md#blk-02--production-cloud-infrastructure), [BLK-03](file:///c:/Users/avira/OneDrive/Desktop/NEXUS-SLM/docs/operations/activation_blocker_tracker.md#blk-03--human-review-workforce-panel)).
+2. Both Qwen GGUF candidates remain classified as **experimental** in [models/registry.json](../models/registry.json).
+3. Live production ticket ingestion and shadow-pilot activation remain **BLOCKED** due to unresolved operational prerequisites ([BLK-01](../docs/operations/activation_blocker_tracker.md#blk-01--data-protection--crm-authorization), [BLK-02](../docs/operations/activation_blocker_tracker.md#blk-02--production-cloud-infrastructure), [BLK-03](../docs/operations/activation_blocker_tracker.md#blk-03--human-review-workforce-panel)).
 
 ---
 
@@ -139,7 +139,7 @@ Every model is subjected to automated quantitative evaluation using standardized
 - **Macro-F1**: Unweighted arithmetic mean of F1 scores across all 14 categories.
 - **Category Accuracy**: Fraction of tickets where predicted category exactly matches ground truth.
 - **Script-Specific Accuracy**: Accuracy evaluated independently on English ($N=15$), Hinglish ($N=15$), and Devanagari Hindi ($N=14$).
-- **JSON Validity Rate**: Percentage of model responses successfully parsed by [src/inference/parser.py](file:///c:/Users/avira/OneDrive/Desktop/NEXUS-SLM/src/inference/parser.py) into valid schemas without syntax errors.
+- **JSON Validity Rate**: Percentage of model responses successfully parsed by [src/inference/parser.py](../src/inference/parser.py) into valid schemas without syntax errors.
 - **High-Risk Challenge Recall**: Recall on the 60 high-risk challenge items ($TP / (TP + FN)$).
 - **Latency & Memory Benchmarks**: Warm-up run of 3 iterations followed by 44 sequential validation passes recording P50, P95, mean latency (ms), and peak process RAM footprint (MB).
 
@@ -149,9 +149,9 @@ Every model is subjected to automated quantitative evaluation using standardized
 
 ### 3.1 LoRA Weight Merge & Mathematical Verification
 To avoid adapter overhead during C++ inference, the trained adapter matrices were merged directly into base model weights:
-1. Script [scripts/optimization/quantize_qwen_gguf.py](file:///c:/Users/avira/OneDrive/Desktop/NEXUS-SLM/scripts/optimization/quantize_qwen_gguf.py) loaded `Qwen/Qwen2.5-0.5B-Instruct` in FP32 and applied the adapter from `models/qwen25_05b_lora_seed42`.
+1. Script [scripts/optimization/quantize_qwen_gguf.py](../scripts/optimization/quantize_qwen_gguf.py) loaded `Qwen/Qwen2.5-0.5B-Instruct` in FP32 and applied the adapter from `models/qwen25_05b_lora_seed42`.
 2. Executed `model.merge_and_unload()`.
-3. Merged weights were saved to [models/scratch_merged_qwen](file:///c:/Users/avira/OneDrive/Desktop/NEXUS-SLM/models/scratch_merged_qwen).
+3. Merged weights were saved to [models/scratch_merged_qwen](../models/scratch_merged_qwen).
 4. **Mathematical Verification**: Verified non-zero weight divergence:
    $$\max |\Delta W| = 5.88 \times 10^{-8}$$
    relative to the untouched base model, proving that the fine-tuned customer support domain knowledge was permanently baked into the merged model tensors.
@@ -168,17 +168,17 @@ Using the standalone binary `tools/llama.cpp/build/bin/Release/llama-quantize.ex
 1. **Q4_K_M (4-bit Medium K-Quant)**:
    - Command: `llama-quantize.exe ... f16.gguf ... q4_k_m.gguf Q4_K_M`
    - Quantization Scheme: Mixed 4-bit block quantization with higher precision (6-bit) scales on critical attention and feed-forward projection matrices (`v_proj`, `gate_proj`).
-   - Output File: [models/qwen25_05b_lora_seed42_gguf_q4_k_m/qwen25_05b_lora_seed42_q4_k_m.gguf](file:///c:/Users/avira/OneDrive/Desktop/NEXUS-SLM/models/qwen25_05b_lora_seed42_gguf_q4_k_m/qwen25_05b_lora_seed42_q4_k_m.gguf)
+   - Output File: [models/qwen25_05b_lora_seed42_gguf_q4_k_m/qwen25_05b_lora_seed42_q4_k_m.gguf](../models/qwen25_05b_lora_seed42_gguf_q4_k_m/qwen25_05b_lora_seed42_q4_k_m.gguf)
    - Size: **397,807,520 bytes (379.38 MB)**
    - SHA-256: `69a7c3d640566738cbeaafa2400ebc5d9e19d5d3034e045369bb018e86a0a22d`
 2. **Q8_0 (8-bit Symmetric Standard Quant)**:
    - Command: `llama-quantize.exe ... f16.gguf ... q8_0.gguf Q8_0`
    - Quantization Scheme: Uniform 8-bit symmetric block quantization (32 weights per block) preserving near-lossless floating point representations.
-   - Output File: [models/qwen25_05b_lora_seed42_gguf_q8_0/qwen25_05b_lora_seed42_q8_0.gguf](file:///c:/Users/avira/OneDrive/Desktop/NEXUS-SLM/models/qwen25_05b_lora_seed42_gguf_q8_0/qwen25_05b_lora_seed42_q8_0.gguf)
+   - Output File: [models/qwen25_05b_lora_seed42_gguf_q8_0/qwen25_05b_lora_seed42_q8_0.gguf](../models/qwen25_05b_lora_seed42_gguf_q8_0/qwen25_05b_lora_seed42_q8_0.gguf)
    - Size: **531,067,808 bytes (506.47 MB)**
    - SHA-256: `b0c891dca80498f95e97d37ace60b574860fbfc3100574aeb76bae524e79f6d8`
 
-Both models were formally registered into [models/registry.json](file:///c:/Users/avira/OneDrive/Desktop/NEXUS-SLM/models/registry.json) with cryptographic hashes and metadata.
+Both models were formally registered into [models/registry.json](../models/registry.json) with cryptographic hashes and metadata.
 
 ---
 
@@ -225,8 +225,8 @@ llama.cpp employs **weight-only quantization**:
 ## 5. Model Loading, FastAPI Integration & Reproducible Demo
 
 ### 5.1 Model Loading Flow
-The model loading subsystem in [api/main.py](file:///c:/Users/avira/OneDrive/Desktop/NEXUS-SLM/api/main.py) and [src/models/loader.py](file:///c:/Users/avira/OneDrive/Desktop/NEXUS-SLM/src/models/loader.py) uses a robust, priority-based resolution hierarchy:
-1. **Registry Lookup**: Inspects [models/registry.json](file:///c:/Users/avira/OneDrive/Desktop/NEXUS-SLM/models/registry.json) for the target `version_name` to retrieve its declared `adapter_path`.
+The model loading subsystem in [api/main.py](../api/main.py) and [src/models/loader.py](../src/models/loader.py) uses a robust, priority-based resolution hierarchy:
+1. **Registry Lookup**: Inspects [models/registry.json](../models/registry.json) for the target `version_name` to retrieve its declared `adapter_path`.
 2. **GGUF Engine (`llama-cpp-python`)**: If a `.gguf` file exists in the resolved candidate directory, initializes a `llama_cpp.Llama` instance configured with 8 execution threads, 2048 token context window, and logits enabled. Loads the native tokenizer from the candidate directory.
 3. **ONNX Engine (`optimum.onnxruntime`)**: If `model_quantized.onnx` is detected, initializes `ORTModelForCausalLM`.
 4. **PEFT PyTorch Engine (`transformers` / `peft`)**: If `adapter_model.safetensors` exists, loads `SmolLM-135M-Instruct` base weights and attaches LoRA adapters.
@@ -290,7 +290,7 @@ Executed on October 12, 2026:
 ```
 Command: .\.venv\Scripts\python.exe -m pytest
 Platform: win32 -- Python 3.10.11, pytest-9.1.1, pluggy-1.6.0
-Rootdir: C:\Users\avira\OneDrive\Desktop\NEXUS-SLM
+Rootdir: ../
 
 tests\test_api.py ........                                               [  6%]
 tests\test_benchmarks.py ...                                             [  8%]
@@ -321,23 +321,23 @@ During initial smoke testing, API requests reported latencies between 5,186 ms a
 - **Model Reloading Check**: Negative. The GGUF model is initialized once during FastAPI application startup (`lifespan`) and retained in memory in `inference_engine`. Zero disk reloading occurs per request.
 - **FastAPI / HTTP Overhead**: ~4.5 ms (< 0.1% of total response duration). Network roundtrip, Pydantic schema validation, and JSON serialization consume negligible time.
 - **Prompt Preprocessing**: < 0.1 ms. ChatML formatting generates a 184-token prompt.
-- **Root Cause Identified**: In [src/inference/engine.py](file:///c:/Users/avira/OneDrive/Desktop/NEXUS-SLM/src/inference/engine.py), `self.model(...)` was invoked with `logprobs=1`, requiring `logits_all=True` in `llama_cpp.Llama`. In llama.cpp CPU execution, setting `logits_all=True` and requesting `logprobs=1` forces full-vocabulary logit projection across all 151,936 vocabulary entries for every single prompt token and generation step.
+- **Root Cause Identified**: In [src/inference/engine.py](../src/inference/engine.py), `self.model(...)` was invoked with `logprobs=1`, requiring `logits_all=True` in `llama_cpp.Llama`. In llama.cpp CPU execution, setting `logits_all=True` and requesting `logprobs=1` forces full-vocabulary logit projection across all 151,936 vocabulary entries for every single prompt token and generation step.
   - Isolated parameter benchmarking demonstrated:
     - Generation with `logprobs=None`: **420.45 ms**
     - Generation with `logprobs=1`: **3,942.08 ms** (a **9.3x / 938% CPU penalty**).
   - Because confidence is already formally declared as `uncalibrated_heuristic` in the API schema, computing expensive token-level logprobs at runtime provided zero calibration value while severely bottlenecking CPU throughput.
 
 #### 2. Remediation Applied
-- Configured `logits_all=False` during model initialization in [api/main.py](file:///c:/Users/avira/OneDrive/Desktop/NEXUS-SLM/api/main.py).
-- Updated [src/inference/engine.py](file:///c:/Users/avira/OneDrive/Desktop/NEXUS-SLM/src/inference/engine.py) to avoid requesting logprobs on models with `logits_all=False`.
+- Configured `logits_all=False` during model initialization in [api/main.py](../api/main.py).
+- Updated [src/inference/engine.py](../src/inference/engine.py) to avoid requesting logprobs on models with `logits_all=False`.
 - Locked `max_new_tokens=60` and `temperature=0.0` for deterministic, bounded triage output.
 
 #### 3. Corrected Percentile Estimation Methodology & Representative Benchmark ($N=30$)
 The original naive indexing method `s[int(n * 0.50)]` and `s[int(n * 0.95)]` was identified as mathematically flawed: for an even-sized sample it does not compute the conventional median (average of middle elements), and for $N=20$ it selects index 19 (the exact maximum).
 
-To eliminate this statistical defect, the benchmark script was overhauled ([scripts/benchmarking/benchmark_local_demo.py](file:///c:/Users/avira/OneDrive/Desktop/NEXUS-SLM/scripts/benchmarking/benchmark_local_demo.py)) to employ a standard documented percentile estimator:
+To eliminate this statistical defect, the benchmark script was overhauled ([scripts/benchmarking/benchmark_local_demo.py](../scripts/benchmarking/benchmark_local_demo.py)) to employ a standard documented percentile estimator:
 - **Percentile Estimator**: `numpy.percentile` with `method='linear'` (Hyndman and Fan Method 7).
-- **Measurement Protocol**: 3 warmup iterations (discarded from metrics to clear OS paging/cache latency) followed by sequential execution ($C=1$) of all 30 synthetic fixtures from [data/demo_fixtures.json](file:///c:/Users/avira/OneDrive/Desktop/NEXUS-SLM/data/demo_fixtures.json) across 10 support categories and 3 languages.
+- **Measurement Protocol**: 3 warmup iterations (discarded from metrics to clear OS paging/cache latency) followed by sequential execution ($C=1$) of all 30 synthetic fixtures from [data/demo_fixtures.json](../data/demo_fixtures.json) across 10 support categories and 3 languages.
 - **Execution Success**: **30/30 requests succeeded (0 failures, 100% success rate)**.
 
 **Measured Latency Statistics ($N=30$, 8 CPU threads, Windows 12-thread host)**:
@@ -365,8 +365,8 @@ To eliminate this statistical defect, the benchmark script was overhauled ([scri
 A critical audit was conducted on the confidence reporting mechanism across `src/inference/engine.py`, `src/inference/policy.py`, and `api/main.py`.
 
 #### 1. Code-Path Trace & Routing Vulnerability
-- **Root Cause**: When `logits_all=False` was applied to resolve CPU generation latency, log-probabilities became unavailable in `llama_cpp.Llama`. In [src/inference/engine.py](file:///c:/Users/avira/OneDrive/Desktop/NEXUS-SLM/src/inference/engine.py), the completion handler defaulted to `confidence = 0.95`.
-- **Routing Impact**: In [src/inference/policy.py](file:///c:/Users/avira/OneDrive/Desktop/NEXUS-SLM/src/inference/policy.py), Rule 12 evaluates:
+- **Root Cause**: When `logits_all=False` was applied to resolve CPU generation latency, log-probabilities became unavailable in `llama_cpp.Llama`. In [src/inference/engine.py](../src/inference/engine.py), the completion handler defaulted to `confidence = 0.95`.
+- **Routing Impact**: In [src/inference/policy.py](../src/inference/policy.py), Rule 12 evaluates:
   `if raw_confidence < cls.CONFIDENCE_THRESHOLD:` ($\tau = 0.85$).
   Because `0.95 >= 0.85`, Rule 12 evaluated to `False`. For any ticket not matching deterministic keyword safeguards where `model_requires_human=False`, the policy fell through to `return False, "automated_routing_permitted"`.
 - **Finding**: The fabricated constant `0.95` was directly masquerading as measured high model confidence, silently allowing tickets without measured confidence to bypass human review.
@@ -375,7 +375,7 @@ A critical audit was conducted on the confidence reporting mechanism across `src
 1. **No Constant Pretending Calibration**: A constant `0.95` is never treated as a calibrated or measured probability.
 2. **Preserve Latency Gains**: Re-enabling full logit processing (`logits_all=True`) would re-introduce the 3,900 ms CPU bottleneck (a 9.3x penalty), violating the 2,500 ms P95 SLA.
 3. **Explicit Unavailable State**: In accordance with enterprise ML safety standards, when log-probabilities cannot be measured, the system transitions to an **explicit unavailable-confidence state**:
-   - `confidence` in [src/data/schemas.py](file:///c:/Users/avira/OneDrive/Desktop/NEXUS-SLM/src/data/schemas.py) and [api/schemas.py](file:///c:/Users/avira/OneDrive/Desktop/NEXUS-SLM/api/schemas.py) is typed as `Optional[float] = None` (serialized as JSON `null`).
+   - `confidence` in [src/data/schemas.py](../src/data/schemas.py) and [api/schemas.py](../api/schemas.py) is typed as `Optional[float] = None` (serialized as JSON `null`).
    - `confidence_status` in API responses is set to `"unavailable"` (vs `"uncalibrated_heuristic"` when token probabilities are computed).
 4. **Conservative Routing Enforcement**: In `HumanEscalationPolicy` (Rule 12):
    ```python
@@ -410,7 +410,7 @@ For the Hinglish financial dispute:
 ---
 
 ### 6.5 Live Local Demonstration Route Exercise & Synthetic Benchmark Audit
-Recorded in [experiments/artifacts/local_demo_verification_results.json](file:///c:/Users/avira/OneDrive/Desktop/NEXUS-SLM/experiments/artifacts/local_demo_verification_results.json) ($N=30$ synthetic demo fixtures across 10 categories and 3 languages, 0 failures):
+Recorded in [experiments/artifacts/local_demo_verification_results.json](../experiments/artifacts/local_demo_verification_results.json) ($N=30$ synthetic demo fixtures across 10 categories and 3 languages, 0 failures):
 
 #### Benchmark Aggregate Statistics
 - **Total Requests Evaluated**: 30
@@ -458,19 +458,19 @@ Recorded in [experiments/artifacts/local_demo_verification_results.json](file://
    - *Statistical Reality*: With $N=44$, the 95% binomial confidence margin of error is approximately $\pm 7.5\%$. While quality retention between FP32 (90.91%) and Q8_0 (90.91%) is mathematically exact on this cohort, generalized out-of-distribution performance requires prospective evaluation on larger cohorts ($N \ge 1,000$).
 2. **Subword Fragmentation in Native Devanagari Hindi**:
    - While Qwen's large 152k vocabulary achieved 92.86% accuracy on Hindi test items, native Devanagari script can still suffer higher token-to-word ratios than Romanized text under adversarial or dialectal variations.
-   - *Safety Guard*: [src/inference/policy.py](file:///c:/Users/avira/OneDrive/Desktop/NEXUS-SLM/src/inference/policy.py) enforces mandatory human escalation for native-script Hindi tickets (`native_hindi_devanagari_unreliable_tokenization`).
+   - *Safety Guard*: [src/inference/policy.py](../src/inference/policy.py) enforces mandatory human escalation for native-script Hindi tickets (`native_hindi_devanagari_unreliable_tokenization`).
 3. **Rigorous Confidence Handling & Unavailable Status Guarantee**:
    - No fixed confidence constant (e.g. `0.95`) is ever assigned when logprobs cannot be computed.
    - When `logits_all=False`, the API explicitly declares `confidence: null` and `confidence_status: "unavailable"`.
    - Unavailable confidence strictly forbids automated routing and deterministically triggers human escalation (`confidence_unavailable_conservative_escalation`).
 4. **Single-Node Thermal Throttling Variance**:
-   - On commodity x86 CPUs, sequential batch processing creates thermal accumulation that increases latency jitter (local workstation client P95 reached 3,149.94 ms on unpinned CPU vs 1,374.8 ms in initial isolated runs). Production staging qualification on pinned 2-vCPU hardware is required ([BLK-05](file:///c:/Users/avira/OneDrive/Desktop/NEXUS-SLM/docs/operations/activation_blocker_tracker.md#blk-05--standard-hardware-profiling--latency-qualification)).
+   - On commodity x86 CPUs, sequential batch processing creates thermal accumulation that increases latency jitter (local workstation client P95 reached 3,149.94 ms on unpinned CPU vs 1,374.8 ms in initial isolated runs). Production staging qualification on pinned 2-vCPU hardware is required ([BLK-05](../docs/operations/activation_blocker_tracker.md#blk-05--standard-hardware-profiling--latency-qualification)).
 
 ---
 
 ## 8. Operational Blockers Ledger (BLK-01 through BLK-07)
 
-Technical readiness on local machines does not equate to production operational readiness. Per the audit documented in [docs/operations/activation_blocker_tracker.md](file:///c:/Users/avira/OneDrive/Desktop/NEXUS-SLM/docs/operations/activation_blocker_tracker.md), **six operational blockers remain open and unresolved**:
+Technical readiness on local machines does not equate to production operational readiness. Per the audit documented in [docs/operations/activation_blocker_tracker.md](../docs/operations/activation_blocker_tracker.md), **six operational blockers remain open and unresolved**:
 
 | Blocker ID | Domain Description | Responsible Owner Role | Required Evidence for Closure | Current Verification Finding | Current Status |
 |:---:|:---|:---|:---|:---|:---:|

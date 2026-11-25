@@ -2,13 +2,13 @@
 
 **Audit Date:** October 13, 2026  
 **Lead Auditor:** ML Systems, Backend, & Performance Lead Engineer (DeepMind Antigravity)  
-**Target Repository:** `C:\Users\avira\Desktop\NEXUS-SLM`  
+**Target Repository:** `../`  
 **Git Branch:** `sprint/master-engineering-sprint`  
 **Active Production Model:** `nexus-qlora-v1`  
 **Evaluated Models:** `nexus-qlora-v1`, `qwen25_05b_lora_seed42_q8_0`, `qwen25_05b_lora_seed42_q4_k_m`, `qwen25_05b_lora_seed42_int8`  
 **Machine-Readable Audit Data:**  
-- [`experiments/artifacts/backend_performance_audit_results.json`](file:///C:/Users/avira/Desktop/NEXUS-SLM/experiments/artifacts/backend_performance_audit_results.json)  
-- [`experiments/artifacts/backend_performance_audit_metrics.csv`](file:///C:/Users/avira/Desktop/NEXUS-SLM/experiments/artifacts/backend_performance_audit_metrics.csv)
+- [`experiments/artifacts/backend_performance_audit_results.json`](../experiments/artifacts/backend_performance_audit_results.json)  
+- [`experiments/artifacts/backend_performance_audit_metrics.csv`](../experiments/artifacts/backend_performance_audit_metrics.csv)
 
 ---
 

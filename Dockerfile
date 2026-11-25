@@ -1,49 +1,65 @@
-# NEXUS-SLM Production Hardened Container Image
-FROM python:3.10-slim
+# Production Multi-Stage Image for NEXUS-SLM FastAPI Service
+# Note: Python 3.11-slim / 3.12-slim / 3.10 are all supported; 3.11.11-slim-bookworm
+# gives broad prebuilt wheel support (torch, transformers, onnxruntime, llama-cpp-python)
+# without compiler toolchains in the final runtime layer.
 
-ENV PYTHONUNBUFFERED=1 \
-    PYTHONDONTWRITEBYTECODE=1 \
-    API_PORT=8000 \
-    API_HOST=0.0.0.0 \
-    ACTIVE_MODEL_VERSION=nexus-qlora-v1
+FROM python:3.11.11-slim-bookworm AS builder
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1
+
+WORKDIR /build
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential \
+    git \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN python -m venv /opt/venv
+ENV PATH="/opt/venv/bin:$PATH"
+
+COPY requirements.txt pyproject.toml ./
+RUN pip install --upgrade pip setuptools wheel \
+    && pip install --no-cache-dir --extra-index-url https://download.pytorch.org/whl/cpu -r requirements.txt \
+    && pip install --no-cache-dir "llama-cpp-python>=0.2.80" || true
+
+
+FROM python:3.11.11-slim-bookworm AS runtime
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PYTHONPATH=/app \
+    PATH="/opt/venv/bin:$PATH" \
+    HOST=0.0.0.0 \
+    PORT=8000 \
+    NEXUS_LOG_FORMAT=json \
+    NEXUS_FALLBACK_ONLY=true
 
 WORKDIR /app
 
-# Install minimal OS dependencies & curl for healthcheck
-RUN apt-get update && apt-get install -y --no-install-recommends \
-    build-essential \
-    curl \
-    && rm -rf /var/lib/apt/lists/*
+# Create non-root runtime user
+RUN groupadd --gid 10001 nexusgroup \
+    && useradd --uid 10001 --gid 10001 --shell /usr/sbin/nologin --create-home nexususer
 
-# Install Python dependencies using CPU-only PyTorch to minimize image footprint
-COPY requirements.txt requirements-ci.txt requirements-training.txt pyproject.toml ./
-RUN pip install --no-cache-dir --upgrade pip && \
-    pip install --no-cache-dir "torch>=2.2.0" --index-url https://download.pytorch.org/whl/cpu && \
-    pip install --no-cache-dir llama-cpp-python>=0.2.80 --extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cpu && \
-    pip install --no-cache-dir -r requirements-ci.txt && \
-    pip install --no-cache-dir --no-deps -e .
+COPY --from=builder /opt/venv /opt/venv
 
-# Copy application source code, models, configs, and assets
+# Copy runtime application code & lightweight manifests/results (exclude datasets, tests, raw weights)
 COPY src/ ./src/
 COPY api/ ./api/
-COPY configs/ ./configs/
-COPY scripts/ ./scripts/
-COPY monitoring/ ./monitoring/
-COPY data/ ./data/
-COPY models/ ./models/
-COPY experiments/ ./experiments/
+COPY nexus/ ./nexus/
+COPY requirements.txt pyproject.toml ./
+COPY models/registry.json models/artifact_manifest.json ./models/
+COPY experiments/results/ ./experiments/results/
 
-# Create non-root system user for security
-RUN useradd -m -u 10001 nexususer && \
-    chown -R nexususer:nexususer /app
+RUN mkdir -p /app/monitoring /app/logs /app/experiments/artifacts \
+    && chown -R nexususer:nexusgroup /app
 
 USER nexususer
 
 EXPOSE 8000
 
-STOPSIGNAL SIGTERM
+HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
+    CMD python -c "import os, urllib.request; urllib.request.urlopen(f'http://127.0.0.1:{os.getenv(\"PORT\", \"8000\")}/health', timeout=4).read()" || exit 1
 
-HEALTHCHECK --interval=30s --timeout=5s --start-period=15s --retries=3 \
-    CMD curl -f http://localhost:8000/health || exit 1
-
-CMD ["python", "scripts/deployment/run_api.py"]
+CMD ["sh", "-c", "exec uvicorn api.main:app --host 0.0.0.0 --port ${PORT:-8000}"]

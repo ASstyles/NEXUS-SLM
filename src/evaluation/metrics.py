@@ -1,10 +1,8 @@
 """Comprehensive evaluation metrics for NEXUS-SLM."""
 
-import json
 from typing import Any, Dict, List, Optional
 import numpy as np
-from sklearn.metrics import classification_report, confusion_matrix, precision_recall_fscore_support
-from src.utils.constants import CATEGORIES, PRIORITIES, LANGUAGES
+from sklearn.metrics import confusion_matrix, precision_recall_fscore_support
 
 
 class EvaluationMetrics:

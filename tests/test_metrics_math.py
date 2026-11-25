@@ -1,7 +1,6 @@
 """Mathematical and formula validation tests for evaluation metrics and prompt formatting."""
 
 import pytest
-import numpy as np
 from src.evaluation.metrics import EvaluationMetrics
 from src.models.prompt_formatter import PromptFormatter
 

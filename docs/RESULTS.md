@@ -49,16 +49,18 @@ If adapter weights or base model dependencies are missing, uninitialized, or rai
 
 The dataset suite resides in `data/v2_clean_template_grouped/`. A comprehensive quantitative audit was executed by `scripts/data/audit_dataset_quality.py`.
 
-### 2.1 Dataset Splits & Duplication Analysis
+### 2.1 Dataset Splits & Duplication Analysis (`v2_clean_template_grouped`)
 | Metric | Train Split | Validation Split | Test Split (Locked) |
 |---|---|---|---|
 | **File Path** | `train_clean.jsonl` | `val_clean.jsonl` | `test_clean.jsonl` |
 | **Record Count ($N$)** | 4,797 | 449 | 746 |
-| **SHA-256 Hash** | *Audit Log* | *Audit Log* | `fc65071b1e9f3303facf64711e72f8bb0f31b450c7f6a3c381bd4a9f8408cf9b` |
-| **Exact Unique Texts** | 4,797 (100%) | 449 (100%) | 746 (100%) |
-| **Masked Unique Templates** | 947 | 82 | 131 |
-| **Template Redundancy Rate** | **80.26%** | **81.74%** | **82.44%** |
-| **Mean Character Length** | 89.1 ± 38.6 | 89.7 ± 39.8 | 87.7 ± 38.8 |
+| **Canonical LF SHA-256** | `8e042d18120ec5e7...` | `1bfd056bb5b7e57e...` | `7e32c5111284db50...` |
+| **Exact Raw Unique Texts** | **1,506 (31.39%)** | **163 (36.30%)** | **291 (39.01%)** |
+| **Normalized Unique Texts** | **1,324 (27.60%)** | **144 (32.07%)** | **266 (35.66%)** |
+| **Independent Template Clusters** | **713** (`6.73x` comp.) | **79** (`5.68x` comp.) | **102** (`7.31x` comp.) |
+| **Conflicting Priority Text Groups** | **292 / 1,506** | **24 / 163** | **41 / 291** |
+
+*Forensic Note:* Prior versions of this table falsely stated `4,797 (100%)`, `449 (100%)`, and `746 (100%)` unique texts. See [`docs/DATASET_FORENSIC_AUDIT.md`](DATASET_FORENSIC_AUDIT.md) and [`docs/DATASET_V3_SPECIFICATION.md`](DATASET_V3_SPECIFICATION.md) for the full deduplication and conflict adjudication into `data/v3/`.
 
 ### 2.2 Template Leakage & Overlap Audit
 - **Train vs Test Template Overlap:** 3 overlapping template structures out of 131 test templates (**2.29%** leakage rate).
@@ -96,46 +98,50 @@ Formal evaluation was executed under identical environment conditions:
 ### 3.1 Side-by-Side Performance Comparison (Synchronized from Evaluation Artifacts)
 
 <!-- SYNC:RESULTS_SUMMARY:START -->
-**Dataset:** Locked Synthetic Template-Grouped Clean Test (`data/v2_clean_template_grouped/test_clean.jsonl`, `N=746`, Canonical Git/LF SHA-256 prefix `7e32c5111284db50...` / Windows CRLF `fc65071b1e9f3303...`)  
-**Exact Language Support Counts:** English `246`, Hindi (Devanagari) `178`, Hinglish (Romanized) `322`  
-**Archive Notice:** All historical snapshots (`Policy V1`, pre-PR#4 `13:47Z` run, and double-adapter stacked run) are preserved immutably under [`experiments/results/archive_v1/`](experiments/results/archive_v1/ARCHIVE_MANIFEST.json).
+**Historical Synthetic Test (`v2_clean_template_grouped`):** `data/v2_clean_template_grouped/test_clean.jsonl` (`N=746` rows, `291` unique raw texts, `66` template clusters; LF SHA-256 `7e32c5111284db50...`, Logical SHA-256 `d5c8b4f75ef645c3...`)  
+**Exact Language Support Counts (`test_clean`):** English `246`, Hindi (Devanagari) `178`, Hinglish (Romanized) `322`  
+**Deduplicated Adjudicated V3 Test (`data/v3/test.jsonl`):** `N=150` unique rows (`150` independent groups, 0 label conflicts; LF SHA-256 `7c39ee5cdb4fabaa...`)  
+**Archive Notice:** Superseded historical runs (`Policy V1`, pre-PR#4 `13:47Z`, and double-adapter contaminated `scratch_merged_qwen`) are preserved immutably under [`experiments/results/archive_v1/`](experiments/results/archive_v1/ARCHIVE_MANIFEST.json).
 
-### Locked Synthetic Test Benchmark ($N=746$)
+### Historical Locked Synthetic Test (`test_clean.jsonl`, $N=746$ rows / $291$ unique texts)
 
-| Metric | Heuristic V2 (Policy V1 Archive) | Production Heuristic V2 (Refined Policy V2) | Qwen2.5-0.5B LoRA (True Uncontaminated HF Base) | Historical Qwen LoRA Stacked (`scratch_merged_qwen`, Contaminated) |
+| Metric | Heuristic Policy V1 (Archive) | Heuristic Policy V2 (Refined) | Current Hardened Heuristic V3.1 | Qwen2.5-0.5B LoRA (True Uncontaminated Base) |
 |---|---:|---:|---:|---:|
-| **Category Accuracy** | 57.51% | **57.51%** | 53.89% | 69.17% |
-| **Category Macro-F1** | 0.6516 | **0.6516** | 0.5375 | 0.6044 |
-| **Priority Accuracy** | 35.79% | 36.46% | 44.24% | **47.86%** |
-| **Priority Macro-F1** | 0.3816 | **0.3827** | 0.2491 | 0.2842 |
-| **Language Accuracy** | 81.23% | 81.23% | 84.58% | **96.78%** |
-| - English ($N=246$) | 100.00% | 100.00% | 93.90% cat | 100.00% lang |
-| - Hindi Devanagari ($N=178$) | 100.00% | 100.00% | 20.79% cat | 100.00% lang |
-| - Hinglish Roman ($N=322$) | 56.52% | 56.52% | 41.61% cat | 92.55% lang |
-| **JSON Validity Rate** | 100.00% | 100.00% | 100.00% | 100.00% |
-| **High-Risk Escalation Recall** | 100.00% (0 FN) | 84.69% (32 FN) | 100.00% (0 FN, conf=None) | 86.12% (29 FN) |
-| **Critical Priority Recall** | 100.00% (0 FN) | **100.00% (0 FN)** | **100.00% (0 FN)** | — (unweighted critical in raw) |
-| **Overall Escalation Rate** | 100.00% | **70.64%** | 100.00% (policy conservative) | 72.25% |
-| **Direct CPU P50 Latency** | ~0.04 ms | **0.04 ms** (P95 0.18 ms) | — | 1508.55 ms (P95 2212.92 ms) |
+| **Category Accuracy** | 57.51% | 57.51% | **73.19%** | 53.89% |
+| - Cluster Bootstrap 95% CI | — | — | [60.03%, 85.01%] | [40.28%, 66.86%] |
+| **Category Macro-F1** | 0.6516 | 0.6516 | **0.7650** | 0.5375 |
+| **Priority Accuracy** *(50.54% Always-Medium)* | 35.79% | 36.46% | 38.47% | **44.24%** |
+| **Priority Macro-F1** | 0.3816 | 0.3827 | **0.4056** | 0.2491 |
+| **Language ID Accuracy** | 81.23% | 81.23% | **85.79%** | 84.58% |
+| **High-Risk Escalation Recall** | 100.00% (0 FN) | 84.69% (32 FN) | 90.91% (19 FN*) | 100.00% (0 FN, conf=null) |
+| **Critical Priority Recall** | 100.00% (0 FN) | 100.00% (0 FN) | **100.00% (0 FN)** | **100.00% (0 FN)** |
+| **Overall Escalation Rate** | 100.00% | 70.64% | **75.20%** | 100.00% (Rule 12 conservative) |
+| **Direct CPU P50 / P95 Latency** | ~0.04 ms | 0.04 / 0.18 ms | **0.136 / 0.485 ms** | 1006.3 / 1384.6 ms |
+
+*Note on `test_clean` false negatives:* 19 of the non-critical FN rows are stochastic label noise injected by `generate_dataset_v2.py` (random 10% priority flip on routine queries); critical safety recall is **100.00% (0 FN)**.
 
 ### Development-Exposed Human Scenario Audit ($N=184$ Active + $16$ Pending)
 
-| Metric | Heuristic V1 (Policy V1, $N=184$) | Production Heuristic V2 (Refined Policy V2, $N=184$) |
-|---|---:|---:|
-| **Category Accuracy / Macro-F1** | 56.52% / 0.5965 | **60.33% / 0.6278** |
-| **Priority Accuracy / Macro-F1** | 51.09% / 0.5280 | **59.78% / 0.6519** |
-| **Language Accuracy (EN 80 / HI 46 / HG 58)** | 97.28% | 97.28% |
-| **Overall Escalation Rate** | 100.00% | **58.70%** |
-| **High-Risk Recall / FN** | 100.00% (0 FN) | 85.71% (9 FN) |
-| **Critical Safety Recall** | 100.00% (0 FN) | **100.00% (0 FN)** |
+| Metric | Heuristic V1 ($N=184$) | Refined Policy V2 ($N=184$) | Hardened Policy V3.1 ($N=184$) |
+|---|---:|---:|---:|
+| **Category Accuracy / Macro-F1** | 56.52% / 0.5965 | 60.33% / 0.6278 | **72.28% / 0.7419** |
+| **Priority Accuracy / Macro-F1** | 51.09% / 0.5280 | 59.78% / 0.6519 | **64.13% / 0.6875** |
+| **Language Accuracy (EN 80 / HI 46 / HG 58)** | 97.28% | 97.28% | **97.83%** |
+| **Overall Escalation Rate** | 100.00% | 58.70% | **60.33%** |
+| **High-Risk Recall / FN** | 100.00% (0 FN) | 85.71% (9 FN) | 87.30% (8 FN) |
+| **Critical Safety Recall** | 100.00% (0 FN) | 100.00% (0 FN) | **100.00% (0 FN)** |
 
-### Validation Sprint V3 Hardened Policy & Unpromoted Neural V2 Candidate
+### Dataset V3 Baseline Ladder (`data/v3/test.jsonl`, $N=150$, Zero Duplicates & Zero Label Conflicts, 3 Seeds)
 
-| System Version | Dataset (`test_clean` N=746 / `human_v1` N=184) | Cat Acc | Cat Macro-F1 | Prio Acc / F1 | Lang Acc (Hinglish ID) | High-Risk Recall (FN) | Status |
-|---|---|---:|---:|---:|---:|---:|---|
-| **Hardened Policy V3** | `test_clean.jsonl` (`N=746`) | **69.57%** | **0.7365** | 39.14% / 0.4125 | 85.79% (67.08%) | 90.43% (20 FN) | Active Hardened Heuristic |
-| **Hardened Policy V3** | `human_eval_v1` (`N=184`, dev-exposed) | **72.28%** | **0.7419** | 64.13% / 0.6875 | 97.83% (93.10%) | 87.30% (8 FN) | Active Hardened Heuristic |
-| **`exp_v2_5_hybrid_qwen_lexical_fusion`** | `test_clean.jsonl` (`N=746`) | **89.14%** | **0.8558** | 48.66% / 0.4290 | 96.78% (92.55%) | 88.52% (24 FN, 0 crit FN) | `EXPERIMENTAL_NOT_PROMOTED` |
+| Model / Engine | Cat Acc (Mean±Std) | Cat Macro-F1 | Prio Acc (Mean±Std) | Prio Macro-F1 | Lang Acc | P95 Latency (ms) |
+|---|---:|---:|---:|---:|---:|---:|
+| **Majority Class Baseline** | 6.67% | 0.0089 | 39.33% | 0.1411 | 42.67% | 0.001 |
+| **TF-IDF Word (1-2) + LogReg** | 78.00% ± 0.00% | 0.7687 ± 0.0000 | 62.67% ± 0.00% | 0.6536 ± 0.0000 | 96.00% | 1.47 |
+| **TF-IDF CharWB (3-5) + LogReg** | 86.67% ± 0.00% | 0.8623 ± 0.0000 | 71.33% ± 0.00% | 0.7708 ± 0.0000 | 95.33% | 5.46 |
+| **TF-IDF Word+Char + LogReg** | 84.67% ± 0.00% | 0.8409 ± 0.0000 | 70.67% ± 0.00% | 0.7771 ± 0.0000 | 97.33% | 7.64 |
+| **Calibrated Linear SVM** | 86.67% ± 0.00% | 0.8646 ± 0.0000 | 72.00% ± 0.00% | 0.7741 ± 0.0000 | 98.67% | 17.37 |
+| **Production Heuristic V3.1** | 64.00% | 0.6636 | 54.67% | 0.5681 | 94.67% | 0.339 |
+| **Hybrid Qwen2.5-0.5B + Lexical V2** | 88.89% ± 1.13% | 0.8847 ± 0.0105 | 72.89% ± 0.31% | 0.8033 ± 0.0017 | 97.33% | 288.78 |
 <!-- SYNC:RESULTS_SUMMARY:END -->
 
 ---
@@ -216,12 +222,9 @@ Sprint A audited and remediated all critical security vulnerabilities identified
 
 ## 6. Comprehensive Test Suite Verification
 
-The complete test suite was verified locally:
-- **Baseline Test Count:** 176 passing tests (historical).
-- **Security & Remediation Tests:** Verified in `tests/test_security_remediation.py`.
-- **Heuristic & Safety Regression Tests:** Verified in `tests/test_safeguards_audit.py` and `tests/test_heuristic_and_safety_regression.py`.
-- **API & Probes Tests:** Verified `/health`, `/ready`, `/live` in `tests/test_api.py`.
-- **PR #4 Baseline Reproduction:** `221 passed, 1 skipped` (`222` collected; `test_redis_rate_limiter_atomic_concurrency_cannot_exceed_limit` skipped locally without local Redis daemon, running in CI with Redis 7 service). For final sprint test totals, see [`FINAL_CI_ACCEPTANCE_REPORT.md`](FINAL_CI_ACCEPTANCE_REPORT.md).
+The complete test suite is verified via `python -m pytest -v`:
+- **Baseline Test Count (Historical PR #4):** `221 passed, 1 skipped`.
+- **Current Recovery Suite:** Executed locally and in CI with Redis service container; see live CI badge in [`README.md`](../README.md) and [`docs/CI_QUALITY_AND_COMPATIBILITY.md`](CI_QUALITY_AND_COMPATIBILITY.md) for current run totals, coverage, Ruff, and Mypy checks.
 
 ---
 

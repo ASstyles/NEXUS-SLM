@@ -14,7 +14,7 @@ Following the initial file recovery and dataset contamination audit, this engine
 
 1. **Dataset Independence Verification**: Audited `data/v2_clean_template_grouped/` (`train_clean.jsonl`, `val_clean.jsonl`, `test_clean.jsonl`) against Dataset V1 and original V2 splits. Confirmed **0.0% exact text leakage** and **0.0% template overlap** across all clean splits. Verified that Dataset V1 is completely independent of the training data used for experimental candidates ($N=5,000$). Documented the critical caveat that existing Qwen candidates were exposed to V2 templates during training, meaning post-hoc clean V2 test metrics measure in-distribution template generalization rather than pure zero-shot generalization.
 2. **Priority-Label Adjudication & Rubric**: Conducted an exhaustive case-by-case audit of the 20 priority mismatches identified on the 44-ticket validation set. Uncovered that **55% (11/20) of mismatches stem from ground-truth annotation noise** in synthetic data (e.g., application crashes labeled `low`, missing parcels labeled `low`, standard pricing plan inquiries labeled `high`). Formulated a 4-tier enterprise ITIL SLA priority rubric (`critical`, `high`, `medium`, `low`). Preserved original datasets without silent modification.
-3. **Reproducible Training Pipeline & Hardware Preflight**: Authored the full reproducible training configuration [`experiments/configs/qwen25_05b_clean_template_v2.json`](file:///C:/Users/avira/Desktop/NEXUS-SLM/experiments/configs/qwen25_05b_clean_template_v2.json). Documented the local compute boundary (CPU-only PyTorch, 2.05 GB free RAM, no CUDA device) which safely prevented resource-exhaustion freezes, and defined the complete GPU execution plan for Google Colab / Kaggle.
+3. **Reproducible Training Pipeline & Hardware Preflight**: Authored the full reproducible training configuration [`experiments/configs/qwen25_05b_clean_template_v2.json`](../experiments/configs/qwen25_05b_clean_template_v2.json). Documented the local compute boundary (CPU-only PyTorch, 2.05 GB free RAM, no CUDA device) which safely prevented resource-exhaustion freezes, and defined the complete GPU execution plan for Google Colab / Kaggle.
 4. **Clean V2 Test Set Evaluation**: Evaluated production `nexus-qlora-v1`, `qwen25_05b_lora_seed42_q8_0` (GGUF INT8), and `qwen25_05b_lora_seed42_q4_k_m` (GGUF 4-bit) on the locked clean test set (`data/v2_clean_template_grouped/test_clean.jsonl`).
    - `nexus-qlora-v1` achieved **56.0% category accuracy** (Macro-F1: 0.4562, P50 latency: 6.57 ms).
    - `qwen25_05b_lora_seed42_q8_0` achieved **91.0% category accuracy** (Macro-F1: 0.8925, P50 latency: 856.82 ms, 100% JSON validity).
@@ -28,7 +28,7 @@ Following the initial file recovery and dataset contamination audit, this engine
 ## 1. Dataset Independence & Leakage Verification
 
 ### 1.1 Dataset Metadata and Split Verification
-The verification script [`scripts/data/verify_dataset_independence.py`](file:///C:/Users/avira/Desktop/NEXUS-SLM/scripts/data/verify_dataset_independence.py) inspected the schemas, record counts, SHA-256 hashes, and cross-split overlap across all active corpora:
+The verification script [`scripts/data/verify_dataset_independence.py`](../scripts/data/verify_dataset_independence.py) inspected the schemas, record counts, SHA-256 hashes, and cross-split overlap across all active corpora:
 
 | Dataset Split | File Path | Records | SHA-256 Hash (First 16 chars) | Schema Valid |
 | :--- | :--- | :---: | :---: | :---: |
@@ -44,7 +44,7 @@ The verification script [`scripts/data/verify_dataset_independence.py`](file:///
 
 ### 1.2 Cross-Split Overlap & Leakage Analysis
 
-Artifact: [`experiments/artifacts/dataset_independence_verification.json`](file:///C:/Users/avira/Desktop/NEXUS-SLM/experiments/artifacts/dataset_independence_verification.json)
+Artifact: [`experiments/artifacts/dataset_independence_verification.json`](../experiments/artifacts/dataset_independence_verification.json)
 
 1. **Clean Template-Grouped V2 Splits**:
    - `train_clean` vs `val_clean`: **0 exact duplicates** (0.0%), **0 template collisions** (0.0%).
@@ -68,7 +68,7 @@ Artifact: [`experiments/artifacts/dataset_independence_verification.json`](file:
 ## 2. Priority-Label Audit & Enterprise SLA Rubric
 
 ### 2.1 Audit of the 20 Priority Mismatches
-In the validation audit on Dataset V1 ($N=44$), Qwen Q8_0 scored **93.2% category accuracy** but had 20 priority mismatches (54.5% raw priority accuracy). The investigation in [`docs/PRIORITY_LABEL_REVIEW.md`](file:///C:/Users/avira/Desktop/NEXUS-SLM/docs/PRIORITY_LABEL_REVIEW.md) and [`experiments/artifacts/priority_mismatch_review.json`](file:///C:/Users/avira/Desktop/NEXUS-SLM/experiments/artifacts/priority_mismatch_review.json) categorized all 20 cases:
+In the validation audit on Dataset V1 ($N=44$), Qwen Q8_0 scored **93.2% category accuracy** but had 20 priority mismatches (54.5% raw priority accuracy). The investigation in [`docs/PRIORITY_LABEL_REVIEW.md`](../docs/PRIORITY_LABEL_REVIEW.md) and [`experiments/artifacts/priority_mismatch_review.json`](../experiments/artifacts/priority_mismatch_review.json) categorized all 20 cases:
 
 - **Annotation Noise (Ground-Truth Inconsistency)**: 11 cases (55.0%)
   - *Example 1 (Ticket `v1_val_001`)*: `"App freezes constantly on startup"` was labeled `low` in ground truth. The model predicted `high`. An app crashing on launch prevents all user operations and is objectively high severity under ITIL.
@@ -89,14 +89,14 @@ To eliminate ambiguity across synthetic and production datasets, the following a
 | **`medium`** | Standard post-transactional servicing, routine refund inquiries, shipment tracking, subscription management, password change. | Where is my parcel, refund status, reset password, change billing card, cancel auto-renew, address change. | < 8 hours | Permitted automation if confidence > 0.85 |
 | **`low`** | General informational inquiries, product feature questions, invoice downloads, feedback, non-blocking UI questions. | Pricing inquiry, invoice copy, dark mode request, feature question, compliment, survey feedback. | < 24 hours | Automated self-service |
 
-*Data Governance Note*: The original datasets were left untouched. No labels were silently modified. A formal human adjudication queue of 20 tickets is logged in [`experiments/artifacts/priority_mismatch_review.json`](file:///C:/Users/avira/Desktop/NEXUS-SLM/experiments/artifacts/priority_mismatch_review.json).
+*Data Governance Note*: The original datasets were left untouched. No labels were silently modified. A formal human adjudication queue of 20 tickets is logged in [`experiments/artifacts/priority_mismatch_review.json`](../experiments/artifacts/priority_mismatch_review.json).
 
 ---
 
 ## 3. Training Setup, Configuration, and Hardware Boundaries
 
 ### 3.1 Reproducible Experiment Configuration
-The training configuration is codified in [`experiments/configs/qwen25_05b_clean_template_v2.json`](file:///C:/Users/avira/Desktop/NEXUS-SLM/experiments/configs/qwen25_05b_clean_template_v2.json):
+The training configuration is codified in [`experiments/configs/qwen25_05b_clean_template_v2.json`](../experiments/configs/qwen25_05b_clean_template_v2.json):
 
 ```json
 {
@@ -153,7 +153,7 @@ A comprehensive hardware and environment diagnostic was performed:
 
 ## 4. Evaluation on Clean V2 Test Set (`test_clean.jsonl`)
 
-Artifact: [`experiments/artifacts/clean_v2_evaluation_report.json`](file:///C:/Users/avira/Desktop/NEXUS-SLM/experiments/artifacts/clean_v2_evaluation_report.json)  
+Artifact: [`experiments/artifacts/clean_v2_evaluation_report.json`](../experiments/artifacts/clean_v2_evaluation_report.json)  
 Test Set: `data/v2_clean_template_grouped/test_clean.jsonl` ($N=100$ stratified representative sample across all 14 categories and 3 languages).
 
 ### 4.1 Comparative Model Performance Summary

@@ -77,7 +77,7 @@ class ExperimentRunner:
                     "note": "Training not executed — insufficient GPU resources",
                 }
 
-            rec = self.tracker.end_run(run_name=step_key, params=step_info, metrics=metrics)
+            self.tracker.end_run(run_name=step_key, params=step_info, metrics=metrics)
             stages_result.append({
                 "step": step_key,
                 "label": step_info["label"],

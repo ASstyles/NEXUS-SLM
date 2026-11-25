@@ -2,13 +2,13 @@
 
 **Report Date:** October 13, 2026  
 **Auditor:** Systems, ML, & Governance Lead Engineer (DeepMind Antigravity)  
-**Target Repository:** `C:\Users\avira\Desktop\NEXUS-SLM`  
+**Target Repository:** `../`  
 **Git Branch:** `sprint/master-engineering-sprint`  
 **Active Production Model:** `nexus-qlora-v1`  
 **Related Audit Artifacts:**  
-- [`experiments/artifacts/comprehensive_dataset_contamination_audit.json`](file:///C:/Users/avira/Desktop/NEXUS-SLM/experiments/artifacts/comprehensive_dataset_contamination_audit.json)  
-- [`experiments/artifacts/prediction_error_diagnosis.json`](file:///C:/Users/avira/Desktop/NEXUS-SLM/experiments/artifacts/prediction_error_diagnosis.json)  
-- [`data/v2_clean_template_grouped/dataset_v2_clean_lock.json`](file:///C:/Users/avira/Desktop/NEXUS-SLM/data/v2_clean_template_grouped/dataset_v2_clean_lock.json)
+- [`experiments/artifacts/comprehensive_dataset_contamination_audit.json`](../experiments/artifacts/comprehensive_dataset_contamination_audit.json)  
+- [`experiments/artifacts/prediction_error_diagnosis.json`](../experiments/artifacts/prediction_error_diagnosis.json)  
+- [`data/v2_clean_template_grouped/dataset_v2_clean_lock.json`](../data/v2_clean_template_grouped/dataset_v2_clean_lock.json)
 
 ---
 
@@ -19,11 +19,11 @@ The active production model `nexus-qlora-v1` (base architecture: `HuggingFaceTB/
 
 ### 1.2 Backups and Directories Inspected
 A deep recursive search was performed across all candidate project directories located on the host:
-1. `C:\Users\avira\Desktop\NEXUS-SLM` (Active working tree)
-2. `C:\Users\avira\Desktop\NEXUS-SLM-FULL-BACKUP` (Full local clone backup)
-3. `C:\Users\avira\Desktop\NEXUS-SLM-main` (Repository snapshot)
-4. `C:\Users\avira\Desktop\NEXUS-SLM-PRE-RECOVERY-BACKUP` (Snapshot prior to recovery clone)
-5. `C:\Users\avira\Desktop\NEXUS-SLM-RECOVERY-CLONE` (Git recovery clone)
+1. `../` (Active working tree)
+2. `../-FULL-BACKUP` (Full local clone backup)
+3. `../-main` (Repository snapshot)
+4. `../-PRE-RECOVERY-BACKUP` (Snapshot prior to recovery clone)
+5. `../-RECOVERY-CLONE` (Git recovery clone)
 
 ### 1.3 Inspection Findings
 - **Metadata Preserved:** Across all five directories, configuration files and tokenizers were intact:
@@ -92,7 +92,7 @@ Over 71% of validation examples and 76% of test examples in Dataset V2 are exact
 
 ### 2.4 Creation of Versioned Clean Template-Grouped Split
 To enable trustworthy future training and evaluation, all 5,992 unique records across Dataset V2 were grouped into **643 disjoint template clusters**. A new versioned dataset was produced with strict cluster isolation:
-- **Location:** [`data/v2_clean_template_grouped/`](file:///C:/Users/avira/Desktop/NEXUS-SLM/data/v2_clean_template_grouped)
+- **Location:** [`data/v2_clean_template_grouped/`](../data/v2_clean_template_grouped)
 - **Train Split (`train_clean.jsonl`):** 4,797 records (disjoint template clusters)
 - **Validation Split (`val_clean.jsonl`):** 449 records (disjoint template clusters)
 - **Test Split (`test_clean.jsonl`):** 746 records (disjoint template clusters)
@@ -175,7 +175,7 @@ The full automated regression test suite was executed locally:
 1. **Maintain Production Model Designation:**  
    Retain `nexus-qlora-v1` as the designated production model until external organizational blockers (`BLK-01` through `BLK-07`) are resolved.
 2. **Retrain on Clean Template-Grouped Dataset:**  
-   Train the next candidate iteration using the newly generated [`data/v2_clean_template_grouped/train_clean.jsonl`](file:///C:/Users/avira/Desktop/NEXUS-SLM/data/v2_clean_template_grouped/train_clean.jsonl) ($N=4,797$) and validate against `val_clean.jsonl` ($N=449$) to establish unbiased out-of-template generalization.
+   Train the next candidate iteration using the newly generated [`data/v2_clean_template_grouped/train_clean.jsonl`](../data/v2_clean_template_grouped/train_clean.jsonl) ($N=4,797$) and validate against `val_clean.jsonl` ($N=449$) to establish unbiased out-of-template generalization.
 3. **Calibrated Confidence Head for CPU:**  
    Train a lightweight classification head (e.g. Platt scaling or temperature-calibrated linear probe) over the final hidden states to output calibrated probabilities on CPU without requiring expensive full-vocabulary logit computations.
 4. **Promote Q8_0 to Staging:**  

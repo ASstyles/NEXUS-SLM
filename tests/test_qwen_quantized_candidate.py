@@ -71,19 +71,22 @@ def test_quantized_candidate_artifacts_exist():
     assert "artifact_hashes" in meta
     assert "model_quantized.onnx" in meta["artifact_hashes"]
 
+    canonical_tok_dir = INT8_DIR.parent / "qwen25_05b_lora_seed42"
     tracked_files = [
         "config.json",
         "ort_config.json",
-        "tokenizer.json",
         "tokenizer_config.json",
-        "vocab.json",
-        "merges.txt",
         "nexus_qwen_int8_metadata.json",
     ]
     for rf in tracked_files:
         fpath = INT8_DIR / rf
         assert fpath.exists(), f"Required artifact {rf} is missing in {INT8_DIR}"
         assert fpath.stat().st_size > 0, f"Artifact {rf} is empty (0 bytes)"
+
+    for tok_rf in ("tokenizer.json", "vocab.json", "merges.txt"):
+        fpath = (INT8_DIR / tok_rf) if (INT8_DIR / tok_rf).exists() else (canonical_tok_dir / tok_rf)
+        assert fpath.exists(), f"Tokenizer artifact {tok_rf} missing in both {INT8_DIR} and {canonical_tok_dir}"
+        assert fpath.stat().st_size > 0, f"Tokenizer artifact {tok_rf} is empty"
 
     onnx_file = INT8_DIR / "model_quantized.onnx"
     if onnx_file.exists():
@@ -104,9 +107,9 @@ def test_quantized_candidate_metadata_hashes():
 
 def test_quantized_candidate_loading_ort():
     """Verify that ORTModelForCausalLM loads model_quantized.onnx successfully."""
-    from transformers import AutoTokenizer
+    from src.models.loader import ModelLoader
 
-    tok = AutoTokenizer.from_pretrained(str(INT8_DIR))
+    tok = ModelLoader.load_tokenizer(str(INT8_DIR))
     assert tok is not None
     onnx_file = INT8_DIR / "model_quantized.onnx"
     if onnx_file.exists():
@@ -148,9 +151,9 @@ def test_quantized_model_identity_derived_from_qwen():
 
 def test_inference_engine_with_ort_model():
     """Verify InferenceEngine operates seamlessly with an ORT model without .parameters() crash."""
-    from transformers import AutoTokenizer
+    from src.models.loader import ModelLoader
 
-    tok = AutoTokenizer.from_pretrained(str(INT8_DIR))
+    tok = ModelLoader.load_tokenizer(str(INT8_DIR))
     onnx_file = INT8_DIR / "model_quantized.onnx"
     if onnx_file.exists():
         try:
@@ -173,9 +176,9 @@ def test_inference_engine_with_ort_model():
 
 def test_multilingual_inputs_english_hinglish_hindi():
     """Verify ChatML prompt formatting across English, Hinglish, and Native Devanagari Hindi."""
-    from transformers import AutoTokenizer
+    from src.models.loader import ModelLoader
 
-    tok = AutoTokenizer.from_pretrained(str(INT8_DIR))
+    tok = ModelLoader.load_tokenizer(str(INT8_DIR))
 
     inputs = [
         ("English", "Please cancel my subscription before renewal."),

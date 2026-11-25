@@ -1,6 +1,5 @@
 """Integration tests for FastAPI inference endpoints."""
 
-import pytest
 from fastapi.testclient import TestClient
 from api.main import app
 
@@ -99,8 +98,8 @@ def test_benchmark_matrix():
     assert "rows" in data
 
 
-def test_ready_endpoint():
-    """Verify Kubernetes readiness probe endpoint."""
+def test_ready_endpoint_detailed():
+    """Verify Kubernetes readiness probe endpoint payload fields."""
     resp = client.get("/ready")
     assert resp.status_code == 200
     data = resp.json()

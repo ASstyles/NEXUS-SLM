@@ -6,9 +6,9 @@
 **Effective Date**: October 9, 2026  
 **Status**: `READY TO START SHADOW PILOT`  
 **Governing Artifacts**:
-- Manifest: [experiments/artifacts/pilot_candidate_manifest.json](file:///c:/Users/avira/OneDrive/Desktop/NEXUS-SLM/experiments/artifacts/pilot_candidate_manifest.json)
-- Evaluation Protocol: [experiments/artifacts/pilot_evaluation_protocol.json](file:///c:/Users/avira/OneDrive/Desktop/NEXUS-SLM/experiments/artifacts/pilot_evaluation_protocol.json)
-- Metrics Tracking: [experiments/artifacts/pilot_metrics.json](file:///c:/Users/avira/OneDrive/Desktop/NEXUS-SLM/experiments/artifacts/pilot_metrics.json)
+- Manifest: [experiments/artifacts/pilot_candidate_manifest.json](../experiments/artifacts/pilot_candidate_manifest.json)
+- Evaluation Protocol: [experiments/artifacts/pilot_evaluation_protocol.json](../experiments/artifacts/pilot_evaluation_protocol.json)
+- Metrics Tracking: [experiments/artifacts/pilot_metrics.json](../experiments/artifacts/pilot_metrics.json)
 
 ---
 
@@ -30,7 +30,7 @@ NEXUS-SLM will run as a **passive, asynchronous shadow mirror** alongside existi
 ## 2. Workstream 1 — Candidate Freeze & Baseline Reconciliation
 
 ### 2.1 Cryptographic Freeze Manifest
-The candidate configuration, model adapters, tokenizer, and evaluation scripts are cryptographically locked in [experiments/artifacts/pilot_candidate_manifest.json](file:///c:/Users/avira/OneDrive/Desktop/NEXUS-SLM/experiments/artifacts/pilot_candidate_manifest.json):
+The candidate configuration, model adapters, tokenizer, and evaluation scripts are cryptographically locked in [experiments/artifacts/pilot_candidate_manifest.json](../experiments/artifacts/pilot_candidate_manifest.json):
 
 | Component | Target File | SHA256 Checksum |
 |:---|:---|:---|
@@ -56,7 +56,7 @@ An investigation into the discrepancy between historical candidate run `exp_epoc
 ## 3. Workstream 2 — Safe Shadow Architecture & Operational Resilience
 
 ### 3.1 Asynchronous Pipeline Architecture
-The shadow pipeline decouples production ticket handling from model inference via an in-memory or message-queue buffer implemented in [src/pilot/shadow_pipeline.py](file:///c:/Users/avira/OneDrive/Desktop/NEXUS-SLM/src/pilot/shadow_pipeline.py):
+The shadow pipeline decouples production ticket handling from model inference via an in-memory or message-queue buffer implemented in [src/pilot/shadow_pipeline.py](../src/pilot/shadow_pipeline.py):
 
 ```mermaid
 graph LR
@@ -78,7 +78,7 @@ graph LR
 ```
 
 ### 3.2 Data Governance, Redaction, and Privacy Protection
-1. **PII & Secrets Scrubbing**: [PrivacyRedactor](file:///c:/Users/avira/OneDrive/Desktop/NEXUS-SLM/src/pilot/privacy_redactor.py) runs synchronously on the ingress payload before any model or storage access:
+1. **PII & Secrets Scrubbing**: [PrivacyRedactor](../src/pilot/privacy_redactor.py) runs synchronously on the ingress payload before any model or storage access:
    - Credit Cards: Replaced with `[CARD_REDACTED]` (Luhn-compliant card pattern matching).
    - Card CVV: Replaced with `[CVV_REDACTED]`.
    - Passwords & Bearer Tokens: Replaced with `[SECRET_REDACTED]`.
@@ -110,7 +110,7 @@ The shadow pipeline is hardened against all system-level failure modes:
 ## 4. Workstream 3 — Prospective Independent Evaluation Protocol
 
 ### 4.1 Double-Blind Ground-Truth Protocol
-To ensure rigorous, unbiased evaluation during the 14-day observation period, all performance measurements must adhere to the double-blind protocol defined in [experiments/artifacts/pilot_evaluation_protocol.json](file:///c:/Users/avira/OneDrive/Desktop/NEXUS-SLM/experiments/artifacts/pilot_evaluation_protocol.json):
+To ensure rigorous, unbiased evaluation during the 14-day observation period, all performance measurements must adhere to the double-blind protocol defined in [experiments/artifacts/pilot_evaluation_protocol.json](../experiments/artifacts/pilot_evaluation_protocol.json):
 
 ```mermaid
 sequenceDiagram

@@ -53,10 +53,15 @@ test = [
 ]
 
 [project.scripts]
+nexus = "nexus.cli:main"
 nexus-data = "src.data.pipeline:main"
 nexus-train = "src.training.trainer:main"
 nexus-eval = "src.evaluation.evaluator:main"
 nexus-api = "api.main:start"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["nexus*", "src*", "api*", "monitoring*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -64,6 +69,14 @@ pythonpath = ["."]
 python_files = ["test_*.py"]
 python_functions = ["test_*"]
 asyncio_mode = "auto"
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W"]
+ignore = ["E501"]
 
 [tool.black]
 line-length = 100

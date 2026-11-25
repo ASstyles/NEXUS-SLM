@@ -60,7 +60,7 @@ def test_blind_validation_rejects_self_pairing_leakage_and_unresolved(tmp_path):
     init_scaffold(d)
 
     intake_p = d / "intake_collection_template.jsonl"
-    rows = [json.loads(l) for l in intake_p.read_text(encoding="utf-8").splitlines() if l.strip()][:3]
+    rows = [json.loads(line) for line in intake_p.read_text(encoding="utf-8").splitlines() if line.strip()][:3]
     rows[0]["text"] = "Unique payment issue never seen before on mobile wallet 99182"
     rows[1]["text"] = "Unique payment issue never seen before on mobile wallet 99182"  # duplicate of row 0
     rows[2]["text"] = "Existing exposed scenario from test"
@@ -74,8 +74,8 @@ def test_blind_validation_rejects_self_pairing_leakage_and_unresolved(tmp_path):
     prepare_blind_packets(intake_p, pa, pb)
 
     # Fill annotations with one self-paired (invalid), one disagreement, and one agreement
-    a_recs = [json.loads(l) for l in pa.read_text(encoding="utf-8").splitlines() if l.strip()]
-    b_recs = [json.loads(l) for l in pb.read_text(encoding="utf-8").splitlines() if l.strip()]
+    a_recs = [json.loads(line) for line in pa.read_text(encoding="utf-8").splitlines() if line.strip()]
+    b_recs = [json.loads(line) for line in pb.read_text(encoding="utf-8").splitlines() if line.strip()]
 
     for r in a_recs:
         r.update({"category": "payment_failure", "priority": "high", "language": "english", "requires_human": True, "annotator_id": "human_rev_A"})

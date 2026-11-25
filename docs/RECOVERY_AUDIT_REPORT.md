@@ -11,7 +11,7 @@
 
 Following accidental local file deletion and project extraction, a full emergency recovery, integrity verification, and environment restoration workflow was conducted across all 10 designated phases. 
 
-- **Git History**: Restored in an independent sibling clone (`C:\Users\avira\Desktop\NEXUS-SLM-RECOVERY-CLONE`) at remote commit `2a17eae4a4ca40c1ca2b516453f0b73455ecf1d4` (`main` branch).
+- **Git History**: Restored in an independent sibling clone (`../-RECOVERY-CLONE`) at remote commit `2a17eae4a4ca40c1ca2b516453f0b73455ecf1d4` (`main` branch).
 - **Tracked Project Files**: All 316 tracked repository files are present and content-identical (0 substantive diffs, zero missing tracked files).
 - **Missing Dataset Restored**: `data/v2/train.jsonl` (2,304,530 bytes, 5,000 JSONL records) was verified against `data/v2/dataset_v2_lock.json` and restored with exact SHA-256 match `db392a62cfa41eb4115db1af674a64d0c5ba6dd6dc8d21baabd213245e1b388a`.
 - **Surviving Model Weights & Checksums**: All surviving large model weights (Q8_0 GGUF, Q4_K_M GGUF, F16 intermediate GGUF, Qwen LoRA adapter, INT8 ONNX) were verified on disk with 100% bitwise cryptographic checksum match.
@@ -26,10 +26,10 @@ Following accidental local file deletion and project extraction, a full emergenc
 
 | Asset | Path | Status | Details |
 | :--- | :--- | :---: | :--- |
-| **Original Project Directory** | `C:\Users\avira\Desktop\NEXUS-SLM` | **PRESERVED & RESTORED** | Surviving files protected; 6 missing tracked files safely restored. |
-| **Recovery Clone Destination** | `C:\Users\avira\Desktop\NEXUS-SLM-RECOVERY-CLONE` | **RESTORED & CLEAN** | Cloned from `https://github.com/ASstyles/NEXUS-SLM.git`, commit `2a17eae4a4ca40c1ca2b516453f0b73455ecf1d4`. |
-| **Original Downloaded ZIP** | `C:\Users\avira\Downloads\NEXUS-SLM-main.zip` | **PRESERVED UNTOUCHED** | Size: 19,829,425 bytes, MD5/SHA preserved intact. |
-| **Pre-Recovery Local Backup** | `C:\Users\avira\Desktop\NEXUS-SLM-PRE-RECOVERY-BACKUP` | **CREATED PRIOR TO WRITES** | 489 irreplaceable files (149.61 MB) backed up before any restoration. |
+| **Original Project Directory** | `../` | **PRESERVED & RESTORED** | Surviving files protected; 6 missing tracked files safely restored. |
+| **Recovery Clone Destination** | `../-RECOVERY-CLONE` | **RESTORED & CLEAN** | Cloned from `https://github.com/ASstyles/NEXUS-SLM.git`, commit `2a17eae4a4ca40c1ca2b516453f0b73455ecf1d4`. |
+| **Original Downloaded ZIP** | `~/Downloads/NEXUS-SLM-main.zip` | **PRESERVED UNTOUCHED** | Size: 19,829,425 bytes, MD5/SHA preserved intact. |
+| **Pre-Recovery Local Backup** | `../-PRE-RECOVERY-BACKUP` | **CREATED PRIOR TO WRITES** | 489 irreplaceable files (149.61 MB) backed up before any restoration. |
 | **Available Disk Space** | Drive `C:\` | **VERIFIED ABUNDANT** | Total: 475.67 GB, Free: 284.72 GB before/after rebuild. |
 
 ---

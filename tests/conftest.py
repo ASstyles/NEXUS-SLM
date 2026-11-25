@@ -19,12 +19,12 @@ os.environ.setdefault(
     str(Path(_TEST_TELEMETRY_DIR) / "telemetry.jsonl"),
 )
 
-from src.utils.config import reload_config
-
 
 @pytest.fixture(autouse=True, scope="session")
 def setup_test_environment():
     """Initializes and reloads clean test configuration."""
+    from src.utils.config import reload_config
+
     os.environ["NEXUS_ENV"] = "test"
     os.environ["NEXUS_ADMIN_KEY"] = "nexus-test-environment-key-min-32-chars-long"
     reload_config()

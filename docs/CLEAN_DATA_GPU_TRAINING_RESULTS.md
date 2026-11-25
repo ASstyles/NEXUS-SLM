@@ -151,7 +151,7 @@ The production system was evaluated across the entire 746-sample clean test set 
 ### Step 1: Provide Kaggle Credentials (One-Time Action)
 Place your `kaggle.json` API token into:
 ```
-C:\Users\avira\.kaggle\kaggle.json
+~/.kaggle/kaggle.json
 ```
 *(Alternatively, set `$env:KAGGLE_USERNAME="your_username"` and `$env:KAGGLE_KEY="your_api_key"`).*
 

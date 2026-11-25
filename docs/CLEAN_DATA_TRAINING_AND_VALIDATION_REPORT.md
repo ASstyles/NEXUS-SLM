@@ -13,11 +13,11 @@
 Continuing directly from the Clean-Data Model Improvement Sprint on branch `sprint/clean-data-model-improvement`, this sprint executed an exhaustive technical audit to resolve the evaluation sample-count discrepancy, verified schema and priority label governance, established the exact hardware boundary for local versus remote compute, prepared a standalone executable GPU training notebook for uncontaminated fine-tuning, evaluated frozen model candidates across both full ($N=746$) and stratified ($N=100$) clean test sets, and validated complete regression test suite health (151 passed, 0 failed).
 
 ### Key Milestones Achieved:
-1. **Evaluation Sample-Count Discrepancy Resolved:** Proved via code inspection of [`scripts/evaluation/evaluate_clean_v2_test.py`](file:///C:/Users/avira/Desktop/NEXUS-SLM/scripts/evaluation/evaluate_clean_v2_test.py) that previous reports used a denominator of 100 because the runner deliberately applied a stratified subsampling heuristic (`--samples 100`) to cap CPU inference latency on this workstation (~85s vs ~14 mins per GGUF model). No uncaught exceptions occurred and no separate demo dataset was used. Documented the exact sample counts across all historical and current benchmarks.
+1. **Evaluation Sample-Count Discrepancy Resolved:** Proved via code inspection of [`scripts/evaluation/evaluate_clean_v2_test.py`](../scripts/evaluation/evaluate_clean_v2_test.py) that previous reports used a denominator of 100 because the runner deliberately applied a stratified subsampling heuristic (`--samples 100`) to cap CPU inference latency on this workstation (~85s vs ~14 mins per GGUF model). No uncaught exceptions occurred and no separate demo dataset was used. Documented the exact sample counts across all historical and current benchmarks.
 2. **True Full-Split Baseline Established ($N=746$):** Executed a full-split evaluation of the production baseline `nexus-qlora-v1` on all 746 records of `test_clean.jsonl`. Uncovered that the 100-sample stratified slice had artificially penalized `nexus-qlora-v1` by flattening class priors; on the true clean test set, `nexus-qlora-v1` achieves **61.80% category accuracy** (Macro-F1: 0.5473, P50 latency: 4.62 ms, throughput: 209.5 req/s), compared to the 56.00% reported under the 100-sample slice.
 3. **Priority Rubric & Taxonomy Governance:** Verified that all 14 categories, 4 priorities, 3 languages, and boolean escalation schemas are 100% consistent across training configs, Pydantic contracts, and API endpoints. Clarified that the proposed ITIL-style priority rubric is an analytical draft framework, not an authoritative corporate SLA policy. Confirmed that **zero ground-truth labels were silently modified** in any clean split, and all 20 priority discrepancies remain preserved for human consensus adjudication (`BLK-03`).
-4. **Standalone Clean-Data GPU Training Pipeline:** Codified the complete clean fine-tuning pipeline in [`notebooks/clean_data_qwen25_05b_lora_training.ipynb`](file:///C:/Users/avira/Desktop/NEXUS-SLM/notebooks/clean_data_qwen25_05b_lora_training.ipynb) and [`scripts/training/generate_clean_training_notebook.py`](file:///C:/Users/avira/Desktop/NEXUS-SLM/scripts/training/generate_clean_training_notebook.py). The notebook embeds compressed, SHA-256-verified payloads of `train_clean.jsonl` ($N=4,797$) and `val_clean.jsonl` ($N=449$), guarantees strict isolation of `test_clean.jsonl` ($N=746$), targets a distinct experimental designation (`qwen25_05b_clean_v2_lora`), and executes seamlessly in free Google Colab (T4) or Kaggle GPU runtimes.
-5. **Comprehensive Multi-Dimensional Evaluation:** Built and executed [`scripts/evaluation/evaluate_clean_v2_comprehensive.py`](file:///C:/Users/avira/Desktop/NEXUS-SLM/scripts/evaluation/evaluate_clean_v2_comprehensive.py), capturing per-category precision/recall/F1, confusion matrices, priority confusion analysis, language breakdowns (English, Hindi, Hinglish), exact structured matches, and escalation safeguards ($FN = 0$, 100% recall). Artifacts preserved in [`experiments/artifacts/clean_v2_full_evaluation_report.json`](file:///C:/Users/avira/Desktop/NEXUS-SLM/experiments/artifacts/clean_v2_full_evaluation_report.json).
+4. **Standalone Clean-Data GPU Training Pipeline:** Codified the complete clean fine-tuning pipeline in [`notebooks/clean_data_qwen25_05b_lora_training.ipynb`](../notebooks/clean_data_qwen25_05b_lora_training.ipynb) and [`scripts/training/generate_clean_training_notebook.py`](../scripts/training/generate_clean_training_notebook.py). The notebook embeds compressed, SHA-256-verified payloads of `train_clean.jsonl` ($N=4,797$) and `val_clean.jsonl` ($N=449$), guarantees strict isolation of `test_clean.jsonl` ($N=746$), targets a distinct experimental designation (`qwen25_05b_clean_v2_lora`), and executes seamlessly in free Google Colab (T4) or Kaggle GPU runtimes.
+5. **Comprehensive Multi-Dimensional Evaluation:** Built and executed [`scripts/evaluation/evaluate_clean_v2_comprehensive.py`](../scripts/evaluation/evaluate_clean_v2_comprehensive.py), capturing per-category precision/recall/F1, confusion matrices, priority confusion analysis, language breakdowns (English, Hindi, Hinglish), exact structured matches, and escalation safeguards ($FN = 0$, 100% recall). Artifacts preserved in [`experiments/artifacts/clean_v2_full_evaluation_report.json`](../experiments/artifacts/clean_v2_full_evaluation_report.json).
 6. **Zero Regression Invariant Maintained:** Executed the complete test suite using `.venv\Scripts\pytest.exe`. All **151 tests passed** (including 2 new tests validating training notebook integrity and sample-size documentation).
 
 ---
@@ -25,14 +25,14 @@ Continuing directly from the Clean-Data Model Improvement Sprint on branch `spri
 ## 1. Root Cause of the Evaluation Sample-Count Discrepancy (100 vs. 746)
 
 ### 1.1 Code Inspection of `evaluate_clean_v2_test.py`
-The clean template-grouped dataset directory [`data/v2_clean_template_grouped/`](file:///C:/Users/avira/Desktop/NEXUS-SLM/data/v2_clean_template_grouped/) contains:
+The clean template-grouped dataset directory [`data/v2_clean_template_grouped/`](../data/v2_clean_template_grouped/) contains:
 - `train_clean.jsonl`: 4,797 records (SHA-256: `f67b50c7724e8cd5...`)
 - `val_clean.jsonl`: 449 records (SHA-256: `faa98cf83cbe2097...`)
 - `test_clean.jsonl`: 746 records (SHA-256: `fc65071b1e9f3303...`)
 
-However, the artifact [`experiments/artifacts/clean_v2_evaluation_report.json`](file:///C:/Users/avira/Desktop/NEXUS-SLM/experiments/artifacts/clean_v2_evaluation_report.json) produced by the previous sprint reported metrics with a denominator of 100 (`sample_count: 100`, `total_split_size: 746`).
+However, the artifact [`experiments/artifacts/clean_v2_evaluation_report.json`](../experiments/artifacts/clean_v2_evaluation_report.json) produced by the previous sprint reported metrics with a denominator of 100 (`sample_count: 100`, `total_split_size: 746`).
 
-Inspection of [`scripts/evaluation/evaluate_clean_v2_test.py`](file:///C:/Users/avira/Desktop/NEXUS-SLM/scripts/evaluation/evaluate_clean_v2_test.py#L46-L72) reveals the exact mechanism:
+Inspection of [`scripts/evaluation/evaluate_clean_v2_test.py`](../scripts/evaluation/evaluate_clean_v2_test.py#L46-L72) reveals the exact mechanism:
 
 ```python
 # Lines 264-267
@@ -101,11 +101,11 @@ While well-intentioned for runtime management, the 100-sample stratified slice i
 
 ### 2.1 Taxonomy & Schema Consistency Verification
 An exhaustive schema audit was conducted across the codebase and configuration files:
-- [`src/utils/constants.py`](file:///C:/Users/avira/Desktop/NEXUS-SLM/src/utils/constants.py)
-- [`src/data/schemas.py`](file:///C:/Users/avira/Desktop/NEXUS-SLM/src/data/schemas.py)
-- [`api/schemas.py`](file:///C:/Users/avira/Desktop/NEXUS-SLM/api/schemas.py)
-- [`src/inference/parser.py`](file:///C:/Users/avira/Desktop/NEXUS-SLM/src/inference/parser.py)
-- [`experiments/configs/qwen25_05b_clean_template_v2.json`](file:///C:/Users/avira/Desktop/NEXUS-SLM/experiments/configs/qwen25_05b_clean_template_v2.json)
+- [`src/utils/constants.py`](../src/utils/constants.py)
+- [`src/data/schemas.py`](../src/data/schemas.py)
+- [`api/schemas.py`](../api/schemas.py)
+- [`src/inference/parser.py`](../src/inference/parser.py)
+- [`experiments/configs/qwen25_05b_clean_template_v2.json`](../experiments/configs/qwen25_05b_clean_template_v2.json)
 
 | Field | Allowed Schema Values | Normalization Rules | Training & Inference Alignment |
 | :--- | :--- | :--- | :---: |
@@ -117,12 +117,12 @@ An exhaustive schema audit was conducted across the codebase and configuration f
 ### 2.2 Priority Rubric Governance & Clarification
 In accordance with sprint guidelines:
 1. **Status of the ITIL-Style Priority Rubric:**  
-   The 4-tier rubric documented in [`docs/PRIORITY_LABEL_REVIEW.md`](file:///C:/Users/avira/Desktop/NEXUS-SLM/docs/PRIORITY_LABEL_REVIEW.md) is a **proposed analytical diagnostic framework (Draft)** created to understand synthetic label inconsistencies. **It must NOT be described as an authoritative organizational SLA policy**, as no formal organizational SLA policy document has been ratified by enterprise business operations.
+   The 4-tier rubric documented in [`docs/PRIORITY_LABEL_REVIEW.md`](../docs/PRIORITY_LABEL_REVIEW.md) is a **proposed analytical diagnostic framework (Draft)** created to understand synthetic label inconsistencies. **It must NOT be described as an authoritative organizational SLA policy**, as no formal organizational SLA policy document has been ratified by enterprise business operations.
 2. **Preservation of Ground Truth Labels:**  
    **Zero ground-truth labels were silently altered in any dataset.**  
    All records in `train_clean.jsonl`, `val_clean.jsonl`, and `test_clean.jsonl` preserve their original synthetic generation labels.
 3. **Formal Human Adjudication Queue:**  
-   The 20 discrepancies identified during the validation audit are cataloged in [`experiments/artifacts/priority_mismatch_review.json`](file:///C:/Users/avira/Desktop/NEXUS-SLM/experiments/artifacts/priority_mismatch_review.json) and assigned to the certified support operations review queue (`BLK-03`). They will remain unmerged until formal human consensus sign-off.
+   The 20 discrepancies identified during the validation audit are cataloged in [`experiments/artifacts/priority_mismatch_review.json`](../experiments/artifacts/priority_mismatch_review.json) and assigned to the certified support operations review queue (`BLK-03`). They will remain unmerged until formal human consensus sign-off.
 4. **Metric Integrity Invariant:**  
    All priority accuracy and F1 metrics reported below represent **raw performance against the actual ground-truth labels**. No adjusted or projected accuracy figures are substituted for verified empirical test scores.
 
@@ -148,9 +148,9 @@ In strict compliance with instructions, **no memory-intensive local fine-tuning 
 
 ### 3.2 Executable Standalone GPU Training Pipeline
 The complete GPU training workflow is codified in:
-- **Notebook File:** [`notebooks/clean_data_qwen25_05b_lora_training.ipynb`](file:///C:/Users/avira/Desktop/NEXUS-SLM/notebooks/clean_data_qwen25_05b_lora_training.ipynb)
-- **Generator Script:** [`scripts/training/generate_clean_training_notebook.py`](file:///C:/Users/avira/Desktop/NEXUS-SLM/scripts/training/generate_clean_training_notebook.py)
-- **Training Config:** [`experiments/configs/qwen25_05b_clean_template_v2.json`](file:///C:/Users/avira/Desktop/NEXUS-SLM/experiments/configs/qwen25_05b_clean_template_v2.json)
+- **Notebook File:** [`notebooks/clean_data_qwen25_05b_lora_training.ipynb`](../notebooks/clean_data_qwen25_05b_lora_training.ipynb)
+- **Generator Script:** [`scripts/training/generate_clean_training_notebook.py`](../scripts/training/generate_clean_training_notebook.py)
+- **Training Config:** [`experiments/configs/qwen25_05b_clean_template_v2.json`](../experiments/configs/qwen25_05b_clean_template_v2.json)
 
 #### Notebook Capabilities & Architecture:
 1. **Self-Extracting Embedded Datasets:**  
@@ -190,7 +190,7 @@ The complete GPU training workflow is codified in:
 
 ### 4.1 Comparative Model Benchmark Table
 
-All metrics below are drawn from reproducible evaluation runs recorded in [`experiments/artifacts/clean_v2_full_evaluation_report.json`](file:///C:/Users/avira/Desktop/NEXUS-SLM/experiments/artifacts/clean_v2_full_evaluation_report.json) and [`experiments/artifacts/clean_v2_evaluation_report.json`](file:///C:/Users/avira/Desktop/NEXUS-SLM/experiments/artifacts/clean_v2_evaluation_report.json).
+All metrics below are drawn from reproducible evaluation runs recorded in [`experiments/artifacts/clean_v2_full_evaluation_report.json`](../experiments/artifacts/clean_v2_full_evaluation_report.json) and [`experiments/artifacts/clean_v2_evaluation_report.json`](../experiments/artifacts/clean_v2_evaluation_report.json).
 
 | Metric | `nexus-qlora-v1` (Full Clean Test) | `nexus-qlora-v1` (Clean Val Split) | `nexus-qlora-v1` (Stratified Test Slice) | `qwen25_05b_lora_seed42_q8_0` (Stratified Test Slice) | `qwen25_05b_lora_seed42_q4_k_m` (Stratified Test Slice) |
 | :--- | :---: | :---: | :---: | :---: | :---: |
@@ -267,7 +267,7 @@ While `nexus-qlora-v1` achieves an impressive 61.80% overall accuracy due to str
 | **`low`** | 160 (21.4%) | 69 | 0.3188 | 0.1375 | **0.1921** | 103 `low` tickets promoted to `medium` by conservative routing |
 
 *Priority Error Analysis:*  
-Mutual confusion between `medium` and `high` (99 tickets `high -> medium`, 91 tickets `medium -> high`) accounts for 44.5% of all priority mismatches. As established in [`docs/PRIORITY_LABEL_REVIEW.md`](file:///C:/Users/avira/Desktop/NEXUS-SLM/docs/PRIORITY_LABEL_REVIEW.md), this reflects subjective boundary ambiguity in synthetic ticket generation (e.g. standard shipment delays vs. delayed parcel with unknown whereabouts) rather than catastrophic model failure.
+Mutual confusion between `medium` and `high` (99 tickets `high -> medium`, 91 tickets `medium -> high`) accounts for 44.5% of all priority mismatches. As established in [`docs/PRIORITY_LABEL_REVIEW.md`](../docs/PRIORITY_LABEL_REVIEW.md), this reflects subjective boundary ambiguity in synthetic ticket generation (e.g. standard shipment delays vs. delayed parcel with unknown whereabouts) rather than catastrophic model failure.
 
 ---
 
@@ -336,7 +336,7 @@ As documented in the dataset independence audit, the existing Qwen candidates (`
 1. **Local Workstation Hardware Ceiling:**  
    The workstation lacks a CUDA-capable GPU and has ~3.8 GB available RAM. Fine-tuning Qwen2.5-0.5B across 4,797 samples cannot run locally without causing memory thrashing or system crashes.
 2. **Cloud GPU Execution Pending:**  
-   The clean-data fine-tuning notebook [`notebooks/clean_data_qwen25_05b_lora_training.ipynb`](file:///C:/Users/avira/Desktop/NEXUS-SLM/notebooks/clean_data_qwen25_05b_lora_training.ipynb) is fully prepared and self-extracting, but requires user execution on a free Google Colab (T4) or Kaggle GPU runtime.
+   The clean-data fine-tuning notebook [`notebooks/clean_data_qwen25_05b_lora_training.ipynb`](../notebooks/clean_data_qwen25_05b_lora_training.ipynb) is fully prepared and self-extracting, but requires user execution on a free Google Colab (T4) or Kaggle GPU runtime.
 3. **Priority Annotation Ambiguity (`BLK-03`):**  
    Synthetic dataset noise limits priority accuracy across all models to ~45%. The 20 flagged validation cases require human consensus adjudication before priority classification heads can be validated with enterprise confidence.
 4. **Latency Budget Consideration:**  
@@ -357,10 +357,10 @@ Before `qwen25_05b_clean_v2_lora` can be promoted to active production:
 
 | Deliverable Artifact | Description | Location |
 | :--- | :--- | :--- |
-| **Comprehensive Sprint Report** | This exhaustive technical document | [`docs/CLEAN_DATA_TRAINING_AND_VALIDATION_REPORT.md`](file:///C:/Users/avira/Desktop/NEXUS-SLM/docs/CLEAN_DATA_TRAINING_AND_VALIDATION_REPORT.md) |
-| **Clean GPU Training Notebook** | Standalone, self-extracting notebook for Colab/Kaggle GPU | [`notebooks/clean_data_qwen25_05b_lora_training.ipynb`](file:///C:/Users/avira/Desktop/NEXUS-SLM/notebooks/clean_data_qwen25_05b_lora_training.ipynb) |
-| **Notebook Generator Script** | Reproducible script generating the embedded clean notebook | [`scripts/training/generate_clean_training_notebook.py`](file:///C:/Users/avira/Desktop/NEXUS-SLM/scripts/training/generate_clean_training_notebook.py) |
-| **Comprehensive Evaluator** | Evaluation runner supporting full splits and stratified slices | [`scripts/evaluation/evaluate_clean_v2_comprehensive.py`](file:///C:/Users/avira/Desktop/NEXUS-SLM/scripts/evaluation/evaluate_clean_v2_comprehensive.py) |
-| **Comprehensive Evaluation JSON** | Machine-readable metrics for $N=746$, $N=449$, and $N=100$ | [`experiments/artifacts/clean_v2_full_evaluation_report.json`](file:///C:/Users/avira/Desktop/NEXUS-SLM/experiments/artifacts/clean_v2_full_evaluation_report.json) |
-| **Updated Training Config** | Updated with verified disk SHA-256 split checksums | [`experiments/configs/qwen25_05b_clean_template_v2.json`](file:///C:/Users/avira/Desktop/NEXUS-SLM/experiments/configs/qwen25_05b_clean_template_v2.json) |
-| **Regression Test Suite** | 151 passing tests covering notebook, datasets, and safeguards | [`tests/test_clean_v2_and_priority_rubric.py`](file:///C:/Users/avira/Desktop/NEXUS-SLM/tests/test_clean_v2_and_priority_rubric.py) |
+| **Comprehensive Sprint Report** | This exhaustive technical document | [`docs/CLEAN_DATA_TRAINING_AND_VALIDATION_REPORT.md`](../docs/CLEAN_DATA_TRAINING_AND_VALIDATION_REPORT.md) |
+| **Clean GPU Training Notebook** | Standalone, self-extracting notebook for Colab/Kaggle GPU | [`notebooks/clean_data_qwen25_05b_lora_training.ipynb`](../notebooks/clean_data_qwen25_05b_lora_training.ipynb) |
+| **Notebook Generator Script** | Reproducible script generating the embedded clean notebook | [`scripts/training/generate_clean_training_notebook.py`](../scripts/training/generate_clean_training_notebook.py) |
+| **Comprehensive Evaluator** | Evaluation runner supporting full splits and stratified slices | [`scripts/evaluation/evaluate_clean_v2_comprehensive.py`](../scripts/evaluation/evaluate_clean_v2_comprehensive.py) |
+| **Comprehensive Evaluation JSON** | Machine-readable metrics for $N=746$, $N=449$, and $N=100$ | [`experiments/artifacts/clean_v2_full_evaluation_report.json`](../experiments/artifacts/clean_v2_full_evaluation_report.json) |
+| **Updated Training Config** | Updated with verified disk SHA-256 split checksums | [`experiments/configs/qwen25_05b_clean_template_v2.json`](../experiments/configs/qwen25_05b_clean_template_v2.json) |
+| **Regression Test Suite** | 151 passing tests covering notebook, datasets, and safeguards | [`tests/test_clean_v2_and_priority_rubric.py`](../tests/test_clean_v2_and_priority_rubric.py) |

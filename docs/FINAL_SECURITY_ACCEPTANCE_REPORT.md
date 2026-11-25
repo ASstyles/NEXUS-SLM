@@ -1,12 +1,12 @@
 # NEXUS-SLM — Final Application Security Acceptance Report
 
-> **Artifacts:** [security_audit_report.json](file:///C:/Users/avira/Desktop/NEXUS-SLM/experiments/artifacts/security_audit_report.json) | [distributed_reliability_live_audit.json](file:///C:/Users/avira/Desktop/NEXUS-SLM/experiments/artifacts/distributed_reliability_live_audit.json) | [api/auth.py](file:///C:/Users/avira/Desktop/NEXUS-SLM/api/auth.py) | [src/utils/config.py](file:///C:/Users/avira/Desktop/NEXUS-SLM/src/utils/config.py) | [test_security_remediation.py](file:///C:/Users/avira/Desktop/NEXUS-SLM/tests/test_security_remediation.py)
+> **Artifacts:** [security_audit_report.json](../experiments/artifacts/security_audit_report.json) | [distributed_reliability_live_audit.json](../experiments/artifacts/distributed_reliability_live_audit.json) | [api/auth.py](../api/auth.py) | [src/utils/config.py](../src/utils/config.py) | [test_security_remediation.py](../tests/test_security_remediation.py)
 
 ---
 
 ## 1. Automated Security Audit Results (`PASS`)
 
-Executed via [run_security_audit.py](file:///C:/Users/avira/Desktop/NEXUS-SLM/scripts/deployment/run_security_audit.py) (`security_audit_report.json`):
+Executed via [run_security_audit.py](../scripts/deployment/run_security_audit.py) (`security_audit_report.json`):
 
 | Audit Control | Result | Measured Details |
 |---|---|---|

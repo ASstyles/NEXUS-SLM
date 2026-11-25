@@ -1,6 +1,6 @@
 # NEXUS-SLM — Multilingual Intelligence Acceptance Report (English, Hindi, Hinglish)
 
-> **Artifacts:** [multilingual_and_safety_audit_v3.json](file:///C:/Users/avira/Desktop/NEXUS-SLM/experiments/artifacts/multilingual_and_safety_audit_v3.json) | [eval_synthetic_test_v3_hardened.json](file:///C:/Users/avira/Desktop/NEXUS-SLM/experiments/results/eval_synthetic_test_v3_hardened.json) | [eval_human_holdout_v3_hardened.json](file:///C:/Users/avira/Desktop/NEXUS-SLM/experiments/results/eval_human_holdout_v3_hardened.json) | [rules.py](file:///C:/Users/avira/Desktop/NEXUS-SLM/src/inference/rules.py) | [policy.py](file:///C:/Users/avira/Desktop/NEXUS-SLM/src/inference/policy.py)
+> **Artifacts:** [multilingual_and_safety_audit_v3.json](../experiments/artifacts/multilingual_and_safety_audit_v3.json) | [eval_synthetic_test_v3_hardened.json](../experiments/results/eval_synthetic_test_v3_hardened.json) | [eval_human_holdout_v3_hardened.json](../experiments/results/eval_human_holdout_v3_hardened.json) | [rules.py](../src/inference/rules.py) | [policy.py](../src/inference/policy.py)
 
 ---
 

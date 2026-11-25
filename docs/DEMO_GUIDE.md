@@ -157,7 +157,7 @@ Demonstrates hot-swapping active models without restarting services:
 
 ## 4. Ten-Category Synthetic Fixtures Catalog Reference
 
-All 30 documented synthetic demo fixtures are located in [`data/demo_fixtures.json`](file:///c:/Users/avira/OneDrive/Desktop/NEXUS-SLM/data/demo_fixtures.json):
+All 30 documented synthetic demo fixtures are located in [`data/demo_fixtures.json`](../data/demo_fixtures.json):
 
 | Category | English Preset | Hinglish Preset | Hindi Devanagari Preset | Escalation Rule |
 | :--- | :--- | :--- | :--- | :--- |

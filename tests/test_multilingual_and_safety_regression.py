@@ -1,12 +1,5 @@
 """Regression tests for Hardened Policy V3 multilingual rules and 8-domain safety guardrails."""
 
-import sys
-from pathlib import Path
-
-ROOT = Path(__file__).resolve().parents[1]
-if str(ROOT) not in sys.path:
-    sys.path.insert(0, str(ROOT))
-
 from src.inference.policy import HumanEscalationPolicy
 from src.inference.rules import get_fallback_prediction
 

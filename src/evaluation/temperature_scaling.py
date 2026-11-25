@@ -1,8 +1,6 @@
 """Multiclass Temperature Scaling calibration and selective prediction for NEXUS-SLM."""
 
-import json
-from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional
 import numpy as np
 from scipy.optimize import minimize
 from src.utils.logger import get_logger

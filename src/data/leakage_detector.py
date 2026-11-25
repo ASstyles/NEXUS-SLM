@@ -1,9 +1,7 @@
 """Data leakage detector across train, validation, and test splits."""
 
-import json
 import re
-from pathlib import Path
-from typing import Any, Dict, List, Optional, Set, Tuple
+from typing import Any, Dict, List, Set, Tuple
 from src.data.schemas import LeakageReport, TicketRecord
 from src.utils.logger import get_logger
 

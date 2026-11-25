@@ -276,13 +276,22 @@ class RedisSlidingWindowRateLimiter(BaseRateLimiter):
 
 
 _active_rate_limiter_instance: Optional[BaseRateLimiter] = None
+_rate_limit_429_total: int = 0
 
 
 def get_active_rate_limiter_status() -> Dict[str, object]:
     """Returns current operational status of active API rate limiter."""
     if _active_rate_limiter_instance is None:
-        return {"backend": "uninitialized", "mode": "unknown", "healthy": True, "degraded": False}
-    return _active_rate_limiter_instance.get_status()
+        return {
+            "backend": "uninitialized",
+            "mode": "unknown",
+            "healthy": True,
+            "degraded": False,
+            "rate_limit_rejections_total": _rate_limit_429_total,
+        }
+    st = dict(_active_rate_limiter_instance.get_status())
+    st["rate_limit_rejections_total"] = _rate_limit_429_total + int(st.get("strict_rejections", 0) or 0)
+    return st
 
 
 def create_rate_limiter(cfg: Optional[AppConfig] = None) -> BaseRateLimiter:
@@ -344,7 +353,7 @@ class RateLimitingMiddleware(BaseHTTPMiddleware):
 
         try:
             allowed, remaining, reset_in = await self.limiter.check_rate_limit(client_ip)
-        except RateLimiterUnavailableError as exc:
+        except RateLimiterUnavailableError:
             req_id = getattr(request.state, "request_id", str(uuid.uuid4()))
             return JSONResponse(
                 status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
@@ -369,6 +378,8 @@ class RateLimitingMiddleware(BaseHTTPMiddleware):
             extra_headers["X-RateLimit-Degraded"] = "true"
 
         if not allowed:
+            global _rate_limit_429_total
+            _rate_limit_429_total += 1
             req_id = getattr(request.state, "request_id", str(uuid.uuid4()))
             logger.warning(f"Rate limit exceeded for client {client_ip} on {request.url.path} [ID={req_id}]")
             return JSONResponse(

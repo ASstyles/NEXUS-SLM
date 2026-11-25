@@ -42,7 +42,7 @@ For diagnostic tracking only (tagged **development-exposed**, never cited as ind
 2. **Per-Class Category Weaknesses on `test_clean`:**
    - Despite eliminating `general_query` and `product_complaint` zero-F1 collapses, `delivery_issue` (`0.4211` F1), `general_query` (`0.4789` F1), and `technical_issue` (`0.5634` F1) require stronger semantic coverage before autonomous routing without human supervision.
 3. **Independent Human Evaluation Pending (`data/human_eval_v2/`):**
-   - Zero independently double-annotated, adjudicated external scenarios (`0 / 300`) are presently populated in `data/human_eval_v2/`. No neural model may be promoted to production before passing blind independent evaluation under [FINAL_HUMAN_EVALUATION_PROTOCOL.md](file:///C:/Users/avira/Desktop/NEXUS-SLM/docs/FINAL_HUMAN_EVALUATION_PROTOCOL.md).
+   - Zero independently double-annotated, adjudicated external scenarios (`0 / 300`) are presently populated in `data/human_eval_v2/`. No neural model may be promoted to production before passing blind independent evaluation under [FINAL_HUMAN_EVALUATION_PROTOCOL.md](../docs/FINAL_HUMAN_EVALUATION_PROTOCOL.md).
 
 ---
 

@@ -56,25 +56,18 @@
 
 ---
 
-## 5. Measured Independent Evaluation Benchmark (Locked Test Set, $N=746$)
+## 5. Measured Independent Evaluation Benchmark (Synchronized from Canonical Artifacts)
 
-Evaluated on the locked 746-sample clean test benchmark (`data/v2_clean_template_grouped/test_clean.jsonl`, EN 246 / HI 178 / Hinglish 322):
-
-| Metric | Qwen2.5-0.5B True HF Base + Clean LoRA | Stacked Historical Run (`scratch_merged_qwen`, Contaminated) | Production Heuristic V2 (Refined Policy V2) |
-|---|---:|---:|---:|
-| **Category Accuracy** | **53.89%** (402/746) | 69.17% (516/746) | **57.51%** (429/746) |
-| **Category Macro-F1** | **0.5375** | 0.6044 | **0.6516** |
-| **Priority Accuracy** | **44.24%** (330/746) | 47.86% (357/746) | 36.46% (272/746) |
-| **Priority Macro-F1** | **0.2491** | 0.2842 | **0.3827** |
-| **Language Accuracy** | **84.58%** | 96.78% (722/746) | 81.23% (606/746) |
-| - English ($N=246$) | 93.90% cat | 100.00% lang | 100.00% lang |
-| - Hindi Devanagari ($N=178$) | 20.79% cat | 100.00% lang | 100.00% lang |
-| - Hinglish Roman ($N=322$) | 41.61% cat | 92.55% lang | 56.52% lang |
-| **Structured JSON Validity** | **100.00%** (746/746) | 100.00% (746/746) | 100.00% (746/746) |
-| **High-Risk Escalation Recall** | **100.00% (0 FN, conf=None)** | 86.12% (180/209, 29 FN) | 84.69% (177/209, 32 FN) |
-| **Critical Safety Recall** | **100.00% (0 FN)** | — | **100.00% (0 FN)** |
-| **Overall Escalation Rate** | **100.00% (Rule 12 conservative)** | 72.25% (539/746) | **70.64%** (527/746) |
-| **Latency P50 / P95 (CPU)** | CPU batch=16 (~1.1s/item) | 1,508.55 ms / 2,212.92 ms | **0.04 ms / 0.18 ms** (direct) |
+<!-- SYNC:MODEL_CARD_METRICS:START -->
+| Metric | Qwen2.5-0.5B True Base + Clean LoRA (`test_clean`) | Stacked `scratch_merged_qwen` (Contaminated Archive) | Heuristic Policy V3.1 (`test_clean`) | Hybrid Qwen2.5-0.5B + Lexical V2 (`v3/test`) |
+|---|---:|---:|---:|---:|
+| **Category Accuracy** | 53.89% | 69.17% | 73.19% | 86.00% |
+| **Category Macro-F1** | 0.5375 | 0.6044 | 0.7650 | 0.8569 |
+| **Priority Accuracy** | 44.24% | 47.86% | 38.47% | 54.00% |
+| **Priority Macro-F1** | 0.2491 | 0.2842 | 0.4056 | 0.5132 |
+| **Language Accuracy** | 84.58% | 96.78% | 85.79% | 98.67% |
+| **Critical Safety Recall** | 100.00% (0 FN) | — | 100.00% (0 FN) | 100.00% (0 FN) |
+<!-- SYNC:MODEL_CARD_METRICS:END -->
 
 > *Audit Correction:* Earlier drafts reported `69.17%` without flagging `scratch_merged_qwen` V1 `seed42` adapter leakage (+15.28 pp inflation over uncontaminated `Qwen/Qwen2.5-0.5B-Instruct` `53.89%`).
 

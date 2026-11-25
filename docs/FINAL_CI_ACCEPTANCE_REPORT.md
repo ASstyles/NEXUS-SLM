@@ -1,6 +1,6 @@
 # NEXUS-SLM — Final CI/CD Acceptance & Verification Report
 
-> **Artifacts:** [.github/workflows/ci.yml](file:///C:/Users/avira/Desktop/NEXUS-SLM/.github/workflows/ci.yml) | [generate_artifact_manifests.py](file:///C:/Users/avira/Desktop/NEXUS-SLM/scripts/deployment/generate_artifact_manifests.py) | [check_documentation_consistency.py](file:///C:/Users/avira/Desktop/NEXUS-SLM/scripts/evaluation/check_documentation_consistency.py) | [REPRODUCIBILITY_GUIDE.md](file:///C:/Users/avira/Desktop/NEXUS-SLM/docs/REPRODUCIBILITY_GUIDE.md)
+> **Artifacts:** [.github/workflows/ci.yml](../.github/workflows/ci.yml) | [generate_artifact_manifests.py](../scripts/deployment/generate_artifact_manifests.py) | [check_documentation_consistency.py](../scripts/evaluation/check_documentation_consistency.py) | [REPRODUCIBILITY_GUIDE.md](../docs/REPRODUCIBILITY_GUIDE.md)
 
 ---
 

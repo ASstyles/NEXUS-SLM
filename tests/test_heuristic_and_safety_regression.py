@@ -1,12 +1,10 @@
 """Mandatory regression test suite for heuristic fallback and safety escalation (Sprint B)."""
 
-import pytest
 from fastapi.testclient import TestClient
 from api.main import app
 from src.inference.rules import (
     detect_language,
     classify_heuristic_category_and_priority,
-    get_fallback_prediction,
 )
 from src.inference.policy import HumanEscalationPolicy
 

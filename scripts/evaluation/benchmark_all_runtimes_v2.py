@@ -157,12 +157,12 @@ def benchmark_onnx_int8(probe: List[Dict[str, Any]]) -> Dict[str, Any]:
         return {"runtime": "onnx_int8", "status": "MISSING"}
     try:
         from optimum.onnxruntime import ORTModelForCausalLM
-        from transformers import AutoTokenizer
+        from src.models.loader import ModelLoader
 
         proc = psutil.Process(os.getpid())
         rss0 = proc.memory_info().rss / (1024 * 1024)
         t_load0 = time.perf_counter()
-        tok = AutoTokenizer.from_pretrained(str(d), local_files_only=True)
+        tok = ModelLoader.load_tokenizer(str(d))
         model = ORTModelForCausalLM.from_pretrained(str(d), file_name="model_quantized.onnx", local_files_only=True)
         cold_ms = round((time.perf_counter() - t_load0) * 1000.0, 2)
 

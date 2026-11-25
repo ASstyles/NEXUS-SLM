@@ -1,12 +1,12 @@
 # NEXUS-SLM — Final Distributed Reliability & Live HTTP Load Acceptance Report
 
-> **Artifacts:** [distributed_reliability_live_audit.json](file:///C:/Users/avira/Desktop/NEXUS-SLM/experiments/artifacts/distributed_reliability_live_audit.json) | [api/middleware.py](file:///C:/Users/avira/Desktop/NEXUS-SLM/api/middleware.py) | [api/main.py](file:///C:/Users/avira/Desktop/NEXUS-SLM/api/main.py) | [test_distributed_reliability_and_safety.py](file:///C:/Users/avira/Desktop/NEXUS-SLM/tests/test_distributed_reliability_and_safety.py)
+> **Artifacts:** [distributed_reliability_live_audit.json](../experiments/artifacts/distributed_reliability_live_audit.json) | [api/middleware.py](../api/middleware.py) | [api/main.py](../api/main.py) | [test_distributed_reliability_and_safety.py](../tests/test_distributed_reliability_and_safety.py)
 
 ---
 
 ## 1. Distributed Rate Limiting & Failover State Machine
 
-[RedisSlidingWindowRateLimiter](file:///C:/Users/avira/Desktop/NEXUS-SLM/api/middleware.py#L140-L276) uses an atomic Redis Lua `ZSET` sliding window across replicas with two explicit, configurable failure modes (`NEXUS_RATE_LIMIT_FAILURE_MODE`):
+[RedisSlidingWindowRateLimiter](../api/middleware.py#L140-L276) uses an atomic Redis Lua `ZSET` sliding window across replicas with two explicit, configurable failure modes (`NEXUS_RATE_LIMIT_FAILURE_MODE`):
 - `degraded_local` (default): degrades cleanly to per-worker `SlidingWindowRateLimiter`, avoids dead-socket timeouts during `redis_recovery_cooldown_seconds` (`5.0 s`), automatically probes recovery once cooldown elapses, and restores `redis_distributed` state cleanly. Emits headers `X-RateLimit-Mode` and `X-RateLimit-Degraded: true`.
 - `strict_reject`: fails closed by raising `RateLimiterUnavailableError`, returning HTTP `503 Service Unavailable` with `Retry-After: 5` and `X-RateLimit-Mode: strict_reject`.
 
@@ -14,7 +14,7 @@
 
 ## 2. Live Uvicorn HTTP Load & Burst 429 Results (`Port 63197`, Ephemeral Worker)
 
-Executed against a real Uvicorn FastAPI HTTP server ([run_live_http_load_and_failover_audit.py](file:///C:/Users/avira/Desktop/NEXUS-SLM/scripts/deployment/run_live_http_load_and_failover_audit.py)) serving bilingual EN/Hindi/Hinglish POST `/predict` requests under `heuristic_fallback`:
+Executed against a real Uvicorn FastAPI HTTP server ([run_live_http_load_and_failover_audit.py](../scripts/deployment/run_live_http_load_and_failover_audit.py)) serving bilingual EN/Hindi/Hinglish POST `/predict` requests under `heuristic_fallback`:
 
 | Concurrent HTTP Clients | Requests | Duration | Throughput | HTTP 200 | HTTP P50 Latency | **HTTP P95 Latency** | HTTP P99 Latency |
 |---:|---:|---:|---:|---:|---:|---:|---:|

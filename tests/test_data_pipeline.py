@@ -1,6 +1,5 @@
 """Unit tests for Data Quality, Deduplication, and Leakage Detection."""
 
-import pytest
 from src.data.deduplication import Deduplicator
 from src.data.leakage_detector import LeakageDetector
 from src.data.schemas import TicketRecord
@@ -84,10 +83,10 @@ def test_v1_dataset_zero_leakage_guarantee():
     import json
     from pathlib import Path
     root = Path(__file__).resolve().parent.parent
-    train_recs = [TicketRecord(**json.loads(l)) for l in open(root / "data" / "train" / "train.jsonl", encoding="utf-8") if l.strip()]
-    val_recs = [TicketRecord(**json.loads(l)) for l in open(root / "data" / "validation" / "validation.jsonl", encoding="utf-8") if l.strip()]
-    test_recs = [TicketRecord(**json.loads(l)) for l in open(root / "data" / "test" / "test.jsonl", encoding="utf-8") if l.strip()]
-    
+    train_recs = [TicketRecord(**json.loads(line)) for line in open(root / "data" / "train" / "train.jsonl", encoding="utf-8") if line.strip()]
+    val_recs = [TicketRecord(**json.loads(line)) for line in open(root / "data" / "validation" / "validation.jsonl", encoding="utf-8") if line.strip()]
+    test_recs = [TicketRecord(**json.loads(line)) for line in open(root / "data" / "test" / "test.jsonl", encoding="utf-8") if line.strip()]
+
     detector = LeakageDetector()
     rep = detector.detect_leakage(train_recs, val_recs, test_recs, dataset_version="dataset_v1")
     assert rep.status == "PASSED_ZERO_LEAKAGE"

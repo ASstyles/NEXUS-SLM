@@ -4,8 +4,8 @@
 **Candidate Version**: `nexus-qlora-v1`  
 **Base Architecture**: `HuggingFaceTB/SmolLM-135M-Instruct`  
 **Git Commit**: `2696df8be85e75b69f8a04345265c7f29d931e02`  
-**Governing Protocol**: [experiments/artifacts/pilot_evaluation_protocol.json](file:///c:/Users/avira/OneDrive/Desktop/NEXUS-SLM/experiments/artifacts/pilot_evaluation_protocol.json)  
-**Metrics Tracking**: [experiments/artifacts/pilot_metrics.json](file:///c:/Users/avira/OneDrive/Desktop/NEXUS-SLM/experiments/artifacts/pilot_metrics.json)  
+**Governing Protocol**: [experiments/artifacts/pilot_evaluation_protocol.json](../experiments/artifacts/pilot_evaluation_protocol.json)  
+**Metrics Tracking**: [experiments/artifacts/pilot_metrics.json](../experiments/artifacts/pilot_metrics.json)  
 
 ---
 

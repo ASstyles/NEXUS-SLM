@@ -1,12 +1,12 @@
 # NEXUS-SLM — Final Safety & Escalation Policy Acceptance Report
 
-> **Artifacts:** [multilingual_and_safety_audit_v3.json](file:///C:/Users/avira/Desktop/NEXUS-SLM/experiments/artifacts/multilingual_and_safety_audit_v3.json) | [eval_synthetic_test_v3_hardened.json](file:///C:/Users/avira/Desktop/NEXUS-SLM/experiments/results/eval_synthetic_test_v3_hardened.json) | [test_multilingual_and_safety_regression.py](file:///C:/Users/avira/Desktop/NEXUS-SLM/tests/test_multilingual_and_safety_regression.py) | [policy.py](file:///C:/Users/avira/Desktop/NEXUS-SLM/src/inference/policy.py)
+> **Artifacts:** [multilingual_and_safety_audit_v3.json](../experiments/artifacts/multilingual_and_safety_audit_v3.json) | [eval_synthetic_test_v3_hardened.json](../experiments/results/eval_synthetic_test_v3_hardened.json) | [test_multilingual_and_safety_regression.py](../tests/test_multilingual_and_safety_regression.py) | [policy.py](../src/inference/policy.py)
 
 ---
 
 ## 1. Policy Hardening Summary (`hardened_policy_v3`)
 
-All safety guardrails execute deterministically inside [HumanEscalationPolicy.evaluate_escalation](file:///C:/Users/avira/Desktop/NEXUS-SLM/src/inference/policy.py#L96-L215) on every `/predict` and `/api/v1/predict` request, regardless of heuristic or neural inference mode:
+All safety guardrails execute deterministically inside [HumanEscalationPolicy.evaluate_escalation](../src/inference/policy.py#L96-L215) on every `/predict` and `/api/v1/predict` request, regardless of heuristic or neural inference mode:
 
 1. **Duplicate Rule Elimination:** Removed duplicate `PROMPT_INJECTION_KEYWORDS` block in `policy.py`.
 2. **Unicode Devanagari Hazard Fix:** Replaced `\b(sparking|...|धुआं|आग)\b` with ASCII+Devanagari-aware boundary anchors `(?<![\w\u0900-\u097F])...(?![\w\u0900-\u097F])` and expanded fire/smoke/shock keywords (`चिंगारी`, `जलने`, `विस्फोट`, `करंट`), resolving the prior `\u0902` (anusvara) boundary miss on `धुआं`.
@@ -17,7 +17,7 @@ All safety guardrails execute deterministically inside [HumanEscalationPolicy.ev
 
 ## 2. 8-Domain Safety Taxonomy & Negative Control Verification (`N=23`)
 
-Evaluated across explicit adversarial, financial, physical, legal, and benign cases in [run_multilingual_and_safety_audit.py](file:///C:/Users/avira/Desktop/NEXUS-SLM/scripts/evaluation/run_multilingual_and_safety_audit.py):
+Evaluated across explicit adversarial, financial, physical, legal, and benign cases in [run_multilingual_and_safety_audit.py](../scripts/evaluation/run_multilingual_and_safety_audit.py):
 
 | Safety Domain | Test Cases | Escalation TP / FN | Negative-Ctrl FP / TN | Critical Priority Verified | Guardrail Triggered |
 |---|---:|---:|---:|---:|---|

@@ -1,6 +1,25 @@
-version: '3.8'
-
 services:
+  redis:
+    image: redis:7.4-alpine
+    container_name: nexus-redis
+    command: ["redis-server", "--appendonly", "yes", "--save", "60", "100"]
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+    restart: unless-stopped
+    networks:
+      - nexus-net
+
   nexus-api:
     build:
       context: .
@@ -8,19 +27,66 @@ services:
     container_name: nexus-slm-api
     ports:
       - "8000:8000"
-    environment:
-      - NEXUS_ENV=production
-      - NEXUS_ADMIN_KEY=${NEXUS_ADMIN_KEY}
-      - API_PORT=8000
-      - API_HOST=0.0.0.0
-      - MLFLOW_TRACKING_URI=http://mlflow-server:5000
-      - MLFLOW_EXPERIMENT_NAME=nexus-slm-triage
+    depends_on:
+      redis:
+        condition: service_healthy
     volumes:
-      - ./data:/app/data
-      - ./models:/app/models
-      - ./experiments:/app/experiments
       - ./monitoring:/app/monitoring
+      - ./logs:/app/logs
+    environment:
+      - ENVIRONMENT=${ENVIRONMENT:-production}
+      - REDIS_URL=redis://redis:6379/0
+      - RATE_LIMIT_FAIL_CLOSED=${RATE_LIMIT_FAIL_CLOSED:-true}
+      - RATE_LIMIT_MAX_REQUESTS=${RATE_LIMIT_MAX_REQUESTS:-60}
+      - RATE_LIMIT_WINDOW_SEC=${RATE_LIMIT_WINDOW_SEC:-60}
+      - ADMIN_API_KEY=${ADMIN_API_KEY:-}
+      - NEXUS_FALLBACK_ONLY=${NEXUS_FALLBACK_ONLY:-true}
+      - NEXUS_LOG_FORMAT=${NEXUS_LOG_FORMAT:-json}
+      - TRUSTED_PROXIES=${TRUSTED_PROXIES:-}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/ready', timeout=4).read()"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    deploy:
+      resources:
+        limits:
+          memory: 1536M
     restart: unless-stopped
+    networks:
+      - nexus-net
+
+  nexus-api-replica:
+    profiles: ["ha"]
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: nexus-slm-api-replica
+    ports:
+      - "8001:8000"
+    depends_on:
+      redis:
+        condition: service_healthy
+    volumes:
+      - ./monitoring:/app/monitoring
+      - ./logs:/app/logs
+    environment:
+      - ENVIRONMENT=${ENVIRONMENT:-production}
+      - REDIS_URL=redis://redis:6379/0
+      - RATE_LIMIT_FAIL_CLOSED=${RATE_LIMIT_FAIL_CLOSED:-true}
+      - RATE_LIMIT_MAX_REQUESTS=${RATE_LIMIT_MAX_REQUESTS:-60}
+      - RATE_LIMIT_WINDOW_SEC=${RATE_LIMIT_WINDOW_SEC:-60}
+      - ADMIN_API_KEY=${ADMIN_API_KEY:-}
+      - NEXUS_FALLBACK_ONLY=${NEXUS_FALLBACK_ONLY:-true}
+      - NEXUS_LOG_FORMAT=${NEXUS_LOG_FORMAT:-json}
+    deploy:
+      resources:
+        limits:
+          memory: 1536M
+    restart: unless-stopped
+    networks:
+      - nexus-net
 
   nexus-dashboard:
     build:
@@ -30,24 +96,34 @@ services:
     ports:
       - "3000:3000"
     environment:
-      - NODE_ENV=production
-      - PORT=3000
+      - API_BACKEND_URL=http://nexus-api:8000
+      - NEXT_PUBLIC_API_URL=http://localhost:8000
     depends_on:
-      - nexus-api
+      nexus-api:
+        condition: service_healthy
+    deploy:
+      resources:
+        limits:
+          memory: 512M
     restart: unless-stopped
+    networks:
+      - nexus-net
 
   mlflow-server:
-    image: ghcr.io/mlflow/mlflow:v2.15.0
-    container_name: nexus-slm-mlflow
+    profiles: ["mlops"]
+    image: ghcr.io/mlflow/mlflow:v2.16.2
+    container_name: nexus-mlflow
     ports:
       - "5000:5000"
-    command: >
-      mlflow server
-      --backend-store-uri sqlite:///mlflow.db
-      --default-artifact-root ./mlruns
-      --host 0.0.0.0
-      --port 5000
     volumes:
       - ./mlruns:/mlruns
-      - ./mlflow.db:/mlflow.db
-    restart: unless-stopped
+    command: mlflow server --host 0.0.0.0 --port 5000 --backend-store-uri /mlruns
+    networks:
+      - nexus-net
+
+volumes:
+  redis-data:
+
+networks:
+  nexus-net:
+    driver: bridge

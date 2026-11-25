@@ -1,8 +1,8 @@
 """Strict Pydantic schemas for NEXUS-SLM FastAPI inference service."""
 
 from enum import Enum
-from typing import Any, Dict, List, Literal, Optional
-from pydantic import BaseModel, Field, field_validator, model_validator
+from typing import Any, Dict, Optional
+from pydantic import BaseModel, Field, model_validator
 
 
 class SupportCategory(str, Enum):
@@ -80,7 +80,7 @@ class PredictResponse(BaseModel):
     language: SupportLanguage = Field(description="Detected language modality")
     requires_human: bool = Field(description="Whether escalation to a human agent is recommended")
     confidence: Optional[float] = Field(default=None, ge=0.0, le=1.0, description="Heuristic model confidence score in [0.0, 1.0], or None when log-probabilities are unavailable")
-    
+
     # Operational & observability metadata fields
     latency_ms: Optional[float] = Field(default=None, description="Inference execution latency in milliseconds")
     model_version: Optional[str] = Field(default="nexus-qlora-v1", description="Model version executing prediction")

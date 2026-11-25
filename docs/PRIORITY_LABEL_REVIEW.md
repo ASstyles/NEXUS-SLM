@@ -3,7 +3,7 @@
 **Audit Date:** October 13, 2026  
 **Subject:** Investigation of 20 Priority Discrepancies in Held-Out Validation ($N=44$)  
 **Model Investigated:** `qwen25_05b_lora_seed42_q8_0` (GGUF 8-bit)  
-**Machine-Readable Review:** [`experiments/artifacts/priority_mismatch_review.json`](file:///C:/Users/avira/Desktop/NEXUS-SLM/experiments/artifacts/priority_mismatch_review.json)
+**Machine-Readable Review:** [`experiments/artifacts/priority_mismatch_review.json`](../experiments/artifacts/priority_mismatch_review.json)
 
 ---
 

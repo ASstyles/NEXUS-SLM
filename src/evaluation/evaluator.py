@@ -4,7 +4,7 @@ import json
 import time
 from datetime import datetime
 from pathlib import Path
-from typing import Any, Callable, Dict, List, Optional
+from typing import Any, Callable, Dict, List
 import psutil
 import torch
 from src.evaluation.metrics import EvaluationMetrics
@@ -60,10 +60,6 @@ class NexusEvaluator:
         latencies_ms = []
         json_valid_flags = []
         raw_outputs = []
-
-        # Memory snapshot before
-        ram_before = psutil.virtual_memory().used / (1024**2)
-        vram_before = (torch.cuda.memory_allocated() / (1024**2)) if torch.cuda.is_available() else 0.0
 
         for idx, rec in enumerate(records, start=1):
             text = rec["text"]

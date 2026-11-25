@@ -8,15 +8,9 @@ Covers:
 - Robustness benchmark subsets
 """
 
-import json
-import pytest
 from fastapi.testclient import TestClient
 from api.main import app
-from src.data.deduplication import Deduplicator
-from src.data.leakage_detector import LeakageDetector
-from src.data.schemas import TicketRecord
 from src.evaluation.adversarial import AdversarialBenchmark
-from src.evaluation.metrics import EvaluationMetrics
 from src.evaluation.robustness import RobustnessBenchmark
 from src.inference.parser import OutputParser
 from src.models.registry import ModelRegistry
@@ -126,7 +120,7 @@ def test_api_predict_returns_inference_mode():
 # 3. ADVERSARIAL & ROBUSTNESS EXECUTION
 # ==========================================
 
-def test_adversarial_benchmark_runs():
+def test_adversarial_benchmark_runs(tmp_path):
     """Verify that adversarial benchmark executes attacks and reports metrics."""
     def dummy_predictor(text: str):
         class Pred:
@@ -135,14 +129,14 @@ def test_adversarial_benchmark_runs():
             confidence = 0.90
         return Pred()
 
-    adv = AdversarialBenchmark()
+    adv = AdversarialBenchmark(output_dir=str(tmp_path))
     report = adv.run_benchmark(dummy_predictor)
     assert report["total_attacks"] == 6
     assert "resistance_rate" in report
     assert "findings_summary" in report
 
 
-def test_robustness_benchmark_subsets():
+def test_robustness_benchmark_subsets(tmp_path):
     """Verify that robustness benchmark runs all 9 language/noise subsets."""
     def dummy_predictor(text: str):
         class Pred:
@@ -151,7 +145,7 @@ def test_robustness_benchmark_subsets():
             confidence = 0.95
         return Pred()
 
-    rob = RobustnessBenchmark()
+    rob = RobustnessBenchmark(output_dir=str(tmp_path))
     report = rob.run_benchmark(dummy_predictor)
     assert "subsets" in report
     assert len(report["subsets"]) == 9
@@ -165,9 +159,9 @@ def test_robustness_benchmark_subsets():
 # 4. MODEL REGISTRY & HARDWARE
 # ==========================================
 
-def test_model_registry_operations():
+def test_model_registry_operations(tmp_path):
     """Verify registering, retrieving, and listing models."""
-    reg = ModelRegistry()
+    reg = ModelRegistry(registry_path=str(tmp_path / "registry.json"))
     test_ver = "test-nexus-v0.9"
     rec = reg.register_model(
         version=test_ver,

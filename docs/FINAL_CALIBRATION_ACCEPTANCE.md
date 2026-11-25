@@ -1,6 +1,6 @@
 # NEXUS-SLM — Final Probability Calibration Acceptance Report
 
-> **Artifacts:** [v2_multiclass_calibration_report.json](file:///C:/Users/avira/Desktop/NEXUS-SLM/experiments/artifacts/v2_multiclass_calibration_report.json) | [multitask_v2.py](file:///C:/Users/avira/Desktop/NEXUS-SLM/src/models/multitask_v2.py) | [calibration.py](file:///C:/Users/avira/Desktop/NEXUS-SLM/src/models/calibration.py) | [calibration_acceptance_report.md](file:///C:/Users/avira/Desktop/NEXUS-SLM/docs/CALIBRATION_ACCEPTANCE_REPORT.md)
+> **Artifacts:** [v2_multiclass_calibration_report.json](../experiments/artifacts/v2_multiclass_calibration_report.json) | [multitask_v2.py](../src/models/multitask_v2.py) | [calibration.py](../src/models/calibration.py) | [calibration_acceptance_report.md](../docs/CALIBRATION_ACCEPTANCE_REPORT.md)
 
 ---
 

@@ -93,7 +93,7 @@ To protect against small language model hallucinations and overconfidence, `Huma
 5. **Low Confidence Floor:** Tickets with uncalibrated heuristic confidence below $0.85$ are flagged for human verification.
 
 ### 3.3 Zero-Downtime Rollback & Model Registry
-- Models are cataloged in [`models/registry.json`](file:///c:/Users/avira/OneDrive/Desktop/NEXUS-SLM/models/registry.json).
+- Models are cataloged in [`models/registry.json`](../models/registry.json).
 - The `POST /model/rollback?target_version=...` endpoint switches the active model pointer and loads candidate weights in memory without container restarts.
 - If a target model lacks specialized weights (e.g. `baseline-smollm-135m`), the system transitions to deterministic fallback mode without dropping requests.
 

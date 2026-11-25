@@ -57,7 +57,7 @@ The fastest and most reproducible method is to run `notebooks/nexus_qwen25_05b_l
 
 ### Step 2: Upload the Training Notebook
 1. Click **File -> Upload notebook**.
-2. Select [`notebooks/nexus_qwen25_05b_lora_training.ipynb`](file:///c:/Users/avira/OneDrive/Desktop/NEXUS-SLM/notebooks/nexus_qwen25_05b_lora_training.ipynb).
+2. Select [`notebooks/nexus_qwen25_05b_lora_training.ipynb`](../notebooks/nexus_qwen25_05b_lora_training.ipynb).
 
 ### Step 3: Zero-Setup Data Portability (Self-Extracting Datasets)
 The notebook is **100% self-contained**. You do not need to manually upload dataset files or connect private git repositories:

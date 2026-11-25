@@ -1,6 +1,6 @@
 # NEXUS-SLM — Final Operator Dashboard Acceptance Report
 
-> **Components Audited:** [dashboard/pages/index.tsx](file:///C:/Users/avira/Desktop/NEXUS-SLM/dashboard/pages/index.tsx) | [dashboard/next.config.js](file:///C:/Users/avira/Desktop/NEXUS-SLM/dashboard/next.config.js) | [api/main.py](file:///C:/Users/avira/Desktop/NEXUS-SLM/api/main.py)
+> **Components Audited:** [dashboard/pages/index.tsx](../dashboard/pages/index.tsx) | [dashboard/next.config.js](../dashboard/next.config.js) | [api/main.py](../api/main.py)
 
 ---
 

@@ -2,7 +2,7 @@
 
 import json
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List
 from src.data.curated_test_set import get_curated_locked_test_records
 from src.data.deduplication import Deduplicator
 from src.data.leakage_detector import LeakageDetector

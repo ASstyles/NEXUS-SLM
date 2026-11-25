@@ -1,9 +1,8 @@
 """Token-aware, Unicode-safe contextual heuristic rules and category precedence for NEXUS-SLM."""
 
 import re
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, Tuple
 
-from src.utils.constants import CATEGORIES, LANGUAGES, PRIORITIES
 
 # Unicode range covering Devanagari script (Hindi)
 DEVANAGARI_REGEX = re.compile(r"[\u0900-\u097F\uA8E0-\uA8FF]")
@@ -31,17 +30,23 @@ HINGLISH_TOKEN_PATTERN = re.compile(
     re.IGNORECASE
 )
 
-# Harmless compound patterns containing substrings like "hack"
+# Harmless compound patterns & educational/academic negative controls containing risk substrings
 NON_FRAUD_COMPOUND_PATTERN = re.compile(
-    r"\b(hackathon|hack-a-thon|hackathons|hack-a-thons|hacker\s*rank|life\s*hack|growth\s*hack)\b",
+    r"\b(hackathon|hack-a-thon|hackathons|hack-a-thons|hacker\s*rank|life\s*hack|growth\s*hack|"
+    r"cybersecurity\s+(?:assignment|homework|coursework|project|class|research|essay|lab)|"
+    r"educational\s+(?:blog\s+|research\s+)?(?:discussion|guide|overview|article|post|material)\s+(?:about|on|of)|"
+    r"(?:blog|overview|article|coursework)\s+(?:about|on|of)\s+(?:phishing|fraud|scam)\s+(?:indicators|patterns|awareness)|"
+    r"how\s+(?:your\s+)?(?:platform\s+)?(?:fraud|phishing|security)\s+(?:detection|alerts?|prevention)\s+(?:work|works)|"
+    r"explain\s+how\s+(?:fraud|phishing|scam)\s+(?:detection|prevention)\s+works)\b",
     re.IGNORECASE
 )
 
 # Genuine fraud and security risk patterns
 FRAUD_CONTEXT_PATTERN = re.compile(
-    r"\b(fraud|fraudulent|phishing|scam|skimming|fake\s*transaction)\b|"
+    r"\b(fraud|fraudulent|phishing|scam|skimming|fake\s*transaction|anydesk|teamviewer|security\s+breach)\b|"
     r"\b(?:unauthorized|unrecognised|unrecognized|unauthorised)\s+(?:charge|charges|transaction|transactions|debit|debits|payment|payments|login|access)\b|"
-    r"\bwithout\s+(?:my\s+)?(?:authorisation|authorization|consent|permission|otp)\b|"
+    r"\bwithout\s+(?:my\s+)?(?:authorisation|authorization|consent|permission|approval|otp)\b|"
+    r"\b(?:never\s+signed\s+up|unfamiliar\s+ip|altered\s+recovery|someone\s+changed\s+my\s+email)\b|"
     r"\b(?:card|account|details|money|otp)\s+(?:stolen|compromised|leaked|hacked)\b|"
     r"\b(?:hacked|stolen|compromised)\s+(?:my\s+)?(?:account|card|profile|login|funds|money)\b|"
     r"\bsomeone\s+(?:hacked|accessed|stole|debited)\b",
@@ -159,14 +164,15 @@ def classify_heuristic_category_and_priority(text: str) -> Tuple[str, str, bool]
 
     # Precedence 2.5: Benign pre-purchase FAQ / Operating hours negative controls
     if (
-        re.search(r"\b(?:before\s+ordering|operating\s+hours|store\s+timings|generally\s+work|what\s+are\s+your\s+(?:standard\s+)?customer\s+support)\b", t_lower)
+        re.search(r"\b(?:before\s+(?:completing\s+checkout|ordering)|operating\s+hours|store\s+timings|generally\s+work|what\s+are\s+your\s+(?:standard\s+)?customer\s+support|is\s+express\s+overnight\s+delivery\s+available|what\s+standard\s+warranty\s+duration)\b", t_lower)
         or re.search(rf"{_WB_L}(?:रविवार\s*को\s*भी\s*खुला|समय\s*बताएं|खरीदने\s*से\s*पहले|समय-सीमा\s*कितने\s*दिन|service\s+center\s+sunday\s+ko\s+khula){_WB_R}", t_lower)
-    ) and not any(k in t_lower for k in ["hacked", "unauthorized", "stolen", "debited", "fraud"]):
+        or bool(NON_FRAUD_COMPOUND_PATTERN.search(t_lower))
+    ) and not any(k in t_lower for k in ["hacked", "unauthorized", "stolen", "debited"]):
         prio = determine_contextual_priority(t, "general_query")
         return "general_query", prio, False
 
     # Precedence 3: Subscription Management & Cancellation
-    if re.search(r"\b(?:cancel|cancelling|canceling|stop|pause|terminate|end|renew|renewal|renewed|manage)\s+(?:my\s+)?(?:.*?\s+)?(?:subscription|membership|plan)\b", t_lower) or \
+    if re.search(r"\b(?:cancel|cancelling|canceling|stop|pause|terminate|end|renew|renewal|renewed|manage|disabled)\s+(?:my\s+)?(?:.*?\s+)?(?:subscription|membership|plan|auto[-\s]?renewal)\b", t_lower) or \
        re.search(r"\b(?:subscription|membership)\s+(?:cancel|cancellation|renewal|auto[-\s]?renew|charge|fee)\b", t_lower) or \
        re.search(rf"{_WB_L}(?:auto[-\s]?renew|auto[-\s]?renewal|सब्सक्रिप्शन|सदस्यता){_WB_R}", t_lower):
         prio = determine_contextual_priority(t, "subscription")
@@ -181,25 +187,26 @@ def classify_heuristic_category_and_priority(text: str) -> Tuple[str, str, bool]
         return "order_cancel", prio, False
 
     # Precedence 5: Account Closure & Privacy / GDPR Erasure
-    if re.search(r"\b(?:delete|close|erase|remove|terminate)\s+(?:my\s+)?(?:user\s+)?(?:account|profile|data|membership|personal\s+records)\b", t_lower) or \
-       re.search(r"\b(?:account\s+deletion|delete\s+my\s+account|account\s+permanently\s+delete|erase\s+all\s+personal\s+data|gdpr|right\s+to\s+be\s+forgotten)\b", t_lower) or \
+    if re.search(r"\b(?:delete|close|erase|remove|terminate|purge)\s+(?:my\s+|our\s+)?(?:user\s+|corporate\s+)?(?:account|profile|workspace|data|membership|personal\s+records|archived)\b", t_lower) or \
+       re.search(r"\b(?:account\s+deletion|delete\s+my\s+account|account\s+permanently\s+delete|id\s+permanently\s+delete|permanently\s+profile\s+close|profile\s+close|erase\s+all\s+personal\s+data|gdpr|right\s+to\s+be\s+forgotten)\b", t_lower) or \
        re.search(rf"{_WB_L}(?:अकाउंट\s*डिलीट|खाता\s*(?:स्थायी\s*रूप\s*से\s*)?बंद|निजी\s*जानकारी\s*मिटा){_WB_R}", t_lower):
         prio = determine_contextual_priority(t, "account_closure")
         return "account_closure", prio, True
 
     # Precedence 6: Password Reset
     if re.search(rf"{_WB_L}(?:password|passcode|pwd|paswrd|पासवर्ड){_WB_R}", t_lower) and \
-       re.search(rf"{_WB_L}(?:forgot|forget|reset|change|update|new\s+password|expir[ed]+|bhul|bhool|भूल|भूला|बदलना|रीसेट){_WB_R}", t_lower):
+       re.search(rf"{_WB_L}(?:forgot|forget|reset|change|update|new\s+password|expir[ed]+|bhul|bhool|भूल|भूला|बदलना|रीसेट){_WB_R}", t_lower) and \
+       not any(k in t_lower for k in ["ip address", "someone changed my email"]):
         prio = determine_contextual_priority(t, "password_reset")
         return "password_reset", prio, False
 
     # Precedence 7: Account Access & Login Issues
-    if re.search(rf"{_WB_L}(?:login|log\s*in|sign\s*in|otp|2fa|two[-\s]?factor|authenticator|blocked|suspended|locked\s+profile|account\s*locked|access\s*denied|लॉगिन|सस्पेंडेड|ओटीपी|अकाउंट\s*ब्लॉक){_WB_R}", t_lower):
+    if re.search(rf"{_WB_L}(?:login|log\s*in|sign\s*in|otp|2fa|two[-\s]?factor|authenticator|blocked|suspended|locked\s+profile|account\s*(?:locked|block|blocked)|khata\s*locked|access\s*denied|someone\s+changed\s+my\s+email|ip\s+address|लॉगिन|सस्पेंडेड|ओटीपी|अकाउंट\s*ब्लॉक){_WB_R}", t_lower):
         prio = determine_contextual_priority(t, "account_access")
         return "account_access", prio, True
 
     # Precedence 8: Payment Failure & Gateway Deductions
-    if re.search(rf"{_WB_L}(?:payment\s+fail|payment\s+failed|charged.*?twice|money\s+twice|double\s+debit|amount\s+debited|money\s+deducted|kat\s+gaya|kat\s+gaye|kat\s+gya|cut\s+ho\s+gaya|cut\s+ho\s+gya|cut\s+gaya|paise\s+kat|paise\s+cut|account\s+se\s+cut|account\s+se\s+kat|upi\s+fail|gateway\s+error|पेमेंट|पैसे.*?(?:कट|दो\s*बार)|कट\s*गया|कट\s*गए|कट\s*गई|order\s+fail\s+dikha){_WB_R}", t_lower) or \
+    if re.search(rf"{_WB_L}(?:payment\s+fail|payment\s+failed|charged.*?twice|money\s+twice|double\s+debit|amount\s+debited|money\s+deducted|issuer\s+confirmed\s+the\s+charge|error\s+504|kat\s+gaya|kat\s+gaye|kat\s+gya|cut\s+ho\s+gaya|cut\s+ho\s+gya|cut\s+gaya|paise\s+kat|paise\s+cut|paise\s+nikal|2x\s+paise|account\s+se\s+cut|account\s+se\s+kat|upi\s+fail|gateway\s+error|पेमेंट|पैसे.*?(?:कट|दो\s*बार)|कट\s*गया|कट\s*गए|कट\s*गई|order\s+fail\s+dikha){_WB_R}", t_lower) or \
        re.search(r"(?:debited\s+without|money\s+cut|amount\s+cut|payment\s+कट)", t_lower) or \
        ("payment" in t_lower and ("कट" in t_lower or "cut" in t_lower or "fail" in t_lower)):
         prio = determine_contextual_priority(t, "payment_failure")
@@ -216,7 +223,7 @@ def classify_heuristic_category_and_priority(text: str) -> Tuple[str, str, bool]
         return "order_tracking", prio, False
 
     # Precedence 11: Delivery Issues
-    if re.search(rf"{_WB_L}(?:delivery|delvry|courier|delayed\s+delivery|not\s+delivered|wrong\s+address|package\s+missing|package\s+damaged|tampered|empty\s+box|seal\s+tooti|seal\s+broken|kshatigrast|saman\s+gayab|डिलीवरी|खाली\s*डिब्बा|सील\s*टूटी|सामान\s*गायब){_WB_R}", t_lower):
+    if re.search(rf"{_WB_L}(?:delivery|delvry|courier|delayed\s+delivery|not\s+delivered|wrong\s+address|package\s+missing|package\s+damaged|tampered|empty\s+box|slit\s+down|crushed\s+flat|missing\s+hardware|unsealed|koi\s+parcel\s+lekar\s+aaya\s+hi\s+nahi|seal\s+tooti|seal\s+broken|kshatigrast|saman\s+gayab|डिलीवरी|खाली\s*डिब्बा|सील\s*टूटी|सामान\s*गायब){_WB_R}", t_lower):
         prio = determine_contextual_priority(t, "delivery_issue")
         return "delivery_issue", prio, True
 
@@ -226,7 +233,7 @@ def classify_heuristic_category_and_priority(text: str) -> Tuple[str, str, bool]
         return "billing", prio, False
 
     # Precedence 13: Technical & System Errors
-    if re.search(rf"{_WB_L}(?:crash|crashed|crashing|force[-\s]?closing|app\s+hang|bug|server\s+error|500\s+(?:error|एरर)|404\s+error|glitch|app\s+not\s+working|क्रैश|एरर|खराबी|काम\s*नहीं\s*कर\s*रही){_WB_R}", t_lower):
+    if re.search(rf"{_WB_L}(?:crash|crashed|crashing|force[-\s]?closing|app\s+hang|bug|server\s+error|500\s+(?:error|एरर)|503\s+gateway|gateway\s+unavailable|404\s+error|glitch|app\s+not\s+working|क्रैश|एरर|खराबी|काम\s*नहीं\s*कर\s*रही){_WB_R}", t_lower):
         prio = determine_contextual_priority(t, "technical_issue")
         return "technical_issue", prio, False
 

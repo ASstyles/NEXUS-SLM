@@ -26,7 +26,7 @@
 
 ## 3. Blind Dual-Annotation & Adjudication Protocol
 
-Versioned rubric: [`data/human_eval_v2/annotation_guidelines_v2.0.0.json`](file:///c:/Users/avira/Desktop/NEXUS-SLM/data/human_eval_v2/annotation_guidelines_v2.0.0.json).
+Versioned rubric: [`data/human_eval_v2/annotation_guidelines_v2.0.0.json`](../data/human_eval_v2/annotation_guidelines_v2.0.0.json).
 
 1. **Authoring Independence:** Scenarios must be freshly written or legally/consensually collected from independent intake streams. No LLM, neural model, or heuristic engine in this repository may generate scenario texts or pre-populate ground-truth labels.
 2. **Blind Packet Generation:** Run `python scripts/data/human_eval_v2_manager.py prepare-blind-packets` to strip `target_category_hint`, `target_priority_hint`, author metadata, and model outputs before exporting `blind_annotator_a_packet.jsonl` and `blind_annotator_b_packet.jsonl`.
@@ -44,7 +44,7 @@ Versioned rubric: [`data/human_eval_v2/annotation_guidelines_v2.0.0.json`](file:
 
 ## 4. Live Customer Data Collection Programme (Separate Governance Gate)
 
-Real customer tickets are **NOT** included in this repository. Before enabling live customer intake, all items in [`data/human_eval_v2/consent_and_privacy_checklist.json`](file:///c:/Users/avira/Desktop/NEXUS-SLM/data/human_eval_v2/consent_and_privacy_checklist.json) must be signed off:
+Real customer tickets are **NOT** included in this repository. Before enabling live customer intake, all items in [`data/human_eval_v2/consent_and_privacy_checklist.json`](../data/human_eval_v2/consent_and_privacy_checklist.json) must be signed off:
 
 1. Executed DPA / Customer Consent Notice (`DPA-01`).
 2. Automated + manual PII redaction for account IDs, cards, phone numbers, and government IDs (`PII-02`).

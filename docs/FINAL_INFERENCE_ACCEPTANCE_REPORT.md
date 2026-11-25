@@ -1,6 +1,6 @@
 # NEXUS-SLM — Final CPU Inference Optimization & Runtime Acceptance Report
 
-> **Artifacts:** [runtime_inference_benchmarks_v2.json](file:///C:/Users/avira/Desktop/NEXUS-SLM/experiments/artifacts/runtime_inference_benchmarks_v2.json) | [benchmark_all_runtimes_v2.py](file:///C:/Users/avira/Desktop/NEXUS-SLM/scripts/evaluation/benchmark_all_runtimes_v2.py) | [multitask_v2.py](file:///C:/Users/avira/Desktop/NEXUS-SLM/src/models/multitask_v2.py)
+> **Artifacts:** [runtime_inference_benchmarks_v2.json](../experiments/artifacts/runtime_inference_benchmarks_v2.json) | [benchmark_all_runtimes_v2.py](../scripts/evaluation/benchmark_all_runtimes_v2.py) | [multitask_v2.py](../src/models/multitask_v2.py)
 
 ---
 

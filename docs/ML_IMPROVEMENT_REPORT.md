@@ -72,11 +72,11 @@ An exhaustive audit of all training splits, evaluation sets, and data leakage wa
 To overcome the 135M representational bottleneck and SmolLM's Devanagari byte fallback, a complete GPU training pipeline was engineered.
 
 ### 3.1 Implemented Deliverables
-- **GPU Training Script:** [`scripts/training/train_qwen25_05b_lora.py`](file:///c:/Users/avira/OneDrive/Desktop/NEXUS-SLM/scripts/training/train_qwen25_05b_lora.py)
-- **Interactive GPU Notebook:** [`notebooks/nexus_qwen25_05b_lora_training.ipynb`](file:///c:/Users/avira/OneDrive/Desktop/NEXUS-SLM/notebooks/nexus_qwen25_05b_lora_training.ipynb)
-- **Reproducible Config:** [`experiments/configs/qwen25_05b_lora_seed42.json`](file:///c:/Users/avira/OneDrive/Desktop/NEXUS-SLM/experiments/configs/qwen25_05b_lora_seed42.json)
-- **GPU Training Guide:** [`docs/GPU_TRAINING_GUIDE.md`](file:///c:/Users/avira/OneDrive/Desktop/NEXUS-SLM/docs/GPU_TRAINING_GUIDE.md)
-- **Focused Unit Tests:** [`tests/test_qwen_tokenization_and_masking.py`](file:///c:/Users/avira/OneDrive/Desktop/NEXUS-SLM/tests/test_qwen_tokenization_and_masking.py) (5/5 PASSED)
+- **GPU Training Script:** [`scripts/training/train_qwen25_05b_lora.py`](../scripts/training/train_qwen25_05b_lora.py)
+- **Interactive GPU Notebook:** [`notebooks/nexus_qwen25_05b_lora_training.ipynb`](../notebooks/nexus_qwen25_05b_lora_training.ipynb)
+- **Reproducible Config:** [`experiments/configs/qwen25_05b_lora_seed42.json`](../experiments/configs/qwen25_05b_lora_seed42.json)
+- **GPU Training Guide:** [`docs/GPU_TRAINING_GUIDE.md`](../docs/GPU_TRAINING_GUIDE.md)
+- **Focused Unit Tests:** [`tests/test_qwen_tokenization_and_masking.py`](../tests/test_qwen_tokenization_and_masking.py) (5/5 PASSED)
 
 ### 3.2 Technical Safeguards in the Training Pipeline
 1. **Completion-Only Loss Masking:**  
@@ -172,7 +172,7 @@ Once the GPU training notebook is executed on Kaggle/cloud compute and the resul
 ## 8. Kaggle GPU Automation Pipeline & Empirical Execution Audit
 
 ### 8.1 Automated Orchestration Implementation
-A complete submission, monitoring, and retrieval runner was implemented and validated in [`scripts/training/submit_kaggle_gpu_job.py`](file:///c:/Users/avira/OneDrive/Desktop/NEXUS-SLM/scripts/training/submit_kaggle_gpu_job.py):
+A complete submission, monitoring, and retrieval runner was implemented and validated in [`scripts/training/submit_kaggle_gpu_job.py`](../scripts/training/submit_kaggle_gpu_job.py):
 1. **Isolated CLI Environment:** Upgraded to official `kaggle` CLI v2.2.4 (with `kagglesdk 0.1.37` and `jupytext`) in `.venv`.
 2. **Access Token Authentication:** Configured via Kaggle's current token format (`KGAT_...`) stored at `~/.kaggle/access_token`. Safely authenticated as user `aviralsangal12` without printing credentials.
 3. **Metadata & Kernel Bundle Generation:** Staged `nexus_qwen25_05b_lora_training.ipynb` with:
@@ -217,7 +217,7 @@ Final Eval Loss:      0.0773
 ```
 
 ### 8.3 Downloaded Artifacts & Hashes
-The adapter archive was downloaded via Kaggle API and extracted to [`models/qwen25_05b_lora_seed42/`](file:///c:/Users/avira/OneDrive/Desktop/NEXUS-SLM/models/qwen25_05b_lora_seed42):
+The adapter archive was downloaded via Kaggle API and extracted to [`models/qwen25_05b_lora_seed42/`](../models/qwen25_05b_lora_seed42):
 
 | File | Size | SHA-256 Digest |
 | :--- | :---: | :--- |
@@ -230,7 +230,7 @@ The adapter archive was downloaded via Kaggle API and extracted to [`models/qwen
 | `trainer_state.json` | 5.4 KB | Full step-by-step loss history and best checkpoint reference |
 
 ### 8.4 Candidate Validation Benchmark ($N=44$, Model Selection Split)
-Evaluated via [`scripts/evaluation/evaluate_qwen_candidate.py`](file:///c:/Users/avira/OneDrive/Desktop/NEXUS-SLM/scripts/evaluation/evaluate_qwen_candidate.py):
+Evaluated via [`scripts/evaluation/evaluate_qwen_candidate.py`](../scripts/evaluation/evaluate_qwen_candidate.py):
 
 | Metric / Dimension | Baseline (`nexus-qlora-v1`) | Candidate (`qwen25_05b_lora_seed42`) | Relative Improvement ($\Delta$) | Acceptance Threshold |
 | :--- | :---: | :---: | :---: | :---: |
@@ -259,8 +259,8 @@ Evaluated via [`scripts/evaluation/evaluate_qwen_candidate.py`](file:///c:/Users
 
 ### 9.2 Strict Governance Decision: Active Baseline Preserved
 In accordance with production governance rules:
-1. **Production Candidate Preserved:** `nexus-qlora-v1` remains the active production model in [`models/registry.json`](file:///c:/Users/avira/OneDrive/Desktop/NEXUS-SLM/models/registry.json), the FastAPI server defaults, and the Next.js dashboard.
-2. **Experimental Candidate Staged:** `qwen25_05b_lora_seed42` is registered with empirical weights and benchmark verification in [`experiments/artifacts/qwen25_05b_evaluation_report.json`](file:///c:/Users/avira/OneDrive/Desktop/NEXUS-SLM/experiments/artifacts/qwen25_05b_evaluation_report.json).
+1. **Production Candidate Preserved:** `nexus-qlora-v1` remains the active production model in [`models/registry.json`](../models/registry.json), the FastAPI server defaults, and the Next.js dashboard.
+2. **Experimental Candidate Staged:** `qwen25_05b_lora_seed42` is registered with empirical weights and benchmark verification in [`experiments/artifacts/qwen25_05b_evaluation_report.json`](../experiments/artifacts/qwen25_05b_evaluation_report.json).
 3. **No Automatic Mutation:** Promotion to active production requires explicit user authorization and a controlled staging migration.
 
 ---

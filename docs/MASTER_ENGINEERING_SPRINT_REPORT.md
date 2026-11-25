@@ -1,7 +1,7 @@
 # NEXUS-SLM Master Engineering Sprint Report
 **Sprint Date:** October 13, 2026  
 **Lead Engineer:** AI Lead Systems & ML Engineer (DeepMind Antigravity)  
-**Target Repository:** `C:\Users\avira\Desktop\NEXUS-SLM`  
+**Target Repository:** `../`  
 **Git Branch:** `sprint/master-engineering-sprint` (created from commit `2a17eae4a4ca40c1ca2b516453f0b73455ecf1d4`)  
 **Active Production Model:** `nexus-qlora-v1` (preserved in registry & runtime)  
 **Evaluated Candidate:** `qwen25_05b_lora_seed42_q8_0` (GGUF INT8 CPU candidate)
@@ -27,7 +27,7 @@ This Master Engineering Sprint was executed autonomously to inspect, remediate, 
 ## 2. Initial Repository State
 
 ### 2.1 Git Status & Recovery History
-- **Initial Working Tree:** Located at `C:\Users\avira\Desktop\NEXUS-SLM`. The repository had previously experienced file loss and partial recovery from a separate recovery clone (`C:\Users\avira\Desktop\NEXUS-SLM-RECOVERY-CLONE`).
+- **Initial Working Tree:** Located at `../`. The repository had previously experienced file loss and partial recovery from a separate recovery clone (`../-RECOVERY-CLONE`).
 - **Git Object Store Issue:** The working tree's `.git` was missing loose object commits (`2a17eae4a...`). To safely enable Git tracking without modifying or copying large Git packs, `.git/objects/info/alternates` was configured pointing to the recovery clone's object database. The main ref was safely recreated, and a dedicated sprint branch `sprint/master-engineering-sprint` was branched off.
 - **Untracked & Historical Files:** Existing reports (`docs/RECOVERY_AUDIT_REPORT.md`), model weights (`models/`), datasets (`data/v1/`, `data/v2/`), and historical benchmark files were preserved intact.
 
@@ -301,7 +301,7 @@ Measured over N=30 diverse representative tickets (English, Hindi, Hinglish acro
 
 ### 15.1 Activate Environment
 ```powershell
-Set-Location C:\Users\avira\Desktop\NEXUS-SLM
+Set-Location ../
 .venv\Scripts\Activate.ps1
 ```
 

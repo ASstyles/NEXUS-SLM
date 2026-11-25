@@ -19,14 +19,14 @@
 This master status document provides the definitive, evidence-backed evaluation of NEXUS-SLM candidate `nexus-qlora-v1` as it transitions from development and remediation into prospective shadow-pilot operational qualification.
 
 ### 1.1 What Is Genuinely Completed
-1. **Candidate Cryptographic Freeze**: The candidate model adapter, configuration, tokenizer vocabularies, dataset splits, safety policy, and evaluation scripts have been cryptographically hashed (SHA256) and locked in [experiments/artifacts/pilot_candidate_manifest.json](file:///c:/Users/avira/OneDrive/Desktop/NEXUS-SLM/experiments/artifacts/pilot_candidate_manifest.json). All disk files match manifest checksums.
+1. **Candidate Cryptographic Freeze**: The candidate model adapter, configuration, tokenizer vocabularies, dataset splits, safety policy, and evaluation scripts have been cryptographically hashed (SHA256) and locked in [experiments/artifacts/pilot_candidate_manifest.json](../experiments/artifacts/pilot_candidate_manifest.json). All disk files match manifest checksums.
 2. **Canonical Baseline Reconciliation**: The historical discrepancy between candidate manifest run `exp_epoch_3` (`Macro-F1 = 0.4089`, `Accuracy = 0.4286`) and the reproducible greedy run (`Macro-F1 = 0.4017`, `Accuracy = 0.4286`) was fully investigated and reproduced. Both runs share the exact same **18/42 correct classifications** on the locked test set. The $0.0072$ variance was traced to a single off-target false positive shift in the 14-class unweighted harmonic mean. The canonical deterministic evaluation command is locked and independently reproduced at `Macro-F1 = 0.4017`, `Accuracy = 0.4286`.
 3. **Comprehensive Automated Test Suite**: All **94 / 94 unit and regression tests** passed locally via pytest (21.44s – 38.50s execution time) covering API contracts, input schemas, JSON parsers, rollback mechanics, and 21 dedicated safety safeguard tests.
 4. **Remote Linux Docker CI (BLK-04 Resolved)**: GitHub Actions workflow run **37972082549** on commit `2696df8be85e75b69f8a04345265c7f29d931e02` completed with conclusion **`success`** across all three jobs:
    - *Job 1: Lint, Static Checks, and Automated Test Suite (3.10)*: 94/94 tests passed.
    - *Job 2: Container Build & Health Validation*: Runner disk cleanup, Docker buildx build, container execution with environment variables, healthcheck polling (`http://localhost:8000/health`), live inference request (`POST /predict`), and graceful SIGTERM shutdown (`docker stop --time 15`) all succeeded.
    - *Job 3: Build Next.js Dashboard*: Next.js application built cleanly.
-5. **Architectural Safety & Failure Isolation**: Asynchronous ingestion ([src/pilot/shadow_pipeline.py](file:///c:/Users/avira/OneDrive/Desktop/NEXUS-SLM/src/pilot/shadow_pipeline.py)) guarantees zero disruption to primary human triage. Automated customer-facing actions are physically barred by `PermissionError`. Input tickets are scrubbed of PII and secrets prior to inference ([src/pilot/privacy_redactor.py](file:///c:/Users/avira/OneDrive/Desktop/NEXUS-SLM/src/pilot/privacy_redactor.py)).
+5. **Architectural Safety & Failure Isolation**: Asynchronous ingestion ([src/pilot/shadow_pipeline.py](../src/pilot/shadow_pipeline.py)) guarantees zero disruption to primary human triage. Automated customer-facing actions are physically barred by `PermissionError`. Input tickets are scrubbed of PII and secrets prior to inference ([src/pilot/privacy_redactor.py](../src/pilot/privacy_redactor.py)).
 
 ### 1.2 What Remains Blocked
 Live operational activation of the shadow ticket mirror on real customer traffic remains **STRICTLY BLOCKED** by three outstanding operational and governance prerequisites:
@@ -37,7 +37,7 @@ Live operational activation of the shadow ticket mirror on real customer traffic
 ### 1.3 Operational State & Metrics Integrity
 - **Live Shadow Operation**: Has **NOT** begun. Ingestion of live customer tickets is disabled.
 - **Observed Production Volume**: **0 real tickets**, **0 live shadow inferences**, **0 observation days elapsed**.
-- **Data Integrity**: Prospective counters in [experiments/artifacts/pilot_metrics.json](file:///c:/Users/avira/OneDrive/Desktop/NEXUS-SLM/experiments/artifacts/pilot_metrics.json) are strictly held at zero. Pre-pilot synthetic benchmark data is quarantined from prospective pilot counters.
+- **Data Integrity**: Prospective counters in [experiments/artifacts/pilot_metrics.json](../experiments/artifacts/pilot_metrics.json) are strictly held at zero. Pre-pilot synthetic benchmark data is quarantined from prospective pilot counters.
 - **Canary Promotion**: Strictly prohibited. Promotion criteria are deferred until the 14-day observation period and 5,000 evaluated tickets are completed.
 
 ### 1.4 Next Concrete Actions
@@ -112,7 +112,7 @@ This ledger classifies every requirement based on rigorous, reproducible empiric
 ### BLK-03 — Human-Review Panel
 - **Requirement**: At least five qualified support specialists rostered with verified availability; double-blind review process operational; initial human labels sealed before model unblinding.
 - **Empirical Findings**:
-  - The double-blind evaluation engine ([src/pilot/evaluation_protocol.py](file:///c:/Users/avira/OneDrive/Desktop/NEXUS-SLM/src/pilot/evaluation_protocol.py)) is implemented and passes all unit tests.
+  - The double-blind evaluation engine ([src/pilot/evaluation_protocol.py](../src/pilot/evaluation_protocol.py)) is implemented and passes all unit tests.
   - However, no reviewer roster exists in the repository.
   - Operational availability of reviewers has not been verified.
   - Directory `data/pilot/` does not exist; zero prospective human labels have been collected or sealed.
@@ -136,7 +136,7 @@ This ledger classifies every requirement based on rigorous, reproducible empiric
 ## 4. Candidate & Safety Policy Verification
 
 ### 4.1 Artifact Integrity & Hashes
-All artifacts governing candidate `nexus-qlora-v1` were independently audited and verified against [experiments/artifacts/pilot_candidate_manifest.json](file:///c:/Users/avira/OneDrive/Desktop/NEXUS-SLM/experiments/artifacts/pilot_candidate_manifest.json):
+All artifacts governing candidate `nexus-qlora-v1` were independently audited and verified against [experiments/artifacts/pilot_candidate_manifest.json](../experiments/artifacts/pilot_candidate_manifest.json):
 ```
 Adapter Model:      643971155ba3fe3a91379005fbe85d5ca95e73af90ec7cd65f871379a838983f  (VERIFIED MATCH)
 Adapter Config:     0b8ba73d7f06e7492e09e33c3c62b3e5452a1ca9dfb0f0f0ed3cfaeedc09ab36  (VERIFIED MATCH)
@@ -154,7 +154,7 @@ Canonical Eval:     75dd0f1fa2de8ef22ee5e9e0b023c00e8cb5ebc27b28b443fbcae12b9665
 - **Stochastic Sampling Snapshot**: `Accuracy = 0.3810` (16/42 correct), `Macro-F1 = 0.3754`. Evaluated with `temperature=0.1, do_sample=True`. Strictly preserved in artifacts as an operational lower bound; not confused with the canonical greedy benchmark.
 
 ### 4.3 Deterministic Escalation Safeguards
-The deterministic escalation policy in [src/inference/policy.py](file:///c:/Users/avira/OneDrive/Desktop/NEXUS-SLM/src/inference/policy.py) was verified across all target risk vectors:
+The deterministic escalation policy in [src/inference/policy.py](../src/inference/policy.py) was verified across all target risk vectors:
 1. **Devanagari Hindi**: Byte-fallback token fragmentation detected via regex `[\u0900-\u097F\uA8E0-\uA8FF]` $\to$ Mandatory human review. High confidence cannot bypass.
 2. **Fraud & Social Engineering**: Phishing, unverified OTPs, fake payment alerts $\to$ Deterministic escalation.
 3. **Financial Disputes**: Unauthorized charges, double debits, bank dispute notices $\to$ Deterministic escalation.

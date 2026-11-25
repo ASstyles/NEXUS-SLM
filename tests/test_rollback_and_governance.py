@@ -1,6 +1,5 @@
 """Tests for model versioning, registry, rollback, and data drift monitoring."""
 
-import pytest
 from fastapi.testclient import TestClient
 from api.main import app
 

@@ -1,6 +1,5 @@
 """Model and Tokenizer loader supporting FP16, INT8, and 4-bit QLoRA."""
 
-import os
 from pathlib import Path
 from typing import Any, Dict, Optional, Tuple
 from src.utils.hardware import get_hardware_info
@@ -27,6 +26,11 @@ class ModelLoader:
             p = Path(model_name_or_path)
         if (p.is_absolute() or str(model_name_or_path).startswith("models") or "\\" in str(model_name_or_path)) and not p.exists():
             raise FileNotFoundError(f"Model directory does not exist: {model_name_or_path}")
+        if p.is_dir() and not (p / "tokenizer.json").exists() and "qwen25_05b" in p.name:
+            canonical_tok = p.parent / "qwen25_05b_lora_seed42"
+            if (canonical_tok / "tokenizer.json").exists():
+                logger.info(f"Tokenizer files deduplicated; resolving from canonical directory: {canonical_tok}")
+                model_name_or_path = str(canonical_tok)
         tokenizer = AutoTokenizer.from_pretrained(
             model_name_or_path,
             trust_remote_code=trust_remote_code,

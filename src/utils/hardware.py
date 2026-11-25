@@ -46,7 +46,7 @@ def get_hardware_info() -> Dict[str, Any]:
                     "major": props.major,
                     "minor": props.minor,
                 })
-            
+
             # Recommendation based on available VRAM
             primary_vram = info["gpus"][0]["total_vram_gb"] if info["gpus"] else 0
             if primary_vram >= 8.0:

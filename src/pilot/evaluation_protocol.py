@@ -7,7 +7,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 from sklearn.metrics import accuracy_score, precision_recall_fscore_support
-from src.utils.constants import CATEGORIES, PRIORITIES, LANGUAGES
+from src.utils.constants import CATEGORIES, PRIORITIES
 from src.utils.logger import get_logger
 
 logger = get_logger(__name__)
