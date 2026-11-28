@@ -136,13 +136,17 @@ jobs:
             exit 1
           fi
 
-          for i in $(seq 1 20); do
+          for i in $(seq 1 30); do
             if curl -sf http://localhost:8000/ready >/dev/null 2>&1; then
               break
             fi
             sleep 1
           done
-          curl -sf http://localhost:8000/ready
+          if ! curl -sf http://localhost:8000/ready; then
+            echo "API container failed readiness check; dumping container logs:"
+            docker logs nexus-ci-api || true
+            exit 1
+          fi
           curl -sf http://localhost:8000/metrics?format=prometheus | grep -q "nexus_redis_available 1"
           curl -sf -X POST http://localhost:8000/predict -H "Content-Type: application/json" -d '{"ticket":"Mera payment kat gaya"}' | grep -q "payment_failure"
 

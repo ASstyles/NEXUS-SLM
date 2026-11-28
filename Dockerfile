@@ -49,11 +49,13 @@ COPY --from=builder /opt/venv /opt/venv
 COPY src/ ./src/
 COPY api/ ./api/
 COPY nexus/ ./nexus/
+COPY monitoring/__init__.py monitoring/telemetry.py ./monitoring/
+COPY configs/ ./configs/
 COPY requirements-runtime.txt requirements.txt pyproject.toml ./
 COPY models/registry.json models/artifact_manifest.json ./models/
 COPY experiments/results/ ./experiments/results/
 
-RUN mkdir -p /app/monitoring /app/logs /app/experiments/artifacts \
+RUN mkdir -p /app/logs /app/experiments/artifacts \
     && chown -R nexususer:nexusgroup /app
 
 USER nexususer
