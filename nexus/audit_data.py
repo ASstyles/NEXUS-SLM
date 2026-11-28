@@ -380,6 +380,15 @@ def run_forensic_audit(output_path: Optional[Path] = None) -> Dict[str, Any]:
             "test": v3_dir / "test.jsonl",
         })
 
+    v4_dir = ROOT / "data/v4"
+    if (v4_dir / "train.jsonl").exists():
+        cross_splits["v4"] = _cross_split_leakage({
+            "train": v4_dir / "train.jsonl",
+            "val": v4_dir / "val.jsonl",
+            "cal": v4_dir / "cal.jsonl",
+            "test": v4_dir / "test.jsonl",
+        })
+
     summary = {
         "audit_schema_version": "nexus_forensic_data_audit_v1",
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),

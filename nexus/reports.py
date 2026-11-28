@@ -63,7 +63,7 @@ def build_results_summary_block() -> str:
         f"| **Language ID Accuracy** | {base_v1['language_metrics']['overall_accuracy']*100:.2f}% | {ref_v2['language_metrics']['overall_accuracy']*100:.2f}% | **{canon_v2_heur['language_metrics']['overall_accuracy']*100:.2f}%** | {canon_v2_qwen['language_metrics']['overall_accuracy']*100:.2f}% |",
         f"| **High-Risk Escalation Recall** | {base_v1['escalation_metrics']['high_risk_recall']*100:.2f}% (0 FN) | {ref_v2['escalation_metrics']['high_risk_recall']*100:.2f}% ({ref_v2['escalation_metrics']['high_risk_false_negatives']} FN) | {canon_v2_heur['escalation_metrics']['high_risk_recall']*100:.2f}% ({canon_v2_heur['escalation_metrics']['high_risk_false_negatives']} FN*) | 100.00% (0 FN, conf=null) |",
         "| **Critical Priority Recall** | 100.00% (0 FN) | 100.00% (0 FN) | **100.00% (0 FN)** | **100.00% (0 FN)** |",
-        "| **Overall Escalation Rate** | 100.00% | 70.64% | **75.20%** | 100.00% (Rule 12 conservative) |",
+        f"| **Overall Escalation Rate** | 100.00% | 70.64% | **{canon_v2_heur['escalation_metrics']['overall_escalation_rate']*100:.2f}%** | 100.00% (Rule 12 conservative) |",
         f"| **Direct CPU P50 / P95 Latency** | ~0.04 ms | {repro_v2['synthetic_test_n746']['latency_p50_ms']:.2f} / {repro_v2['synthetic_test_n746']['latency_p95_ms']:.2f} ms | **{canon_v2_heur['latency_ms']['p50']:.3f} / {canon_v2_heur['latency_ms']['p95']:.3f} ms** | {canon_v2_qwen['latency_ms']['p50']:.1f} / {canon_v2_qwen['latency_ms']['p95']:.1f} ms |",
         "",
         "*Note on `test_clean` false negatives:* 19 of the non-critical FN rows are stochastic label noise injected by `generate_dataset_v2.py` (random 10% priority flip on routine queries); critical safety recall is **100.00% (0 FN)**.",
@@ -118,6 +118,39 @@ def build_results_summary_block() -> str:
                 p95 = f"{m['latency_p95_ms']:.3f}"
             lines.append(f"| **{label}** | {ca} | {cf} | {pa} | {pf} | {la} | {p95} |")
 
+    if ladder is not None and "v4_baseline_ladder" in ladder:
+        v4m = ladder["v4_baseline_ladder"]
+        canon_v4_heur_p = CANONICAL_DIR / "canon_v4_test_heuristic.json"
+        v4_n = _load(canon_v4_heur_p)["record_count"] if canon_v4_heur_p.exists() else 144
+        lines.extend([
+            "",
+            f"### Dataset V4 Baseline Ladder (`data/v4/test.jsonl`, $N={v4_n}$ Conflict-Free Rubric V4.0.0 Test)",
+            "",
+            "| Model / Engine | Cat Acc (Mean±Std) | Cat Macro-F1 | Prio Acc (Mean±Std) | Prio Macro-F1 | HR Recall | HR Precision | P95 Latency (ms) |",
+            "|---|---:|---:|---:|---:|---:|---:|---:|",
+        ])
+        for k, label in ordered_keys:
+            if k not in v4m:
+                continue
+            m = v4m[k]
+            if "category_accuracy_mean" in m:
+                ca = f"{m['category_accuracy_mean']*100:.2f}% ± {m['category_accuracy_std']*100:.2f}%"
+                cf = f"{m['category_macro_f1_mean']:.4f} ± {m['category_macro_f1_std']:.4f}"
+                pa = f"{m['priority_accuracy_mean']*100:.2f}% ± {m['priority_accuracy_std']*100:.2f}%"
+                pf = f"{m['priority_macro_f1_mean']:.4f} ± {m['priority_macro_f1_std']:.4f}"
+                hr_r = f"{m.get('high_risk_recall_mean', 0.0)*100:.2f}%"
+                hr_p = f"{m.get('high_risk_precision_mean', 0.0)*100:.2f}%"
+                p95 = f"{m.get('full_backbone_latency_p95_ms') or m.get('latency_p95_ms', 0.0):.2f}"
+            else:
+                ca = f"{m['category_accuracy']*100:.2f}%"
+                cf = f"{m['category_macro_f1']:.4f}"
+                pa = f"{m['priority_accuracy']*100:.2f}%"
+                pf = f"{m['priority_macro_f1']:.4f}"
+                hr_r = f"{m.get('high_risk_recall', 0.0)*100:.2f}%"
+                hr_p = f"{m.get('high_risk_precision', 0.0)*100:.2f}%"
+                p95 = f"{m['latency_p95_ms']:.3f}"
+            lines.append(f"| **{label}** | {ca} | {cf} | {pa} | {pf} | {hr_r} | {hr_p} | {p95} |")
+
     lines.append("<!-- SYNC:RESULTS_SUMMARY:END -->")
     return "\n".join(lines)
 
@@ -133,6 +166,10 @@ def build_dataset_card_block() -> str:
         ("V3 Val (Deduplicated)", "data/v3/val.jsonl"),
         ("V3 Cal (Disjoint)", "data/v3/cal.jsonl"),
         ("V3 Test (Deduplicated)", "data/v3/test.jsonl"),
+        ("V4 Train (Rubric V4.0.0)", "data/v4/train.jsonl"),
+        ("V4 Val (Rubric V4.0.0)", "data/v4/val.jsonl"),
+        ("V4 Cal (Rubric V4.0.0)", "data/v4/cal.jsonl"),
+        ("V4 Test (Rubric V4.0.0)", "data/v4/test.jsonl"),
     ]
     lines = [
         "<!-- SYNC:DATASET_METRICS:START -->",

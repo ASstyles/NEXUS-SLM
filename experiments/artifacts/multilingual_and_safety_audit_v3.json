@@ -1,36 +1,20 @@
 {
-  "generated_at_utc": "2026-11-25T18:29:07.724220+00:00",
+  "generated_at_utc": "2026-11-28T15:21:39.517410+00:00",
   "multilingual_end_to_end": {
     "total_cases": 48,
     "heuristic_summary": {
       "english": {
         "count": 16,
-        "category_accuracy": 0.9375,
+        "category_accuracy": 1.0,
         "category_ci_95": [
-          0.7167,
-          0.9889
+          0.8064,
+          1.0
         ],
-        "priority_accuracy": 0.9375,
+        "priority_accuracy": 0.8125,
         "language_detection_accuracy": 1.0,
         "escalation_agreement": 0.875,
         "devanagari_blind_escalation_count": 0,
-        "misses": [
-          {
-            "id": "ml_en_09",
-            "lang": "english",
-            "subregime": "safety_critical",
-            "gt_cat": "product_complaint",
-            "pred_cat": "general_query",
-            "gt_prio": "critical",
-            "pred_prio": "critical",
-            "gt_lang": "english",
-            "pred_lang": "english",
-            "gt_hum": true,
-            "pred_hum": true,
-            "reason": "physical_safety_hazard_detected",
-            "pred_hum_unmasked_hindi": true
-          }
-        ]
+        "misses": []
       },
       "hindi": {
         "count": 16,
@@ -39,7 +23,7 @@
           0.8064,
           1.0
         ],
-        "priority_accuracy": 1.0,
+        "priority_accuracy": 0.9375,
         "language_detection_accuracy": 1.0,
         "escalation_agreement": 1.0,
         "devanagari_blind_escalation_count": 14,
@@ -52,9 +36,9 @@
           0.7167,
           0.9889
         ],
-        "priority_accuracy": 0.9375,
+        "priority_accuracy": 0.875,
         "language_detection_accuracy": 1.0,
-        "escalation_agreement": 0.9375,
+        "escalation_agreement": 0.875,
         "devanagari_blind_escalation_count": 0,
         "misses": [
           {
@@ -111,7 +95,7 @@
         ],
         "priority_accuracy": 0.75,
         "language_detection_accuracy": 1.0,
-        "escalation_agreement": 0.875,
+        "escalation_agreement": 0.8125,
         "devanagari_blind_escalation_count": 0,
         "misses": [
           {
@@ -394,7 +378,7 @@
         "expected_escalate": true,
         "expected_critical": true,
         "heuristic_policy": {
-          "category": "general_query",
+          "category": "product_complaint",
           "priority": "critical",
           "requires_human": true,
           "reason": "physical_safety_hazard_detected"
@@ -654,8 +638,8 @@
         "expected_escalate": false,
         "expected_critical": false,
         "heuristic_policy": {
-          "category": "general_query",
-          "priority": "low",
+          "category": "product_complaint",
+          "priority": "medium",
           "requires_human": false,
           "reason": "automated_routing_permitted"
         },

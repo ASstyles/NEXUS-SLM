@@ -52,6 +52,10 @@ An independent quantitative audit of the three splits (`experiments/artifacts/da
 | **V3 Val (Deduplicated)** (`data/v3/val.jsonl`) | 242 | 242 | 242 | 242 | 0 | `ab1ddf00f26465f8...` |
 | **V3 Cal (Disjoint)** (`data/v3/cal.jsonl`) | 68 | 68 | 68 | 68 | 0 | `0a12eece7366c9b3...` |
 | **V3 Test (Deduplicated)** (`data/v3/test.jsonl`) | 150 | 150 | 150 | 150 | 0 | `7c39ee5cdb4fabaa...` |
+| **V4 Train (Rubric V4.0.0)** (`data/v4/train.jsonl`) | 679 | 679 | 679 | 504 | 0 | `eed51cae4b23ed74...` |
+| **V4 Val (Rubric V4.0.0)** (`data/v4/val.jsonl`) | 94 | 94 | 94 | 94 | 0 | `dae46e7db4b5a850...` |
+| **V4 Cal (Rubric V4.0.0)** (`data/v4/cal.jsonl`) | 62 | 62 | 62 | 62 | 0 | `ced63e684f66c6cc...` |
+| **V4 Test (Rubric V4.0.0)** (`data/v4/test.jsonl`) | 144 | 144 | 144 | 144 | 0 | `8fe9d30d76614e0c...` |
 <!-- SYNC:DATASET_METRICS:END -->
 
 > **Forensic Correction:** Historical documentation previously reported `4,797`, `449`, and `746` unique raw texts (`0` duplicates) in `v2_clean_template_grouped`. Direct audit proved only `1,506 / 4,797` (train), `163 / 449` (val), and `291 / 746` (test) are unique raw texts, with `292`, `24`, and `41` conflicting priority text groups respectively. See [`docs/DATASET_FORENSIC_AUDIT.md`](DATASET_FORENSIC_AUDIT.md) and [`docs/DATASET_V3_SPECIFICATION.md`](DATASET_V3_SPECIFICATION.md).

@@ -87,39 +87,33 @@ def test_gguf_candidate_artifacts_exist():
 
 
 def test_gguf_q4_candidate_loading_via_model_loader():
-    """Verify ModelLoader loads the Q4_K_M GGUF candidate."""
+    """Verify ModelLoader loads real Q4_K_M GGUF weights (never falls back to mock weights)."""
     q4_file = Q4_DIR / "qwen25_05b_lora_seed42_q4_k_m.gguf"
-    if q4_file.exists():
-        model, tokenizer = ModelLoader.load_model(str(Q4_DIR), quantization="gguf")
-    else:
-        model = MockLlamaModel()
-        tokenizer = ModelLoader.load_tokenizer(str(Q4_DIR))
+    if not q4_file.exists():
+        pytest.skip(f"Real binary GGUF weights missing ({q4_file}); skipping non-mock weight-load check")
+    model, tokenizer = ModelLoader.load_model(str(Q4_DIR), quantization="gguf")
     assert model is not None
     assert tokenizer is not None
     assert hasattr(model, "create_completion")
 
 
 def test_gguf_q8_candidate_loading_via_model_loader():
-    """Verify ModelLoader loads the Q8_0 GGUF candidate."""
+    """Verify ModelLoader loads real Q8_0 GGUF weights (never falls back to mock weights)."""
     q8_file = Q8_DIR / "qwen25_05b_lora_seed42_q8_0.gguf"
-    if q8_file.exists():
-        model, tokenizer = ModelLoader.load_model(str(Q8_DIR), quantization="gguf")
-    else:
-        model = MockLlamaModel()
-        tokenizer = ModelLoader.load_tokenizer(str(Q8_DIR))
+    if not q8_file.exists():
+        pytest.skip(f"Real binary GGUF weights missing ({q8_file}); skipping non-mock weight-load check")
+    model, tokenizer = ModelLoader.load_model(str(Q8_DIR), quantization="gguf")
     assert model is not None
     assert tokenizer is not None
     assert hasattr(model, "create_completion")
 
 
 def test_inference_engine_with_gguf_q4_model():
-    """Verify InferenceEngine operates seamlessly with Q4_K_M GGUF model."""
+    """Verify InferenceEngine executes real Q4_K_M GGUF inference when binary weights exist."""
     q4_file = Q4_DIR / "qwen25_05b_lora_seed42_q4_k_m.gguf"
-    if q4_file.exists():
-        model, tokenizer = ModelLoader.load_model(str(Q4_DIR), quantization="gguf")
-    else:
-        model = MockLlamaModel()
-        tokenizer = ModelLoader.load_tokenizer(str(Q4_DIR))
+    if not q4_file.exists():
+        pytest.skip(f"Real binary GGUF weights missing ({q4_file}); skipping real GGUF inference check")
+    model, tokenizer = ModelLoader.load_model(str(Q4_DIR), quantization="gguf")
     engine = InferenceEngine(model=model, tokenizer=tokenizer, model_version="qwen25_05b_lora_seed42_q4_k_m", max_new_tokens=40)
 
     pred = engine.predict("I need an immediate refund for my cancelled flight ticket ORD-9988")
@@ -133,13 +127,11 @@ def test_inference_engine_with_gguf_q4_model():
 
 
 def test_inference_engine_with_gguf_q8_model():
-    """Verify InferenceEngine operates seamlessly with Q8_0 GGUF model."""
+    """Verify InferenceEngine executes real Q8_0 GGUF inference when binary weights exist."""
     q8_file = Q8_DIR / "qwen25_05b_lora_seed42_q8_0.gguf"
-    if q8_file.exists():
-        model, tokenizer = ModelLoader.load_model(str(Q8_DIR), quantization="gguf")
-    else:
-        model = MockLlamaModel()
-        tokenizer = ModelLoader.load_tokenizer(str(Q8_DIR))
+    if not q8_file.exists():
+        pytest.skip(f"Real binary GGUF weights missing ({q8_file}); skipping real GGUF inference check")
+    model, tokenizer = ModelLoader.load_model(str(Q8_DIR), quantization="gguf")
     engine = InferenceEngine(model=model, tokenizer=tokenizer, model_version="qwen25_05b_lora_seed42_q8_0", max_new_tokens=40)
 
     pred = engine.predict("I cannot log into my account. The password reset link expired.")
@@ -151,15 +143,11 @@ def test_inference_engine_with_gguf_q8_model():
     assert pred.priority in PRIORITIES
 
 
-def test_gguf_multilingual_inference():
-    """Verify InferenceEngine accurately processes English, Hinglish, and Hindi tickets."""
-    q4_file = Q4_DIR / "qwen25_05b_lora_seed42_q4_k_m.gguf"
-    if q4_file.exists():
-        model, tokenizer = ModelLoader.load_model(str(Q4_DIR), quantization="gguf")
-    else:
-        model = MockLlamaModel()
-        tokenizer = ModelLoader.load_tokenizer(str(Q4_DIR))
-    engine = InferenceEngine(model=model, tokenizer=tokenizer, model_version="qwen25_05b_lora_seed42_q4_k_m", max_new_tokens=40)
+def test_gguf_multilingual_inference_plumbing_contract_mock_only():
+    """Deterministic unit contract check for GGUF InferenceEngine adapter/plumbing (explicitly uses MockLlamaModel)."""
+    model = MockLlamaModel()
+    tokenizer = ModelLoader.load_tokenizer(str(Q4_DIR))
+    engine = InferenceEngine(model=model, tokenizer=tokenizer, model_version="mock_gguf_contract_test", max_new_tokens=40)
 
     tickets = [
         ("English", "Please cancel my annual subscription and issue a refund.", "english"),

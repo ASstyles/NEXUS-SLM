@@ -190,20 +190,6 @@
     "updated_at": "2026-10-06T23:55:00Z"
   },
   {
-    "version": "test-nexus-v0.9",
-    "base_model": "Qwen/Qwen2.5-1.5B-Instruct",
-    "adapter_path": "models\\test",
-    "model_hash": "sha256_f594d0ab26f9bfa507db675c2b4e6ff1ffce0f1b0268db7ecbfc0de4c0abe10c",
-    "dataset_version": "dataset_v1",
-    "quantization": "4bit_nf4",
-    "training_config": {},
-    "evaluation_results": {
-      "macro_f1": 0.88
-    },
-    "deployment_status": "STAGING",
-    "registered_at": "2026-11-25T10:41:05.160897"
-  },
-  {
     "version": "qwen25_05b_lora_seed42_int8",
     "status": "experimental",
     "lifecycle_stage": "experimental",

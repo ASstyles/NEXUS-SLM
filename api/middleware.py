@@ -468,3 +468,44 @@ class ConcurrencyAndTimeoutMiddleware(BaseHTTPMiddleware):
         finally:
             if acquired:
                 sem.release()
+
+
+class MaxRequestBodySizeMiddleware(BaseHTTPMiddleware):
+    """Rejects oversized JSON payloads before buffering/parsing with HTTP 413."""
+
+    def __init__(self, app, max_body_bytes: int = 65536):
+        super().__init__(app)
+        self.max_body_bytes = max_body_bytes
+
+    async def dispatch(self, request: Request, call_next: Callable) -> Response:
+        req_id = getattr(request.state, "request_id", str(uuid.uuid4()))
+        content_len = request.headers.get("content-length")
+        if content_len is not None:
+            try:
+                if int(content_len) > self.max_body_bytes:
+                    return JSONResponse(
+                        status_code=413,
+                        content={
+                            "error": "Payload too large",
+                            "error_code": "PAYLOAD_TOO_LARGE",
+                            "detail": f"Request content-length ({content_len} bytes) exceeds limit ({self.max_body_bytes} bytes).",
+                            "request_id": req_id,
+                        },
+                    )
+            except ValueError:
+                return JSONResponse(
+                    status_code=status.HTTP_400_BAD_REQUEST,
+                    content={"error": "Invalid Content-Length header", "error_code": "INVALID_HEADER", "request_id": req_id},
+                )
+        body = await request.body()
+        if len(body) > self.max_body_bytes:
+            return JSONResponse(
+                status_code=413,
+                content={
+                    "error": "Payload too large",
+                    "error_code": "PAYLOAD_TOO_LARGE",
+                    "detail": f"Request body ({len(body)} bytes) exceeds limit ({self.max_body_bytes} bytes).",
+                    "request_id": req_id,
+                },
+            )
+        return await call_next(request)

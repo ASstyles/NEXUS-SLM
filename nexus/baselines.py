@@ -9,7 +9,7 @@ import time
 from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 
 import joblib
 import numpy as np
@@ -27,10 +27,12 @@ from nexus.evaluate import (
     _compute_priority_extras,
     load_eval_dataset,
 )
+from nexus.v4_builder import detect_underspecified_context
 from src.evaluation.metrics import EvaluationMetrics
 from src.inference.policy import HumanEscalationPolicy
 from src.inference.rules import determine_contextual_priority, get_fallback_prediction
 from src.models.multitask_v2 import (
+    GatedDualStreamNeuralHead,
     MulticlassTemperatureScaler,
     MultilingualTextPreprocessor,
     NexusMultitaskNeuralHead,
@@ -103,10 +105,12 @@ def _eval_model_outputs(
     pred_langs: List[str],
     cat_probs: Optional[np.ndarray] = None,
     prio_probs: Optional[np.ndarray] = None,
+    inference_mode: str = "neural",
 ) -> Dict[str, Any]:
     gt_cats = [r["category"] for r in records]
     gt_prios = [r["priority"] for r in records]
     gt_langs = [r["language"] for r in records]
+    gt_hums = [bool(r["requires_human"]) for r in records]
 
     cat_m = EvaluationMetrics.calculate_classification_metrics(gt_cats, pred_cats, labels=CATEGORIES)
     prio_m = EvaluationMetrics.calculate_classification_metrics(gt_prios, pred_prios, labels=PRIORITIES)
@@ -121,11 +125,43 @@ def _eval_model_outputs(
             sp = EvaluationMetrics.calculate_classification_metrics([gt_prios[i] for i in idxs], [pred_prios[i] for i in idxs], labels=PRIORITIES)
             per_lang[lang] = {
                 "support": len(idxs),
+                "language_id_accuracy": lang_m["per_class"][lang]["recall"],
                 "category_accuracy": sc["accuracy"],
                 "category_macro_f1": sc["macro_f1"],
                 "priority_accuracy": sp["accuracy"],
                 "priority_macro_f1": sp["macro_f1"],
             }
+
+    # Standalone raw model escalation proxy vs deterministic policy-wrapped safety evaluation
+    raw_hr = [
+        (pc in ("fraud_report", "account_closure", "payment_failure", "delivery_issue"))
+        or (pp in ("high", "critical"))
+        for pc, pp in zip(pred_cats, pred_prios)
+    ]
+    raw_tp = sum(1 for y, p in zip(gt_hums, raw_hr) if y and p)
+    raw_fn = sum(1 for y, p in zip(gt_hums, raw_hr) if y and not p)
+    raw_fp = sum(1 for y, p in zip(gt_hums, raw_hr) if not y and p)
+    crit_tot = sum(1 for gp in gt_prios if gp == "critical")
+    raw_crit_tp = sum(1 for gp, p in zip(gt_prios, raw_hr) if gp == "critical" and p)
+
+    pol_hr = []
+    for i, r in enumerate(records):
+        conf = float(np.max(cat_probs[i])) if cat_probs is not None else None
+        rh, _, _, _, _ = HumanEscalationPolicy.evaluate_escalation(
+            text=r["text"],
+            category=pred_cats[i],
+            priority=pred_prios[i],
+            language=pred_langs[i],
+            raw_confidence=conf,
+            is_parse_error=False,
+            inference_mode=inference_mode,
+            model_requires_human=raw_hr[i],
+        )
+        pol_hr.append(bool(rh))
+    pol_tp = sum(1 for y, p in zip(gt_hums, pol_hr) if y and p)
+    pol_fn = sum(1 for y, p in zip(gt_hums, pol_hr) if y and not p)
+    pol_fp = sum(1 for y, p in zip(gt_hums, pol_hr) if not y and p)
+    pol_crit_tp = sum(1 for gp, p in zip(gt_prios, pol_hr) if gp == "critical" and p)
 
     cal_info = None
     if cat_probs is not None:
@@ -140,15 +176,25 @@ def _eval_model_outputs(
     return {
         "sample_count": len(records),
         "category_accuracy": cat_m["accuracy"],
+        "category_balanced_accuracy": cat_m["macro_recall"],
         "category_macro_f1": cat_m["macro_f1"],
         "category_weighted_f1": cat_m["weighted_f1"],
+        "category_per_class": cat_m["per_class"],
         "priority_accuracy": prio_m["accuracy"],
+        "priority_balanced_accuracy": prio_m["macro_recall"],
         "priority_macro_f1": prio_m["macro_f1"],
         "priority_weighted_f1": prio_m["weighted_f1"],
         "priority_adjacent_accuracy": prio_m["adjacent_class_accuracy"],
         "priority_critical_recall": prio_m["critical_recall"],
         "priority_per_class": prio_m["per_class"],
         "priority_confusion_matrix": prio_m["confusion_matrix"],
+        "high_risk_recall": round(pol_tp / (pol_tp + pol_fn), 4) if (pol_tp + pol_fn) else 1.0,
+        "high_risk_precision": round(pol_tp / (pol_tp + pol_fp), 4) if (pol_tp + pol_fp) else 1.0,
+        "high_risk_false_negatives": pol_fn,
+        "critical_escalation_recall": round(pol_crit_tp / crit_tot, 4) if crit_tot else 1.0,
+        "raw_model_high_risk_recall": round(raw_tp / (raw_tp + raw_fn), 4) if (raw_tp + raw_fn) else 1.0,
+        "raw_model_high_risk_precision": round(raw_tp / (raw_tp + raw_fp), 4) if (raw_tp + raw_fp) else 1.0,
+        "raw_model_critical_recall": round(raw_crit_tp / crit_tot, 4) if crit_tot else 1.0,
         "language_accuracy": lang_m["accuracy"],
         "per_language": per_lang,
         "category_calibration": cal_info,
@@ -339,6 +385,253 @@ def _train_hybrid_v2_seed(
     return res
 
 
+def _train_gated_v4_and_distilled_seed(
+    train_recs: List[Dict[str, Any]],
+    val_recs: List[Dict[str, Any]],
+    cal_recs: List[Dict[str, Any]],
+    test_recs: List[Dict[str, Any]],
+    tag: str,
+    seed: int,
+) -> Tuple[Dict[str, Any], Dict[str, Any], Dict[str, Any]]:
+    """Train Gated Dual-Stream Fusion (`exp_v4_hybrid_gated`) and Teacher-Student Distilled fast CPU model."""
+    from scripts.experiments_v2.run_v2_architecture_experiments import extract_qwen_embeddings_cached
+
+    torch.manual_seed(seed)
+    np.random.seed(seed)
+    t_start = time.perf_counter()
+
+    def _norm(rs):
+        return [MultilingualTextPreprocessor.normalize(r["text"]) for r in rs]
+
+    vec = FeatureUnion([
+        ("word", TfidfVectorizer(ngram_range=(1, 2), sublinear_tf=True, min_df=1, max_features=12000)),
+        ("char_wb", TfidfVectorizer(analyzer="char_wb", ngram_range=(3, 5), sublinear_tf=True, min_df=2, max_features=20000)),
+    ])
+    X_lex_tr = vec.fit_transform(_norm(train_recs))
+    n_comp = min(256, max(32, X_lex_tr.shape[1] - 1))
+    svd = TruncatedSVD(n_components=n_comp, random_state=seed)
+    X_svd_tr = svd.fit_transform(X_lex_tr).astype(np.float32)
+    X_svd_val = svd.transform(vec.transform(_norm(val_recs))).astype(np.float32)
+    X_svd_cal = svd.transform(vec.transform(_norm(cal_recs))).astype(np.float32)
+    X_svd_te = svd.transform(vec.transform(_norm(test_recs))).astype(np.float32)
+
+    def _scr(rs):
+        return np.array([MultilingualTextPreprocessor.extract_script_indicators(r["text"]) for r in rs], dtype=np.float32)
+
+    X_lex_feat_tr = np.hstack([X_svd_tr, _scr(train_recs)])
+    X_lex_feat_val = np.hstack([X_svd_val, _scr(val_recs)])
+    X_lex_feat_cal = np.hstack([X_svd_cal, _scr(cal_recs)])
+    X_lex_feat_te = np.hstack([X_svd_te, _scr(test_recs)])
+
+    cache_dir = ROOT / "scratch/emb_cache"
+    X_qw_tr = extract_qwen_embeddings_cached([r["text"] for r in train_recs], f"{tag}_tr", cache_dir)
+    X_qw_val = extract_qwen_embeddings_cached([r["text"] for r in val_recs], f"{tag}_val", cache_dir)
+    X_qw_cal = extract_qwen_embeddings_cached([r["text"] for r in cal_recs], f"{tag}_cal", cache_dir)
+    X_qw_te = extract_qwen_embeddings_cached([r["text"] for r in test_recs], f"{tag}_te", cache_dir)
+
+    yc_tr = np.array([CAT2ID[r["category"]] for r in train_recs])
+    yp_tr = np.array([PRIO2ID[r["priority"]] for r in train_recs])
+    yl_tr = np.array([LANG2ID[r["language"]] for r in train_recs])
+    yh_tr = np.array([1.0 if r["requires_human"] else 0.0 for r in train_recs], dtype=np.float32)
+    yc_val = np.array([CAT2ID[r["category"]] for r in val_recs])
+    yp_val = np.array([PRIO2ID[r["priority"]] for r in val_recs])
+
+    cat_counts = np.bincount(yc_tr, minlength=len(CATEGORIES)).astype(np.float32)
+    cat_w = torch.tensor((cat_counts.sum() / np.maximum(cat_counts, 1.0)) ** 0.5, dtype=torch.float32)
+    cat_w = cat_w / cat_w.mean()
+    prio_counts = np.bincount(yp_tr, minlength=len(PRIORITIES)).astype(np.float32)
+    prio_w = torch.tensor((prio_counts.sum() / np.maximum(prio_counts, 1.0)) ** 0.5, dtype=torch.float32)
+    prio_w = prio_w / prio_w.mean()
+
+    model = GatedDualStreamNeuralHead(sem_dim=X_qw_tr.shape[1], lex_dim=X_lex_feat_tr.shape[1], hidden_dim=256, dropout=0.25)
+    opt = torch.optim.AdamW(model.parameters(), lr=1.5e-3, weight_decay=3e-4)
+    sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=40)
+
+    X_qw_t = torch.tensor(X_qw_tr, dtype=torch.float32)
+    X_lx_t = torch.tensor(X_lex_feat_tr, dtype=torch.float32)
+    yc_t = torch.tensor(yc_tr, dtype=torch.long)
+    yp_t = torch.tensor(yp_tr, dtype=torch.long)
+    yl_t = torch.tensor(yl_tr, dtype=torch.long)
+    yh_t = torch.tensor(yh_tr, dtype=torch.float32)
+    X_qw_val_t = torch.tensor(X_qw_val, dtype=torch.float32)
+    X_lx_val_t = torch.tensor(X_lex_feat_val, dtype=torch.float32)
+
+    best_score, best_state = -1.0, None
+    for _ in range(40):
+        model.train()
+        perm = torch.randperm(len(X_qw_t))
+        for i in range(0, len(X_qw_t), 64):
+            b = perm[i : i + 64]
+            out = model(X_qw_t[b], X_lx_t[b])
+            loss_c = F.cross_entropy(out["category_logits"], yc_t[b], weight=cat_w, label_smoothing=0.05)
+            ord_tgt = ordinal_targets_from_priority(yp_t[b])
+            loss_p = 0.6 * F.cross_entropy(out["priority_logits"], yp_t[b], weight=prio_w) + 0.4 * F.binary_cross_entropy_with_logits(out["priority_cum_logits"], ord_tgt)
+            loss_l = F.cross_entropy(out["language_logits"], yl_t[b])
+            loss_h = F.binary_cross_entropy_with_logits(out["risk_logit"], yh_t[b])
+            loss = loss_c + 1.0 * loss_p + 0.35 * loss_l + 0.45 * loss_h
+            opt.zero_grad()
+            loss.backward()
+            opt.step()
+        sched.step()
+        model.eval()
+        with torch.no_grad():
+            vo = model(X_qw_val_t, X_lx_val_t)
+            c_f1 = EvaluationMetrics.calculate_classification_metrics(
+                [CATEGORIES[i] for i in yc_val],
+                [CATEGORIES[i] for i in vo["category_logits"].argmax(-1).numpy()],
+                labels=CATEGORIES,
+            )["macro_f1"]
+            vp_prob = 0.55 * F.softmax(vo["priority_logits"], dim=-1) + 0.45 * ordinal_probs_from_cum_logits(vo["priority_cum_logits"])
+            p_f1 = EvaluationMetrics.calculate_classification_metrics(
+                [PRIORITIES[i] for i in yp_val],
+                [PRIORITIES[i] for i in vp_prob.argmax(-1).numpy()],
+                labels=PRIORITIES,
+            )["macro_f1"]
+            score = 0.60 * c_f1 + 0.40 * p_f1
+            if score > best_score:
+                best_score = score
+                best_state = {k: v.clone() for k, v in model.state_dict().items()}
+
+    if best_state is not None:
+        model.load_state_dict(best_state)
+    model.eval()
+    teacher_sec = round(time.perf_counter() - t_start, 3)
+
+    with torch.no_grad():
+        tr_out = model(X_qw_t, X_lx_t)
+        cal_out = model(torch.tensor(X_qw_cal, dtype=torch.float32), torch.tensor(X_lex_feat_cal, dtype=torch.float32))
+        te_out = model(torch.tensor(X_qw_te, dtype=torch.float32), torch.tensor(X_lex_feat_te, dtype=torch.float32))
+        gate_val = round(float(te_out["gate_mean"].item()), 4)
+
+    scaler_c = MulticlassTemperatureScaler()
+    temp_c = scaler_c.fit_temperature(cal_out["category_logits"].numpy(), np.array([CAT2ID[r["category"]] for r in cal_recs]))
+    te_cat_probs = scaler_c.predict_probs_temperature(te_out["category_logits"].numpy())
+
+    scaler_p = MulticlassTemperatureScaler()
+    cal_p_logits = torch.log((0.55 * F.softmax(cal_out["priority_logits"], dim=-1) + 0.45 * ordinal_probs_from_cum_logits(cal_out["priority_cum_logits"])).clamp(min=1e-7)).numpy()
+    te_p_logits = torch.log((0.55 * F.softmax(te_out["priority_logits"], dim=-1) + 0.45 * ordinal_probs_from_cum_logits(te_out["priority_cum_logits"])).clamp(min=1e-7)).numpy()
+    temp_p = scaler_p.fit_temperature(cal_p_logits, np.array([PRIO2ID[r["priority"]] for r in cal_recs]))
+    te_prio_probs = scaler_p.predict_probs_temperature(te_p_logits)
+
+    pred_cats = [CATEGORIES[i] for i in np.argmax(te_cat_probs, axis=-1)]
+    pred_prios = [PRIORITIES[i] for i in np.argmax(te_prio_probs, axis=-1)]
+    pred_langs = [LANGUAGES[i] for i in te_out["language_logits"].argmax(-1).numpy()]
+
+    head_lats = []
+    for i in range(min(60, len(X_qw_te))):
+        tl = time.perf_counter()
+        with torch.no_grad():
+            _ = model(torch.tensor(X_qw_te[i : i + 1], dtype=torch.float32), torch.tensor(X_lex_feat_te[i : i + 1], dtype=torch.float32))
+        head_lats.append((time.perf_counter() - tl) * 1000.0)
+    h_arr = np.array(head_lats)
+
+    gated_res = _eval_model_outputs(test_recs, pred_cats, pred_prios, pred_langs, cat_probs=te_cat_probs, prio_probs=te_prio_probs)
+    gated_res["seed"] = seed
+    gated_res["training_time_sec"] = teacher_sec
+    gated_res["fitted_category_temperature"] = temp_c
+    gated_res["fitted_priority_temperature"] = temp_p
+    gated_res["mean_gate_semantic_weight"] = gate_val
+    gated_res["head_latency_p50_ms"] = round(float(np.percentile(h_arr, 50)), 4)
+    gated_res["head_latency_p95_ms"] = round(float(np.percentile(h_arr, 95)), 4)
+    rt_p = ROOT / "experiments/artifacts/runtime_inference_benchmarks_v2.json"
+    if rt_p.exists():
+        rt = json.loads(rt_p.read_text(encoding="utf-8"))
+        for r_item in rt.get("benchmarks", []):
+            if "hybrid" in r_item.get("runtime", "").lower():
+                gated_res["full_backbone_latency_p50_ms"] = r_item.get("latency_p50_ms")
+                gated_res["full_backbone_latency_p95_ms"] = r_item.get("latency_p95_ms")
+                gated_res["peak_rss_mb"] = r_item.get("peak_rss_mb")
+    gated_res["model_size_mb"] = round(
+        sum(p.numel() * 4 for p in model.parameters()) / (1024 * 1024) + _serialized_size_mb({"vec": vec, "svd": svd}),
+        2,
+    )
+
+    # Teacher-Student Distilled Sparse-Lexical Student MLP (0 Qwen runtime dependency!)
+    t_dist = time.perf_counter()
+    stu_vec = FeatureUnion([
+        ("word", TfidfVectorizer(ngram_range=(1, 2), sublinear_tf=True, min_df=1, max_features=1600)),
+        ("char_wb", TfidfVectorizer(analyzer="char_wb", ngram_range=(3, 5), sublinear_tf=True, min_df=2, max_features=2400)),
+    ])
+    X_s_tr = np.hstack([stu_vec.fit_transform(_norm(train_recs)).toarray().astype(np.float32), _scr(train_recs)])
+    X_s_val = np.hstack([stu_vec.transform(_norm(val_recs)).toarray().astype(np.float32), _scr(val_recs)])
+    X_s_cal = np.hstack([stu_vec.transform(_norm(cal_recs)).toarray().astype(np.float32), _scr(cal_recs)])
+    X_s_te = np.hstack([stu_vec.transform(_norm(test_recs)).toarray().astype(np.float32), _scr(test_recs)])
+
+    stu = NexusMultitaskNeuralHead(input_dim=X_s_tr.shape[1], hidden_dim=192, dropout=0.20)
+    s_opt = torch.optim.AdamW(stu.parameters(), lr=2e-3, weight_decay=5e-4)
+    s_sched = torch.optim.lr_scheduler.CosineAnnealingLR(s_opt, T_max=32)
+    T_dist = 2.0
+    t_cat_soft = F.softmax(tr_out["category_logits"] / T_dist, dim=-1).detach()
+    Xs_tr_t = torch.tensor(X_s_tr, dtype=torch.float32)
+    Xs_val_t = torch.tensor(X_s_val, dtype=torch.float32)
+
+    s_best_score, s_best_state = -1.0, None
+    for _ in range(32):
+        stu.train()
+        perm = torch.randperm(len(Xs_tr_t))
+        for i in range(0, len(Xs_tr_t), 64):
+            b = perm[i : i + 64]
+            so = stu(Xs_tr_t[b])
+            ce_c = F.cross_entropy(so["category_logits"], yc_t[b], weight=cat_w)
+            kl_c = F.kl_div(F.log_softmax(so["category_logits"] / T_dist, dim=-1), t_cat_soft[b], reduction="batchmean") * (T_dist * T_dist)
+            loss_c = 0.55 * ce_c + 0.45 * kl_c
+            loss_p = F.binary_cross_entropy_with_logits(so["priority_cum_logits"], ordinal_targets_from_priority(yp_t[b]))
+            loss_l = F.cross_entropy(so["language_logits"], yl_t[b])
+            loss_h = F.binary_cross_entropy_with_logits(so["risk_logit"], yh_t[b])
+            loss = loss_c + 0.85 * loss_p + 0.35 * loss_l + 0.45 * loss_h
+            s_opt.zero_grad()
+            loss.backward()
+            s_opt.step()
+        s_sched.step()
+        stu.eval()
+        with torch.no_grad():
+            sv = stu(Xs_val_t)
+            sc_f1 = EvaluationMetrics.calculate_classification_metrics(
+                [CATEGORIES[i] for i in yc_val],
+                [CATEGORIES[i] for i in sv["category_logits"].argmax(-1).numpy()],
+                labels=CATEGORIES,
+            )["macro_f1"]
+            if sc_f1 > s_best_score:
+                s_best_score = sc_f1
+                s_best_state = {k: v.clone() for k, v in stu.state_dict().items()}
+
+    if s_best_state is not None:
+        stu.load_state_dict(s_best_state)
+    stu.eval()
+    stu_sec = round(time.perf_counter() - t_dist, 3)
+
+    with torch.no_grad():
+        s_cal_out = stu(torch.tensor(X_s_cal, dtype=torch.float32))
+        s_te_out = stu(torch.tensor(X_s_te, dtype=torch.float32))
+    s_scaler = MulticlassTemperatureScaler()
+    s_temp = s_scaler.fit_temperature(s_cal_out["category_logits"].numpy(), np.array([CAT2ID[r["category"]] for r in cal_recs]))
+    s_cat_probs = s_scaler.predict_probs_temperature(s_te_out["category_logits"].numpy())
+    s_prio_probs = ordinal_probs_from_cum_logits(s_te_out["priority_cum_logits"]).numpy()
+    s_cats = [CATEGORIES[i] for i in np.argmax(s_cat_probs, axis=-1)]
+    s_prios = [PRIORITIES[i] for i in np.argmax(s_prio_probs, axis=-1)]
+    s_langs = [LANGUAGES[i] for i in s_te_out["language_logits"].argmax(-1).numpy()]
+
+    def _stu_single(txt: str):
+        nv = MultilingualTextPreprocessor.normalize(txt)
+        xv = np.hstack([stu_vec.transform([nv]).toarray().astype(np.float32), np.array([MultilingualTextPreprocessor.extract_script_indicators(txt)], dtype=np.float32)])
+        with torch.no_grad():
+            o = stu(torch.tensor(xv, dtype=torch.float32))
+        return o["category_logits"].argmax(-1).item()
+
+    stu_res = _eval_model_outputs(test_recs, s_cats, s_prios, s_langs, cat_probs=s_cat_probs, prio_probs=s_prio_probs)
+    stu_res["seed"] = seed
+    stu_res["training_time_sec"] = stu_sec
+    stu_res["fitted_temperature"] = s_temp
+    stu_res.update(_measure_inference_latency(_stu_single, [r["text"] for r in test_recs]))
+    stu_res["model_size_mb"] = round(
+        sum(p.numel() * 4 for p in stu.parameters()) / (1024 * 1024) + _serialized_size_mb(stu_vec),
+        2,
+    )
+
+    extra_diag = {"gated_pred_cats": pred_cats, "gated_pred_prios": pred_prios, "stu_pred_cats": s_cats}
+    return gated_res, stu_res, extra_diag
+
+
 def run_priority_research() -> Dict[str, Any]:
     """Compare priority baselines and formulations on both noisy test_clean and clean V3 test."""
     v3_tr = _load_split_records("data/v3/train.jsonl")
@@ -405,13 +698,14 @@ def run_priority_research() -> Dict[str, Any]:
         pm_4.update(_compute_priority_extras(y_te, preds_4))
         results["tfidf_4class_logreg"] = pm_4
 
-        # 5. Contextual Priority (TF-IDF + Predicted Category + Rule Urgency Cues)
+        # 5. Contextual Priority (TF-IDF + Predicted Category + Rule Risk Tier + Underspecified Flag)
         def _aug_text(rs):
             out = []
             for r in rs:
                 fb = get_fallback_prediction(r["text"])
                 risk = HumanEscalationPolicy.assess_safety_risk(r["text"], fb["category"])
-                out.append(f"{MultilingualTextPreprocessor.normalize(r['text'])} __cat_{fb['category']} __risk_{risk['risk_tier']}")
+                ctx_stat, _ = detect_underspecified_context(r["text"], fb["category"])
+                out.append(f"{MultilingualTextPreprocessor.normalize(r['text'])} __cat_{fb['category']} __risk_{risk['risk_tier']} __ctx_{ctx_stat}")
             return out
 
         vec_ctx = FeatureUnion([
@@ -420,12 +714,57 @@ def run_priority_research() -> Dict[str, Any]:
         ])
         X_tr_ctx = vec_ctx.fit_transform(_aug_text(train_rs))
         X_te_ctx = vec_ctx.transform(_aug_text(test_rs))
-        clf_ctx = LogisticRegression(C=2.5, max_iter=1000, class_weight="balanced", random_state=42)
+        best_c_ctx = _tune_c_on_val(vec_ctx, _aug_text(train_rs), y_tr, _aug_text(val_rs), y_val, "logreg", 42)
+        X_tr_ctx = vec_ctx.fit_transform(_aug_text(train_rs))
+        X_te_ctx = vec_ctx.transform(_aug_text(test_rs))
+        clf_ctx = LogisticRegression(C=best_c_ctx, max_iter=1000, class_weight="balanced", random_state=42)
         clf_ctx.fit(X_tr_ctx, y_tr)
         preds_ctx = clf_ctx.predict(X_te_ctx).tolist()
         pm_ctx = EvaluationMetrics.calculate_classification_metrics(y_te, preds_ctx, labels=PRIORITIES)
         pm_ctx.update(_compute_priority_extras(y_te, preds_ctx))
         results["contextual_priority_logreg"] = pm_ctx
+
+        # 5b. Dedicated Independent Priority MLP (PyTorch 2-layer MLP over TF-IDF-SVD + Script Indicators)
+        torch.manual_seed(42)
+        n_svd = min(192, max(32, X_tr_m.shape[1] - 1))
+        p_svd = TruncatedSVD(n_components=n_svd, random_state=42)
+        Xp_tr = np.hstack([p_svd.fit_transform(X_tr_m).astype(np.float32), np.array([MultilingualTextPreprocessor.extract_script_indicators(r["text"]) for r in train_rs], dtype=np.float32)])
+        Xp_val = np.hstack([p_svd.transform(vec.transform(X_val_txt)).astype(np.float32), np.array([MultilingualTextPreprocessor.extract_script_indicators(r["text"]) for r in val_rs], dtype=np.float32)])
+        Xp_te = np.hstack([p_svd.transform(X_te_m).astype(np.float32), np.array([MultilingualTextPreprocessor.extract_script_indicators(r["text"]) for r in test_rs], dtype=np.float32)])
+        p_counts = np.bincount([PRIO2ID[p] for p in y_tr], minlength=4).astype(np.float32)
+        p_w = torch.tensor((p_counts.sum() / np.maximum(p_counts, 1.0)) ** 0.5, dtype=torch.float32)
+        p_mlp = torch.nn.Sequential(
+            torch.nn.LayerNorm(Xp_tr.shape[1]),
+            torch.nn.Linear(Xp_tr.shape[1], 160),
+            torch.nn.GELU(),
+            torch.nn.Dropout(0.25),
+            torch.nn.Linear(160, 4),
+        )
+        p_opt = torch.optim.AdamW(p_mlp.parameters(), lr=1.5e-3, weight_decay=3e-4)
+        Xp_tr_t, yp_tr_t = torch.tensor(Xp_tr), torch.tensor([PRIO2ID[p] for p in y_tr], dtype=torch.long)
+        Xp_val_t = torch.tensor(Xp_val)
+        best_mlp_f1, best_mlp_st = -1.0, None
+        for _ in range(30):
+            p_mlp.train()
+            p_opt.zero_grad()
+            loss = F.cross_entropy(p_mlp(Xp_tr_t), yp_tr_t, weight=p_w)
+            loss.backward()
+            p_opt.step()
+            p_mlp.eval()
+            with torch.no_grad():
+                vp_p = [PRIORITIES[i] for i in p_mlp(Xp_val_t).argmax(-1).numpy()]
+                f1 = EvaluationMetrics.calculate_classification_metrics(y_val, vp_p, labels=PRIORITIES)["macro_f1"]
+                if f1 > best_mlp_f1:
+                    best_mlp_f1 = f1
+                    best_mlp_st = {k: v.clone() for k, v in p_mlp.state_dict().items()}
+        if best_mlp_st:
+            p_mlp.load_state_dict(best_mlp_st)
+        p_mlp.eval()
+        with torch.no_grad():
+            preds_mlp = [PRIORITIES[i] for i in p_mlp(torch.tensor(Xp_te)).argmax(-1).numpy()]
+        pm_mlp = EvaluationMetrics.calculate_classification_metrics(y_te, preds_mlp, labels=PRIORITIES)
+        pm_mlp.update(_compute_priority_extras(y_te, preds_mlp))
+        results["independent_priority_mlp"] = pm_mlp
 
         # 6. Rule-Assisted Linear Priority (ML probabilities + critical safety floor)
         preds_ra = []
@@ -476,10 +815,16 @@ def run_priority_research() -> Dict[str, Any]:
             "models": results,
         }
 
-    # Evaluate on clean V3 test AND noisy V2 test_clean (using V2 train_clean vs V3 train)
+    # Evaluate on clean V4 test, clean V3 test, AND noisy V2 test_clean
+    v4_tr = _load_split_records("data/v4/train.jsonl")
+    v4_val = _load_split_records("data/v4/val.jsonl")
+    v4_cal = _load_split_records("data/v4/cal.jsonl")
+    v4_te = _load_split_records("data/v4/test.jsonl")
+
     v2_tr = _load_split_records("data/v2_clean_template_grouped/train_clean.jsonl")
     v2_val = _load_split_records("data/v2_clean_template_grouped/val_clean.jsonl")
 
+    v4_suite = _eval_priority_suite(v4_tr, v4_val, v4_cal, v4_te, "v4_deduplicated_adjudicated_test")
     v3_suite = _eval_priority_suite(v3_tr, v3_val, v3_cal, v3_te, "v3_deduplicated_adjudicated_test")
     v2_suite = _eval_priority_suite(v2_tr, v2_val, v2_val, v2_te, "v2_clean_historical_noisy_test")
 
@@ -493,7 +838,7 @@ def run_priority_research() -> Dict[str, Any]:
         pm_q.update(_compute_priority_extras(y_te_q, p_q))
         v2_suite["models"]["qwen_05b_lora_true_base"] = pm_q
 
-    # Acceptance gate check on V3 test
+    # Acceptance gate check on V3 and V4 test splits
     maj_acc_v3 = v3_suite["models"]["majority_class"]["accuracy"]
     best_v3_name, best_v3_m = max(
         ((k, v) for k, v in v3_suite["models"].items() if k != "binary_urgent_vs_nonurgent"),
@@ -505,6 +850,17 @@ def run_priority_research() -> Dict[str, Any]:
         and (best_v3_m["critical_recall"] >= 0.95)
     )
 
+    maj_acc_v4 = v4_suite["models"]["majority_class"]["accuracy"]
+    best_v4_name, best_v4_m = max(
+        ((k, v) for k, v in v4_suite["models"].items() if k != "binary_urgent_vs_nonurgent"),
+        key=lambda kv: kv[1]["macro_f1"],
+    )
+    v4_gate_passed = (
+        (best_v4_m["accuracy"] >= maj_acc_v4 + 0.10)
+        and (best_v4_m["macro_f1"] >= 0.75)
+        and (best_v4_m["critical_recall"] >= 0.95)
+    )
+
     out = {
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
         "acceptance_criteria": {
@@ -514,6 +870,9 @@ def run_priority_research() -> Dict[str, Any]:
         },
         "best_v3_priority_model": best_v3_name,
         "v3_priority_gate_passed": gate_passed,
+        "best_v4_priority_model": best_v4_name,
+        "v4_priority_gate_passed": v4_gate_passed,
+        "v4_suite": v4_suite,
         "v3_suite": v3_suite,
         "v2_noisy_suite": v2_suite,
     }
@@ -658,13 +1017,22 @@ def run_baseline_ladder(seeds: Optional[List[int]] = None) -> Dict[str, Any]:
                 "runs": seed_runs,
                 "category_accuracy_mean": round(float(np.mean([r["category_accuracy"] for r in seed_runs])), 4),
                 "category_accuracy_std": round(float(np.std([r["category_accuracy"] for r in seed_runs])), 4),
+                "category_balanced_accuracy_mean": round(float(np.mean([r["category_balanced_accuracy"] for r in seed_runs])), 4),
                 "category_macro_f1_mean": round(float(np.mean([r["category_macro_f1"] for r in seed_runs])), 4),
                 "category_macro_f1_std": round(float(np.std([r["category_macro_f1"] for r in seed_runs])), 4),
+                "category_weighted_f1_mean": round(float(np.mean([r["category_weighted_f1"] for r in seed_runs])), 4),
+                "category_per_class": seed_runs[0]["category_per_class"],
                 "priority_accuracy_mean": round(float(np.mean([r["priority_accuracy"] for r in seed_runs])), 4),
                 "priority_accuracy_std": round(float(np.std([r["priority_accuracy"] for r in seed_runs])), 4),
                 "priority_macro_f1_mean": round(float(np.mean([r["priority_macro_f1"] for r in seed_runs])), 4),
                 "priority_macro_f1_std": round(float(np.std([r["priority_macro_f1"] for r in seed_runs])), 4),
+                "high_risk_recall_mean": round(float(np.mean([r["high_risk_recall"] for r in seed_runs])), 4),
+                "high_risk_precision_mean": round(float(np.mean([r["high_risk_precision"] for r in seed_runs])), 4),
+                "raw_model_high_risk_recall_mean": round(float(np.mean([r["raw_model_high_risk_recall"] for r in seed_runs])), 4),
+                "raw_model_high_risk_precision_mean": round(float(np.mean([r["raw_model_high_risk_precision"] for r in seed_runs])), 4),
                 "language_accuracy_mean": round(float(np.mean([r["language_accuracy"] for r in seed_runs])), 4),
+                "per_language": seed_runs[0]["per_language"],
+                "category_calibration": seed_runs[0]["category_calibration"],
                 "latency_p50_ms": seed_runs[0]["latency_p50_ms"],
                 "latency_p95_ms": seed_runs[0]["latency_p95_ms"],
                 "throughput_req_per_sec": seed_runs[0]["throughput_req_per_sec"],
@@ -686,7 +1054,7 @@ def run_baseline_ladder(seeds: Optional[List[int]] = None) -> Dict[str, Any]:
             h_cats.append(fc)
             h_prios.append(fp)
             h_langs.append(fb["language"])
-        h_res = _eval_model_outputs(test_rs, h_cats, h_prios, h_langs)
+        h_res = _eval_model_outputs(test_rs, h_cats, h_prios, h_langs, inference_mode="heuristic_fallback")
         h_res["training_time_sec"] = 0.0
         h_res.update(_measure_inference_latency(lambda t: get_fallback_prediction(t), [r["text"] for r in test_rs]))
         h_res["model_size_mb"] = 0.0
@@ -698,13 +1066,22 @@ def run_baseline_ladder(seeds: Optional[List[int]] = None) -> Dict[str, Any]:
             "runs": hyb_runs,
             "category_accuracy_mean": round(float(np.mean([r["category_accuracy"] for r in hyb_runs])), 4),
             "category_accuracy_std": round(float(np.std([r["category_accuracy"] for r in hyb_runs])), 4),
+            "category_balanced_accuracy_mean": round(float(np.mean([r["category_balanced_accuracy"] for r in hyb_runs])), 4),
             "category_macro_f1_mean": round(float(np.mean([r["category_macro_f1"] for r in hyb_runs])), 4),
             "category_macro_f1_std": round(float(np.std([r["category_macro_f1"] for r in hyb_runs])), 4),
+            "category_weighted_f1_mean": round(float(np.mean([r["category_weighted_f1"] for r in hyb_runs])), 4),
+            "category_per_class": hyb_runs[0]["category_per_class"],
             "priority_accuracy_mean": round(float(np.mean([r["priority_accuracy"] for r in hyb_runs])), 4),
             "priority_accuracy_std": round(float(np.std([r["priority_accuracy"] for r in hyb_runs])), 4),
             "priority_macro_f1_mean": round(float(np.mean([r["priority_macro_f1"] for r in hyb_runs])), 4),
             "priority_macro_f1_std": round(float(np.std([r["priority_macro_f1"] for r in hyb_runs])), 4),
+            "high_risk_recall_mean": round(float(np.mean([r["high_risk_recall"] for r in hyb_runs])), 4),
+            "high_risk_precision_mean": round(float(np.mean([r["high_risk_precision"] for r in hyb_runs])), 4),
+            "raw_model_high_risk_recall_mean": round(float(np.mean([r["raw_model_high_risk_recall"] for r in hyb_runs])), 4),
+            "raw_model_high_risk_precision_mean": round(float(np.mean([r["raw_model_high_risk_precision"] for r in hyb_runs])), 4),
             "language_accuracy_mean": round(float(np.mean([r["language_accuracy"] for r in hyb_runs])), 4),
+            "per_language": hyb_runs[0]["per_language"],
+            "category_calibration": hyb_runs[0]["category_calibration"],
             "head_latency_p50_ms": hyb_runs[0]["head_latency_p50_ms"],
             "head_latency_p95_ms": hyb_runs[0]["head_latency_p95_ms"],
             "full_backbone_latency_p50_ms": hyb_runs[0].get("full_backbone_latency_p50_ms"),
@@ -714,9 +1091,107 @@ def run_baseline_ladder(seeds: Optional[List[int]] = None) -> Dict[str, Any]:
             "training_time_sec_mean": round(float(np.mean([r["training_time_sec"] for r in hyb_runs])), 3),
         }
 
+        # 8 & 9. Gated Dual-Stream Hybrid (`exp_v4_hybrid_gated`) & Teacher-Student Distilled (`exp_v4_distilled_student`)
+        gated_runs, stu_runs, seed0_diag = [], [], None
+        for s in use_seeds:
+            gr, sr, diag = _train_gated_v4_and_distilled_seed(train_rs, val_rs, cal_rs, test_rs, tag=tag, seed=s)
+            gated_runs.append(gr)
+            stu_runs.append(sr)
+            if seed0_diag is None:
+                seed0_diag = diag
+
+        for mkey, mruns, is_stu in (
+            ("exp_v4_hybrid_gated", gated_runs, False),
+            ("exp_v4_distilled_student", stu_runs, True),
+        ):
+            agg_n: Dict[str, Any] = {
+                "runs": mruns,
+                "category_accuracy_mean": round(float(np.mean([r["category_accuracy"] for r in mruns])), 4),
+                "category_accuracy_std": round(float(np.std([r["category_accuracy"] for r in mruns])), 4),
+                "category_balanced_accuracy_mean": round(float(np.mean([r["category_balanced_accuracy"] for r in mruns])), 4),
+                "category_macro_f1_mean": round(float(np.mean([r["category_macro_f1"] for r in mruns])), 4),
+                "category_macro_f1_std": round(float(np.std([r["category_macro_f1"] for r in mruns])), 4),
+                "category_weighted_f1_mean": round(float(np.mean([r["category_weighted_f1"] for r in mruns])), 4),
+                "category_per_class": mruns[0]["category_per_class"],
+                "priority_accuracy_mean": round(float(np.mean([r["priority_accuracy"] for r in mruns])), 4),
+                "priority_accuracy_std": round(float(np.std([r["priority_accuracy"] for r in mruns])), 4),
+                "priority_macro_f1_mean": round(float(np.mean([r["priority_macro_f1"] for r in mruns])), 4),
+                "priority_macro_f1_std": round(float(np.std([r["priority_macro_f1"] for r in mruns])), 4),
+                "high_risk_recall_mean": round(float(np.mean([r["high_risk_recall"] for r in mruns])), 4),
+                "high_risk_precision_mean": round(float(np.mean([r["high_risk_precision"] for r in mruns])), 4),
+                "raw_model_high_risk_recall_mean": round(float(np.mean([r["raw_model_high_risk_recall"] for r in mruns])), 4),
+                "raw_model_high_risk_precision_mean": round(float(np.mean([r["raw_model_high_risk_precision"] for r in mruns])), 4),
+                "language_accuracy_mean": round(float(np.mean([r["language_accuracy"] for r in mruns])), 4),
+                "per_language": mruns[0]["per_language"],
+                "category_calibration": mruns[0]["category_calibration"],
+                "model_size_mb": mruns[0]["model_size_mb"],
+                "training_time_sec_mean": round(float(np.mean([r["training_time_sec"] for r in mruns])), 3),
+            }
+            if is_stu:
+                agg_n["latency_p50_ms"] = mruns[0]["latency_p50_ms"]
+                agg_n["latency_p95_ms"] = mruns[0]["latency_p95_ms"]
+                agg_n["throughput_req_per_sec"] = mruns[0]["throughput_req_per_sec"]
+            else:
+                agg_n["head_latency_p50_ms"] = mruns[0]["head_latency_p50_ms"]
+                agg_n["head_latency_p95_ms"] = mruns[0]["head_latency_p95_ms"]
+                agg_n["full_backbone_latency_p50_ms"] = mruns[0].get("full_backbone_latency_p50_ms")
+                agg_n["full_backbone_latency_p95_ms"] = mruns[0].get("full_backbone_latency_p95_ms")
+                agg_n["mean_gate_semantic_weight"] = mruns[0].get("mean_gate_semantic_weight")
+            models_summary[mkey] = agg_n
+
+        models_summary["_seed0_diag"] = seed0_diag
         return models_summary
 
     v3_models = _run_sklearn_ladder_on_splits(v3_tr, v3_val, v3_cal, v3_te, eval_v2_rs=v2_te, tag="v3_split")
+    v3_models.pop("_seed0_diag", None)
+
+    v4_tr = _load_split_records("data/v4/train.jsonl")
+    v4_val = _load_split_records("data/v4/val.jsonl")
+    v4_cal = _load_split_records("data/v4/cal.jsonl")
+    v4_te = _load_split_records("data/v4/test.jsonl")
+    v4_models = _run_sklearn_ladder_on_splits(v4_tr, v4_val, v4_cal, v4_te, eval_v2_rs=None, tag="v4_split")
+    v4_diag = v4_models.pop("_seed0_diag", None) or {}
+
+    # 8-Category Error Analysis on V4 Test for Gated Neural vs Distilled Student
+    v4_error_analysis: Dict[str, Any] = {}
+    if v4_diag:
+        g_cats = v4_diag.get("gated_pred_cats", [])
+        g_prios = v4_diag.get("gated_pred_prios", [])
+        error_cats: Dict[str, List[Dict[str, Any]]] = {
+            "english_errors": [],
+            "hindi_devanagari_errors": [],
+            "hinglish_code_mixed_errors": [],
+            "underspecified_short_errors": [],
+            "safety_or_fraud_errors": [],
+            "priority_underprediction_errors": [],
+            "priority_overprediction_errors": [],
+            "category_boundary_confusions": [],
+        }
+        prio_ord = {p: i for i, p in enumerate(PRIORITIES)}
+        for r, pc, pp in zip(v4_te, g_cats, g_prios):
+            if pc != r["category"]:
+                item = {"id": r["id"], "gt": r["category"], "pred": pc, "lang": r["language"], "text": r["text"][:140]}
+                error_cats["category_boundary_confusions"].append(item)
+                if r["language"] == "english":
+                    error_cats["english_errors"].append(item)
+                elif r["language"] == "hindi":
+                    error_cats["hindi_devanagari_errors"].append(item)
+                else:
+                    error_cats["hinglish_code_mixed_errors"].append(item)
+                if r.get("underspecified") and r["underspecified"] != "sufficient":
+                    error_cats["underspecified_short_errors"].append(item)
+                if r["category"] in ("fraud_report", "account_closure", "payment_failure") or r["requires_human"]:
+                    error_cats["safety_or_fraud_errors"].append(item)
+            if pp != r["priority"]:
+                p_item = {"id": r["id"], "gt": r["priority"], "pred": pp, "cat": r["category"], "text": r["text"][:120]}
+                if prio_ord[pp] < prio_ord[r["priority"]]:
+                    error_cats["priority_underprediction_errors"].append(p_item)
+                else:
+                    error_cats["priority_overprediction_errors"].append(p_item)
+        v4_error_analysis = {
+            k: {"count": len(v), "examples": v[:5]}
+            for k, v in error_cats.items()
+        }
 
     # Include uncontaminated Qwen2.5-0.5B LoRA true-base artifact on historical test_clean + check XLM-R/MuRIL offline status
     qwen_hist = None
@@ -743,7 +1218,10 @@ def run_baseline_ladder(seeds: Optional[List[int]] = None) -> Dict[str, Any]:
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
         "seeds": use_seeds,
         "dataset_v3_splits": {"train": len(v3_tr), "val": len(v3_val), "cal": len(v3_cal), "test": len(v3_te)},
+        "dataset_v4_splits": {"train": len(v4_tr), "val": len(v4_val), "cal": len(v4_cal), "test": len(v4_te)},
         "v3_baseline_ladder": v3_models,
+        "v4_baseline_ladder": v4_models,
+        "v4_error_analysis": v4_error_analysis,
         "qwen_05b_lora_true_base_historical_test_clean": qwen_hist,
         "xlmr_muril_status": {
             "xlm_roberta_base_cached_locally": xlmr_cached,

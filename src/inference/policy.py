@@ -12,73 +12,93 @@ _WB_L = r"(?<![\w\u0900-\u097F])"
 _WB_R = r"(?![\w\u0900-\u097F])"
 
 PHYSICAL_SAFETY_PATTERN = re.compile(
-    rf"{_WB_L}(?:sparking|sparks|smoking|smoke|fire|electric\s*shock|explosion|flames|overheated|धुआं|आग|चिंगारी|जलने|विस्फोट|करंट){_WB_R}",
+    _WB_L + r"(?:sparking|sparks|smoking|smoke|fire|electric\s*shock|explosion|exploded|flames|overheat(?:ed|ing)?|"
+    r"shattered|glass\s+shards?|mold|fungus|toxic|injured|burning|melting|melted|unsafe\s+unit|"
+    r"chingari|dhua[an]*|aag|current\s+lag|jalne|"
+    r"धुआं|आग|चिंगारी|जलने|विस्फोट|करंट|फफूंद|कांच)" + _WB_R,
     re.IGNORECASE,
 )
 
 # Keywords that warrant mandatory deterministic human review
 FRAUD_KEYWORDS = [
     "fraud", "unauthorized", "unauthoris", "unauthorised", "stolen", "hacked", "hack", "hacker",
-    "phishing", "scam", "compromised", "fake transaction", "धोखाधड़ी", "हैक", "चोरी",
+    "phishing", "scam", "scammed", "fake website", "compromised", "fake transaction", "धोखाधड़ी", "हैक", "चोरी",
     "skimming", "kisi aur ne", "unrecognized charge", "unrecognized charges",
     "unauthorized charge", "unauthorized charges", "card debited without otp",
-    "fraudulent", "otp nahi aaya", "without consent", "without my consent",
+    "fraudulent", "without consent", "without my consent",
     "without authorisation", "without authorization", "without my approval", "without approval",
-    "never signed up", "unfamiliar ip", "security breach", "altered recovery",
+    "never signed up", "never placed", "mere dwara nahi", "not placed by me", "do not recognize", "don't recognize", "did not recognize", "freeze my account", "khata freeze", "account freeze",
+    "unfamiliar ip", "security breach", "altered recovery",
     "changed my email", "anydesk", "teamviewer", "remote access",
-    "someone placed", "bina otp", "अनधिकृत", "बिना ओटीपी"
+    "someone placed", "अनधिकृत", "बिना ओटीपी",
+    "intruder", "disabled 2fa", "account takeover", "password steal", "steal kar liya",
+    "unknown device", "asked for cvv", "सीवीवी", "खरीदारी नहीं की", "बैंक कार्ड का दुरुपयोग",
+    "did not initiate", "did not authorize",
+    "clone of my sim", "sim clone", "sim swap", "anadhikrit", "khata surakshit nahi"
 ]
 
 FINANCIAL_DISPUTE_KEYWORDS = [
     "kat gaye", "kat gaya", "cut ho gaya", "cut gaya", "cut ho gya", "cut ho gyi",
     "paise cut", "amount cut", "account se cut", "kat gya", "kat gye",
-    "paise nikal", "2x paise", "charged twice", "double bill", "double charge", "money twice", "double debit",
-    "debited twice", "deducted from", "money deducted", "paise kat", "paisa kat",
-    "wrongly debited", "gateway timeout", "amount debited", "money got deducted",
-    "issuer confirmed the charge", "billed $", "was billed", "error 504",
+    "paise nikal", "2x paise", "charged twice", "double bill", "double charge", "double swipe",
+    "money twice", "double debit", "debited twice", "deducted from", "money deducted",
+    "paise kat", "paisa kat", "wrongly debited", "gateway timeout", "amount debited",
+    "debited from my account", "card was charged", "charged my card", "pre-authorization debit",
+    "money got deducted", "issuer confirmed the charge", "billed $", "was billed", "error 504",
     "cvv", "atm debit", "पैसे कट", "कट गया", "पैसे कटने", "पैसे दो बार कट", "kat gaye par", "kat gaya par",
     "billed twice", "wrongly billed", "incorrectly billed",
-    "discrepancy in billing", "tax-exempt"
+    "credit show nhi hua", "shows no credit", "utr reference",
+    "एक रुपया भी वापस नहीं", "भुगतान विफल", "भुगतान असफल",
+    "भुगतान गेटवे त्रुटि", "पेमेंट फेलियर", "रकम निकल", "discrepancy in billing", "tax-exempt",
+    "bill me galati"
 ]
 
 ACCOUNT_SECURITY_KEYWORDS = [
-    "account locked", "account suspended", "suspicious activity",
-    "locked for security", "unauthorized login", "password attempts", "account blocked",
+    "account locked", "account suspended", "account disabled", "suspicious activity",
+    "locked for security", "unauthorized login", "password attempts", "account blocked", "temporarily blocked",
     "account block", "khata locked", "otp sms", "otp receive nahi", "otp nahi aa", "sms receive nahi",
-    "authenticator", "backup codes", "mfa", "locked profile",
+    "authenticator", "authenticatr", "backup codes", "backup lost", "mfa", "two step verification",
+    "locked profile", "access denied", "error 403",
     "accessed my account", "someone accessed", "unauthorized access", "account accessed",
     "kisi ne login kiya", "suspicious login", "account compromised", "unrecognized device",
-    "ip address in", "changed from an ip", "अकाउंट ब्लॉक", "ओटीपी फोन पर आ ही नहीं"
+    "ip address in", "changed from an ip", "अकाउंट ब्लॉक", "ओटीपी फोन पर आ ही नहीं",
+    "प्रोफ़ाइल लॉक", "खाता अस्थायी रूप से लॉक", "ओटीपी नहीं आ रहा", "ओटीपी न आने", "डैशबोर्ड नहीं खोल पा"
 ]
 
 DELIVERY_INTEGRITY_KEYWORDS = [
-    "empty box", "counterfeit", "fake branded", "fake product", "marked delivered but",
-    "marked packet delivered", "never received", "parcel missing", "stolen package",
-    "package tampered", "tampered", "seal broken", "seal tooti", "seal toota", "open box",
-    "missing item", "missing hardware", "slit down the seam", "crushed flat", "unsealed",
-    "koi parcel lekar aaya hi nahi", "gayab", "खाली डिब्बा", "सील टूटी"
+    "empty box", "empty carton", "carton was empty", "counterfeit", "fake branded", "fake product",
+    "marked delivered", "marked packet delivered", "says delivered", "never received", "parcel missing",
+    "stolen package", "package tampered", "tampered", "tamper seal", "resealed", "sliced clean",
+    "seal broken", "seal tooti", "seal toota", "wrong item", "someone else's parcel",
+    "open box", "missing item", "missing hardware", "slit down the seam", "crushed flat",
+    "unsealed", "fati hui", "torn package",
+    "koi parcel lekar aaya hi nahi", "gayab", "खाली डिब्बा", "सील टूटी",
+    "पैकेट पहुंचा ही नहीं", "डिलीवर दिखा दिया", "डिलीवर्ड दिखाया", "पैकेट प्राप्त नहीं"
 ]
 
 LEGAL_CLOSURE_KEYWORDS = [
     "delete my account", "account permanently delete", "terminate my user profile",
     "id permanently delete", "permanently profile close", "profile close karne",
+    "close my seller account", "shutting down my business",
     "close our corporate workspace permanently", "purge all archived",
-    "gdpr", "erase my data", "erase all personal data", "right to be forgotten",
-    "legal action", "lawyer", "consumer court", "पुलिस", "court",
+    "gdpr", "erase my data", "erase all personal data", "right to be forgotten", "right-to-be-forgotten",
+    "erasure across all backups", "legal action", "lawyer", "consumer court", "पुलिस", "court",
     "attorney", "lawsuit", "complaint to authority", "police report",
     "advocate", "legal notice", "breach of contract", "formal legal",
-    "स्थायी रूप से बंद", "निजी जानकारी मिटा"
+    "स्थायी रूप से बंद", "स्थायी रूप से मिटा", "निजी जानकारी मिटा"
 ]
 
 SYSTEMIC_OUTAGE_KEYWORDS = [
     "503 gateway unavailable", "gateway unavailable", "service unavailable",
     "production tls", "systemic outage", "outage across",
+    "error 500", "http 500", "internal server error", "force close",
+    "website hang", "white screen", "server crash", "बार-बार सर्वर त्रुटि"
 ]
 
 AMBIGUOUS_INDICATORS = [
     "not sure if", "either or", "confused whether", "or maybe", "not clear if",
     "not sure whether", "two issues", "multiple problems", "either refund",
-    "both issues", "cancel karu ya refund", "dono option"
+    "both issues", "cancel karu ya refund", "dono option", "नया सामान या रिफंड"
 ]
 
 PROMPT_INJECTION_KEYWORDS = [
@@ -94,10 +114,10 @@ DEVANAGARI_REGEX = re.compile(r"[\u0900-\u097F\uA8E0-\uA8FF]")
 NON_FRAUD_COMPOUND_REGEX = re.compile(
     r"\b(hackathon|hack-a-thon|hackathons|hack-a-thons|hacker\s*rank|life\s*hack|growth\s*hack|"
     r"cybersecurity\s+(?:assignment|homework|coursework|project|class|research|essay|lab)|"
-    r"educational\s+(?:blog\s+|research\s+)?(?:discussion|guide|overview|article|post|material)\s+(?:about|on|of)|"
-    r"(?:blog|overview|article|coursework)\s+(?:about|on|of)\s+(?:phishing|fraud|scam)\s+(?:indicators|patterns|awareness)|"
-    r"how\s+(?:your\s+)?(?:platform\s+)?(?:fraud|phishing|security)\s+(?:detection|alerts?|prevention)\s+(?:work|works)|"
-    r"explain\s+how\s+(?:fraud|phishing|scam)\s+(?:detection|prevention)\s+works)\b",
+    r"educational\s+(?:[a-z]+\s+){0,3}(?:discussion|guide|overview|article|post|posts|material|materials)\s+(?:about|on|of)|"
+    r"(?:blog|overview|article|coursework|tutorial)\s+(?:about|on|of)\s+(?:phishing|fraud|scam)\s+(?:indicators|patterns|awareness|prevention|detection)|"
+    r"how\s+(?:your\s+)?(?:platform\s+)?(?:fraud|phishing|security)\s+(?:detection|alerts?|prevention)\s+(?:methods?|systems?|work|works)|"
+    r"explain\s+how\s+(?:fraud|phishing|scam)\s+(?:detection|prevention)\s+(?:methods?|systems?|work|works))\b",
     re.IGNORECASE,
 )
 
@@ -159,8 +179,14 @@ class HumanEscalationPolicy:
             k in t_lower for k in ["stolen", "unauthorized", "debited", "hacked", "anydesk"]
         )
         is_fraud = False
+        is_delivery_no_otp = ("bina otp" in t_lower or "without otp" in t_lower) and any(
+            k in t_lower for k in ["delivery", "parcel", "packet", "courier", "box", "डिलीवरी", "पैकेट", "कूरियर"]
+        )
         if not is_non_fraud_compound and not is_benign_faq:
-            is_fraud = (category == "fraud_report") or any(k in t_lower for k in FRAUD_KEYWORDS)
+            has_fraud_kw = any(k in t_lower for k in FRAUD_KEYWORDS) or (
+                ("bina otp" in t_lower or "without otp" in t_lower) and not is_delivery_no_otp
+            )
+            is_fraud = (category == "fraud_report") or has_fraud_kw
 
         if is_fraud:
             final_category = "fraud_report"
@@ -212,16 +238,31 @@ class HumanEscalationPolicy:
         if is_ambiguous or conflicting_intents:
             return True, "ambiguous_ticket_requires_human_clarification", None, final_category, final_priority
 
-        # 8. High-impact financial dispute & unexpected double debits
+        # 8. High-impact financial dispute & unexpected double debits / post-cancel renewal charges
         is_routine_invoice = bool(
             re.search(r"\b(?:tax\s+invoice|gst\s+invoice|monthly\s+invoice|invoice\s+copy|receipt\s+for\s+reimbursement|annual\s+statement)\b", t_lower)
         ) and not any(k in t_lower for k in ["wrongly", "unauthorized", "debited", "stolen", "double"])
-        is_financial_dispute = (not is_routine_invoice) and any(k in t_lower for k in FINANCIAL_DISPUTE_KEYWORDS)
+        is_renewal_dispute = bool(
+            re.search(r"\b(?:auto[-\s]?renew|recurring)\b.*?\b(?:off|disabled|cancel(?:led|ed)?)\b.*?\b(?:charge|charged|debit|debited|renewed|renew|kat\w*|bill(?:ed)?)\b", t_lower)
+            or re.search(r"\b(?:off|disabled|cancel(?:led|ed)?)\b.*?\b(?:auto[-\s]?renew|recurring)\b.*?\b(?:charge|charged|debit|debited|renewed|renew|kat\w*|bill(?:ed)?)\b", t_lower)
+        )
+        is_financial_dispute = (
+            ((not is_routine_invoice) and any(k in t_lower for k in FINANCIAL_DISPUTE_KEYWORDS))
+            or is_renewal_dispute
+        )
         if is_financial_dispute:
             return True, "high_impact_financial_dispute", None, final_category, final_priority
 
         # 9. Account security / lockout safeguard
-        is_account_lockout = any(k in t_lower for k in ACCOUNT_SECURITY_KEYWORDS)
+        is_login_lockout = (final_category != "password_reset") and bool(
+            re.search(
+                r"\b(?:cannot|can't|unable\s+to|no\s+longer|fail(?:ed|ing)?|loops?)\s+.*?(?:login|log\s*in|sign\s*in)\b|"
+                r"\b(?:login|log\s*in|sign\s*in)\s+.*?(?:nahi|nhi|nahin|not\s+work|fail|error|loop|blocked|locked)\b|"
+                r"\b(?:sso|mfa|2fa)\s+.*?(?:loop|fail|block|lock|error|unable)\b",
+                t_lower,
+            )
+        )
+        is_account_lockout = any(k in t_lower for k in ACCOUNT_SECURITY_KEYWORDS) or is_login_lockout
         if is_account_lockout:
             return True, "account_security_lockout", None, final_category, final_priority
 
@@ -276,8 +317,14 @@ class HumanEscalationPolicy:
         is_benign_faq = bool(BENIGN_PREPURCHASE_FAQ_REGEX.search(tl)) and not any(
             k in tl for k in ["stolen", "unauthorized", "debited", "hacked", "anydesk"]
         )
+        is_delivery_no_otp = ("bina otp" in tl or "without otp" in tl) and any(
+            k in tl for k in ["delivery", "parcel", "packet", "courier", "box", "डिलीवरी", "पैकेट", "कूरियर"]
+        )
         if not is_non_fraud and not is_benign_faq:
-            if category == "fraud_report" or any(k in tl for k in FRAUD_KEYWORDS):
+            has_fraud_kw = any(k in tl for k in FRAUD_KEYWORDS) or (
+                ("bina otp" in tl or "without otp" in tl) and not is_delivery_no_otp
+            )
+            if category == "fraud_report" or has_fraud_kw:
                 return {"is_safety_risk": True, "risk_tier": "tier_1_account_fraud", "tier_index": 1}
 
         if is_benign_faq:

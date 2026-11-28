@@ -36,6 +36,7 @@ services:
     environment:
       - ENVIRONMENT=${ENVIRONMENT:-production}
       - REDIS_URL=redis://redis:6379/0
+      - NEXUS_RATE_LIMITING_BACKEND=redis
       - RATE_LIMIT_FAIL_CLOSED=${RATE_LIMIT_FAIL_CLOSED:-true}
       - RATE_LIMIT_MAX_REQUESTS=${RATE_LIMIT_MAX_REQUESTS:-60}
       - RATE_LIMIT_WINDOW_SEC=${RATE_LIMIT_WINDOW_SEC:-60}
@@ -74,12 +75,14 @@ services:
     environment:
       - ENVIRONMENT=${ENVIRONMENT:-production}
       - REDIS_URL=redis://redis:6379/0
+      - NEXUS_RATE_LIMITING_BACKEND=redis
       - RATE_LIMIT_FAIL_CLOSED=${RATE_LIMIT_FAIL_CLOSED:-true}
       - RATE_LIMIT_MAX_REQUESTS=${RATE_LIMIT_MAX_REQUESTS:-60}
       - RATE_LIMIT_WINDOW_SEC=${RATE_LIMIT_WINDOW_SEC:-60}
       - ADMIN_API_KEY=${ADMIN_API_KEY:-}
       - NEXUS_FALLBACK_ONLY=${NEXUS_FALLBACK_ONLY:-true}
       - NEXUS_LOG_FORMAT=${NEXUS_LOG_FORMAT:-json}
+      - TRUSTED_PROXIES=${TRUSTED_PROXIES:-}
     deploy:
       resources:
         limits:

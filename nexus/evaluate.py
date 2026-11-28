@@ -65,6 +65,21 @@ DATASET_REGISTRY: Dict[str, Dict[str, str]] = {
         "version": "v3_diverse",
         "split": "dev_audit",
     },
+    "v4-test": {
+        "path": "data/v4/test.jsonl",
+        "version": "v4.0.0",
+        "split": "test",
+    },
+    "v4-val": {
+        "path": "data/v4/val.jsonl",
+        "version": "v4.0.0",
+        "split": "val",
+    },
+    "v4-cal": {
+        "path": "data/v4/cal.jsonl",
+        "version": "v4.0.0",
+        "split": "cal",
+    },
 }
 
 PRIO_TO_IDX = {p: i for i, p in enumerate(PRIORITIES)}
@@ -519,12 +534,26 @@ def run_canonical_evaluation(
     def _f1_prio(yt: List[str], yp: List[str]) -> float:
         return EvaluationMetrics.calculate_classification_metrics(yt, yp, labels=PRIORITIES)["macro_f1"]
 
+    ds_hashes = compute_all_hashes(path)
+    training_cfg: Dict[str, Any] = {
+        "engine": engine,
+        "inference_mode": "deterministic_rules" if engine in ("heuristic", "heuristic-v3") else "neural_frozen_encoder_or_lora",
+        "trained_on_dataset": (
+            "none_deterministic_rules"
+            if engine in ("heuristic", "heuristic-v3")
+            else "data/v2_clean_template_grouped/train_clean.jsonl"
+        ),
+        "live_inference": bool(live),
+    }
+    if dataset_name.startswith("v4-") and engine in ("qwen", "qwen-hybrid"):
+        training_cfg["pool_overlap_disclosure"] = "WARNING: V2 weights trained on train_clean before V4 group split; use baselines_v4/exp_v4_* for strict train/test isolation."
+
     exp_id = f"canon_{dataset_name.replace('-', '_')}_{engine.replace('-', '_')}"
     result = {
         "experiment_id": exp_id,
         "dataset_id": dataset_name,
         "dataset_version": spec["version"],
-        "dataset_sha256": compute_all_hashes(path),
+        "dataset_sha256": ds_hashes,
         "dataset_split": spec["split"],
         "record_count": len(records),
         "unique_texts": len(set(raw_texts)),
@@ -538,20 +567,43 @@ def run_canonical_evaluation(
             "compression_ratio": round(len(records) / max(len(set(group_ids)), 1), 2),
         },
         "model_id": model_id,
+        "model_version": model_id,
         "policy_version": policy_ver,
         "model_artifact_hash": art_hash,
+        "artifact_checksums": {
+            "dataset_raw_sha256": ds_hashes.get("raw_sha256"),
+            "dataset_canonical_lf_sha256": ds_hashes.get("canonical_lf_sha256"),
+            "dataset_canonical_logical_sha256": ds_hashes.get("canonical_logical_sha256"),
+            "model_artifact_hash": art_hash,
+        },
+        "training_configuration": training_cfg,
         "source_commit_sha": _git_commit_sha(),
         "random_seed": seed,
+        "hardware_information": {
+            "cpu_model": platform.processor() or "unknown",
+            "cpu_count": os.cpu_count(),
+            "device": "cuda" if torch.cuda.is_available() else "cpu",
+            "os": platform.platform(),
+        },
         "environment": {
             "python_version": platform.python_version(),
             "os": platform.platform(),
             "torch_version": torch.__version__,
             "cpu_count": os.cpu_count(),
         },
+        "metric_definitions": {
+            "category_accuracy": "exact match proportion across 14 categories",
+            "category_macro_f1": "unweighted arithmetic mean of F1 across 14 category labels",
+            "balanced_accuracy": "unweighted mean recall across active classes",
+            "high_risk_recall": "TP / (TP + FN) for requires_human=True tickets",
+            "critical_recall": "TP / total for ground-truth critical priority tickets escalated to human",
+            "cluster_bootstrap_95ci": "1000-resample cluster bootstrap at template/group_id level (2.5th, 97.5th percentiles)",
+        },
         "evaluation_timestamp": datetime.now(timezone.utc).isoformat(),
         "evaluation_script": "nexus/evaluate.py",
         "category_metrics": {
             "accuracy": cat_m["accuracy"],
+            "balanced_accuracy": cat_m["macro_recall"],
             "macro_precision": cat_m["macro_precision"],
             "macro_recall": cat_m["macro_recall"],
             "macro_f1": cat_m["macro_f1"],
@@ -561,6 +613,7 @@ def run_canonical_evaluation(
         },
         "priority_metrics": {
             "accuracy": prio_m["accuracy"],
+            "balanced_accuracy": prio_m["macro_recall"],
             "macro_f1": prio_m["macro_f1"],
             "weighted_f1": prio_m["weighted_f1"],
             "adjacent_class_accuracy": prio_m["adjacent_class_accuracy"],
@@ -627,3 +680,34 @@ def run_canonical_evaluation(
         encoding="utf-8",
     )
     return result
+
+
+def run_all_canonical_evaluations(seed: int = 42, live: bool = False) -> Dict[str, Any]:
+    """Run all authoritative canonical dataset/engine evaluations."""
+    pairs = [
+        ("synthetic-test", "heuristic"),
+        ("synthetic-test", "qwen"),
+        ("human-development", "heuristic"),
+        ("v3-test", "heuristic"),
+        ("v4-test", "heuristic"),
+    ]
+    hyb_weights = ROOT / "experiments/artifacts/v2_models/nexus_v2_hybrid_multitask_head.pt"
+    if hyb_weights.exists():
+        pairs.append(("v3-test", "qwen-hybrid"))
+        pairs.append(("v4-test", "qwen-hybrid"))
+
+    summaries: Dict[str, Any] = {}
+    for ds, eng in pairs:
+        res = run_canonical_evaluation(ds, eng, seed=seed, live=live)
+        summaries[res["experiment_id"]] = {
+            "dataset_id": ds,
+            "engine": eng,
+            "record_count": res["record_count"],
+            "category_accuracy": res["category_metrics"]["accuracy"],
+            "category_macro_f1": res["category_metrics"]["macro_f1"],
+            "priority_accuracy": res["priority_metrics"]["accuracy"],
+            "priority_macro_f1": res["priority_metrics"]["macro_f1"],
+            "high_risk_recall": res["escalation_metrics"]["high_risk_recall"],
+            "critical_recall": res["escalation_metrics"]["critical_recall"],
+        }
+    return summaries

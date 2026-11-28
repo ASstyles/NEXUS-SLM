@@ -1,6 +1,6 @@
 {
   "audit_schema_version": "nexus_forensic_data_audit_v1",
-  "generated_at_utc": "2026-11-25T17:57:34.857696+00:00",
+  "generated_at_utc": "2026-11-28T15:46:03.064107+00:00",
   "datasets": {
     "data/evaluation/high_risk_challenge_set.jsonl": {
       "file": "data/evaluation/high_risk_challenge_set.jsonl",
@@ -61597,6 +61597,938 @@
         "language_normalized_entropy": 1.0
       }
     },
+    "data/v4/cal.jsonl": {
+      "file": "data/v4/cal.jsonl",
+      "hashes": {
+        "raw_sha256": "ced63e684f66c6cc19c5324deb93b4a49a60e7e454468f3dae861c83b6c03419",
+        "canonical_lf_sha256": "ced63e684f66c6cc19c5324deb93b4a49a60e7e454468f3dae861c83b6c03419",
+        "canonical_logical_sha256": "3162a92ea34cda68cd0b23ecf6bf5caf72e64d0ff0afaf8599b4a63d59bd33c5"
+      },
+      "total_lines": 62,
+      "total_records_audited": 62,
+      "raw_exact_duplicates": {
+        "unique_texts": 62,
+        "duplicate_rows": 0,
+        "duplicate_groups": 0,
+        "uniqueness_ratio": 1.0
+      },
+      "normalized_exact_duplicates": {
+        "unique_texts": 62,
+        "duplicate_rows": 0,
+        "duplicate_groups": 0,
+        "uniqueness_ratio": 1.0
+      },
+      "template_equivalent_records": {
+        "unique_templates": 62,
+        "duplicate_rows": 0,
+        "duplicate_groups": 0,
+        "template_redundancy_ratio": 0.0
+      },
+      "near_duplicates": {
+        "threshold_jaccard_3gram": 0.85,
+        "template_variant_near_dup_pairs": 0,
+        "semantically_similar_distinct_pairs": 0,
+        "sample_near_dups": [],
+        "sample_semantic_pairs": []
+      },
+      "raw_label_conflicts": {
+        "conflicting_category_groups": 0,
+        "conflicting_priority_groups": 0,
+        "conflicting_language_groups": 0,
+        "conflicting_escalation_groups": 0,
+        "total_conflicting_groups": 0,
+        "conflict_details_sample": []
+      },
+      "normalized_label_conflicts": {
+        "conflicting_category_groups": 0,
+        "conflicting_priority_groups": 0,
+        "conflicting_language_groups": 0,
+        "conflicting_escalation_groups": 0,
+        "total_conflicting_groups": 0,
+        "conflict_details_sample": []
+      },
+      "effective_sample_size": {
+        "rows": 62,
+        "unique_raw_texts": 62,
+        "unique_normalized_texts": 62,
+        "independent_template_groups": 62,
+        "category_support_by_unique_group": {
+          "account_access": 4,
+          "account_closure": 4,
+          "billing": 4,
+          "delivery_issue": 5,
+          "fraud_report": 4,
+          "general_query": 4,
+          "order_cancel": 5,
+          "order_tracking": 4,
+          "password_reset": 4,
+          "payment_failure": 6,
+          "product_complaint": 4,
+          "refund_request": 6,
+          "subscription": 4,
+          "technical_issue": 4
+        },
+        "priority_support_by_unique_group": {
+          "critical": 5,
+          "high": 12,
+          "low": 5,
+          "medium": 40
+        }
+      },
+      "diversity": {
+        "row_count": 62,
+        "vocabulary_size": 467,
+        "total_tokens": 722,
+        "type_token_ratio": 0.6468,
+        "unique_char_3grams": 1819,
+        "char_3gram_diversity_ratio": 0.4687,
+        "unique_char_5grams": 2994,
+        "unique_templates": 62,
+        "template_compression_ratio": 1.0,
+        "word_length_distribution": {
+          "mean": 11.48,
+          "std": 6.77,
+          "min": 2,
+          "p25": 4.0,
+          "median": 13.0,
+          "p75": 16.0,
+          "max": 34
+        },
+        "char_length_distribution": {
+          "mean": 65.31,
+          "min": 10,
+          "median": 68.5,
+          "max": 204
+        },
+        "duplicate_concentration": {
+          "top5_texts_share": 0.0806,
+          "top10_texts_share": 0.1613,
+          "max_single_text_repeats": 1
+        },
+        "category_counts": {
+          "account_access": 4,
+          "account_closure": 4,
+          "billing": 4,
+          "delivery_issue": 5,
+          "fraud_report": 4,
+          "general_query": 4,
+          "order_cancel": 5,
+          "order_tracking": 4,
+          "password_reset": 4,
+          "payment_failure": 6,
+          "product_complaint": 4,
+          "refund_request": 6,
+          "subscription": 4,
+          "technical_issue": 4
+        },
+        "category_normalized_entropy": 0.9952,
+        "priority_counts": {
+          "critical": 5,
+          "high": 12,
+          "low": 5,
+          "medium": 40
+        },
+        "priority_normalized_entropy": 0.7262,
+        "language_counts": {
+          "english": 18,
+          "hindi": 15,
+          "hinglish": 29
+        },
+        "language_normalized_entropy": 0.9628
+      }
+    },
+    "data/v4/test.jsonl": {
+      "file": "data/v4/test.jsonl",
+      "hashes": {
+        "raw_sha256": "8fe9d30d76614e0c971e2e534af5f6d662ca37d67deaddc46d6cc2f2f9562411",
+        "canonical_lf_sha256": "8fe9d30d76614e0c971e2e534af5f6d662ca37d67deaddc46d6cc2f2f9562411",
+        "canonical_logical_sha256": "913e4cf74c1af3b3222bcaa212f9fecc6a332102527e51f01e5578368a692e93"
+      },
+      "total_lines": 144,
+      "total_records_audited": 144,
+      "raw_exact_duplicates": {
+        "unique_texts": 144,
+        "duplicate_rows": 0,
+        "duplicate_groups": 0,
+        "uniqueness_ratio": 1.0
+      },
+      "normalized_exact_duplicates": {
+        "unique_texts": 144,
+        "duplicate_rows": 0,
+        "duplicate_groups": 0,
+        "uniqueness_ratio": 1.0
+      },
+      "template_equivalent_records": {
+        "unique_templates": 144,
+        "duplicate_rows": 0,
+        "duplicate_groups": 0,
+        "template_redundancy_ratio": 0.0
+      },
+      "near_duplicates": {
+        "threshold_jaccard_3gram": 0.85,
+        "template_variant_near_dup_pairs": 0,
+        "semantically_similar_distinct_pairs": 0,
+        "sample_near_dups": [],
+        "sample_semantic_pairs": []
+      },
+      "raw_label_conflicts": {
+        "conflicting_category_groups": 0,
+        "conflicting_priority_groups": 0,
+        "conflicting_language_groups": 0,
+        "conflicting_escalation_groups": 0,
+        "total_conflicting_groups": 0,
+        "conflict_details_sample": []
+      },
+      "normalized_label_conflicts": {
+        "conflicting_category_groups": 0,
+        "conflicting_priority_groups": 0,
+        "conflicting_language_groups": 0,
+        "conflicting_escalation_groups": 0,
+        "total_conflicting_groups": 0,
+        "conflict_details_sample": []
+      },
+      "effective_sample_size": {
+        "rows": 144,
+        "unique_raw_texts": 144,
+        "unique_normalized_texts": 144,
+        "independent_template_groups": 144,
+        "category_support_by_unique_group": {
+          "account_access": 10,
+          "account_closure": 9,
+          "billing": 9,
+          "delivery_issue": 11,
+          "fraud_report": 9,
+          "general_query": 10,
+          "order_cancel": 11,
+          "order_tracking": 10,
+          "password_reset": 10,
+          "payment_failure": 13,
+          "product_complaint": 10,
+          "refund_request": 13,
+          "subscription": 10,
+          "technical_issue": 9
+        },
+        "priority_support_by_unique_group": {
+          "critical": 11,
+          "high": 38,
+          "low": 11,
+          "medium": 84
+        }
+      },
+      "diversity": {
+        "row_count": 144,
+        "vocabulary_size": 951,
+        "total_tokens": 1894,
+        "type_token_ratio": 0.5021,
+        "unique_char_3grams": 3073,
+        "char_3gram_diversity_ratio": 0.2994,
+        "unique_char_5grams": 6817,
+        "unique_templates": 144,
+        "template_compression_ratio": 1.0,
+        "word_length_distribution": {
+          "mean": 12.94,
+          "std": 6.59,
+          "min": 2,
+          "p25": 10.0,
+          "median": 14.0,
+          "p75": 16.0,
+          "max": 36
+        },
+        "char_length_distribution": {
+          "mean": 74.35,
+          "min": 12,
+          "median": 76.5,
+          "max": 201
+        },
+        "duplicate_concentration": {
+          "top5_texts_share": 0.0347,
+          "top10_texts_share": 0.0694,
+          "max_single_text_repeats": 1
+        },
+        "category_counts": {
+          "account_access": 10,
+          "account_closure": 9,
+          "billing": 9,
+          "delivery_issue": 11,
+          "fraud_report": 9,
+          "general_query": 10,
+          "order_cancel": 11,
+          "order_tracking": 10,
+          "password_reset": 10,
+          "payment_failure": 13,
+          "product_complaint": 10,
+          "refund_request": 13,
+          "subscription": 10,
+          "technical_issue": 9
+        },
+        "category_normalized_entropy": 0.9972,
+        "priority_counts": {
+          "critical": 11,
+          "high": 38,
+          "low": 11,
+          "medium": 84
+        },
+        "priority_normalized_entropy": 0.7638,
+        "language_counts": {
+          "english": 47,
+          "hindi": 39,
+          "hinglish": 58
+        },
+        "language_normalized_entropy": 0.9881
+      }
+    },
+    "data/v4/train.jsonl": {
+      "file": "data/v4/train.jsonl",
+      "hashes": {
+        "raw_sha256": "eed51cae4b23ed743346e8f2816ac95040ed4e53b8c7a2e52a15be52c4bddc68",
+        "canonical_lf_sha256": "eed51cae4b23ed743346e8f2816ac95040ed4e53b8c7a2e52a15be52c4bddc68",
+        "canonical_logical_sha256": "398a124d129688ba10e7eab59953ff6c3b15edf5971a59344d4f707c9dfeac22"
+      },
+      "total_lines": 679,
+      "total_records_audited": 679,
+      "raw_exact_duplicates": {
+        "unique_texts": 679,
+        "duplicate_rows": 0,
+        "duplicate_groups": 0,
+        "uniqueness_ratio": 1.0
+      },
+      "normalized_exact_duplicates": {
+        "unique_texts": 679,
+        "duplicate_rows": 0,
+        "duplicate_groups": 0,
+        "uniqueness_ratio": 1.0
+      },
+      "template_equivalent_records": {
+        "unique_templates": 504,
+        "duplicate_rows": 175,
+        "duplicate_groups": 105,
+        "template_redundancy_ratio": 0.2577
+      },
+      "near_duplicates": {
+        "threshold_jaccard_3gram": 0.85,
+        "template_variant_near_dup_pairs": 68,
+        "semantically_similar_distinct_pairs": 12,
+        "sample_near_dups": [
+          {
+            "id_a": "v4_train_00016",
+            "id_b": "v4_train_00017",
+            "text_a": "Arrey bhai Bhai mujhe janna tha ki agar main 50 items ek saath order karu toh kya koi special discou",
+            "text_b": "Sir please Bhai mujhe janna tha ki agar main 50 items ek saath order karu toh kya koi special discou",
+            "jaccard_3gram": 0.906,
+            "same_template_skeleton": true,
+            "same_category": true,
+            "same_priority": true
+          },
+          {
+            "id_a": "v4_train_00016",
+            "id_b": "v4_train_00018",
+            "text_a": "Arrey bhai Bhai mujhe janna tha ki agar main 50 items ek saath order karu toh kya koi special discou",
+            "text_b": "Bhai mujhe janna tha ki agar main 50 items ek saath order karu toh kya koi special discount milta ha",
+            "jaccard_3gram": 0.9504,
+            "same_template_skeleton": true,
+            "same_category": true,
+            "same_priority": true
+          },
+          {
+            "id_a": "v4_train_00017",
+            "id_b": "v4_train_00018",
+            "text_a": "Sir please Bhai mujhe janna tha ki agar main 50 items ek saath order karu toh kya koi special discou",
+            "text_b": "Bhai mujhe janna tha ki agar main 50 items ek saath order karu toh kya koi special discount milta ha",
+            "jaccard_3gram": 0.9371,
+            "same_template_skeleton": true,
+            "same_category": true,
+            "same_priority": true
+          },
+          {
+            "id_a": "v4_train_00021",
+            "id_b": "v4_train_00022",
+            "text_a": "मैंने 5 दिन पहले ऑर्डर ORD-219876 वापस कर दिया था लेकिन अभी तक रिफंड बैंक खाते में क्रेडिट नहीं हुआ ",
+            "text_b": "मैंने 5 दिन पहले ऑर्डर ORD-349433 वापस कर दिया था लेकिन अभी तक रिफंड बैंक खाते में क्रेडिट नहीं हुआ ",
+            "jaccard_3gram": 0.8788,
+            "same_template_skeleton": true,
+            "same_category": true,
+            "same_priority": true
+          },
+          {
+            "id_a": "v4_train_00021",
+            "id_b": "v4_train_00023",
+            "text_a": "मैंने 5 दिन पहले ऑर्डर ORD-219876 वापस कर दिया था लेकिन अभी तक रिफंड बैंक खाते में क्रेडिट नहीं हुआ ",
+            "text_b": "मैंने 5 दिन पहले ऑर्डर ORD-380951 वापस कर दिया था लेकिन अभी तक रिफंड बैंक खाते में क्रेडिट नहीं हुआ ",
+            "jaccard_3gram": 0.8788,
+            "same_template_skeleton": true,
+            "same_category": true,
+            "same_priority": true
+          },
+          {
+            "id_a": "v4_train_00022",
+            "id_b": "v4_train_00023",
+            "text_a": "मैंने 5 दिन पहले ऑर्डर ORD-349433 वापस कर दिया था लेकिन अभी तक रिफंड बैंक खाते में क्रेडिट नहीं हुआ ",
+            "text_b": "मैंने 5 दिन पहले ऑर्डर ORD-380951 वापस कर दिया था लेकिन अभी तक रिफंड बैंक खाते में क्रेडिट नहीं हुआ ",
+            "jaccard_3gram": 0.8931,
+            "same_template_skeleton": true,
+            "same_category": true,
+            "same_priority": true
+          },
+          {
+            "id_a": "v4_train_00024",
+            "id_b": "v4_train_00025",
+            "text_a": "My credit card was charged for transaction ORD-109585 but merchant says unauthorized....",
+            "text_b": "My credit card was charged for transaction ORD-105433 but merchant says unauthorized.",
+            "jaccard_3gram": 0.8605,
+            "same_template_skeleton": true,
+            "same_category": true,
+            "same_priority": true
+          },
+          {
+            "id_a": "v4_train_00039",
+            "id_b": "v4_train_00040",
+            "text_a": "Bhai maine original branded shoes order kiye the order ORD-108806 me, par jo parcel aaya usme low qu",
+            "text_b": "Bhai maine original branded shoes order kiye the order ORD-132871 me, par jo parcel aaya usme low qu",
+            "jaccard_3gram": 0.9172,
+            "same_template_skeleton": true,
+            "same_category": true,
+            "same_priority": true
+          },
+          {
+            "id_a": "v4_train_00039",
+            "id_b": "v4_train_00041",
+            "text_a": "Bhai maine original branded shoes order kiye the order ORD-108806 me, par jo parcel aaya usme low qu",
+            "text_b": "Bhai maine original branded shoes order kiye the order ORD-158696 me, par jo parcel aaya usme low qu",
+            "jaccard_3gram": 0.9286,
+            "same_template_skeleton": true,
+            "same_category": true,
+            "same_priority": true
+          },
+          {
+            "id_a": "v4_train_00040",
+            "id_b": "v4_train_00041",
+            "text_a": "Bhai maine original branded shoes order kiye the order ORD-132871 me, par jo parcel aaya usme low qu",
+            "text_b": "Bhai maine original branded shoes order kiye the order ORD-158696 me, par jo parcel aaya usme low qu",
+            "jaccard_3gram": 0.9172,
+            "same_template_skeleton": true,
+            "same_category": true,
+            "same_priority": true
+          },
+          {
+            "id_a": "v4_train_00069",
+            "id_b": "v4_train_00070",
+            "text_a": "I accidentally ordered the wrong size and color on order ORD-265856. The shipment has not been dispa",
+            "text_b": "I accidentally ordered the wrong size and color on order ORD-163746. The shipment has not been dispa",
+            "jaccard_3gram": 0.9079,
+            "same_template_skeleton": true,
+            "same_category": true,
+            "same_priority": true
+          },
+          {
+            "id_a": "v4_train_00069",
+            "id_b": "v4_train_00071",
+            "text_a": "I accidentally ordered the wrong size and color on order ORD-265856. The shipment has not been dispa",
+            "text_b": "I accidentally ordered the wrong size and color on order ORD-270249. The shipment has not been dispa",
+            "jaccard_3gram": 0.9079,
+            "same_template_skeleton": true,
+            "same_category": true,
+            "same_priority": true
+          },
+          {
+            "id_a": "v4_train_00070",
+            "id_b": "v4_train_00071",
+            "text_a": "I accidentally ordered the wrong size and color on order ORD-163746. The shipment has not been dispa",
+            "text_b": "I accidentally ordered the wrong size and color on order ORD-270249. The shipment has not been dispa",
+            "jaccard_3gram": 0.8954,
+            "same_template_skeleton": true,
+            "same_category": true,
+            "same_priority": true
+          },
+          {
+            "id_a": "v4_train_00075",
+            "id_b": "v4_train_00076",
+            "text_a": "Password reset link sent to my email user_324@gmail.com has expired or shows invalid token....",
+            "text_b": "Password reset link sent to my email user_170@gmail.com has expired or shows invalid token.",
+            "jaccard_3gram": 0.8876,
+            "same_template_skeleton": true,
+            "same_category": true,
+            "same_priority": true
+          },
+          {
+            "id_a": "v4_train_00075",
+            "id_b": "v4_train_00077",
+            "text_a": "Password reset link sent to my email user_324@gmail.com has expired or shows invalid token....",
+            "text_b": "Password reset link sent to my email user_202@gmail.com has expired or shows invalid token.",
+            "jaccard_3gram": 0.8876,
+            "same_template_skeleton": true,
+            "same_category": true,
+            "same_priority": true
+          },
+          {
+            "id_a": "v4_train_00076",
+            "id_b": "v4_train_00077",
+            "text_a": "Password reset link sent to my email user_170@gmail.com has expired or shows invalid token.",
+            "text_b": "Password reset link sent to my email user_202@gmail.com has expired or shows invalid token.",
+            "jaccard_3gram": 0.8876,
+            "same_template_skeleton": true,
+            "same_category": true,
+            "same_priority": true
+          },
+          {
+            "id_a": "v4_train_00078",
+            "id_b": "v4_train_00079",
+            "text_a": "मेरे पंजीकृत खाते user_167@gmail.com का पासवर्ड सही होने पर भी खाता निष्क्रिय दिखा रहा है। कृपया मुझ",
+            "text_b": "मेरे पंजीकृत खाते user_569@gmail.com का पासवर्ड सही होने पर भी खाता निष्क्रिय दिखा रहा है। कृपया मुझ",
+            "jaccard_3gram": 0.9213,
+            "same_template_skeleton": true,
+            "same_category": true,
+            "same_priority": true
+          },
+          {
+            "id_a": "v4_train_00078",
+            "id_b": "v4_train_00080",
+            "text_a": "मेरे पंजीकृत खाते user_167@gmail.com का पासवर्ड सही होने पर भी खाता निष्क्रिय दिखा रहा है। कृपया मुझ",
+            "text_b": "मेरे पंजीकृत खाते user_146@gmail.com का पासवर्ड सही होने पर भी खाता निष्क्रिय दिखा रहा है। कृपया मुझ",
+            "jaccard_3gram": 0.9365,
+            "same_template_skeleton": true,
+            "same_category": true,
+            "same_priority": true
+          },
+          {
+            "id_a": "v4_train_00079",
+            "id_b": "v4_train_00080",
+            "text_a": "मेरे पंजीकृत खाते user_569@gmail.com का पासवर्ड सही होने पर भी खाता निष्क्रिय दिखा रहा है। कृपया मुझ",
+            "text_b": "मेरे पंजीकृत खाते user_146@gmail.com का पासवर्ड सही होने पर भी खाता निष्क्रिय दिखा रहा है। कृपया मुझ",
+            "jaccard_3gram": 0.9213,
+            "same_template_skeleton": true,
+            "same_category": true,
+            "same_priority": true
+          },
+          {
+            "id_a": "v4_train_00094",
+            "id_b": "v4_train_00096",
+            "text_a": "मैंने आदेश संख्या ORD-378150 के लिए 11022 रुपये का भुगतान किया था। बैंक से राशि कटने का संदेश आ चुका",
+            "text_b": "मैंने आदेश संख्या ORD-100599 के लिए 10012 रुपये का भुगतान किया था। बैंक से राशि कटने का संदेश आ चुका",
+            "jaccard_3gram": 0.8509,
+            "same_template_skeleton": true,
+            "same_category": true,
+            "same_priority": true
+          },
+          {
+            "id_a": "v4_train_00126",
+            "id_b": "v4_train_00127",
+            "text_a": "ऑर्डर ORD-413685 के अंतिम बिल में डिलीवरी शुल्क जोड़ दिया गया है जबकि ऑफर में फ्री डिलीवरी थी। कृपया",
+            "text_b": "ऑर्डर ORD-292688 के अंतिम बिल में डिलीवरी शुल्क जोड़ दिया गया है जबकि ऑफर में फ्री डिलीवरी थी। कृपया",
+            "jaccard_3gram": 0.8519,
+            "same_template_skeleton": true,
+            "same_category": true,
+            "same_priority": true
+          },
+          {
+            "id_a": "v4_train_00126",
+            "id_b": "v4_train_00128",
+            "text_a": "ऑर्डर ORD-413685 के अंतिम बिल में डिलीवरी शुल्क जोड़ दिया गया है जबकि ऑफर में फ्री डिलीवरी थी। कृपया",
+            "text_b": "ऑर्डर ORD-302695 के अंतिम बिल में डिलीवरी शुल्क जोड़ दिया गया है जबकि ऑफर में फ्री डिलीवरी थी। कृपया",
+            "jaccard_3gram": 0.8692,
+            "same_template_skeleton": true,
+            "same_category": true,
+            "same_priority": true
+          },
+          {
+            "id_a": "v4_train_00127",
+            "id_b": "v4_train_00128",
+            "text_a": "ऑर्डर ORD-292688 के अंतिम बिल में डिलीवरी शुल्क जोड़ दिया गया है जबकि ऑफर में फ्री डिलीवरी थी। कृपया",
+            "text_b": "ऑर्डर ORD-302695 के अंतिम बिल में डिलीवरी शुल्क जोड़ दिया गया है जबकि ऑफर में फ्री डिलीवरी थी। कृपया",
+            "jaccard_3gram": 0.8519,
+            "same_template_skeleton": true,
+            "same_category": true,
+            "same_priority": true
+          },
+          {
+            "id_a": "v4_train_00129",
+            "id_b": "v4_train_00130",
+            "text_a": "Aadesh sankhya ORD-821353 ka parcel mujhe prapt nahi hua hai halanki tracking status me delivered li",
+            "text_b": "Aadesh sankhya ORD-135887 ka parcel mujhe prapt nahi hua hai halanki tracking status me delivered li",
+            "jaccard_3gram": 0.9007,
+            "same_template_skeleton": true,
+            "same_category": true,
+            "same_priority": true
+          },
+          {
+            "id_a": "v4_train_00129",
+            "id_b": "v4_train_00131",
+            "text_a": "Aadesh sankhya ORD-821353 ka parcel mujhe prapt nahi hua hai halanki tracking status me delivered li",
+            "text_b": "Aadesh sankhya ORD-479987 ka parcel mujhe prapt nahi hua hai halanki tracking status me delivered li",
+            "jaccard_3gram": 0.8873,
+            "same_template_skeleton": true,
+            "same_category": true,
+            "same_priority": true
+          }
+        ],
+        "sample_semantic_pairs": [
+          {
+            "id_a": "v4_train_00098",
+            "id_b": "v4_train_00099",
+            "text_a": "Tracking sankhya kaam nahi kar rahi hai.",
+            "text_b": "Tracking sankhya kaam nhi kar rahi hai.",
+            "jaccard_3gram": 0.8889,
+            "same_template_skeleton": false,
+            "same_category": true,
+            "same_priority": true
+          },
+          {
+            "id_a": "v4_train_00110",
+            "id_b": "v4_train_00111",
+            "text_a": "Password reset link kaam nahi kar raha hai???",
+            "text_b": "Password reset link kaam nhi kar raha hai.",
+            "jaccard_3gram": 0.878,
+            "same_template_skeleton": false,
+            "same_category": true,
+            "same_priority": true
+          },
+          {
+            "id_a": "v4_train_00147",
+            "id_b": "v4_train_00148",
+            "text_a": "UPI payment fail ho gaya par bank balance kam ho gaya hai bhai.",
+            "text_b": "UPI pament fail ho gaya par bank balance kam ho gaya hai bhai.",
+            "jaccard_3gram": 0.9038,
+            "same_template_skeleton": false,
+            "same_category": true,
+            "same_priority": true
+          },
+          {
+            "id_a": "v4_train_00292",
+            "id_b": "v4_train_00293",
+            "text_a": "I forgot my account password and the reset link is not arriving.",
+            "text_b": "I forgot my acount password and the reset link is not arriving.",
+            "jaccard_3gram": 0.9508,
+            "same_template_skeleton": false,
+            "same_category": true,
+            "same_priority": true
+          },
+          {
+            "id_a": "v4_train_00293",
+            "id_b": "v4_train_00294",
+            "text_a": "I forgot my acount password and the reset link is not arriving.",
+            "text_b": "I forgot my acount paswrd and the reset link is not arriving.",
+            "jaccard_3gram": 0.871,
+            "same_template_skeleton": false,
+            "same_category": true,
+            "same_priority": true
+          },
+          {
+            "id_a": "v4_train_00336",
+            "id_b": "v4_train_00337",
+            "text_a": "Maine subscription cancel kiya tha fir bhi account se auto-debit ho gaya.",
+            "text_b": "Maine subscription cancle kiya tha fir bhi account se auto-debit ho gaya.",
+            "jaccard_3gram": 0.8919,
+            "same_template_skeleton": false,
+            "same_category": true,
+            "same_priority": true
+          },
+          {
+            "id_a": "v4_train_00339",
+            "id_b": "v4_train_00340",
+            "text_a": "Payment declined at gateway, but funds deducted from savings account.",
+            "text_b": "Pament declined at gateway, but funds deducted from savings acount.",
+            "jaccard_3gram": 0.8788,
+            "same_template_skeleton": false,
+            "same_category": true,
+            "same_priority": true
+          },
+          {
+            "id_a": "v4_train_00341",
+            "id_b": "v4_train_00342",
+            "text_a": "Security questions verification fails during password change process.",
+            "text_b": "Security questions verification fails during paswrd change process.",
+            "jaccard_3gram": 0.8788,
+            "same_template_skeleton": false,
+            "same_category": true,
+            "same_priority": true
+          },
+          {
+            "id_a": "v4_train_00358",
+            "id_b": "v4_train_00359",
+            "text_a": "How do I pause or cancel my annual premium subscription plan?",
+            "text_b": "How do I pause or cancle my annual premium subscription plan?",
+            "jaccard_3gram": 0.871,
+            "same_template_skeleton": false,
+            "same_category": true,
+            "same_priority": true
+          },
+          {
+            "id_a": "v4_train_00372",
+            "id_b": "v4_train_00373",
+            "text_a": "Suspected phishing scam: received fake courier call demanding OTP for parcel release.",
+            "text_b": "Suspected phishing scam: recieved fake courier call demanding OTP for parcel release.",
+            "jaccard_3gram": 0.9012,
+            "same_template_skeleton": false,
+            "same_category": true,
+            "same_priority": true
+          },
+          {
+            "id_a": "v4_train_00605",
+            "id_b": "v4_train_00606",
+            "text_a": "Payment transaction timeout during checkout; bank account deducted twice.",
+            "text_b": "Payment transaction timeout during checkout; bank acount deducted twice.",
+            "jaccard_3gram": 0.9545,
+            "same_template_skeleton": false,
+            "same_category": true,
+            "same_priority": true
+          },
+          {
+            "id_a": "v4_train_00654",
+            "id_b": "v4_train_00655",
+            "text_a": "Courier tracking number kaam nahi kar raha hai, status batao.",
+            "text_b": "Courier tracking number kaam nhi kar raha hai, status batao.",
+            "jaccard_3gram": 0.9123,
+            "same_template_skeleton": false,
+            "same_category": true,
+            "same_priority": true
+          }
+        ]
+      },
+      "raw_label_conflicts": {
+        "conflicting_category_groups": 0,
+        "conflicting_priority_groups": 0,
+        "conflicting_language_groups": 0,
+        "conflicting_escalation_groups": 0,
+        "total_conflicting_groups": 0,
+        "conflict_details_sample": []
+      },
+      "normalized_label_conflicts": {
+        "conflicting_category_groups": 0,
+        "conflicting_priority_groups": 0,
+        "conflicting_language_groups": 0,
+        "conflicting_escalation_groups": 0,
+        "total_conflicting_groups": 0,
+        "conflict_details_sample": []
+      },
+      "effective_sample_size": {
+        "rows": 679,
+        "unique_raw_texts": 679,
+        "unique_normalized_texts": 679,
+        "independent_template_groups": 504,
+        "category_support_by_unique_group": {
+          "account_access": 35,
+          "account_closure": 30,
+          "billing": 32,
+          "delivery_issue": 38,
+          "fraud_report": 34,
+          "general_query": 33,
+          "order_cancel": 37,
+          "order_tracking": 36,
+          "password_reset": 38,
+          "payment_failure": 46,
+          "product_complaint": 35,
+          "refund_request": 43,
+          "subscription": 35,
+          "technical_issue": 32
+        },
+        "priority_support_by_unique_group": {
+          "critical": 36,
+          "high": 118,
+          "low": 40,
+          "medium": 310
+        }
+      },
+      "diversity": {
+        "row_count": 679,
+        "vocabulary_size": 2028,
+        "total_tokens": 8745,
+        "type_token_ratio": 0.2319,
+        "unique_char_3grams": 5480,
+        "char_3gram_diversity_ratio": 0.1171,
+        "unique_char_5grams": 16475,
+        "unique_templates": 504,
+        "template_compression_ratio": 1.347,
+        "word_length_distribution": {
+          "mean": 12.56,
+          "std": 7.48,
+          "min": 2,
+          "p25": 7.0,
+          "median": 13.0,
+          "p75": 15.0,
+          "max": 44
+        },
+        "char_length_distribution": {
+          "mean": 72.07,
+          "min": 9,
+          "median": 72.0,
+          "max": 249
+        },
+        "duplicate_concentration": {
+          "top5_texts_share": 0.0074,
+          "top10_texts_share": 0.0147,
+          "max_single_text_repeats": 1
+        },
+        "category_counts": {
+          "account_access": 46,
+          "account_closure": 38,
+          "billing": 48,
+          "delivery_issue": 54,
+          "fraud_report": 46,
+          "general_query": 38,
+          "order_cancel": 60,
+          "order_tracking": 49,
+          "password_reset": 48,
+          "payment_failure": 62,
+          "product_complaint": 45,
+          "refund_request": 65,
+          "subscription": 41,
+          "technical_issue": 39
+        },
+        "category_normalized_entropy": 0.9943,
+        "priority_counts": {
+          "critical": 48,
+          "high": 137,
+          "low": 45,
+          "medium": 449
+        },
+        "priority_normalized_entropy": 0.6951,
+        "language_counts": {
+          "english": 217,
+          "hindi": 162,
+          "hinglish": 300
+        },
+        "language_normalized_entropy": 0.9716
+      }
+    },
+    "data/v4/val.jsonl": {
+      "file": "data/v4/val.jsonl",
+      "hashes": {
+        "raw_sha256": "dae46e7db4b5a850b1ff6610709c2f99834942104e7f7bb1b56c1e32a6d07d3b",
+        "canonical_lf_sha256": "dae46e7db4b5a850b1ff6610709c2f99834942104e7f7bb1b56c1e32a6d07d3b",
+        "canonical_logical_sha256": "021769c519a005dfaf8d385e21a9893d927b446ff7c9eff2636f0c69fb154d09"
+      },
+      "total_lines": 94,
+      "total_records_audited": 94,
+      "raw_exact_duplicates": {
+        "unique_texts": 94,
+        "duplicate_rows": 0,
+        "duplicate_groups": 0,
+        "uniqueness_ratio": 1.0
+      },
+      "normalized_exact_duplicates": {
+        "unique_texts": 94,
+        "duplicate_rows": 0,
+        "duplicate_groups": 0,
+        "uniqueness_ratio": 1.0
+      },
+      "template_equivalent_records": {
+        "unique_templates": 94,
+        "duplicate_rows": 0,
+        "duplicate_groups": 0,
+        "template_redundancy_ratio": 0.0
+      },
+      "near_duplicates": {
+        "threshold_jaccard_3gram": 0.85,
+        "template_variant_near_dup_pairs": 0,
+        "semantically_similar_distinct_pairs": 0,
+        "sample_near_dups": [],
+        "sample_semantic_pairs": []
+      },
+      "raw_label_conflicts": {
+        "conflicting_category_groups": 0,
+        "conflicting_priority_groups": 0,
+        "conflicting_language_groups": 0,
+        "conflicting_escalation_groups": 0,
+        "total_conflicting_groups": 0,
+        "conflict_details_sample": []
+      },
+      "normalized_label_conflicts": {
+        "conflicting_category_groups": 0,
+        "conflicting_priority_groups": 0,
+        "conflicting_language_groups": 0,
+        "conflicting_escalation_groups": 0,
+        "total_conflicting_groups": 0,
+        "conflict_details_sample": []
+      },
+      "effective_sample_size": {
+        "rows": 94,
+        "unique_raw_texts": 94,
+        "unique_normalized_texts": 94,
+        "independent_template_groups": 94,
+        "category_support_by_unique_group": {
+          "account_access": 7,
+          "account_closure": 6,
+          "billing": 6,
+          "delivery_issue": 7,
+          "fraud_report": 6,
+          "general_query": 6,
+          "order_cancel": 7,
+          "order_tracking": 7,
+          "password_reset": 7,
+          "payment_failure": 8,
+          "product_complaint": 7,
+          "refund_request": 8,
+          "subscription": 6,
+          "technical_issue": 6
+        },
+        "priority_support_by_unique_group": {
+          "critical": 6,
+          "high": 23,
+          "low": 8,
+          "medium": 57
+        }
+      },
+      "diversity": {
+        "row_count": 94,
+        "vocabulary_size": 705,
+        "total_tokens": 1193,
+        "type_token_ratio": 0.5909,
+        "unique_char_3grams": 2428,
+        "char_3gram_diversity_ratio": 0.3762,
+        "unique_char_5grams": 4763,
+        "unique_templates": 94,
+        "template_compression_ratio": 1.0,
+        "word_length_distribution": {
+          "mean": 12.48,
+          "std": 7.15,
+          "min": 2,
+          "p25": 9.0,
+          "median": 13.0,
+          "p75": 15.0,
+          "max": 46
+        },
+        "char_length_distribution": {
+          "mean": 71.67,
+          "min": 12,
+          "median": 72.5,
+          "max": 274
+        },
+        "duplicate_concentration": {
+          "top5_texts_share": 0.0532,
+          "top10_texts_share": 0.1064,
+          "max_single_text_repeats": 1
+        },
+        "category_counts": {
+          "account_access": 7,
+          "account_closure": 6,
+          "billing": 6,
+          "delivery_issue": 7,
+          "fraud_report": 6,
+          "general_query": 6,
+          "order_cancel": 7,
+          "order_tracking": 7,
+          "password_reset": 7,
+          "payment_failure": 8,
+          "product_complaint": 7,
+          "refund_request": 8,
+          "subscription": 6,
+          "technical_issue": 6
+        },
+        "category_normalized_entropy": 0.998,
+        "priority_counts": {
+          "critical": 6,
+          "high": 23,
+          "low": 8,
+          "medium": 57
+        },
+        "priority_normalized_entropy": 0.7452,
+        "language_counts": {
+          "english": 33,
+          "hindi": 22,
+          "hinglish": 39
+        },
+        "language_normalized_entropy": 0.9761
+      }
+    },
     "data/validation/validation.jsonl": {
       "file": "data/validation/validation.jsonl",
       "hashes": {
@@ -61896,6 +62828,44 @@
       }
     },
     "v3": {
+      "train_vs_val": {
+        "raw_exact_overlap": 0,
+        "normalized_exact_overlap": 0,
+        "template_skeleton_overlap": 0,
+        "overlapping_templates_sample": []
+      },
+      "train_vs_cal": {
+        "raw_exact_overlap": 0,
+        "normalized_exact_overlap": 0,
+        "template_skeleton_overlap": 0,
+        "overlapping_templates_sample": []
+      },
+      "train_vs_test": {
+        "raw_exact_overlap": 0,
+        "normalized_exact_overlap": 0,
+        "template_skeleton_overlap": 0,
+        "overlapping_templates_sample": []
+      },
+      "val_vs_cal": {
+        "raw_exact_overlap": 0,
+        "normalized_exact_overlap": 0,
+        "template_skeleton_overlap": 0,
+        "overlapping_templates_sample": []
+      },
+      "val_vs_test": {
+        "raw_exact_overlap": 0,
+        "normalized_exact_overlap": 0,
+        "template_skeleton_overlap": 0,
+        "overlapping_templates_sample": []
+      },
+      "cal_vs_test": {
+        "raw_exact_overlap": 0,
+        "normalized_exact_overlap": 0,
+        "template_skeleton_overlap": 0,
+        "overlapping_templates_sample": []
+      }
+    },
+    "v4": {
       "train_vs_val": {
         "raw_exact_overlap": 0,
         "normalized_exact_overlap": 0,

@@ -20,20 +20,48 @@
     "compression_ratio": 1.0
   },
   "model_id": "exp_v2_5_hybrid_qwen_lexical_fusion",
+  "model_version": "exp_v2_5_hybrid_qwen_lexical_fusion",
   "policy_version": "hardened_policy_v3_1",
   "model_artifact_hash": "29156d3904293c0fa60819144cd4fa87b8bed4093135fd24cea989772ba680b6",
-  "source_commit_sha": "2310be91878084ebf5da786bbe5388499c97fb15",
+  "artifact_checksums": {
+    "dataset_raw_sha256": "b5184cb0131fe7753919fc6a954ebfed2d30af9892576b297a6399337cd524bb",
+    "dataset_canonical_lf_sha256": "7c39ee5cdb4fabaac817ddd47c7031af40259dd8088f4f69d481b3f3da9e4932",
+    "dataset_canonical_logical_sha256": "0c50ad989b61f1eabde7dc40ee55ec98e1f07a26879a550bd704e4de22343bd9",
+    "model_artifact_hash": "29156d3904293c0fa60819144cd4fa87b8bed4093135fd24cea989772ba680b6"
+  },
+  "training_configuration": {
+    "engine": "qwen-hybrid",
+    "inference_mode": "neural_frozen_encoder_or_lora",
+    "trained_on_dataset": "data/v2_clean_template_grouped/train_clean.jsonl",
+    "live_inference": false
+  },
+  "source_commit_sha": "60463247094344729edf4f61a85c871e05702da5",
   "random_seed": 42,
+  "hardware_information": {
+    "cpu_model": "Intel64 Family 6 Model 154 Stepping 3, GenuineIntel",
+    "cpu_count": 12,
+    "device": "cpu",
+    "os": "Windows-10-10.0.26300-SP0"
+  },
   "environment": {
     "python_version": "3.10.11",
     "os": "Windows-10-10.0.26300-SP0",
     "torch_version": "2.14.1+cpu",
     "cpu_count": 12
   },
-  "evaluation_timestamp": "2026-11-25T18:01:30.292933+00:00",
+  "metric_definitions": {
+    "category_accuracy": "exact match proportion across 14 categories",
+    "category_macro_f1": "unweighted arithmetic mean of F1 across 14 category labels",
+    "balanced_accuracy": "unweighted mean recall across active classes",
+    "high_risk_recall": "TP / (TP + FN) for requires_human=True tickets",
+    "critical_recall": "TP / total for ground-truth critical priority tickets escalated to human",
+    "cluster_bootstrap_95ci": "1000-resample cluster bootstrap at template/group_id level (2.5th, 97.5th percentiles)"
+  },
+  "evaluation_timestamp": "2026-11-28T15:19:05.226683+00:00",
   "evaluation_script": "nexus/evaluate.py",
   "category_metrics": {
     "accuracy": 0.86,
+    "balanced_accuracy": 0.8555,
     "macro_precision": 0.8759,
     "macro_recall": 0.8555,
     "macro_f1": 0.8569,
@@ -423,6 +451,7 @@
   },
   "priority_metrics": {
     "accuracy": 0.54,
+    "balanced_accuracy": 0.5022,
     "macro_f1": 0.5132,
     "weighted_f1": 0.5306,
     "adjacent_class_accuracy": 0.9733,
@@ -511,30 +540,30 @@
     }
   },
   "escalation_metrics": {
-    "overall_escalation_rate": 0.6667,
-    "high_risk_recall": 0.8118,
-    "high_risk_precision": 0.69,
-    "high_risk_false_negatives": 16,
+    "overall_escalation_rate": 0.7267,
+    "high_risk_recall": 0.9176,
+    "high_risk_precision": 0.7156,
+    "high_risk_false_negatives": 7,
     "high_risk_false_positives": 31,
     "unnecessary_escalation_rate": 0.4769,
     "critical_recall": 1.0,
     "critical_false_negatives": 0,
     "safety_risk_separation": {
       "safety_risk_support": 56,
-      "safety_risk_recall": 0.6964,
-      "safety_risk_precision": 0.8298,
-      "safety_risk_fn": 17,
-      "safety_risk_fp": 8,
+      "safety_risk_recall": 0.9464,
+      "safety_risk_precision": 0.7162,
+      "safety_risk_fn": 3,
+      "safety_risk_fp": 21,
       "operational_urgency_accuracy": 0.54
     },
     "json_validity_rate": 1.0
   },
   "latency_ms": {
-    "p50": 0.96,
-    "p95": 0.96,
-    "p99": 0.96,
-    "mean": 0.96,
-    "throughput_req_per_sec": 1041.67
+    "p50": 0.6,
+    "p95": 0.6,
+    "p99": 0.6,
+    "mean": 0.6,
+    "throughput_req_per_sec": 1666.67
   },
   "statistical_uncertainty": {
     "row_level_wilson_95ci": {
@@ -558,10 +587,10 @@
       },
       "category_macro_f1": {
         "point_estimate": 0.8569,
-        "ci_95_low": 0.7876,
-        "ci_95_high": 0.9103,
+        "ci_95_low": 0.7877,
+        "ci_95_high": 0.9082,
         "n_clusters": 150,
-        "n_boot": 400
+        "n_boot": 1000
       },
       "priority_accuracy": {
         "point_estimate": 0.54,
@@ -572,10 +601,10 @@
       },
       "priority_macro_f1": {
         "point_estimate": 0.5132,
-        "ci_95_low": 0.3779,
-        "ci_95_high": 0.6164,
+        "ci_95_low": 0.3726,
+        "ci_95_high": 0.6205,
         "n_clusters": 150,
-        "n_boot": 400
+        "n_boot": 1000
       },
       "assumptions": "Non-parametric cluster bootstrap resampling independent template/scenario groups with replacement; accounts for intra-template correlation."
     }

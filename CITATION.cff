@@ -5,7 +5,7 @@ type: software
 authors:
   - name: "ASstyles"
 repository-code: "https://github.com/ASstyles/NEXUS-SLM"
-license: MIT
+license: Apache-2.0
 keywords:
   - customer-support-routing
   - multilingual-nlp

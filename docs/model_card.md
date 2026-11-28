@@ -61,11 +61,11 @@
 <!-- SYNC:MODEL_CARD_METRICS:START -->
 | Metric | Qwen2.5-0.5B True Base + Clean LoRA (`test_clean`) | Stacked `scratch_merged_qwen` (Contaminated Archive) | Heuristic Policy V3.1 (`test_clean`) | Hybrid Qwen2.5-0.5B + Lexical V2 (`v3/test`) |
 |---|---:|---:|---:|---:|
-| **Category Accuracy** | 53.89% | 69.17% | 73.19% | 86.00% |
-| **Category Macro-F1** | 0.5375 | 0.6044 | 0.7650 | 0.8569 |
-| **Priority Accuracy** | 44.24% | 47.86% | 38.47% | 54.00% |
-| **Priority Macro-F1** | 0.2491 | 0.2842 | 0.4056 | 0.5132 |
-| **Language Accuracy** | 84.58% | 96.78% | 85.79% | 98.67% |
+| **Category Accuracy** | 53.89% | 69.17% | 92.63% | 86.00% |
+| **Category Macro-F1** | 0.5375 | 0.6044 | 0.9300 | 0.8569 |
+| **Priority Accuracy** | 44.24% | 47.86% | 42.49% | 54.00% |
+| **Priority Macro-F1** | 0.2491 | 0.2842 | 0.3820 | 0.5132 |
+| **Language Accuracy** | 84.58% | 96.78% | 94.64% | 98.67% |
 | **Critical Safety Recall** | 100.00% (0 FN) | — | 100.00% (0 FN) | 100.00% (0 FN) |
 <!-- SYNC:MODEL_CARD_METRICS:END -->
 

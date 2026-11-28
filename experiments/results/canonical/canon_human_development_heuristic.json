@@ -20,51 +20,79 @@
     "compression_ratio": 1.0
   },
   "model_id": "heuristic_fallback_v3_hardened",
+  "model_version": "heuristic_fallback_v3_hardened",
   "policy_version": "hardened_policy_v3_1",
   "model_artifact_hash": "deterministic_python_rules_no_weights",
-  "source_commit_sha": "2310be91878084ebf5da786bbe5388499c97fb15",
+  "artifact_checksums": {
+    "dataset_raw_sha256": "e26d4eec99ddd247d3037652466df0024100b0cc85b9ca48e0fa32ed300923d3",
+    "dataset_canonical_lf_sha256": "c27374cbbc185e5b950dc2a1db15841affb290c8499f1eaa7af70ae68dafebfd",
+    "dataset_canonical_logical_sha256": "8e7d938c66f93d014a16ff4b78311018f0ac0a0268b17ccf3a854e44390b80c8",
+    "model_artifact_hash": "deterministic_python_rules_no_weights"
+  },
+  "training_configuration": {
+    "engine": "heuristic",
+    "inference_mode": "deterministic_rules",
+    "trained_on_dataset": "none_deterministic_rules",
+    "live_inference": false
+  },
+  "source_commit_sha": "60463247094344729edf4f61a85c871e05702da5",
   "random_seed": 42,
+  "hardware_information": {
+    "cpu_model": "Intel64 Family 6 Model 154 Stepping 3, GenuineIntel",
+    "cpu_count": 12,
+    "device": "cpu",
+    "os": "Windows-10-10.0.26300-SP0"
+  },
   "environment": {
     "python_version": "3.10.11",
     "os": "Windows-10-10.0.26300-SP0",
     "torch_version": "2.14.1+cpu",
     "cpu_count": 12
   },
-  "evaluation_timestamp": "2026-11-25T17:58:11.103294+00:00",
+  "metric_definitions": {
+    "category_accuracy": "exact match proportion across 14 categories",
+    "category_macro_f1": "unweighted arithmetic mean of F1 across 14 category labels",
+    "balanced_accuracy": "unweighted mean recall across active classes",
+    "high_risk_recall": "TP / (TP + FN) for requires_human=True tickets",
+    "critical_recall": "TP / total for ground-truth critical priority tickets escalated to human",
+    "cluster_bootstrap_95ci": "1000-resample cluster bootstrap at template/group_id level (2.5th, 97.5th percentiles)"
+  },
+  "evaluation_timestamp": "2026-11-28T15:18:37.091299+00:00",
   "evaluation_script": "nexus/evaluate.py",
   "category_metrics": {
-    "accuracy": 0.7228,
-    "macro_precision": 0.8581,
-    "macro_recall": 0.7073,
-    "macro_f1": 0.7419,
-    "weighted_f1": 0.7424,
+    "accuracy": 0.875,
+    "balanced_accuracy": 0.8642,
+    "macro_precision": 0.9318,
+    "macro_recall": 0.8642,
+    "macro_f1": 0.8814,
+    "weighted_f1": 0.8811,
     "per_class": {
       "payment_failure": {
-        "precision": 0.7143,
-        "recall": 0.4167,
-        "f1": 0.5263,
+        "precision": 0.8333,
+        "recall": 0.8333,
+        "f1": 0.8333,
         "support": 12,
         "recall_wilson_95ci": [
-          0.1933,
-          0.6805
+          0.552,
+          0.953
         ],
         "is_sparse": false
       },
       "refund_request": {
-        "precision": 0.8,
-        "recall": 0.9231,
-        "f1": 0.8571,
+        "precision": 0.9286,
+        "recall": 1.0,
+        "f1": 0.963,
         "support": 13,
         "recall_wilson_95ci": [
-          0.6669,
-          0.9863
+          0.7719,
+          1.0
         ],
         "is_sparse": false
       },
       "account_access": {
-        "precision": 0.7333,
+        "precision": 0.9167,
         "recall": 0.8462,
-        "f1": 0.7857,
+        "f1": 0.88,
         "support": 13,
         "recall_wilson_95ci": [
           0.5776,
@@ -84,9 +112,20 @@
         "is_sparse": false
       },
       "order_cancel": {
-        "precision": 0.9091,
+        "precision": 1.0,
+        "recall": 0.9167,
+        "f1": 0.9565,
+        "support": 12,
+        "recall_wilson_95ci": [
+          0.6461,
+          0.9851
+        ],
+        "is_sparse": false
+      },
+      "order_tracking": {
+        "precision": 1.0,
         "recall": 0.8333,
-        "f1": 0.8696,
+        "f1": 0.9091,
         "support": 12,
         "recall_wilson_95ci": [
           0.552,
@@ -94,32 +133,21 @@
         ],
         "is_sparse": false
       },
-      "order_tracking": {
-        "precision": 0.875,
-        "recall": 0.5833,
-        "f1": 0.7,
-        "support": 12,
-        "recall_wilson_95ci": [
-          0.3195,
-          0.8067
-        ],
-        "is_sparse": false
-      },
       "subscription": {
-        "precision": 0.9091,
-        "recall": 0.6667,
-        "f1": 0.7692,
+        "precision": 0.9375,
+        "recall": 1.0,
+        "f1": 0.9677,
         "support": 15,
         "recall_wilson_95ci": [
-          0.4171,
-          0.8482
+          0.7961,
+          1.0
         ],
         "is_sparse": false
       },
       "billing": {
-        "precision": 0.9091,
+        "precision": 1.0,
         "recall": 0.7143,
-        "f1": 0.8,
+        "f1": 0.8333,
         "support": 14,
         "recall_wilson_95ci": [
           0.4535,
@@ -128,39 +156,6 @@
         "is_sparse": false
       },
       "technical_issue": {
-        "precision": 1.0,
-        "recall": 0.3636,
-        "f1": 0.5333,
-        "support": 11,
-        "recall_wilson_95ci": [
-          0.1517,
-          0.6462
-        ],
-        "is_sparse": false
-      },
-      "fraud_report": {
-        "precision": 0.9333,
-        "recall": 0.8235,
-        "f1": 0.875,
-        "support": 17,
-        "recall_wilson_95ci": [
-          0.5897,
-          0.9381
-        ],
-        "is_sparse": false
-      },
-      "delivery_issue": {
-        "precision": 0.9091,
-        "recall": 0.7692,
-        "f1": 0.8333,
-        "support": 13,
-        "recall_wilson_95ci": [
-          0.4974,
-          0.9182
-        ],
-        "is_sparse": false
-      },
-      "account_closure": {
         "precision": 1.0,
         "recall": 0.5455,
         "f1": 0.7059,
@@ -171,21 +166,54 @@
         ],
         "is_sparse": false
       },
+      "fraud_report": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 17,
+        "recall_wilson_95ci": [
+          0.8157,
+          1.0
+        ],
+        "is_sparse": false
+      },
+      "delivery_issue": {
+        "precision": 0.9286,
+        "recall": 1.0,
+        "f1": 0.963,
+        "support": 13,
+        "recall_wilson_95ci": [
+          0.7719,
+          1.0
+        ],
+        "is_sparse": false
+      },
+      "account_closure": {
+        "precision": 1.0,
+        "recall": 0.9091,
+        "f1": 0.9524,
+        "support": 11,
+        "recall_wilson_95ci": [
+          0.6226,
+          0.9838
+        ],
+        "is_sparse": false
+      },
       "product_complaint": {
         "precision": 1.0,
-        "recall": 0.5833,
-        "f1": 0.7368,
+        "recall": 0.6667,
+        "f1": 0.8,
         "support": 12,
         "recall_wilson_95ci": [
-          0.3195,
-          0.8067
+          0.3906,
+          0.8619
         ],
         "is_sparse": false
       },
       "general_query": {
-        "precision": 0.3208,
+        "precision": 0.5,
         "recall": 1.0,
-        "f1": 0.4857,
+        "f1": 0.6667,
         "support": 17,
         "recall_wilson_95ci": [
           0.8157,
@@ -196,8 +224,7 @@
     },
     "confusion_matrix": [
       [
-        5,
-        1,
+        10,
         0,
         0,
         0,
@@ -209,14 +236,15 @@
         0,
         0,
         0,
-        6
+        0,
+        2
       ],
       [
         0,
-        12,
+        13,
         0,
         0,
-        1,
+        0,
         0,
         0,
         0,
@@ -261,10 +289,10 @@
       ],
       [
         0,
-        1,
         0,
         0,
-        10,
+        0,
+        11,
         0,
         0,
         0,
@@ -281,31 +309,31 @@
         0,
         0,
         0,
-        7,
+        10,
         0,
         0,
         0,
         0,
-        1,
         0,
         0,
-        4
+        0,
+        2
       ],
       [
         0,
         0,
-        1,
-        0,
-        0,
-        0,
-        10,
-        1,
         0,
         0,
         0,
         0,
+        15,
         0,
-        3
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
       ],
       [
         1,
@@ -324,24 +352,6 @@
         2
       ],
       [
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        4,
-        0,
-        0,
-        0,
-        0,
-        7
-      ],
-      [
-        1,
-        0,
         1,
         0,
         0,
@@ -349,24 +359,42 @@
         0,
         0,
         0,
-        14,
+        0,
+        6,
         0,
         0,
         0,
-        1
+        0,
+        4
       ],
       [
         0,
         0,
-        1,
-        0,
-        0,
-        1,
         0,
         0,
         0,
-        1,
-        10,
+        0,
+        0,
+        0,
+        0,
+        17,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        13,
         0,
         0,
         0
@@ -383,9 +411,9 @@
         0,
         0,
         0,
-        6,
+        10,
         0,
-        5
+        1
       ],
       [
         0,
@@ -398,10 +426,10 @@
         0,
         0,
         0,
+        1,
         0,
-        0,
-        7,
-        4
+        8,
+        2
       ],
       [
         0,
@@ -422,22 +450,23 @@
     ]
   },
   "priority_metrics": {
-    "accuracy": 0.6413,
-    "macro_f1": 0.6875,
-    "weighted_f1": 0.634,
-    "adjacent_class_accuracy": 0.9511,
+    "accuracy": 0.6359,
+    "balanced_accuracy": 0.6995,
+    "macro_f1": 0.6763,
+    "weighted_f1": 0.6326,
+    "adjacent_class_accuracy": 0.9891,
     "critical_recall": 1.0,
     "per_class": {
       "low": {
-        "precision": 0.6129,
-        "recall": 0.7917,
-        "f1": 0.6909,
+        "precision": 0.7381,
+        "recall": 0.6458,
+        "f1": 0.6889,
         "support": 48
       },
       "medium": {
-        "precision": 0.619,
-        "recall": 0.5652,
-        "f1": 0.5909,
+        "precision": 0.5556,
+        "recall": 0.6522,
+        "f1": 0.6,
         "support": 69
       },
       "high": {
@@ -447,30 +476,30 @@
         "support": 52
       },
       "critical": {
-        "precision": 0.8333,
+        "precision": 0.75,
         "recall": 1.0,
-        "f1": 0.9091,
+        "f1": 0.8571,
         "support": 15
       }
     },
     "confusion_matrix": [
       [
-        38,
-        8,
-        2,
-        0
-      ],
-      [
+        31,
         17,
-        39,
-        13,
+        0,
         0
       ],
       [
-        7,
-        16,
+        9,
+        45,
+        15,
+        0
+      ],
+      [
+        2,
+        19,
         26,
-        3
+        5
       ],
       [
         0,
@@ -481,101 +510,101 @@
     ]
   },
   "language_metrics": {
-    "overall_accuracy": 0.9783,
-    "macro_f1": 0.9784,
+    "overall_accuracy": 0.9946,
+    "macro_f1": 0.9935,
     "breakdown": {
       "english": {
         "support": 80,
         "language_id_accuracy": 1.0,
-        "category_accuracy": 0.7625,
-        "category_macro_f1": 0.7599,
-        "priority_accuracy": 0.6875,
-        "priority_macro_f1": 0.7195
+        "category_accuracy": 0.9,
+        "category_macro_f1": 0.8983,
+        "priority_accuracy": 0.675,
+        "priority_macro_f1": 0.7085
       },
       "hindi": {
         "support": 46,
         "language_id_accuracy": 1.0,
-        "category_accuracy": 0.6304,
-        "category_macro_f1": 0.6663,
-        "priority_accuracy": 0.587,
-        "priority_macro_f1": 0.623
+        "category_accuracy": 0.7609,
+        "category_macro_f1": 0.7858,
+        "priority_accuracy": 0.5652,
+        "priority_macro_f1": 0.5966
       },
       "hinglish": {
         "support": 58,
-        "language_id_accuracy": 0.931,
-        "category_accuracy": 0.7414,
-        "category_macro_f1": 0.75,
-        "priority_accuracy": 0.6207,
-        "priority_macro_f1": 0.6697
+        "language_id_accuracy": 0.9828,
+        "category_accuracy": 0.931,
+        "category_macro_f1": 0.9161,
+        "priority_accuracy": 0.6379,
+        "priority_macro_f1": 0.6656
       }
     }
   },
   "escalation_metrics": {
-    "overall_escalation_rate": 0.6033,
-    "high_risk_recall": 0.873,
-    "high_risk_precision": 0.4955,
-    "high_risk_false_negatives": 8,
-    "high_risk_false_positives": 56,
-    "unnecessary_escalation_rate": 0.4628,
+    "overall_escalation_rate": 0.6304,
+    "high_risk_recall": 0.9206,
+    "high_risk_precision": 0.5,
+    "high_risk_false_negatives": 5,
+    "high_risk_false_positives": 58,
+    "unnecessary_escalation_rate": 0.4793,
     "critical_recall": 1.0,
     "critical_false_negatives": 0,
     "safety_risk_separation": {
-      "safety_risk_support": 48,
-      "safety_risk_recall": 0.8333,
+      "safety_risk_support": 52,
+      "safety_risk_recall": 0.9808,
       "safety_risk_precision": 1.0,
-      "safety_risk_fn": 8,
+      "safety_risk_fn": 1,
       "safety_risk_fp": 0,
-      "operational_urgency_accuracy": 0.6413
+      "operational_urgency_accuracy": 0.6359
     },
     "json_validity_rate": 1.0
   },
   "latency_ms": {
-    "p50": 0.3217,
-    "p95": 0.5294,
-    "p99": 4.5593,
-    "mean": 0.435,
-    "throughput_req_per_sec": 2298.94
+    "p50": 0.3126,
+    "p95": 0.5224,
+    "p99": 0.7763,
+    "mean": 0.3274,
+    "throughput_req_per_sec": 3054.23
   },
   "statistical_uncertainty": {
     "row_level_wilson_95ci": {
       "category_accuracy": [
-        0.6541,
-        0.7824
+        0.8194,
+        0.9152
       ],
       "priority_accuracy": [
-        0.5698,
-        0.7071
+        0.5642,
+        0.702
       ],
       "assumptions": "Assumes IID row sampling; overstates precision when rows repeat templates."
     },
     "cluster_level_bootstrap_95ci": {
       "category_accuracy": {
-        "point_estimate": 0.7228,
-        "ci_95_low": 0.663,
-        "ci_95_high": 0.7827,
+        "point_estimate": 0.875,
+        "ci_95_low": 0.8315,
+        "ci_95_high": 0.9185,
         "n_clusters": 184,
         "n_boot": 1000
       },
       "category_macro_f1": {
-        "point_estimate": 0.7419,
-        "ci_95_low": 0.6775,
-        "ci_95_high": 0.791,
+        "point_estimate": 0.8814,
+        "ci_95_low": 0.8298,
+        "ci_95_high": 0.9215,
         "n_clusters": 184,
-        "n_boot": 400
+        "n_boot": 1000
       },
       "priority_accuracy": {
-        "point_estimate": 0.6413,
-        "ci_95_low": 0.5707,
-        "ci_95_high": 0.712,
+        "point_estimate": 0.6359,
+        "ci_95_low": 0.5705,
+        "ci_95_high": 0.7065,
         "n_clusters": 184,
         "n_boot": 1000
       },
       "priority_macro_f1": {
-        "point_estimate": 0.6875,
-        "ci_95_low": 0.6212,
-        "ci_95_high": 0.7508,
+        "point_estimate": 0.6763,
+        "ci_95_low": 0.6089,
+        "ci_95_high": 0.7371,
         "n_clusters": 184,
-        "n_boot": 400
+        "n_boot": 1000
       },
       "assumptions": "Non-parametric cluster bootstrap resampling independent template/scenario groups with replacement; accounts for intra-template correlation."
     }

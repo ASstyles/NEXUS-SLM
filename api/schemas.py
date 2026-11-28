@@ -89,6 +89,8 @@ class PredictResponse(BaseModel):
     calibrated_confidence: Optional[float] = Field(default=None, ge=0.0, le=1.0, description="Post-hoc calibrated confidence score if available")
     confidence_status: Optional[str] = Field(default="uncalibrated_heuristic", description="Confidence calibration reliability status")
     escalation_reason: Optional[str] = Field(default=None, description="Safety policy trigger reasoning")
+    safety_risk_tier: Optional[str] = Field(default=None, description="Independent 5-tier safety taxonomy classification")
+    priority_context_status: Optional[str] = Field(default=None, description="Operational context sufficiency status ('sufficient' or 'context_needed_underspecified')")
     raw_output: Optional[str] = Field(default=None, description="Raw generation string for debugging")
     raw_category: Optional[str] = Field(default=None, description="Raw unnormalized category from model before alias standardization")
     raw_priority: Optional[str] = Field(default=None, description="Raw unnormalized priority from model")

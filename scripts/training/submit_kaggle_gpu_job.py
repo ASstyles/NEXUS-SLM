@@ -504,7 +504,7 @@ def main() -> None:
         print("\n[AUTH REQUIRED] No authenticated Kaggle credentials found.")
         print("Please complete the one-time authentication:")
         print("1. Go to https://www.kaggle.com/settings -> scroll to API -> click 'Create New Token'.")
-        print("2. Move the downloaded 'kaggle.json' to 'C:\\Users\\avira\\.kaggle\\kaggle.json'.")
+        print("2. Move the downloaded 'kaggle.json' to '~/.kaggle/kaggle.json' (or %USERPROFILE%\\.kaggle\\kaggle.json on Windows).")
         print("   (PowerShell: Move-Item \"$HOME\\Downloads\\kaggle.json\" \"$HOME\\.kaggle\\kaggle.json\")")
         print("   OR set environment variables: KAGGLE_USERNAME and KAGGLE_KEY.")
         print("3. Re-run this script.")

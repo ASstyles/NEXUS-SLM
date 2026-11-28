@@ -29,11 +29,16 @@ REQUIRED_CANONICAL_FIELDS = [
     "unique_normalized_texts",
     "unique_templates",
     "model_id",
+    "model_version",
     "policy_version",
     "model_artifact_hash",
+    "artifact_checksums",
+    "training_configuration",
     "source_commit_sha",
     "random_seed",
+    "hardware_information",
     "environment",
+    "metric_definitions",
     "evaluation_timestamp",
     "evaluation_script",
     "category_metrics",
@@ -50,6 +55,9 @@ EXPECTED_CANONICAL_ARTIFACTS = [
     "canon_human_development_heuristic.json",
     "canon_synthetic_test_qwen.json",
     "canon_v3_test_heuristic.json",
+    "canon_v3_test_qwen_hybrid.json",
+    "canon_v4_test_heuristic.json",
+    "canon_v4_test_qwen_hybrid.json",
 ]
 
 LOCKED_CANONICAL_DATASETS = {
@@ -126,6 +134,28 @@ def validate_all() -> List[str]:
         for pair, ov in v3_man.get("cross_split_leakage_verification", {}).items():
             if ov.get("norm_overlap", 0) != 0 or ov.get("group_overlap", 0) != 0:
                 errors.append(f"Dataset V3 leakage detected on {pair}: {ov}")
+
+    # 3b. Dataset V4 manifest, hashes, zero conflicts & zero cross-split leakage
+    v4_man_p = ROOT / "data/v4/dataset_v4_manifest.json"
+    if not v4_man_p.exists():
+        errors.append("Missing data/v4/dataset_v4_manifest.json")
+    else:
+        v4_man = json.loads(v4_man_p.read_text(encoding="utf-8"))
+        for sname, hinfo in v4_man.get("hashes", {}).items():
+            sp = ROOT / hinfo["path"]
+            if not sp.exists():
+                errors.append(f"Missing Dataset V4 split: {hinfo['path']}")
+                continue
+            if sha256_canonical_lf(sp) != hinfo["canonical_lf_sha256"]:
+                errors.append(f"{hinfo['path']}: V4 canonical LF SHA-256 mismatch")
+            if sha256_canonical_logical(sp) != hinfo["canonical_logical_sha256"]:
+                errors.append(f"{hinfo['path']}: V4 canonical logical SHA-256 mismatch")
+        for sname, sinfo in v4_man.get("splits", {}).items():
+            if sinfo.get("category_conflicts", 0) != 0 or sinfo.get("priority_conflicts", 0) != 0 or sinfo.get("language_conflicts", 0) != 0:
+                errors.append(f"Dataset V4 conflict detected in split '{sname}': {sinfo}")
+        for ov_k, ov_v in v4_man.get("cross_split_leakage", {}).items():
+            if ov_v != 0:
+                errors.append(f"Dataset V4 leakage detected on {ov_k}: {ov_v}")
 
     # 4. Immutable Archive V1 integrity
     arch_man_p = ARCHIVE_DIR / "ARCHIVE_MANIFEST.json"

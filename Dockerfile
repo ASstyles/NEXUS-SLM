@@ -19,10 +19,11 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 RUN python -m venv /opt/venv
 ENV PATH="/opt/venv/bin:$PATH"
 
-COPY requirements.txt pyproject.toml ./
+ARG INSTALL_GGUF=false
+COPY requirements-runtime.txt pyproject.toml ./
 RUN pip install --upgrade pip setuptools wheel \
-    && pip install --no-cache-dir --extra-index-url https://download.pytorch.org/whl/cpu -r requirements.txt \
-    && pip install --no-cache-dir "llama-cpp-python>=0.2.80" || true
+    && pip install --no-cache-dir --extra-index-url https://download.pytorch.org/whl/cpu -r requirements-runtime.txt \
+    && if [ "$INSTALL_GGUF" = "true" ]; then pip install --no-cache-dir "llama-cpp-python>=0.2.80"; fi
 
 
 FROM python:3.11.11-slim-bookworm AS runtime
@@ -48,7 +49,7 @@ COPY --from=builder /opt/venv /opt/venv
 COPY src/ ./src/
 COPY api/ ./api/
 COPY nexus/ ./nexus/
-COPY requirements.txt pyproject.toml ./
+COPY requirements-runtime.txt requirements.txt pyproject.toml ./
 COPY models/registry.json models/artifact_manifest.json ./models/
 COPY experiments/results/ ./experiments/results/
 

@@ -134,6 +134,88 @@ class NexusMultitaskNeuralHead(nn.Module):
         }
 
 
+class GatedDualStreamNeuralHead(nn.Module):
+    """Gated Dual-Stream Fusion architecture with task-conditioned priority head (`exp_v4_hybrid_gated`).
+
+    Fuses a semantic projection stream (L2-normalized Qwen hidden states) with a lexical/script stream
+    (TF-IDF SVD + 8 script indicators) via a learned sigmoid channel gate, and conditions the
+    priority head on both fused representations and predicted category/safety-risk distributions.
+    """
+
+    def __init__(
+        self,
+        sem_dim: int = 1792,
+        lex_dim: int = 264,
+        hidden_dim: int = 256,
+        num_categories: int = len(CATEGORIES),
+        num_languages: int = len(LANGUAGES),
+        dropout: float = 0.25,
+    ):
+        super().__init__()
+        self.sem_dim = sem_dim
+        self.lex_dim = lex_dim
+        self.sem_enc = nn.Sequential(
+            nn.LayerNorm(sem_dim),
+            nn.Linear(sem_dim, hidden_dim),
+            nn.LayerNorm(hidden_dim),
+            nn.GELU(),
+            nn.Dropout(dropout),
+        )
+        self.lex_enc = nn.Sequential(
+            nn.LayerNorm(lex_dim),
+            nn.Linear(lex_dim, hidden_dim),
+            nn.LayerNorm(hidden_dim),
+            nn.GELU(),
+            nn.Dropout(dropout * 0.7),
+        )
+        self.gate_net = nn.Linear(hidden_dim * 2, hidden_dim)
+        self.fuse_norm = nn.LayerNorm(hidden_dim)
+        self.res_block = nn.Sequential(
+            nn.Linear(hidden_dim, hidden_dim),
+            nn.LayerNorm(hidden_dim),
+            nn.GELU(),
+            nn.Dropout(dropout),
+        )
+        self.category_head = nn.Linear(hidden_dim, num_categories)
+        self.language_head = nn.Linear(hidden_dim, num_languages)
+        self.risk_head = nn.Linear(hidden_dim, 1)
+        prio_in_dim = hidden_dim + num_categories + 1
+        self.priority_mlp = nn.Sequential(
+            nn.Linear(prio_in_dim, hidden_dim // 2),
+            nn.LayerNorm(hidden_dim // 2),
+            nn.GELU(),
+            nn.Dropout(dropout * 0.5),
+        )
+        self.priority_ordinal_head = nn.Linear(hidden_dim // 2, len(PRIORITIES) - 1)
+        self.priority_direct_head = nn.Linear(hidden_dim // 2, len(PRIORITIES))
+
+    def forward(self, x_sem: torch.Tensor, x_lex: torch.Tensor) -> Dict[str, torch.Tensor]:
+        # L2-normalize semantic embedding to stabilize variance relative to lexical SVD features
+        x_sem_n = F.normalize(x_sem, p=2, dim=-1)
+        h_sem = self.sem_enc(x_sem_n)
+        h_lex = self.lex_enc(x_lex)
+        alpha = torch.sigmoid(self.gate_net(torch.cat([h_sem, h_lex], dim=-1)))
+        h_fused = self.fuse_norm(alpha * h_sem + (1.0 - alpha) * h_lex)
+        h_fused = h_fused + 0.4 * self.res_block(h_fused)
+
+        cat_logits = self.category_head(h_fused)
+        lang_logits = self.language_head(0.75 * h_lex + 0.25 * h_fused)
+        risk_logit = self.risk_head(h_fused).squeeze(-1)
+
+        cat_probs = F.softmax(cat_logits.detach(), dim=-1)
+        risk_prob = torch.sigmoid(risk_logit.detach()).unsqueeze(-1)
+        h_prio = self.priority_mlp(torch.cat([h_fused, cat_probs, risk_prob], dim=-1))
+
+        return {
+            "category_logits": cat_logits,
+            "priority_cum_logits": self.priority_ordinal_head(h_prio),
+            "priority_logits": self.priority_direct_head(h_prio),
+            "language_logits": lang_logits,
+            "risk_logit": risk_logit,
+            "gate_mean": alpha.mean(),
+        }
+
+
 class MulticlassTemperatureScaler:
     """Fits scalar Temperature T > 0 or diagonal Vector Scaling strictly on holdout logits via NLL."""
 

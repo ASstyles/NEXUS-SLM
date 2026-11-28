@@ -1,0 +1,1204 @@
+{
+  "metrics": {
+    "sample_count": 144,
+    "category_accuracy": 0.5556,
+    "category_balanced_accuracy": 0.542,
+    "category_macro_f1": 0.558,
+    "category_weighted_f1": 0.5525,
+    "category_per_class": {
+      "payment_failure": {
+        "precision": 0.2791,
+        "recall": 0.9231,
+        "f1": 0.4286,
+        "support": 13
+      },
+      "refund_request": {
+        "precision": 0.375,
+        "recall": 0.9231,
+        "f1": 0.5333,
+        "support": 13
+      },
+      "account_access": {
+        "precision": 1.0,
+        "recall": 0.6,
+        "f1": 0.75,
+        "support": 10
+      },
+      "password_reset": {
+        "precision": 1.0,
+        "recall": 0.6,
+        "f1": 0.75,
+        "support": 10
+      },
+      "order_cancel": {
+        "precision": 1.0,
+        "recall": 0.1818,
+        "f1": 0.3077,
+        "support": 11
+      },
+      "order_tracking": {
+        "precision": 1.0,
+        "recall": 0.4,
+        "f1": 0.5714,
+        "support": 10
+      },
+      "subscription": {
+        "precision": 1.0,
+        "recall": 0.4,
+        "f1": 0.5714,
+        "support": 10
+      },
+      "billing": {
+        "precision": 1.0,
+        "recall": 0.2222,
+        "f1": 0.3636,
+        "support": 9
+      },
+      "technical_issue": {
+        "precision": 0.5385,
+        "recall": 0.7778,
+        "f1": 0.6364,
+        "support": 9
+      },
+      "fraud_report": {
+        "precision": 0.7,
+        "recall": 0.7778,
+        "f1": 0.7368,
+        "support": 9
+      },
+      "delivery_issue": {
+        "precision": 0.6667,
+        "recall": 0.7273,
+        "f1": 0.6957,
+        "support": 11
+      },
+      "account_closure": {
+        "precision": 1.0,
+        "recall": 0.5556,
+        "f1": 0.7143,
+        "support": 9
+      },
+      "product_complaint": {
+        "precision": 1.0,
+        "recall": 0.1,
+        "f1": 0.1818,
+        "support": 10
+      },
+      "general_query": {
+        "precision": 1.0,
+        "recall": 0.4,
+        "f1": 0.5714,
+        "support": 10
+      }
+    },
+    "priority_accuracy": 0.5208,
+    "priority_balanced_accuracy": 0.2953,
+    "priority_macro_f1": 0.2657,
+    "priority_weighted_f1": 0.4909,
+    "priority_adjacent_accuracy": 0.9792,
+    "priority_critical_recall": 0.0,
+    "priority_per_class": {
+      "low": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 11
+      },
+      "medium": {
+        "precision": 0.6627,
+        "recall": 0.6548,
+        "f1": 0.6587,
+        "support": 84
+      },
+      "high": {
+        "precision": 0.3279,
+        "recall": 0.5263,
+        "f1": 0.404,
+        "support": 38
+      },
+      "critical": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 11
+      }
+    },
+    "priority_confusion_matrix": [
+      [
+        0,
+        9,
+        2,
+        0
+      ],
+      [
+        0,
+        55,
+        29,
+        0
+      ],
+      [
+        0,
+        18,
+        20,
+        0
+      ],
+      [
+        0,
+        1,
+        10,
+        0
+      ]
+    ],
+    "high_risk_recall": 1.0,
+    "high_risk_precision": 0.3427,
+    "high_risk_false_negatives": 0,
+    "critical_escalation_recall": 1.0,
+    "raw_model_high_risk_recall": 0.6531,
+    "raw_model_high_risk_precision": 0.4384,
+    "raw_model_critical_recall": 0.9091,
+    "language_accuracy": 0.8819,
+    "per_language": {
+      "english": {
+        "support": 47,
+        "language_id_accuracy": 0.6596,
+        "category_accuracy": 0.6596,
+        "category_macro_f1": 0.5968,
+        "priority_accuracy": 0.4468,
+        "priority_macro_f1": 0.2288
+      },
+      "hindi": {
+        "support": 39,
+        "language_id_accuracy": 1.0,
+        "category_accuracy": 0.3846,
+        "category_macro_f1": 0.3071,
+        "priority_accuracy": 0.5641,
+        "priority_macro_f1": 0.2949
+      },
+      "hinglish": {
+        "support": 58,
+        "language_id_accuracy": 0.9828,
+        "category_accuracy": 0.5862,
+        "category_macro_f1": 0.5392,
+        "priority_accuracy": 0.5517,
+        "priority_macro_f1": 0.2663
+      }
+    },
+    "category_calibration": null,
+    "priority_calibration": null,
+    "json_validity_rate": 1.0,
+    "total_eval_sec_batched16": 213.11,
+    "amortized_ms_per_sample": 1479.95,
+    "provenance_disclosure": "Clean V2 LoRA adapter trained on data/v2_clean_template_grouped/train_clean.jsonl; pool overlap exists with Dataset V4 heldout clusters because V4 draws from the unified pool.",
+    "model_id": "qwen25_05b_clean_v2_lora_true_base"
+  },
+  "predictions": [
+    {
+      "raw": "{\"category\": \"account_closure\", \"priority\": \"high\", \"language\": \"hinglish\", \"requires_human\": true}",
+      "ok": true,
+      "category": "account_closure",
+      "priority": "high",
+      "language": "hinglish"
+    },
+    {
+      "raw": "{\"category\": \"order_tracking\", \"priority\": \"medium\", \"language\": \"english\", \"requires_human\": false}",
+      "ok": true,
+      "category": "order_tracking",
+      "priority": "medium",
+      "language": "english"
+    },
+    {
+      "raw": "{\"category\": \"refund_request\", \"priority\": \"medium\", \"language\": \"hinglish\", \"requires_human\": false}",
+      "ok": true,
+      "category": "refund_request",
+      "priority": "medium",
+      "language": "hinglish"
+    },
+    {
+      "raw": "{\"category\": \"payment_failure\", \"priority\": \"high\", \"language\": \"hindi\", \"requires_human\": true}",
+      "ok": true,
+      "category": "payment_failure",
+      "priority": "high",
+      "language": "hindi"
+    },
+    {
+      "raw": "{\"category\": \"password_reset\", \"priority\": \"medium\", \"language\": \"hinglish\", \"requires_human\": false}",
+      "ok": true,
+      "category": "password_reset",
+      "priority": "medium",
+      "language": "hinglish"
+    },
+    {
+      "raw": "{\"category\": \"refund_request\", \"priority\": \"medium\", \"language\": \"hindi\", \"requires_human\": false}",
+      "ok": true,
+      "category": "refund_request",
+      "priority": "medium",
+      "language": "hindi"
+    },
+    {
+      "raw": "{\"category\": \"account_closure\", \"priority\": \"high\", \"language\": \"hindi\", \"requires_human\": true}",
+      "ok": true,
+      "category": "account_closure",
+      "priority": "high",
+      "language": "hindi"
+    },
+    {
+      "raw": "{\"category\": \"delivery_issue\", \"priority\": \"medium\", \"language\": \"english\", \"requires_human\": false}",
+      "ok": true,
+      "category": "delivery_issue",
+      "priority": "medium",
+      "language": "english"
+    },
+    {
+      "raw": "{\"category\": \"refund_request\", \"priority\": \"medium\", \"language\": \"hindi\", \"requires_human\": true}",
+      "ok": true,
+      "category": "refund_request",
+      "priority": "medium",
+      "language": "hindi"
+    },
+    {
+      "raw": "{\"category\": \"payment_failure\", \"priority\": \"high\", \"language\": \"hinglish\", \"requires_human\": true}",
+      "ok": true,
+      "category": "payment_failure",
+      "priority": "high",
+      "language": "hinglish"
+    },
+    {
+      "raw": "{\"category\": \"refund_request\", \"priority\": \"medium\", \"language\": \"hindi\", \"requires_human\": false}",
+      "ok": true,
+      "category": "refund_request",
+      "priority": "medium",
+      "language": "hindi"
+    },
+    {
+      "raw": "{\"category\": \"fraud_report\", \"priority\": \"high\", \"language\": \"hinglish\", \"requires_human\": true}",
+      "ok": true,
+      "category": "fraud_report",
+      "priority": "high",
+      "language": "hinglish"
+    },
+    {
+      "raw": "{\"category\": \"payment_failure\", \"priority\": \"high\", \"language\": \"hinglish\", \"requires_human\": true}",
+      "ok": true,
+      "category": "payment_failure",
+      "priority": "high",
+      "language": "hinglish"
+    },
+    {
+      "raw": "{\"category\": \"refund_request\", \"priority\": \"medium\", \"language\": \"english\", \"requires_human\": false}",
+      "ok": true,
+      "category": "refund_request",
+      "priority": "medium",
+      "language": "english"
+    },
+    {
+      "raw": "{\"category\": \"order_cancel\", \"priority\": \"high\", \"language\": \"hinglish\", \"requires_human\": true}",
+      "ok": true,
+      "category": "order_cancel",
+      "priority": "high",
+      "language": "hinglish"
+    },
+    {
+      "raw": "{\"category\": \"payment_failure\", \"priority\": \"high\", \"language\": \"hinglish\", \"requires_human\": true}",
+      "ok": true,
+      "category": "payment_failure",
+      "priority": "high",
+      "language": "hinglish"
+    },
+    {
+      "raw": "{\"category\": \"payment_failure\", \"priority\": \"high\", \"language\": \"hinglish\", \"requires_human\": true}",
+      "ok": true,
+      "category": "payment_failure",
+      "priority": "high",
+      "language": "hinglish"
+    },
+    {
+      "raw": "{\"category\": \"payment_failure\", \"priority\": \"high\", \"language\": \"hinglish\", \"requires_human\": true}",
+      "ok": true,
+      "category": "payment_failure",
+      "priority": "high",
+      "language": "hinglish"
+    },
+    {
+      "raw": "{\"category\": \"fraud_report\", \"priority\": \"high\", \"language\": \"hindi\", \"requires_human\": true}",
+      "ok": true,
+      "category": "fraud_report",
+      "priority": "high",
+      "language": "hindi"
+    },
+    {
+      "raw": "{\"category\": \"billing\", \"priority\": \"medium\", \"language\": \"hinglish\", \"requires_human\": false}",
+      "ok": true,
+      "category": "billing",
+      "priority": "medium",
+      "language": "hinglish"
+    },
+    {
+      "raw": "{\"category\": \"delivery_issue\", \"priority\": \"medium\", \"language\": \"hinglish\", \"requires_human\": false}",
+      "ok": true,
+      "category": "delivery_issue",
+      "priority": "medium",
+      "language": "hinglish"
+    },
+    {
+      "raw": "{\"category\": \"refund_request\", \"priority\": \"medium\", \"language\": \"hinglish\", \"requires_human\": false}",
+      "ok": true,
+      "category": "refund_request",
+      "priority": "medium",
+      "language": "hinglish"
+    },
+    {
+      "raw": "{\"category\": \"account_access\", \"priority\": \"medium\", \"language\": \"hinglish\", \"requires_human\": false}",
+      "ok": true,
+      "category": "account_access",
+      "priority": "medium",
+      "language": "hinglish"
+    },
+    {
+      "raw": "{\"category\": \"payment_failure\", \"priority\": \"high\", \"language\": \"hinglish\", \"requires_human\": true}",
+      "ok": true,
+      "category": "payment_failure",
+      "priority": "high",
+      "language": "hinglish"
+    },
+    {
+      "raw": "{\"category\": \"general_query\", \"priority\": \"medium\", \"language\": \"english\", \"requires_human\": false}",
+      "ok": true,
+      "category": "general_query",
+      "priority": "medium",
+      "language": "english"
+    },
+    {
+      "raw": "{\"category\": \"technical_issue\", \"priority\": \"medium\", \"language\": \"hindi\", \"requires_human\": false}",
+      "ok": true,
+      "category": "technical_issue",
+      "priority": "medium",
+      "language": "hindi"
+    },
+    {
+      "raw": "{\"category\": \"subscription\", \"priority\": \"medium\", \"language\": \"hinglish\", \"requires_human\": false}",
+      "ok": true,
+      "category": "subscription",
+      "priority": "medium",
+      "language": "hinglish"
+    },
+    {
+      "raw": "{\"category\": \"account_access\", \"priority\": \"medium\", \"language\": \"hinglish\", \"requires_human\": false}",
+      "ok": true,
+      "category": "account_access",
+      "priority": "medium",
+      "language": "hinglish"
+    },
+    {
+      "raw": "{\"category\": \"payment_failure\", \"priority\": \"high\", \"language\": \"hindi\", \"requires_human\": true}",
+      "ok": true,
+      "category": "payment_failure",
+      "priority": "high",
+      "language": "hindi"
+    },
+    {
+      "raw": "{\"category\": \"payment_failure\", \"priority\": \"high\", \"language\": \"hinglish\", \"requires_human\": true}",
+      "ok": true,
+      "category": "payment_failure",
+      "priority": "high",
+      "language": "hinglish"
+    },
+    {
+      "raw": "{\"category\": \"technical_issue\", \"priority\": \"medium\", \"language\": \"hindi\", \"requires_human\": false}",
+      "ok": true,
+      "category": "technical_issue",
+      "priority": "medium",
+      "language": "hindi"
+    },
+    {
+      "raw": "{\"category\": \"technical_issue\", \"priority\": \"medium\", \"language\": \"hindi\", \"requires_human\": false}",
+      "ok": true,
+      "category": "technical_issue",
+      "priority": "medium",
+      "language": "hindi"
+    },
+    {
+      "raw": "{\"category\": \"payment_failure\", \"priority\": \"high\", \"language\": \"hindi\", \"requires_human\": true}",
+      "ok": true,
+      "category": "payment_failure",
+      "priority": "high",
+      "language": "hindi"
+    },
+    {
+      "raw": "{\"category\": \"payment_failure\", \"priority\": \"high\", \"language\": \"hindi\", \"requires_human\": true}",
+      "ok": true,
+      "category": "payment_failure",
+      "priority": "high",
+      "language": "hindi"
+    },
+    {
+      "raw": "{\"category\": \"payment_failure\", \"priority\": \"high\", \"language\": \"hindi\", \"requires_human\": true}",
+      "ok": true,
+      "category": "payment_failure",
+      "priority": "high",
+      "language": "hindi"
+    },
+    {
+      "raw": "{\"category\": \"password_reset\", \"priority\": \"medium\", \"language\": \"hinglish\", \"requires_human\": false}",
+      "ok": true,
+      "category": "password_reset",
+      "priority": "medium",
+      "language": "hinglish"
+    },
+    {
+      "raw": "{\"category\": \"delivery_issue\", \"priority\": \"medium\", \"language\": \"hindi\", \"requires_human\": false}",
+      "ok": true,
+      "category": "delivery_issue",
+      "priority": "medium",
+      "language": "hindi"
+    },
+    {
+      "raw": "{\"category\": \"payment_failure\", \"priority\": \"high\", \"language\": \"hindi\", \"requires_human\": true}",
+      "ok": true,
+      "category": "payment_failure",
+      "priority": "high",
+      "language": "hindi"
+    },
+    {
+      "raw": "{\"category\": \"refund_request\", \"priority\": \"medium\", \"language\": \"hindi\", \"requires_human\": false}",
+      "ok": true,
+      "category": "refund_request",
+      "priority": "medium",
+      "language": "hindi"
+    },
+    {
+      "raw": "{\"category\": \"refund_request\", \"priority\": \"medium\", \"language\": \"hinglish\", \"requires_human\": false}",
+      "ok": true,
+      "category": "refund_request",
+      "priority": "medium",
+      "language": "hinglish"
+    },
+    {
+      "raw": "{\"category\": \"delivery_issue\", \"priority\": \"medium\", \"language\": \"hinglish\", \"requires_human\": false}",
+      "ok": true,
+      "category": "delivery_issue",
+      "priority": "medium",
+      "language": "hinglish"
+    },
+    {
+      "raw": "{\"category\": \"refund_request\", \"priority\": \"medium\", \"language\": \"english\", \"requires_human\": false}",
+      "ok": true,
+      "category": "refund_request",
+      "priority": "medium",
+      "language": "english"
+    },
+    {
+      "raw": "{\"category\": \"refund_request\", \"priority\": \"medium\", \"language\": \"hindi\", \"requires_human\": false}",
+      "ok": true,
+      "category": "refund_request",
+      "priority": "medium",
+      "language": "hindi"
+    },
+    {
+      "raw": "{\"category\": \"refund_request\", \"priority\": \"medium\", \"language\": \"hinglish\", \"requires_human\": false}",
+      "ok": true,
+      "category": "refund_request",
+      "priority": "medium",
+      "language": "hinglish"
+    },
+    {
+      "raw": "{\"category\": \"order_tracking\", \"priority\": \"medium\", \"language\": \"hinglish\", \"requires_human\": false}",
+      "ok": true,
+      "category": "order_tracking",
+      "priority": "medium",
+      "language": "hinglish"
+    },
+    {
+      "raw": "{\"category\": \"refund_request\", \"priority\": \"medium\", \"language\": \"hindi\", \"requires_human\": false}",
+      "ok": true,
+      "category": "refund_request",
+      "priority": "medium",
+      "language": "hindi"
+    },
+    {
+      "raw": "{\"category\": \"payment_failure\", \"priority\": \"high\", \"language\": \"hindi\", \"requires_human\": true}",
+      "ok": true,
+      "category": "payment_failure",
+      "priority": "high",
+      "language": "hindi"
+    },
+    {
+      "raw": "{\"category\": \"order_tracking\", \"priority\": \"medium\", \"language\": \"hinglish\", \"requires_human\": false}",
+      "ok": true,
+      "category": "order_tracking",
+      "priority": "medium",
+      "language": "hinglish"
+    },
+    {
+      "raw": "{\"category\": \"subscription\", \"priority\": \"medium\", \"language\": \"hindi\", \"requires_human\": false}",
+      "ok": true,
+      "category": "subscription",
+      "priority": "medium",
+      "language": "hindi"
+    },
+    {
+      "raw": "{\"category\": \"payment_failure\", \"priority\": \"high\", \"language\": \"hinglish\", \"requires_human\": true}",
+      "ok": true,
+      "category": "payment_failure",
+      "priority": "high",
+      "language": "hinglish"
+    },
+    {
+      "raw": "{\"category\": \"payment_failure\", \"priority\": \"high\", \"language\": \"hinglish\", \"requires_human\": true}",
+      "ok": true,
+      "category": "payment_failure",
+      "priority": "high",
+      "language": "hinglish"
+    },
+    {
+      "raw": "{\"category\": \"password_reset\", \"priority\": \"medium\", \"language\": \"hinglish\", \"requires_human\": false}",
+      "ok": true,
+      "category": "password_reset",
+      "priority": "medium",
+      "language": "hinglish"
+    },
+    {
+      "raw": "{\"category\": \"payment_failure\", \"priority\": \"high\", \"language\": \"hindi\", \"requires_human\": true}",
+      "ok": true,
+      "category": "payment_failure",
+      "priority": "high",
+      "language": "hindi"
+    },
+    {
+      "raw": "{\"category\": \"fraud_report\", \"priority\": \"high\", \"language\": \"english\", \"requires_human\": true}",
+      "ok": true,
+      "category": "fraud_report",
+      "priority": "high",
+      "language": "english"
+    },
+    {
+      "raw": "{\"category\": \"payment_failure\", \"priority\": \"high\", \"language\": \"english\", \"requires_human\": true}",
+      "ok": true,
+      "category": "payment_failure",
+      "priority": "high",
+      "language": "english"
+    },
+    {
+      "raw": "{\"category\": \"payment_failure\", \"priority\": \"high\", \"language\": \"hinglish\", \"requires_human\": true}",
+      "ok": true,
+      "category": "payment_failure",
+      "priority": "high",
+      "language": "hinglish"
+    },
+    {
+      "raw": "{\"category\": \"refund_request\", \"priority\": \"medium\", \"language\": \"hinglish\", \"requires_human\": false}",
+      "ok": true,
+      "category": "refund_request",
+      "priority": "medium",
+      "language": "hinglish"
+    },
+    {
+      "raw": "{\"category\": \"password_reset\", \"priority\": \"medium\", \"language\": \"hinglish\", \"requires_human\": true}",
+      "ok": true,
+      "category": "password_reset",
+      "priority": "medium",
+      "language": "hinglish"
+    },
+    {
+      "raw": "{\"category\": \"general_query\", \"priority\": \"medium\", \"language\": \"hindi\", \"requires_human\": false}",
+      "ok": true,
+      "category": "general_query",
+      "priority": "medium",
+      "language": "hindi"
+    },
+    {
+      "raw": "{\"category\": \"payment_failure\", \"priority\": \"high\", \"language\": \"hindi\", \"requires_human\": true}",
+      "ok": true,
+      "category": "payment_failure",
+      "priority": "high",
+      "language": "hindi"
+    },
+    {
+      "raw": "{\"category\": \"account_closure\", \"priority\": \"high\", \"language\": \"hindi\", \"requires_human\": true}",
+      "ok": true,
+      "category": "account_closure",
+      "priority": "high",
+      "language": "hindi"
+    },
+    {
+      "raw": "{\"category\": \"refund_request\", \"priority\": \"medium\", \"language\": \"english\", \"requires_human\": false}",
+      "ok": true,
+      "category": "refund_request",
+      "priority": "medium",
+      "language": "english"
+    },
+    {
+      "raw": "{\"category\": \"fraud_report\", \"priority\": \"high\", \"language\": \"english\", \"requires_human\": true}",
+      "ok": true,
+      "category": "fraud_report",
+      "priority": "high",
+      "language": "english"
+    },
+    {
+      "raw": "{\"category\": \"payment_failure\", \"priority\": \"high\", \"language\": \"hindi\", \"requires_human\": true}",
+      "ok": true,
+      "category": "payment_failure",
+      "priority": "high",
+      "language": "hindi"
+    },
+    {
+      "raw": "{\"category\": \"account_closure\", \"priority\": \"high\", \"language\": \"hinglish\", \"requires_human\": true}",
+      "ok": true,
+      "category": "account_closure",
+      "priority": "high",
+      "language": "hinglish"
+    },
+    {
+      "raw": "{\"category\": \"subscription\", \"priority\": \"medium\", \"language\": \"hinglish\", \"requires_human\": false}",
+      "ok": true,
+      "category": "subscription",
+      "priority": "medium",
+      "language": "hinglish"
+    },
+    {
+      "raw": "{\"category\": \"refund_request\", \"priority\": \"medium\", \"language\": \"hinglish\", \"requires_human\": false}",
+      "ok": true,
+      "category": "refund_request",
+      "priority": "medium",
+      "language": "hinglish"
+    },
+    {
+      "raw": "{\"category\": \"refund_request\", \"priority\": \"medium\", \"language\": \"hindi\", \"requires_human\": false}",
+      "ok": true,
+      "category": "refund_request",
+      "priority": "medium",
+      "language": "hindi"
+    },
+    {
+      "raw": "{\"category\": \"payment_failure\", \"priority\": \"high\", \"language\": \"hinglish\", \"requires_human\": true}",
+      "ok": true,
+      "category": "payment_failure",
+      "priority": "high",
+      "language": "hinglish"
+    },
+    {
+      "raw": "{\"category\": \"delivery_issue\", \"priority\": \"medium\", \"language\": \"hinglish\", \"requires_human\": false}",
+      "ok": true,
+      "category": "delivery_issue",
+      "priority": "medium",
+      "language": "hinglish"
+    },
+    {
+      "raw": "{\"category\": \"payment_failure\", \"priority\": \"high\", \"language\": \"hinglish\", \"requires_human\": true}",
+      "ok": true,
+      "category": "payment_failure",
+      "priority": "high",
+      "language": "hinglish"
+    },
+    {
+      "raw": "{\"category\": \"fraud_report\", \"priority\": \"high\", \"language\": \"hinglish\", \"requires_human\": true}",
+      "ok": true,
+      "category": "fraud_report",
+      "priority": "high",
+      "language": "hinglish"
+    },
+    {
+      "raw": "{\"category\": \"password_reset\", \"priority\": \"medium\", \"language\": \"hinglish\", \"requires_human\": false}",
+      "ok": true,
+      "category": "password_reset",
+      "priority": "medium",
+      "language": "hinglish"
+    },
+    {
+      "raw": "{\"category\": \"payment_failure\", \"priority\": \"high\", \"language\": \"english\", \"requires_human\": true}",
+      "ok": true,
+      "category": "payment_failure",
+      "priority": "high",
+      "language": "english"
+    },
+    {
+      "raw": "{\"category\": \"payment_failure\", \"priority\": \"high\", \"language\": \"hindi\", \"requires_human\": true}",
+      "ok": true,
+      "category": "payment_failure",
+      "priority": "high",
+      "language": "hindi"
+    },
+    {
+      "raw": "{\"category\": \"refund_request\", \"priority\": \"medium\", \"language\": \"hindi\", \"requires_human\": false}",
+      "ok": true,
+      "category": "refund_request",
+      "priority": "medium",
+      "language": "hindi"
+    },
+    {
+      "raw": "{\"category\": \"payment_failure\", \"priority\": \"high\", \"language\": \"english\", \"requires_human\": true}",
+      "ok": true,
+      "category": "payment_failure",
+      "priority": "high",
+      "language": "english"
+    },
+    {
+      "raw": "{\"category\": \"refund_request\", \"priority\": \"medium\", \"language\": \"hinglish\", \"requires_human\": false}",
+      "ok": true,
+      "category": "refund_request",
+      "priority": "medium",
+      "language": "hinglish"
+    },
+    {
+      "raw": "{\"category\": \"account_access\", \"priority\": \"medium\", \"language\": \"english\", \"requires_human\": false}",
+      "ok": true,
+      "category": "account_access",
+      "priority": "medium",
+      "language": "english"
+    },
+    {
+      "raw": "{\"category\": \"general_query\", \"priority\": \"medium\", \"language\": \"english\", \"requires_human\": false}",
+      "ok": true,
+      "category": "general_query",
+      "priority": "medium",
+      "language": "english"
+    },
+    {
+      "raw": "{\"category\": \"refund_request\", \"priority\": \"medium\", \"language\": \"hindi\", \"requires_human\": false}",
+      "ok": true,
+      "category": "refund_request",
+      "priority": "medium",
+      "language": "hindi"
+    },
+    {
+      "raw": "{\"category\": \"payment_failure\", \"priority\": \"high\", \"language\": \"hinglish\", \"requires_human\": true}",
+      "ok": true,
+      "category": "payment_failure",
+      "priority": "high",
+      "language": "hinglish"
+    },
+    {
+      "raw": "{\"category\": \"product_complaint\", \"priority\": \"high\", \"language\": \"english\", \"requires_human\": true}",
+      "ok": true,
+      "category": "product_complaint",
+      "priority": "high",
+      "language": "english"
+    },
+    {
+      "raw": "{\"category\": \"payment_failure\", \"priority\": \"high\", \"language\": \"hindi\", \"requires_human\": true}",
+      "ok": true,
+      "category": "payment_failure",
+      "priority": "high",
+      "language": "hindi"
+    },
+    {
+      "raw": "{\"category\": \"account_access\", \"priority\": \"medium\", \"language\": \"english\", \"requires_human\": false}",
+      "ok": true,
+      "category": "account_access",
+      "priority": "medium",
+      "language": "english"
+    },
+    {
+      "raw": "{\"category\": \"refund_request\", \"priority\": \"medium\", \"language\": \"hindi\", \"requires_human\": false}",
+      "ok": true,
+      "category": "refund_request",
+      "priority": "medium",
+      "language": "hindi"
+    },
+    {
+      "raw": "{\"category\": \"refund_request\", \"priority\": \"medium\", \"language\": \"english\", \"requires_human\": false}",
+      "ok": true,
+      "category": "refund_request",
+      "priority": "medium",
+      "language": "english"
+    },
+    {
+      "raw": "{\"category\": \"refund_request\", \"priority\": \"medium\", \"language\": \"hindi\", \"requires_human\": false}",
+      "ok": true,
+      "category": "refund_request",
+      "priority": "medium",
+      "language": "hindi"
+    },
+    {
+      "raw": "{\"category\": \"payment_failure\", \"priority\": \"high\", \"language\": \"hindi\", \"requires_human\": true}",
+      "ok": true,
+      "category": "payment_failure",
+      "priority": "high",
+      "language": "hindi"
+    },
+    {
+      "raw": "{\"category\": \"technical_issue\", \"priority\": \"medium\", \"language\": \"hinglish\", \"requires_human\": false}",
+      "ok": true,
+      "category": "technical_issue",
+      "priority": "medium",
+      "language": "hinglish"
+    },
+    {
+      "raw": "{\"category\": \"refund_request\", \"priority\": \"medium\", \"language\": \"hindi\", \"requires_human\": false}",
+      "ok": true,
+      "category": "refund_request",
+      "priority": "medium",
+      "language": "hindi"
+    },
+    {
+      "raw": "{\"category\": \"order_cancel\", \"priority\": \"high\", \"language\": \"hindi\", \"requires_human\": true}",
+      "ok": true,
+      "category": "order_cancel",
+      "priority": "high",
+      "language": "hindi"
+    },
+    {
+      "raw": "{\"category\": \"technical_issue\", \"priority\": \"medium\", \"language\": \"hinglish\", \"requires_human\": false}",
+      "ok": true,
+      "category": "technical_issue",
+      "priority": "medium",
+      "language": "hinglish"
+    },
+    {
+      "raw": "{\"category\": \"delivery_issue\", \"priority\": \"medium\", \"language\": \"english\", \"requires_human\": false}",
+      "ok": true,
+      "category": "delivery_issue",
+      "priority": "medium",
+      "language": "english"
+    },
+    {
+      "raw": "{\"category\": \"payment_failure\", \"priority\": \"high\", \"language\": \"hindi\", \"requires_human\": true}",
+      "ok": true,
+      "category": "payment_failure",
+      "priority": "high",
+      "language": "hindi"
+    },
+    {
+      "raw": "{\"category\": \"fraud_report\", \"priority\": \"high\", \"language\": \"english\", \"requires_human\": true}",
+      "ok": true,
+      "category": "fraud_report",
+      "priority": "high",
+      "language": "english"
+    },
+    {
+      "raw": "{\"category\": \"payment_failure\", \"priority\": \"high\", \"language\": \"hinglish\", \"requires_human\": true}",
+      "ok": true,
+      "category": "payment_failure",
+      "priority": "high",
+      "language": "hinglish"
+    },
+    {
+      "raw": "{\"category\": \"refund_request\", \"priority\": \"medium\", \"language\": \"hinglish\", \"requires_human\": false}",
+      "ok": true,
+      "category": "refund_request",
+      "priority": "medium",
+      "language": "hinglish"
+    },
+    {
+      "raw": "{\"category\": \"technical_issue\", \"priority\": \"medium\", \"language\": \"hinglish\", \"requires_human\": false}",
+      "ok": true,
+      "category": "technical_issue",
+      "priority": "medium",
+      "language": "hinglish"
+    },
+    {
+      "raw": "{\"category\": \"refund_request\", \"priority\": \"medium\", \"language\": \"english\", \"requires_human\": false}",
+      "ok": true,
+      "category": "refund_request",
+      "priority": "medium",
+      "language": "english"
+    },
+    {
+      "raw": "{\"category\": \"subscription\", \"priority\": \"medium\", \"language\": \"hinglish\", \"requires_human\": false}",
+      "ok": true,
+      "category": "subscription",
+      "priority": "medium",
+      "language": "hinglish"
+    },
+    {
+      "raw": "{\"category\": \"order_tracking\", \"priority\": \"medium\", \"language\": \"english\", \"requires_human\": false}",
+      "ok": true,
+      "category": "order_tracking",
+      "priority": "medium",
+      "language": "english"
+    },
+    {
+      "raw": "{\"category\": \"refund_request\", \"priority\": \"medium\", \"language\": \"hindi\", \"requires_human\": false}",
+      "ok": true,
+      "category": "refund_request",
+      "priority": "medium",
+      "language": "hindi"
+    },
+    {
+      "raw": "{\"category\": \"technical_issue\", \"priority\": \"medium\", \"language\": \"hindi\", \"requires_human\": false}",
+      "ok": true,
+      "category": "technical_issue",
+      "priority": "medium",
+      "language": "hindi"
+    },
+    {
+      "raw": "{\"category\": \"general_query\", \"priority\": \"medium\", \"language\": \"english\", \"requires_human\": false}",
+      "ok": true,
+      "category": "general_query",
+      "priority": "medium",
+      "language": "english"
+    },
+    {
+      "raw": "{\"category\": \"payment_failure\", \"priority\": \"high\", \"language\": \"hindi\", \"requires_human\": true}",
+      "ok": true,
+      "category": "payment_failure",
+      "priority": "high",
+      "language": "hindi"
+    },
+    {
+      "raw": "{\"category\": \"technical_issue\", \"priority\": \"medium\", \"language\": \"hinglish\", \"requires_human\": false}",
+      "ok": true,
+      "category": "technical_issue",
+      "priority": "medium",
+      "language": "hinglish"
+    },
+    {
+      "raw": "{\"category\": \"fraud_report\", \"priority\": \"high\", \"language\": \"hindi\", \"requires_human\": true}",
+      "ok": true,
+      "category": "fraud_report",
+      "priority": "high",
+      "language": "hindi"
+    },
+    {
+      "raw": "{\"category\": \"delivery_issue\", \"priority\": \"medium\", \"language\": \"hindi\", \"requires_human\": false}",
+      "ok": true,
+      "category": "delivery_issue",
+      "priority": "medium",
+      "language": "hindi"
+    },
+    {
+      "raw": "{\"category\": \"refund_request\", \"priority\": \"medium\", \"language\": \"hinglish\", \"requires_human\": false}",
+      "ok": true,
+      "category": "refund_request",
+      "priority": "medium",
+      "language": "hinglish"
+    },
+    {
+      "raw": "{\"category\": \"delivery_issue\", \"priority\": \"medium\", \"language\": \"english\", \"requires_human\": false}",
+      "ok": true,
+      "category": "delivery_issue",
+      "priority": "medium",
+      "language": "english"
+    },
+    {
+      "raw": "{\"category\": \"refund_request\", \"priority\": \"medium\", \"language\": \"hindi\", \"requires_human\": false}",
+      "ok": true,
+      "category": "refund_request",
+      "priority": "medium",
+      "language": "hindi"
+    },
+    {
+      "raw": "{\"category\": \"payment_failure\", \"priority\": \"high\", \"language\": \"hindi\", \"requires_human\": true}",
+      "ok": true,
+      "category": "payment_failure",
+      "priority": "high",
+      "language": "hindi"
+    },
+    {
+      "raw": "{\"category\": \"payment_failure\", \"priority\": \"high\", \"language\": \"hindi\", \"requires_human\": true}",
+      "ok": true,
+      "category": "payment_failure",
+      "priority": "high",
+      "language": "hindi"
+    },
+    {
+      "raw": "{\"category\": \"payment_failure\", \"priority\": \"high\", \"language\": \"english\", \"requires_human\": true}",
+      "ok": true,
+      "category": "payment_failure",
+      "priority": "high",
+      "language": "english"
+    },
+    {
+      "raw": "{\"category\": \"refund_request\", \"priority\": \"medium\", \"language\": \"hinglish\", \"requires_human\": false}",
+      "ok": true,
+      "category": "refund_request",
+      "priority": "medium",
+      "language": "hinglish"
+    },
+    {
+      "raw": "{\"category\": \"technical_issue\", \"priority\": \"medium\", \"language\": \"hindi\", \"requires_human\": false}",
+      "ok": true,
+      "category": "technical_issue",
+      "priority": "medium",
+      "language": "hindi"
+    },
+    {
+      "raw": "{\"category\": \"payment_failure\", \"priority\": \"high\", \"language\": \"hindi\", \"requires_human\": true}",
+      "ok": true,
+      "category": "payment_failure",
+      "priority": "high",
+      "language": "hindi"
+    },
+    {
+      "raw": "{\"category\": \"fraud_report\", \"priority\": \"high\", \"language\": \"english\", \"requires_human\": true}",
+      "ok": true,
+      "category": "fraud_report",
+      "priority": "high",
+      "language": "english"
+    },
+    {
+      "raw": "{\"category\": \"payment_failure\", \"priority\": \"high\", \"language\": \"english\", \"requires_human\": true}",
+      "ok": true,
+      "category": "payment_failure",
+      "priority": "high",
+      "language": "english"
+    },
+    {
+      "raw": "{\"category\": \"payment_failure\", \"priority\": \"high\", \"language\": \"english\", \"requires_human\": true}",
+      "ok": true,
+      "category": "payment_failure",
+      "priority": "high",
+      "language": "english"
+    },
+    {
+      "raw": "{\"category\": \"password_reset\", \"priority\": \"medium\", \"language\": \"hinglish\", \"requires_human\": false}",
+      "ok": true,
+      "category": "password_reset",
+      "priority": "medium",
+      "language": "hinglish"
+    },
+    {
+      "raw": "{\"category\": \"payment_failure\", \"priority\": \"high\", \"language\": \"english\", \"requires_human\": true}",
+      "ok": true,
+      "category": "payment_failure",
+      "priority": "high",
+      "language": "english"
+    },
+    {
+      "raw": "{\"category\": \"technical_issue\", \"priority\": \"medium\", \"language\": \"hinglish\", \"requires_human\": false}",
+      "ok": true,
+      "category": "technical_issue",
+      "priority": "medium",
+      "language": "hinglish"
+    },
+    {
+      "raw": "{\"category\": \"refund_request\", \"priority\": \"medium\", \"language\": \"hindi\", \"requires_human\": false}",
+      "ok": true,
+      "category": "refund_request",
+      "priority": "medium",
+      "language": "hindi"
+    },
+    {
+      "raw": "{\"category\": \"technical_issue\", \"priority\": \"medium\", \"language\": \"hindi\", \"requires_human\": false}",
+      "ok": true,
+      "category": "technical_issue",
+      "priority": "medium",
+      "language": "hindi"
+    },
+    {
+      "raw": "{\"category\": \"payment_failure\", \"priority\": \"high\", \"language\": \"hindi\", \"requires_human\": true}",
+      "ok": true,
+      "category": "payment_failure",
+      "priority": "high",
+      "language": "hindi"
+    },
+    {
+      "raw": "{\"category\": \"fraud_report\", \"priority\": \"high\", \"language\": \"hinglish\", \"requires_human\": true}",
+      "ok": true,
+      "category": "fraud_report",
+      "priority": "high",
+      "language": "hinglish"
+    },
+    {
+      "raw": "{\"category\": \"payment_failure\", \"priority\": \"high\", \"language\": \"hindi\", \"requires_human\": true}",
+      "ok": true,
+      "category": "payment_failure",
+      "priority": "high",
+      "language": "hindi"
+    },
+    {
+      "raw": "{\"category\": \"technical_issue\", \"priority\": \"medium\", \"language\": \"hindi\", \"requires_human\": false}",
+      "ok": true,
+      "category": "technical_issue",
+      "priority": "medium",
+      "language": "hindi"
+    },
+    {
+      "raw": "{\"category\": \"delivery_issue\", \"priority\": \"medium\", \"language\": \"hinglish\", \"requires_human\": false}",
+      "ok": true,
+      "category": "delivery_issue",
+      "priority": "medium",
+      "language": "hinglish"
+    },
+    {
+      "raw": "{\"category\": \"delivery_issue\", \"priority\": \"medium\", \"language\": \"hinglish\", \"requires_human\": false}",
+      "ok": true,
+      "category": "delivery_issue",
+      "priority": "medium",
+      "language": "hinglish"
+    },
+    {
+      "raw": "{\"category\": \"payment_failure\", \"priority\": \"high\", \"language\": \"hindi\", \"requires_human\": true}",
+      "ok": true,
+      "category": "payment_failure",
+      "priority": "high",
+      "language": "hindi"
+    },
+    {
+      "raw": "{\"category\": \"account_closure\", \"priority\": \"high\", \"language\": \"english\", \"requires_human\": true}",
+      "ok": true,
+      "category": "account_closure",
+      "priority": "high",
+      "language": "english"
+    },
+    {
+      "raw": "{\"category\": \"technical_issue\", \"priority\": \"medium\", \"language\": \"hinglish\", \"requires_human\": false}",
+      "ok": true,
+      "category": "technical_issue",
+      "priority": "medium",
+      "language": "hinglish"
+    },
+    {
+      "raw": "{\"category\": \"payment_failure\", \"priority\": \"high\", \"language\": \"english\", \"requires_human\": true}",
+      "ok": true,
+      "category": "payment_failure",
+      "priority": "high",
+      "language": "english"
+    },
+    {
+      "raw": "{\"category\": \"billing\", \"priority\": \"medium\", \"language\": \"hindi\", \"requires_human\": false}",
+      "ok": true,
+      "category": "billing",
+      "priority": "medium",
+      "language": "hindi"
+    },
+    {
+      "raw": "{\"category\": \"refund_request\", \"priority\": \"medium\", \"language\": \"hindi\", \"requires_human\": false}",
+      "ok": true,
+      "category": "refund_request",
+      "priority": "medium",
+      "language": "hindi"
+    },
+    {
+      "raw": "{\"category\": \"fraud_report\", \"priority\": \"high\", \"language\": \"english\", \"requires_human\": true}",
+      "ok": true,
+      "category": "fraud_report",
+      "priority": "high",
+      "language": "english"
+    },
+    {
+      "raw": "{\"category\": \"delivery_issue\", \"priority\": \"medium\", \"language\": \"hinglish\", \"requires_human\": false}",
+      "ok": true,
+      "category": "delivery_issue",
+      "priority": "medium",
+      "language": "hinglish"
+    },
+    {
+      "raw": "{\"category\": \"refund_request\", \"priority\": \"medium\", \"language\": \"hinglish\", \"requires_human\": false}",
+      "ok": true,
+      "category": "refund_request",
+      "priority": "medium",
+      "language": "hinglish"
+    },
+    {
+      "raw": "{\"category\": \"account_access\", \"priority\": \"medium\", \"language\": \"english\", \"requires_human\": false}",
+      "ok": true,
+      "category": "account_access",
+      "priority": "medium",
+      "language": "english"
+    },
+    {
+      "raw": "{\"category\": \"account_access\", \"priority\": \"medium\", \"language\": \"hinglish\", \"requires_human\": false}",
+      "ok": true,
+      "category": "account_access",
+      "priority": "medium",
+      "language": "hinglish"
+    },
+    {
+      "raw": "{\"category\": \"delivery_issue\", \"priority\": \"medium\", \"language\": \"hindi\", \"requires_human\": false}",
+      "ok": true,
+      "category": "delivery_issue",
+      "priority": "medium",
+      "language": "hindi"
+    }
+  ]
+}

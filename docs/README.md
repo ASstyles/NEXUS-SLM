@@ -1,37 +1,36 @@
 # NEXUS-SLM Documentation Directory
 
-Documentation organized by operational purpose. All authoritative current benchmark numbers come exclusively from canonical JSON artifacts (`experiments/results/canonical/`) synchronized via `python -m nexus generate-reports`.
+This directory contains the authoritative engineering, scientific, experimental, security, and operational documentation for **NEXUS-SLM**.
 
-## Getting Started & Authoritative Overview
-- [Repository README](../README.md)
-- [`FINAL_ENGINEERING_RECOVERY_REPORT.md`](FINAL_ENGINEERING_RECOVERY_REPORT.md) — Executive engineering recovery summary & 25-item audit sign-off
-- [`RESULTS.md`](RESULTS.md) — Single authoritative current benchmark tables & CIs
-- [`DEMO_GUIDE.md`](DEMO_GUIDE.md) — End-to-end local API and Next.js dashboard demo guide
+---
 
-## Data Forensics & Dataset V3
-- [`CLAUDE_AUDIT_REPRODUCTION.md`](CLAUDE_AUDIT_REPRODUCTION.md) — Independent verification of all 11 external audit findings
-- [`DATASET_FORENSIC_AUDIT.md`](DATASET_FORENSIC_AUDIT.md) — Complete duplicate, label conflict, leakage, and diversity audit across 24 corpora
-- [`DATASET_V3_SPECIFICATION.md`](DATASET_V3_SPECIFICATION.md) — Schema, rubric V3.0.0 adjudication rules, and partition hashes
-- [`DATASET_V3_RESULTS.md`](DATASET_V3_RESULTS.md) — Evaluation on deduplicated, leak-free Dataset V3 test split (`N=150`)
-- [`dataset_card.md`](dataset_card.md) — Synchronized dataset card
+## Final Hardening & Reproducibility Deliverables
 
-## Modeling, Priority Research, Calibration & Safety
-- [`BASELINE_MODEL_COMPARISON.md`](BASELINE_MODEL_COMPARISON.md) — 7-model 3-seed baseline ladder & honest LM cost-benefit analysis
-- [`PRIORITY_MODEL_RESEARCH.md`](PRIORITY_MODEL_RESEARCH.md) — Priority classification formulations & failure mode resolution
-- [`MODEL_ARTIFACT_REPRODUCIBILITY.md`](MODEL_ARTIFACT_REPRODUCIBILITY.md) — SHA-256 artifact manifests & non-fallback neural smoke tests
-- [`CONFIDENCE_AND_ABSTENTION_REPORT.md`](CONFIDENCE_AND_ABSTENTION_REPORT.md) — Multiclass calibration (ECE/Brier), per-language ECE, risk-coverage curve
-- [`SAFETY_POLICY_REVALIDATION.md`](SAFETY_POLICY_REVALIDATION.md) — 5-tier safety risk separation & negative/positive control suite
-- [`INDEPENDENT_HUMAN_VALIDATION.md`](INDEPENDENT_HUMAN_VALIDATION.md) — Sealed Human Eval V2 protocol (`PENDING` independent human annotators)
-- [`model_card.md`](model_card.md) — Synchronized model card
+1. **[Final 10/10 Engineering Report](./FINAL_10_OUT_OF_10_ENGINEERING_REPORT.md)** — Executive synthesis of all 15 engineering workstreams, independent gate statuses, and strict separation between verified evidence and pending gates.
+2. **[Final Experimental Integrity Report](./FINAL_EXPERIMENTAL_INTEGRITY_REPORT.md)** — Single-source-of-truth `python -m nexus` pipeline, full reproduction of heuristic V3, TF-IDF baselines, Qwen2.5-0.5B LoRA, and Hybrid V2, plus pool-overlap disclosures.
+3. **[Dataset V4 Quality Report](./DATA_V4_QUALITY_REPORT.md)** — Forensic audit across 28 files, reproduction of the 41 priority conflicts among 291 unique `test_clean` texts, Rubric `4.0.0`, zero-conflict V4 splits, and cluster-aware bootstrap vs. row Wilson confidence intervals.
+4. **[Final Model Leaderboard](./FINAL_MODEL_LEADERBOARD.md)** — Fair 10-model evaluation across V4 (`N=144`), V3 (`N=150`), and Legacy Qwen LoRA, multi-seed stability, latency/memory efficiency, and objective candidate selection.
+5. **[Priority Intelligence Final Report](./PRIORITY_INTELLIGENCE_FINAL_REPORT.md)** — Root-cause analysis of noisy V2 priority collapse (41–48%) vs. 10-formulation V3/V4 benchmarks showing `rule_assisted_priority` (`84.03%` accuracy, `0.8414` Macro-F1, `1.0000` Critical Recall) passing all acceptance gates.
+6. **[Final Neural Model Research](./FINAL_NEURAL_MODEL_RESEARCH.md)** — Controlled V4 neural study (`qwen_hybrid_multitask_v2`, `exp_v4_hybrid_gated`, `exp_v4_distilled_student`) with validation selection, held-out `v4/cal` temperature scaling, and error taxonomy.
+7. **[Multilingual Final Validation](./MULTILINGUAL_FINAL_VALIDATION.md)** — English, Devanagari Hindi, Romanized Hinglish, and mixed-script evaluation, Unicode NFC normalization, script-boundary detection, and Devanagari fallback governance.
+8. **[Final Safety Research](./FINAL_SAFETY_RESEARCH.md)** — 5-tier `safety_risk_tier` taxonomy separation from operational urgency, zero-FN adversary/control regression tests, and generalizable policy rules.
+9. **[Final Independent Evaluation Report](./FINAL_INDEPENDENT_EVALUATION_REPORT.md)** — `human_eval_v2` 400-slot protocol, leakage prevention, automated PII check (`sanitize_pii`), and explicit `PENDING` (`0/300`) status.
+10. **[Final Model Reproducibility](./FINAL_MODEL_REPRODUCIBILITY.md)** — SHA-256 verification via `models/artifact_manifest.json` (`python -m nexus fetch-models`), non-mock GGUF/ONNX test gating, and real Qwen LoRA + Hybrid V2 smoke tests.
+11. **[Cross-Platform Final Report](./CROSS_PLATFORM_FINAL_REPORT.md)** — `.gitattributes` LF rules, dual raw/logical SHA-256 hashing (`src/utils/hashing.py`), Python `3.10–3.13` / NumPy `<2.4.0` support, Windows/Linux path hygiene, and `pip-audit` disclosure.
+12. **[Docker & Redis Production Acceptance](./DOCKER_REDIS_PRODUCTION_ACCEPTANCE.md)** — Minimal `requirements-runtime.txt` container build, Compose/CI alias normalization, fail-closed distributed Redis rate limiting, body-size limits, and live HTTP failover/concurrency verification.
+13. **[Final CI Quality Report](./FINAL_CI_QUALITY_REPORT.md)** — GitHub Actions Python `3.10–3.13` matrix, Ruff, Mypy, Bandit SAST, `pip-audit` artifact archival, Trivy image scan, `--cov-fail-under=60`, and result-sync drift enforcement.
+14. **[Final Dashboard & API Report](./FINAL_DASHBOARD_AND_API_REPORT.md)** — FastAPI security/UTC hardening, `safety_risk_tier` & `priority_context_status` schema fields, `/evaluation/summary` parity, and Next.js dashboard updates (`npm run build`).
+15. **[Final Repository Hygiene](./FINAL_REPOSITORY_HYGIENE.md)** — Archival of 66 superseded intermediate reports to `docs/archive/`, Apache-2.0 license consistency across repo metadata, registry cleanup, and workspace path sanitization.
+16. **[Real-World Pilot Readiness](./REAL_WORLD_PILOT_READINESS.md)** — `ShadowPipeline`, `PrivacyRedactor`, and `PilotEvaluationProtocol` readiness, rollback SLAs, and pre-deployment blocking gates (`NOT_DEPLOYED`).
 
-## Architecture, Reproducibility, CI/CD, Deployment & Observability
-- [`architecture.md`](architecture.md) / [`PROJECT_ARCHITECTURE.md`](PROJECT_ARCHITECTURE.md)
-- [`CROSS_PLATFORM_REPRODUCIBILITY.md`](CROSS_PLATFORM_REPRODUCIBILITY.md) — `.gitattributes` LF rules & cross-platform Unicode NFC JSONL hashing
-- [`CI_QUALITY_AND_COMPATIBILITY.md`](CI_QUALITY_AND_COMPATIBILITY.md) — Python 3.10–3.14 matrix, Ruff/Mypy/Bandit/pip-audit, CodeQL & Dependabot
-- [`DOCKER_PRODUCTION_HARDENING.md`](DOCKER_PRODUCTION_HARDENING.md) — Multi-stage non-root Dockerfile & Redis Docker Compose architecture
-- [`OBSERVABILITY_ACCEPTANCE.md`](OBSERVABILITY_ACCEPTANCE.md) — Structured JSON logs, Prometheus `/metrics`, live dashboard & HTTP probes
-- [`REPOSITORY_HYGIENE_AUDIT.md`](REPOSITORY_HYGIENE_AUDIT.md) — Tokenizer deduplication, 85-script inventory, telemetry archive, link sanitization
-- [`security.md`](security.md) / [`SECURITY_REMEDIATION_REPORT.md`](SECURITY_REMEDIATION_REPORT.md)
+---
 
-## Historical Archive (Superseded / Immutable)
-- [`archive/`](archive/) — Superseded V1/legacy engineering audits and archived self-assessments preserved for traceability
+## Core Reference & Auto-Synchronized Cards
+
+- **[Automated Results Ledger](./RESULTS.md)** (synchronized via `python -m nexus sync-results`)
+- **[Dataset Card](./dataset_card.md)** | **[Model Card](./model_card.md)**
+- **[Architecture](./architecture.md)** | **[Inference & Policy](./inference.md)** | **[Deployment](./deployment.md)** | **[Monitoring](./monitoring.md)** | **[Security](./security.md)** | **[Limitations](./limitations.md)** | **[Demo Guide](./DEMO_GUIDE.md)**
+
+---
+
+> Historical intermediate engineering notes (66 superseded sprint reports) are preserved in [`docs/archive/`](./archive/) so active `docs/` remains navigable and free of conflicting status claims.
