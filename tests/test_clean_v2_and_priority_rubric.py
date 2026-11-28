@@ -9,11 +9,9 @@ Validates:
 
 import json
 from pathlib import Path
-import pytest
 from fastapi.testclient import TestClient
 
 from api.main import app
-from src.data.schemas import TicketRecord
 from src.data.validator import DataValidator
 from src.utils.constants import CATEGORIES, PRIORITIES, LANGUAGES
 
@@ -57,10 +55,10 @@ def test_clean_v2_split_integrity():
 def test_clean_v2_zero_text_leakage():
     """Ensure clean train, val, and test splits have 0% exact text overlap."""
     clean_dir = PROJECT_ROOT / "data" / "v2_clean_template_grouped"
-    
+
     def get_texts(fname):
         with open(clean_dir / fname, "r", encoding="utf-8") as f:
-            return {json.loads(l)["text"].strip().lower() for l in f if l.strip()}
+            return {json.loads(line)["text"].strip().lower() for line in f if line.strip()}
 
     train_texts = get_texts("train_clean.jsonl")
     val_texts = get_texts("val_clean.jsonl")

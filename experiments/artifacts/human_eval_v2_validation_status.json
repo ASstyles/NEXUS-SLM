@@ -1,5 +1,5 @@
 {
-  "audit_timestamp_utc": "2026-11-25T10:40:17.719408+00:00",
+  "audit_timestamp_utc": "2026-11-28T15:28:18.044969+00:00",
   "guideline_version": "2.0.0",
   "status": "PENDING",
   "counts": {
@@ -15,6 +15,7 @@
     "exact_duplicate_pairs": [],
     "near_duplicate_pairs": [],
     "cross_dataset_leakage_hits": [],
+    "pii_violations": [],
     "provenance_errors": [],
     "disagreements_total": 0,
     "disagreements_unresolved": 0

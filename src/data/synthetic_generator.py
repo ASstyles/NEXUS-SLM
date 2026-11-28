@@ -1,9 +1,9 @@
 """Synthetic training data generation pipeline for NEXUS-SLM."""
 
 import random
-from typing import Any, Dict, List, Optional
+from typing import Dict, List, Optional
 from src.data.schemas import TicketRecord
-from src.utils.constants import CATEGORIES, PRIORITIES, LANGUAGES
+from src.utils.constants import CATEGORIES, LANGUAGES
 from src.utils.logger import get_logger
 
 logger = get_logger(__name__)

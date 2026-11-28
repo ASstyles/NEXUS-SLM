@@ -1,7 +1,6 @@
 """Tests for Redis rate-limiter operational modes, recovery, strict neural enforcement, Prometheus metrics, and V2 multitask components."""
 
 import asyncio
-import json
 import numpy as np
 import pytest
 import torch

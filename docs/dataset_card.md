@@ -41,16 +41,24 @@ Tickets were produced using grammar-pattern slot synthesis:
 
 An independent quantitative audit of the three splits (`experiments/artifacts/dataset_quality_audit_report.json`) identified key distributional characteristics:
 
-### 3.1 Lexical & Template Redundancy
-| Metric | Train ($N=4,797$) | Val ($N=449$) | Test ($N=746$) |
-|---|---|---|---|
-| **Unique Raw Texts** | 4,797 | 449 | 746 |
-| **Exact Raw Duplicates** | 0 | 0 | 0 |
-| **Unique Normalized Skeletons** | 947 | 82 | 131 |
-| **Skeleton Duplication Ratio** | 80.26% | 81.74% | 82.44% |
-| **Mean Word Count** | 10.4 words | 10.8 words | 10.9 words |
-| **Exact Raw Test $\cap$ Train Leakage** | — | — | **0 instances** (0.0%) |
-| **Template Overlap (Test vs. Train)** | — | — | **3 / 131 templates (2.3%)** |
+### 3.1 Lexical & Template Redundancy (Verified Across V2 & V3)
+<!-- SYNC:DATASET_METRICS:START -->
+| Dataset Split | Total Rows | Unique Raw Texts | Unique Norm Texts | Independent Template Groups | Raw Priority Conflicts | Canonical LF SHA-256 (prefix) |
+|---|---:|---:|---:|---:|---:|---|
+| **V2 Train Clean** (`data/v2_clean_template_grouped/train_clean.jsonl`) | 4797 | 1506 | 1324 | 405 | 292 | `8e042d18120ec5e7...` |
+| **V2 Val Clean** (`data/v2_clean_template_grouped/val_clean.jsonl`) | 449 | 163 | 144 | 53 | 24 | `1bfd056bb5b7e57e...` |
+| **V2 Test Clean** (`data/v2_clean_template_grouped/test_clean.jsonl`) | 746 | 291 | 266 | 66 | 41 | `7e32c5111284db50...` |
+| **V3 Train (Deduplicated)** (`data/v3/train.jsonl`) | 829 | 829 | 829 | 829 | 0 | `8569f1c24eeb1a0c...` |
+| **V3 Val (Deduplicated)** (`data/v3/val.jsonl`) | 242 | 242 | 242 | 242 | 0 | `ab1ddf00f26465f8...` |
+| **V3 Cal (Disjoint)** (`data/v3/cal.jsonl`) | 68 | 68 | 68 | 68 | 0 | `0a12eece7366c9b3...` |
+| **V3 Test (Deduplicated)** (`data/v3/test.jsonl`) | 150 | 150 | 150 | 150 | 0 | `7c39ee5cdb4fabaa...` |
+| **V4 Train (Rubric V4.0.0)** (`data/v4/train.jsonl`) | 679 | 679 | 679 | 504 | 0 | `eed51cae4b23ed74...` |
+| **V4 Val (Rubric V4.0.0)** (`data/v4/val.jsonl`) | 94 | 94 | 94 | 94 | 0 | `dae46e7db4b5a850...` |
+| **V4 Cal (Rubric V4.0.0)** (`data/v4/cal.jsonl`) | 62 | 62 | 62 | 62 | 0 | `ced63e684f66c6cc...` |
+| **V4 Test (Rubric V4.0.0)** (`data/v4/test.jsonl`) | 144 | 144 | 144 | 144 | 0 | `8fe9d30d76614e0c...` |
+<!-- SYNC:DATASET_METRICS:END -->
+
+> **Forensic Correction:** Historical documentation previously reported `4,797`, `449`, and `746` unique raw texts (`0` duplicates) in `v2_clean_template_grouped`. Direct audit proved only `1,506 / 4,797` (train), `163 / 449` (val), and `291 / 746` (test) are unique raw texts, with `292`, `24`, and `41` conflicting priority text groups respectively. See [`docs/DATASET_FORENSIC_AUDIT.md`](DATASET_FORENSIC_AUDIT.md) and [`docs/DATASET_V3_SPECIFICATION.md`](DATASET_V3_SPECIFICATION.md).
 
 ### 3.2 Category Imbalance & Sparsity
 - **Dense Categories:** `order_cancel` (110 test samples), `refund_request` (78 test samples), `order_tracking` (76 test samples).

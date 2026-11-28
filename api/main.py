@@ -4,25 +4,25 @@ import json
 import os
 import time
 import uuid
-from datetime import datetime
+from contextlib import asynccontextmanager
+from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, Optional
 
 from fastapi import Depends, FastAPI, HTTPException, Request, Response, status
-from api.auth import verify_admin_access
-from api.middleware import (
-    ConcurrencyAndTimeoutMiddleware,
-    RateLimitingMiddleware,
-    RequestTracingMiddleware,
-    get_active_rate_limiter_status,
-)
-from src.utils.config import get_config
-from src.utils.security import inspect_prompt_injection, sanitize_pii
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 
+from api.auth import verify_admin_access
+from api.middleware import (
+    ConcurrencyAndTimeoutMiddleware,
+    MaxRequestBodySizeMiddleware,
+    RateLimitingMiddleware,
+    RequestTracingMiddleware,
+    get_active_rate_limiter_status,
+)
 from api.schemas import (
     HealthResponse,
     ModelInfoResponse,
@@ -38,14 +38,15 @@ from src.benchmarking.comparison_table import BenchmarkComparisonTable
 from src.evaluation.human_eval import HumanEvaluator
 from src.inference.engine import InferenceEngine
 from src.inference.policy import HumanEscalationPolicy
+from src.inference.rules import get_fallback_prediction
 from src.models.registry import ModelRegistry
+from src.utils.config import get_config
 from src.utils.constants import CATEGORIES, LANGUAGES, PRIORITIES
 from src.utils.hardware import get_hardware_info
 from src.utils.logger import get_logger
+from src.utils.security import sanitize_pii
 
 logger = get_logger(__name__)
-
-from contextlib import asynccontextmanager
 
 
 ACTIVE_VERSION = os.getenv("ACTIVE_MODEL_VERSION", "nexus-qlora-v1")
@@ -53,6 +54,10 @@ inference_engine: Optional[InferenceEngine] = None
 telemetry = TelemetryLogger(log_file=os.getenv("NEXUS_TELEMETRY_LOG_FILE", "monitoring/telemetry.jsonl"))
 registry = ModelRegistry()
 human_evaluator = HumanEvaluator()
+METRICS_COUNTERS: Dict[str, int] = {
+    "fallback_activations_total": 0,
+    "model_load_failures_total": 0,
+}
 
 
 def _resolve_hf_base_target(model_id: str) -> str:
@@ -125,6 +130,7 @@ def load_model_instance(version_name: str) -> Optional[InferenceEngine]:
                 logger.info(f"NEXUS-SLM GGUF weights loaded successfully for {version_name}.")
                 return eng
             except Exception as e:
+                METRICS_COUNTERS["model_load_failures_total"] += 1
                 logger.warning(f"Could not load GGUF weights for {version_name}: {e}. Falling back.")
 
     # Check for ONNX quantized model directory
@@ -134,7 +140,8 @@ def load_model_instance(version_name: str) -> Optional[InferenceEngine]:
                 from optimum.onnxruntime import ORTModelForCausalLM
                 from transformers import AutoTokenizer
                 logger.info(f"Loading ONNX weights from {cand} for version {version_name}...")
-                tokenizer = AutoTokenizer.from_pretrained(str(cand))
+                tok_target = str(cand) if (cand / "tokenizer.json").exists() else str(cand.parent / "qwen25_05b_lora_seed42")
+                tokenizer = AutoTokenizer.from_pretrained(tok_target)
                 if tokenizer.pad_token is None:
                     tokenizer.pad_token = tokenizer.eos_token
                 model = ORTModelForCausalLM.from_pretrained(str(cand), file_name="model_quantized.onnx")
@@ -142,6 +149,7 @@ def load_model_instance(version_name: str) -> Optional[InferenceEngine]:
                 logger.info(f"NEXUS-SLM ONNX weights loaded successfully for {version_name}.")
                 return eng
             except Exception as e:
+                METRICS_COUNTERS["model_load_failures_total"] += 1
                 logger.warning(f"Could not load ONNX weights for {version_name}: {e}. Falling back.")
 
     adapter_path = None
@@ -189,6 +197,7 @@ def load_model_instance(version_name: str) -> Optional[InferenceEngine]:
             logger.info(f"NEXUS-SLM LoRA weights loaded successfully for {version_name}.")
             return eng
         except Exception as e:
+            METRICS_COUNTERS["model_load_failures_total"] += 1
             logger.warning(f"Could not load weights for {version_name}: {e}. Falling back to heuristic engine.")
             return None
     return None
@@ -241,7 +250,7 @@ async def validation_exception_handler(request: Request, exc: RequestValidationE
             "error_code": "INVALID_INPUT_SCHEMA",
             "detail": err_summary,
             "request_id": req_id,
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         },
     )
 
@@ -249,7 +258,8 @@ async def validation_exception_handler(request: Request, exc: RequestValidationE
 @app.exception_handler(Exception)
 async def unhandled_exception_handler(request: Request, exc: Exception):
     req_id = str(uuid.uuid4())
-    logger.error(f"Unhandled server error [ID={req_id}]: {exc}", exc_info=True)
+    safe_exc = sanitize_pii(str(exc))[:300]
+    logger.error(f"Unhandled server error [ID={req_id}]: {type(exc).__name__}: {safe_exc}")
     return JSONResponse(
         status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
         content={
@@ -257,12 +267,15 @@ async def unhandled_exception_handler(request: Request, exc: Exception):
             "error_code": "INTERNAL_SERVER_ERROR",
             "detail": f"An unexpected error occurred during execution. Reference trace request ID: {req_id}",
             "request_id": req_id,
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         },
     )
 
 
 cfg = get_config()
+
+# Reject oversized request payloads cleanly before parsing (413)
+app.add_middleware(MaxRequestBodySizeMiddleware, max_body_bytes=65536)
 
 # Request Tracing Middleware (Injects and traces X-Request-ID)
 app.add_middleware(RequestTracingMiddleware)
@@ -289,9 +302,6 @@ app.add_middleware(
 artifacts_mount_dir = Path("experiments/artifacts")
 artifacts_mount_dir.mkdir(parents=True, exist_ok=True)
 app.mount("/artifacts", StaticFiles(directory=str(artifacts_mount_dir)), name="artifacts")
-
-
-from src.inference.rules import get_fallback_prediction
 
 
 @app.post(
@@ -341,6 +351,7 @@ async def predict_ticket(req: PredictRequest, request: Request, response: Respon
                 raw_priority = raw_p.get("_raw_priority", prio_str)
                 raw_language = raw_p.get("_raw_language", lang_str)
         else:
+            METRICS_COUNTERS["fallback_activations_total"] += 1
             fb = get_fallback_prediction(ticket_text)
             cat_str = fb["category"]
             prio_str = fb["priority"]
@@ -372,6 +383,9 @@ async def predict_ticket(req: PredictRequest, request: Request, response: Respon
         lang_enum = SupportLanguage(lang_str)
 
         total_latency = round((time.perf_counter() - start_time) * 1000, 2)
+        risk_info = HumanEscalationPolicy.assess_safety_risk(ticket_text, cat_enum.value)
+        from nexus.v4_builder import detect_underspecified_context
+        ctx_status, _ = detect_underspecified_context(ticket_text, cat_enum.value)
 
         resp = PredictResponse(
             category=cat_enum,
@@ -384,8 +398,18 @@ async def predict_ticket(req: PredictRequest, request: Request, response: Respon
             inference_mode="neural" if is_neural else "heuristic_fallback",
             request_id=req_id,
             calibrated_confidence=cal_conf,
-            confidence_status="unavailable" if raw_conf is None else "uncalibrated_heuristic",
+            confidence_status=(
+                "unavailable"
+                if raw_conf is None
+                else (
+                    "calibrated_temperature"
+                    if cal_conf is not None
+                    else ("uncalibrated_generative_token_prob" if is_neural else "uncalibrated_heuristic")
+                )
+            ),
             escalation_reason=esc_reason,
+            safety_risk_tier=risk_info.get("risk_tier"),
+            priority_context_status=ctx_status,
             raw_output=raw_out,
             raw_category=raw_category,
             raw_priority=raw_priority,
@@ -423,11 +447,11 @@ async def predict_ticket(req: PredictRequest, request: Request, response: Respon
             request_id=req_id,
             is_error=True,
             error_type="INTERNAL_SERVER_ERROR",
-            error_msg=str(e),
+            error_msg=sanitize_pii(str(e))[:256],
             output_validity=False,
             ticket_length=len(ticket_text),
         )
-        logger.error(f"Inference execution failure [ID={req_id}]: {e}", exc_info=True)
+        logger.error(f"Inference execution failure [ID={req_id}]: {type(e).__name__}: {sanitize_pii(str(e))[:256]}")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f"Inference execution error. Trace request ID: {req_id}",
@@ -462,7 +486,7 @@ async def readiness_check():
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             content={
                 "status": "not_ready",
-                "timestamp": datetime.utcnow().isoformat(),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
                 "active_model_version": ACTIVE_VERSION,
                 "model_loaded": (inference_engine is not None),
                 "inference_mode": "neural" if inference_engine is not None else "heuristic_fallback",
@@ -472,7 +496,7 @@ async def readiness_check():
         )
     return {
         "status": "ready",
-        "timestamp": datetime.utcnow().isoformat(),
+        "timestamp": datetime.now(timezone.utc).isoformat(),
         "active_model_version": ACTIVE_VERSION,
         "model_loaded": (inference_engine is not None),
         "inference_mode": "neural" if inference_engine is not None else "heuristic_fallback",
@@ -486,7 +510,7 @@ async def liveness_check():
     """Liveness probe verifying that the API worker process is responsive and event loop is healthy."""
     return {
         "status": "alive",
-        "timestamp": datetime.utcnow().isoformat(),
+        "timestamp": datetime.now(timezone.utc).isoformat(),
         "pid": os.getpid(),
     }
 
@@ -541,7 +565,7 @@ async def rollback_model(target_version: str):
         "previous_version": prev_version,
         "active_version": ACTIVE_VERSION,
         "inference_mode": "neural" if inference_engine is not None else "heuristic_fallback",
-        "timestamp": datetime.utcnow().isoformat(),
+        "timestamp": datetime.now(timezone.utc).isoformat(),
     }
 
 
@@ -549,6 +573,7 @@ async def rollback_model(target_version: str):
 async def get_metrics(request: Request, format: Optional[str] = None):
     """Returns aggregated latency percentiles, error rate, and triage telemetry (JSON or Prometheus)."""
     stats = telemetry.get_summary_statistics()
+    rl = get_active_rate_limiter_status()
     is_prom = (format == "prometheus") or ("text/plain" in request.headers.get("accept", ""))
     if is_prom:
         from fastapi.responses import PlainTextResponse
@@ -556,6 +581,10 @@ async def get_metrics(request: Request, format: Optional[str] = None):
         p50_ms = lat_pct.get("p50", stats.get("latency_p50_ms", 0.0))
         p95_ms = lat_pct.get("p95", stats.get("latency_p95_ms", 0.0))
         esc_rate = stats.get("human_escalation_rate", stats.get("escalation_rate", 0.0))
+        inf_mode = "neural" if inference_engine is not None else "heuristic_fallback"
+        redis_up = 1 if (rl.get("backend") == "redis" and rl.get("healthy")) else 0
+        rl_rejs = int(rl.get("rate_limit_rejections_total", 0) or 0)
+        safe_ver = str(ACTIVE_VERSION).replace('"', '\\"')
         lines = [
             "# HELP nexus_requests_total Total triage inference requests processed",
             "# TYPE nexus_requests_total counter",
@@ -572,6 +601,21 @@ async def get_metrics(request: Request, format: Optional[str] = None):
             "# HELP nexus_escalation_rate Ratio of tickets routed to human review",
             "# TYPE nexus_escalation_rate gauge",
             f"nexus_escalation_rate {esc_rate}",
+            "# HELP nexus_fallback_activations_total Total predictions served via deterministic heuristic fallback",
+            "# TYPE nexus_fallback_activations_total counter",
+            f"nexus_fallback_activations_total {METRICS_COUNTERS['fallback_activations_total']}",
+            "# HELP nexus_model_load_failures_total Total neural model weight load failures encountered",
+            "# TYPE nexus_model_load_failures_total counter",
+            f"nexus_model_load_failures_total {METRICS_COUNTERS['model_load_failures_total']}",
+            "# HELP nexus_rate_limit_rejections_total Total requests rejected by rate limiting (HTTP 429 or strict_reject 503)",
+            "# TYPE nexus_rate_limit_rejections_total counter",
+            f"nexus_rate_limit_rejections_total {rl_rejs}",
+            "# HELP nexus_redis_available Whether distributed Redis rate limiting is healthy (1=up, 0=down/memory)",
+            "# TYPE nexus_redis_available gauge",
+            f"nexus_redis_available {redis_up}",
+            "# HELP nexus_active_model_info Active model version and inference mode",
+            "# TYPE nexus_active_model_info gauge",
+            f'nexus_active_model_info{{version="{safe_ver}",inference_mode="{inf_mode}"}} 1',
         ]
         return PlainTextResponse("\n".join(lines) + "\n")
     return stats
@@ -591,7 +635,7 @@ async def get_monitoring_alerts():
     return {
         "active_alerts": alerts,
         "status": "ALERT" if alerts else "HEALTHY",
-        "timestamp": datetime.utcnow().isoformat(),
+        "timestamp": datetime.now(timezone.utc).isoformat(),
     }
 
 
@@ -752,6 +796,15 @@ async def get_evaluation_summary():
         return None
 
     return {
+        "canonical_v4_heuristic": _read("experiments/results/canonical/canon_v4_test_heuristic.json"),
+        "canonical_v4_qwen_hybrid": _read("experiments/results/canonical/canon_v4_test_qwen_hybrid.json"),
+        "canonical_v3_heuristic": _read("experiments/results/canonical/canon_v3_test_heuristic.json"),
+        "canonical_v3_qwen_hybrid": _read("experiments/results/canonical/canon_v3_test_qwen_hybrid.json"),
+        "canonical_synthetic_heuristic": _read("experiments/results/canonical/canon_synthetic_test_heuristic.json"),
+        "canonical_human_dev_heuristic": _read("experiments/results/canonical/canon_human_development_heuristic.json"),
+        "baseline_ladder": _read("experiments/results/baseline_ladder_results.json"),
+        "priority_research": _read("experiments/results/priority_research_results.json"),
+        "dataset_v4_manifest": _read("data/v4/dataset_v4_manifest.json"),
         "heuristic_v2_synthetic": _read("experiments/results/eval_synthetic_test_refined_v2.json"),
         "heuristic_v2_human_dev": _read("experiments/results/eval_human_holdout_refined_v2.json"),
         "qwen_true_base": _read("experiments/results/eval_qwen_clean_v2_true_base.json"),

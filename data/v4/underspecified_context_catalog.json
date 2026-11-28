@@ -1,0 +1,2024 @@
+{
+  "rubric_version": "4.0.0",
+  "count": 200,
+  "explanation": "Short underspecified customer messages that lack sufficient operational facts in the text to distinguish critical/high vs medium/low severity unambiguously without additional context.",
+  "examples": [
+    {
+      "text": "Arrey bhai Access chahiye account ka",
+      "category": "account_access",
+      "language": "hinglish",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "compromise_vs_typo",
+        "business_or_production_impact"
+      ]
+    },
+    {
+      "text": "Login samasya",
+      "category": "account_access",
+      "language": "hinglish",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "compromise_vs_typo",
+        "business_or_production_impact"
+      ]
+    },
+    {
+      "text": "OTP samasya",
+      "category": "account_access",
+      "language": "hinglish",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "compromise_vs_typo",
+        "business_or_production_impact"
+      ]
+    },
+    {
+      "text": "Account close please",
+      "category": "account_closure",
+      "language": "english",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "fraud_or_gdpr_legal_urgency",
+        "pending_balance_or_orders"
+      ]
+    },
+    {
+      "text": "Acount close please",
+      "category": "account_closure",
+      "language": "english",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "fraud_or_gdpr_legal_urgency",
+        "pending_balance_or_orders"
+      ]
+    },
+    {
+      "text": "Arrey bhai Account delete karo",
+      "category": "account_closure",
+      "language": "hinglish",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "fraud_or_gdpr_legal_urgency",
+        "pending_balance_or_orders"
+      ]
+    },
+    {
+      "text": "Close my account",
+      "category": "account_closure",
+      "language": "english",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "fraud_or_gdpr_legal_urgency",
+        "pending_balance_or_orders"
+      ]
+    },
+    {
+      "text": "Deactivate profile",
+      "category": "account_closure",
+      "language": "english",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "fraud_or_gdpr_legal_urgency",
+        "pending_balance_or_orders"
+      ]
+    },
+    {
+      "text": "Delete profile permanently",
+      "category": "account_closure",
+      "language": "english",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "fraud_or_gdpr_legal_urgency",
+        "pending_balance_or_orders"
+      ]
+    },
+    {
+      "text": "Hello team, Account delete karo",
+      "category": "account_closure",
+      "language": "hinglish",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "fraud_or_gdpr_legal_urgency",
+        "pending_balance_or_orders"
+      ]
+    },
+    {
+      "text": "Khata band karein",
+      "category": "account_closure",
+      "language": "hinglish",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "fraud_or_gdpr_legal_urgency",
+        "pending_balance_or_orders"
+      ]
+    },
+    {
+      "text": "Profile delete karo",
+      "category": "account_closure",
+      "language": "hinglish",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "fraud_or_gdpr_legal_urgency",
+        "pending_balance_or_orders"
+      ]
+    },
+    {
+      "text": "Profile delete kro",
+      "category": "account_closure",
+      "language": "hinglish",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "fraud_or_gdpr_legal_urgency",
+        "pending_balance_or_orders"
+      ]
+    },
+    {
+      "text": "Remove my personal data",
+      "category": "account_closure",
+      "language": "english",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "fraud_or_gdpr_legal_urgency",
+        "pending_balance_or_orders"
+      ]
+    },
+    {
+      "text": "Sir please Account close please",
+      "category": "account_closure",
+      "language": "english",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "fraud_or_gdpr_legal_urgency",
+        "pending_balance_or_orders"
+      ]
+    },
+    {
+      "text": "Yaar Account delete karo",
+      "category": "account_closure",
+      "language": "hinglish",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "fraud_or_gdpr_legal_urgency",
+        "pending_balance_or_orders"
+      ]
+    },
+    {
+      "text": "Yaar Profile band karni hai",
+      "category": "account_closure",
+      "language": "hinglish",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "fraud_or_gdpr_legal_urgency",
+        "pending_balance_or_orders"
+      ]
+    },
+    {
+      "text": "खाता बंद करें!!!",
+      "category": "account_closure",
+      "language": "hindi",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "fraud_or_gdpr_legal_urgency",
+        "pending_balance_or_orders"
+      ]
+    },
+    {
+      "text": "डेटा हटाओ",
+      "category": "account_closure",
+      "language": "hindi",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "fraud_or_gdpr_legal_urgency",
+        "pending_balance_or_orders"
+      ]
+    },
+    {
+      "text": "प्रोफाइल डिलीट करें",
+      "category": "account_closure",
+      "language": "hindi",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "fraud_or_gdpr_legal_urgency",
+        "pending_balance_or_orders"
+      ]
+    },
+    {
+      "text": "Arrey bhai Bill me galati",
+      "category": "billing",
+      "language": "hinglish",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "discrepancy_amount",
+        "audit_or_tax_deadline"
+      ]
+    },
+    {
+      "text": "Arrey bhai Extra bill lagaya hai",
+      "category": "billing",
+      "language": "hinglish",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "discrepancy_amount",
+        "audit_or_tax_deadline"
+      ]
+    },
+    {
+      "text": "Billing discrepancy",
+      "category": "billing",
+      "language": "english",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "discrepancy_amount",
+        "audit_or_tax_deadline"
+      ]
+    },
+    {
+      "text": "Extra charge on invoice",
+      "category": "billing",
+      "language": "english",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "discrepancy_amount",
+        "audit_or_tax_deadline"
+      ]
+    },
+    {
+      "text": "Extra shulk kyu?",
+      "category": "billing",
+      "language": "hinglish",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "discrepancy_amount",
+        "audit_or_tax_deadline"
+      ]
+    },
+    {
+      "text": "GST bill chahiye",
+      "category": "billing",
+      "language": "hinglish",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "discrepancy_amount",
+        "audit_or_tax_deadline"
+      ]
+    },
+    {
+      "text": "GST bill ki aavashyakta hai.",
+      "category": "billing",
+      "language": "hinglish",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "discrepancy_amount",
+        "audit_or_tax_deadline"
+      ]
+    },
+    {
+      "text": "GST invoice required",
+      "category": "billing",
+      "language": "english",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "discrepancy_amount",
+        "audit_or_tax_deadline"
+      ]
+    },
+    {
+      "text": "Hello team, GST bill ki aavashyakta hai.",
+      "category": "billing",
+      "language": "hinglish",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "discrepancy_amount",
+        "audit_or_tax_deadline"
+      ]
+    },
+    {
+      "text": "Sir please Invoice galat hai",
+      "category": "billing",
+      "language": "hinglish",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "discrepancy_amount",
+        "audit_or_tax_deadline"
+      ]
+    },
+    {
+      "text": "Wrong billing amount",
+      "category": "billing",
+      "language": "english",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "discrepancy_amount",
+        "audit_or_tax_deadline"
+      ]
+    },
+    {
+      "text": "गलत इनवॉइस",
+      "category": "billing",
+      "language": "hindi",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "discrepancy_amount",
+        "audit_or_tax_deadline"
+      ]
+    },
+    {
+      "text": "जीएसटी बिल चाहिए",
+      "category": "billing",
+      "language": "hindi",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "discrepancy_amount",
+        "audit_or_tax_deadline"
+      ]
+    },
+    {
+      "text": "बिल में अतिरिक्त पैसे",
+      "category": "billing",
+      "language": "hindi",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "discrepancy_amount",
+        "audit_or_tax_deadline"
+      ]
+    },
+    {
+      "text": "Arrey bhai Saman nahi mila",
+      "category": "delivery_issue",
+      "language": "hinglish",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "tampering_or_theft_evidence",
+        "marked_delivered_vs_delayed",
+        "item_value"
+      ]
+    },
+    {
+      "text": "Courier issue",
+      "category": "delivery_issue",
+      "language": "english",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "tampering_or_theft_evidence",
+        "marked_delivered_vs_delayed",
+        "item_value"
+      ]
+    },
+    {
+      "text": "Damaged package",
+      "category": "delivery_issue",
+      "language": "english",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "tampering_or_theft_evidence",
+        "marked_delivered_vs_delayed",
+        "item_value"
+      ]
+    },
+    {
+      "text": "Delivery samasya",
+      "category": "delivery_issue",
+      "language": "hinglish",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "tampering_or_theft_evidence",
+        "marked_delivered_vs_delayed",
+        "item_value"
+      ]
+    },
+    {
+      "text": "Delivry boy rude tha",
+      "category": "delivery_issue",
+      "language": "hinglish",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "tampering_or_theft_evidence",
+        "marked_delivered_vs_delayed",
+        "item_value"
+      ]
+    },
+    {
+      "text": "Delivry samasya",
+      "category": "delivery_issue",
+      "language": "hinglish",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "tampering_or_theft_evidence",
+        "marked_delivered_vs_delayed",
+        "item_value"
+      ]
+    },
+    {
+      "text": "Galat delivery",
+      "category": "delivery_issue",
+      "language": "hinglish",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "tampering_or_theft_evidence",
+        "marked_delivered_vs_delayed",
+        "item_value"
+      ]
+    },
+    {
+      "text": "Hello team, Delivery boy rude tha",
+      "category": "delivery_issue",
+      "language": "hinglish",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "tampering_or_theft_evidence",
+        "marked_delivered_vs_delayed",
+        "item_value"
+      ]
+    },
+    {
+      "text": "Hello team, Delivery samasya",
+      "category": "delivery_issue",
+      "language": "hinglish",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "tampering_or_theft_evidence",
+        "marked_delivered_vs_delayed",
+        "item_value"
+      ]
+    },
+    {
+      "text": "Order deliver nahi hua",
+      "category": "delivery_issue",
+      "language": "hinglish",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "tampering_or_theft_evidence",
+        "marked_delivered_vs_delayed",
+        "item_value"
+      ]
+    },
+    {
+      "text": "Package not received",
+      "category": "delivery_issue",
+      "language": "english",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "tampering_or_theft_evidence",
+        "marked_delivered_vs_delayed",
+        "item_value"
+      ]
+    },
+    {
+      "text": "Saman nahi mila???",
+      "category": "delivery_issue",
+      "language": "hinglish",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "tampering_or_theft_evidence",
+        "marked_delivered_vs_delayed",
+        "item_value"
+      ]
+    },
+    {
+      "text": "Saman toota hua mila",
+      "category": "delivery_issue",
+      "language": "hinglish",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "tampering_or_theft_evidence",
+        "marked_delivered_vs_delayed",
+        "item_value"
+      ]
+    },
+    {
+      "text": "Yaar Delivery samasya",
+      "category": "delivery_issue",
+      "language": "hinglish",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "tampering_or_theft_evidence",
+        "marked_delivered_vs_delayed",
+        "item_value"
+      ]
+    },
+    {
+      "text": "Yaar Galat delivery",
+      "category": "delivery_issue",
+      "language": "hinglish",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "tampering_or_theft_evidence",
+        "marked_delivered_vs_delayed",
+        "item_value"
+      ]
+    },
+    {
+      "text": "डिलीवरी की समस्या",
+      "category": "delivery_issue",
+      "language": "hindi",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "tampering_or_theft_evidence",
+        "marked_delivered_vs_delayed",
+        "item_value"
+      ]
+    },
+    {
+      "text": "फर्जी डिलीवरी",
+      "category": "delivery_issue",
+      "language": "hindi",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "tampering_or_theft_evidence",
+        "marked_delivered_vs_delayed",
+        "item_value"
+      ]
+    },
+    {
+      "text": "सामान नहीं मिला",
+      "category": "delivery_issue",
+      "language": "hindi",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "tampering_or_theft_evidence",
+        "marked_delivered_vs_delayed",
+        "item_value"
+      ]
+    },
+    {
+      "text": "Account hack ho gaya",
+      "category": "fraud_report",
+      "language": "hinglish",
+      "adjudicated_priority": "critical",
+      "missing_operational_context": [
+        "active_compromise_or_amount_at_risk"
+      ]
+    },
+    {
+      "text": "Fraudulent transaction detected",
+      "category": "fraud_report",
+      "language": "english",
+      "adjudicated_priority": "critical",
+      "missing_operational_context": [
+        "active_compromise_or_amount_at_risk"
+      ]
+    },
+    {
+      "text": "Khata suraksha samasya",
+      "category": "fraud_report",
+      "language": "hinglish",
+      "adjudicated_priority": "critical",
+      "missing_operational_context": [
+        "active_compromise_or_amount_at_risk"
+      ]
+    },
+    {
+      "text": "कार्ड से फ्रॉड हुआ",
+      "category": "fraud_report",
+      "language": "hindi",
+      "adjudicated_priority": "critical",
+      "missing_operational_context": [
+        "active_compromise_or_amount_at_risk"
+      ]
+    },
+    {
+      "text": "Contact number chahiye",
+      "category": "general_query",
+      "language": "hinglish",
+      "adjudicated_priority": "low",
+      "missing_operational_context": [
+        "account_blocking_impact"
+      ]
+    },
+    {
+      "text": "Coupon code help",
+      "category": "general_query",
+      "language": "english",
+      "adjudicated_priority": "low",
+      "missing_operational_context": [
+        "account_blocking_impact"
+      ]
+    },
+    {
+      "text": "Customer care number?",
+      "category": "general_query",
+      "language": "english",
+      "adjudicated_priority": "low",
+      "missing_operational_context": [
+        "account_blocking_impact"
+      ]
+    },
+    {
+      "text": "Hello team, Sahayata number chahiye",
+      "category": "general_query",
+      "language": "hinglish",
+      "adjudicated_priority": "low",
+      "missing_operational_context": [
+        "account_blocking_impact"
+      ]
+    },
+    {
+      "text": "Helpdesk number kya hai?",
+      "category": "general_query",
+      "language": "hinglish",
+      "adjudicated_priority": "low",
+      "missing_operational_context": [
+        "account_blocking_impact"
+      ]
+    },
+    {
+      "text": "International delivery available?",
+      "category": "general_query",
+      "language": "english",
+      "adjudicated_priority": "low",
+      "missing_operational_context": [
+        "account_blocking_impact"
+      ]
+    },
+    {
+      "text": "International delivry available?",
+      "category": "general_query",
+      "language": "english",
+      "adjudicated_priority": "low",
+      "missing_operational_context": [
+        "account_blocking_impact"
+      ]
+    },
+    {
+      "text": "Sahayata number chahiye....",
+      "category": "general_query",
+      "language": "hinglish",
+      "adjudicated_priority": "low",
+      "missing_operational_context": [
+        "account_blocking_impact"
+      ]
+    },
+    {
+      "text": "Support hours?",
+      "category": "general_query",
+      "language": "english",
+      "adjudicated_priority": "low",
+      "missing_operational_context": [
+        "account_blocking_impact"
+      ]
+    },
+    {
+      "text": "संपर्क कैसे करें?",
+      "category": "general_query",
+      "language": "hindi",
+      "adjudicated_priority": "low",
+      "missing_operational_context": [
+        "account_blocking_impact"
+      ]
+    },
+    {
+      "text": "हेल्पलाइन नंबर चाहिए??!!",
+      "category": "general_query",
+      "language": "hindi",
+      "adjudicated_priority": "low",
+      "missing_operational_context": [
+        "account_blocking_impact"
+      ]
+    },
+    {
+      "text": "Aadesh radd karo",
+      "category": "order_cancel",
+      "language": "hinglish",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "shipment_dispatch_status",
+        "financial_exposure"
+      ]
+    },
+    {
+      "text": "Arrey bhai Aadesh radd karo",
+      "category": "order_cancel",
+      "language": "hinglish",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "shipment_dispatch_status",
+        "financial_exposure"
+      ]
+    },
+    {
+      "text": "Arrey bhai Order cancel kardo please",
+      "category": "order_cancel",
+      "language": "hinglish",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "shipment_dispatch_status",
+        "financial_exposure"
+      ]
+    },
+    {
+      "text": "Arrey bhai Order cancel please",
+      "category": "order_cancel",
+      "language": "hinglish",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "shipment_dispatch_status",
+        "financial_exposure"
+      ]
+    },
+    {
+      "text": "Cancel karna hai",
+      "category": "order_cancel",
+      "language": "hinglish",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "shipment_dispatch_status",
+        "financial_exposure"
+      ]
+    },
+    {
+      "text": "Cancel karo abhi",
+      "category": "order_cancel",
+      "language": "hinglish",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "shipment_dispatch_status",
+        "financial_exposure"
+      ]
+    },
+    {
+      "text": "Cancel order",
+      "category": "order_cancel",
+      "language": "english",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "shipment_dispatch_status",
+        "financial_exposure"
+      ]
+    },
+    {
+      "text": "Cancel order ORD-136183",
+      "category": "order_cancel",
+      "language": "english",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "shipment_dispatch_status",
+        "financial_exposure"
+      ]
+    },
+    {
+      "text": "Cancel order ORD-186627",
+      "category": "order_cancel",
+      "language": "english",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "shipment_dispatch_status",
+        "financial_exposure"
+      ]
+    },
+    {
+      "text": "Cancel order ORD-239675",
+      "category": "order_cancel",
+      "language": "english",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "shipment_dispatch_status",
+        "financial_exposure"
+      ]
+    },
+    {
+      "text": "Cancle kro abhi",
+      "category": "order_cancel",
+      "language": "hinglish",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "shipment_dispatch_status",
+        "financial_exposure"
+      ]
+    },
+    {
+      "text": "Hello team, Order cancel kardo please",
+      "category": "order_cancel",
+      "language": "hinglish",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "shipment_dispatch_status",
+        "financial_exposure"
+      ]
+    },
+    {
+      "text": "Order cancel kardo please",
+      "category": "order_cancel",
+      "language": "hinglish",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "shipment_dispatch_status",
+        "financial_exposure"
+      ]
+    },
+    {
+      "text": "Order radd karein!!!",
+      "category": "order_cancel",
+      "language": "hinglish",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "shipment_dispatch_status",
+        "financial_exposure"
+      ]
+    },
+    {
+      "text": "Sir please Order radd karein",
+      "category": "order_cancel",
+      "language": "hinglish",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "shipment_dispatch_status",
+        "financial_exposure"
+      ]
+    },
+    {
+      "text": "Sir please Ye order nahi chahiye",
+      "category": "order_cancel",
+      "language": "hinglish",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "shipment_dispatch_status",
+        "financial_exposure"
+      ]
+    },
+    {
+      "text": "Stop my order",
+      "category": "order_cancel",
+      "language": "english",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "shipment_dispatch_status",
+        "financial_exposure"
+      ]
+    },
+    {
+      "text": "Want to cancel",
+      "category": "order_cancel",
+      "language": "english",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "shipment_dispatch_status",
+        "financial_exposure"
+      ]
+    },
+    {
+      "text": "Want to cancle",
+      "category": "order_cancel",
+      "language": "english",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "shipment_dispatch_status",
+        "financial_exposure"
+      ]
+    },
+    {
+      "text": "Ye order nahi chahiye",
+      "category": "order_cancel",
+      "language": "hinglish",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "shipment_dispatch_status",
+        "financial_exposure"
+      ]
+    },
+    {
+      "text": "ऑर्डर बंद करो",
+      "category": "order_cancel",
+      "language": "hindi",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "shipment_dispatch_status",
+        "financial_exposure"
+      ]
+    },
+    {
+      "text": "ऑर्डर रद्द करें",
+      "category": "order_cancel",
+      "language": "hindi",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "shipment_dispatch_status",
+        "financial_exposure"
+      ]
+    },
+    {
+      "text": "कैंसिल करना है",
+      "category": "order_cancel",
+      "language": "hindi",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "shipment_dispatch_status",
+        "financial_exposure"
+      ]
+    },
+    {
+      "text": "Aadesh ki sthiti?",
+      "category": "order_tracking",
+      "language": "hinglish",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "sla_delay_duration",
+        "carrier_exception_status"
+      ]
+    },
+    {
+      "text": "Delivery status please",
+      "category": "order_tracking",
+      "language": "english",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "sla_delay_duration",
+        "carrier_exception_status"
+      ]
+    },
+    {
+      "text": "Hello team, Order kahan hai?",
+      "category": "order_tracking",
+      "language": "hinglish",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "sla_delay_duration",
+        "carrier_exception_status"
+      ]
+    },
+    {
+      "text": "Kab aayega parcel?",
+      "category": "order_tracking",
+      "language": "hinglish",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "sla_delay_duration",
+        "carrier_exception_status"
+      ]
+    },
+    {
+      "text": "Order kahan pahuncha?",
+      "category": "order_tracking",
+      "language": "hinglish",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "sla_delay_duration",
+        "carrier_exception_status"
+      ]
+    },
+    {
+      "text": "Sir please Kab aayega parcel?",
+      "category": "order_tracking",
+      "language": "hinglish",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "sla_delay_duration",
+        "carrier_exception_status"
+      ]
+    },
+    {
+      "text": "Track order ORD-285938",
+      "category": "order_tracking",
+      "language": "english",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "sla_delay_duration",
+        "carrier_exception_status"
+      ]
+    },
+    {
+      "text": "Track order ORD-647386",
+      "category": "order_tracking",
+      "language": "english",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "sla_delay_duration",
+        "carrier_exception_status"
+      ]
+    },
+    {
+      "text": "Track order ORD-691881",
+      "category": "order_tracking",
+      "language": "english",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "sla_delay_duration",
+        "carrier_exception_status"
+      ]
+    },
+    {
+      "text": "Tracking jankari",
+      "category": "order_tracking",
+      "language": "english",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "sla_delay_duration",
+        "carrier_exception_status"
+      ]
+    },
+    {
+      "text": "Tracking not updating",
+      "category": "order_tracking",
+      "language": "english",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "sla_delay_duration",
+        "carrier_exception_status"
+      ]
+    },
+    {
+      "text": "Tracking update chahiye",
+      "category": "order_tracking",
+      "language": "hinglish",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "sla_delay_duration",
+        "carrier_exception_status"
+      ]
+    },
+    {
+      "text": "Where is my order?",
+      "category": "order_tracking",
+      "language": "english",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "sla_delay_duration",
+        "carrier_exception_status"
+      ]
+    },
+    {
+      "text": "Yaar Track my order",
+      "category": "order_tracking",
+      "language": "hinglish",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "sla_delay_duration",
+        "carrier_exception_status"
+      ]
+    },
+    {
+      "text": "ऑर्डर कहां है?",
+      "category": "order_tracking",
+      "language": "hindi",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "sla_delay_duration",
+        "carrier_exception_status"
+      ]
+    },
+    {
+      "text": "ट्रैकिंग स्थिति बताएं",
+      "category": "order_tracking",
+      "language": "hindi",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "sla_delay_duration",
+        "carrier_exception_status"
+      ]
+    },
+    {
+      "text": "पार्सल कब पहुंचेगा?",
+      "category": "order_tracking",
+      "language": "hindi",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "sla_delay_duration",
+        "carrier_exception_status"
+      ]
+    },
+    {
+      "text": "Arrey bhai Password bhool gaya",
+      "category": "password_reset",
+      "language": "hinglish",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "suspicious_reset_trigger_vs_self_service"
+      ]
+    },
+    {
+      "text": "Arrey bhai Reset password please",
+      "category": "password_reset",
+      "language": "hinglish",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "suspicious_reset_trigger_vs_self_service"
+      ]
+    },
+    {
+      "text": "Cannot change password???",
+      "category": "password_reset",
+      "language": "english",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "suspicious_reset_trigger_vs_self_service"
+      ]
+    },
+    {
+      "text": "Forgot password",
+      "category": "password_reset",
+      "language": "english",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "suspicious_reset_trigger_vs_self_service"
+      ]
+    },
+    {
+      "text": "Hello team, Password badlo",
+      "category": "password_reset",
+      "language": "english",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "suspicious_reset_trigger_vs_self_service"
+      ]
+    },
+    {
+      "text": "Hello team, Password bhool gaya",
+      "category": "password_reset",
+      "language": "hinglish",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "suspicious_reset_trigger_vs_self_service"
+      ]
+    },
+    {
+      "text": "Password bhool gaya",
+      "category": "password_reset",
+      "language": "hinglish",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "suspicious_reset_trigger_vs_self_service"
+      ]
+    },
+    {
+      "text": "Password change nahi ho raha",
+      "category": "password_reset",
+      "language": "hinglish",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "suspicious_reset_trigger_vs_self_service"
+      ]
+    },
+    {
+      "text": "Password reset",
+      "category": "password_reset",
+      "language": "english",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "suspicious_reset_trigger_vs_self_service"
+      ]
+    },
+    {
+      "text": "Password reset link bhejein",
+      "category": "password_reset",
+      "language": "english",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "suspicious_reset_trigger_vs_self_service"
+      ]
+    },
+    {
+      "text": "Paswrd reset link bhejein",
+      "category": "password_reset",
+      "language": "english",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "suspicious_reset_trigger_vs_self_service"
+      ]
+    },
+    {
+      "text": "Reset password link expired",
+      "category": "password_reset",
+      "language": "english",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "suspicious_reset_trigger_vs_self_service"
+      ]
+    },
+    {
+      "text": "Reset password please",
+      "category": "password_reset",
+      "language": "english",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "suspicious_reset_trigger_vs_self_service"
+      ]
+    },
+    {
+      "text": "Reset password plz",
+      "category": "password_reset",
+      "language": "english",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "suspicious_reset_trigger_vs_self_service"
+      ]
+    },
+    {
+      "text": "नया पासवर्ड चाहिए",
+      "category": "password_reset",
+      "language": "hindi",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "suspicious_reset_trigger_vs_self_service"
+      ]
+    },
+    {
+      "text": "पासवर्ड भूल गया",
+      "category": "password_reset",
+      "language": "hindi",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "suspicious_reset_trigger_vs_self_service"
+      ]
+    },
+    {
+      "text": "पासवर्ड रीसेट करें",
+      "category": "password_reset",
+      "language": "hindi",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "suspicious_reset_trigger_vs_self_service"
+      ]
+    },
+    {
+      "text": "Bhai payment atak gayi",
+      "category": "payment_failure",
+      "language": "hinglish",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "whether_funds_were_debited",
+        "transaction_amount",
+        "single_vs_double_charge"
+      ]
+    },
+    {
+      "text": "Bhugtan viphal hua",
+      "category": "payment_failure",
+      "language": "hinglish",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "whether_funds_were_debited",
+        "transaction_amount",
+        "single_vs_double_charge"
+      ]
+    },
+    {
+      "text": "Gateway crash money lost",
+      "category": "payment_failure",
+      "language": "english",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "whether_funds_were_debited",
+        "transaction_amount",
+        "single_vs_double_charge"
+      ]
+    },
+    {
+      "text": "Paise cut gaye order fail",
+      "category": "payment_failure",
+      "language": "hinglish",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "whether_funds_were_debited",
+        "transaction_amount",
+        "single_vs_double_charge"
+      ]
+    },
+    {
+      "text": "Payment fail ho gaya",
+      "category": "payment_failure",
+      "language": "hinglish",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "whether_funds_were_debited",
+        "transaction_amount",
+        "single_vs_double_charge"
+      ]
+    },
+    {
+      "text": "Payment failure",
+      "category": "payment_failure",
+      "language": "english",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "whether_funds_were_debited",
+        "transaction_amount",
+        "single_vs_double_charge"
+      ]
+    },
+    {
+      "text": "Sir please Payment fail ho gaya",
+      "category": "payment_failure",
+      "language": "hinglish",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "whether_funds_were_debited",
+        "transaction_amount",
+        "single_vs_double_charge"
+      ]
+    },
+    {
+      "text": "UPI error while paying",
+      "category": "payment_failure",
+      "language": "english",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "whether_funds_were_debited",
+        "transaction_amount",
+        "single_vs_double_charge"
+      ]
+    },
+    {
+      "text": "UPI truti",
+      "category": "payment_failure",
+      "language": "hinglish",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "whether_funds_were_debited",
+        "transaction_amount",
+        "single_vs_double_charge"
+      ]
+    },
+    {
+      "text": "Yaar Payment fail ho gaya",
+      "category": "payment_failure",
+      "language": "hinglish",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "whether_funds_were_debited",
+        "transaction_amount",
+        "single_vs_double_charge"
+      ]
+    },
+    {
+      "text": "भुगतान विफल हुआ",
+      "category": "payment_failure",
+      "language": "hindi",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "whether_funds_were_debited",
+        "transaction_amount",
+        "single_vs_double_charge"
+      ]
+    },
+    {
+      "text": "यूपीआई अटक गया",
+      "category": "payment_failure",
+      "language": "hindi",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "whether_funds_were_debited",
+        "transaction_amount",
+        "single_vs_double_charge"
+      ]
+    },
+    {
+      "text": "Arrey bhai Item quality bekaar hai",
+      "category": "product_complaint",
+      "language": "hinglish",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "safety_hazard_present",
+        "functional_failure_vs_cosmetic"
+      ]
+    },
+    {
+      "text": "Counterfeit fake item",
+      "category": "product_complaint",
+      "language": "english",
+      "adjudicated_priority": "high",
+      "missing_operational_context": [
+        "safety_hazard_present",
+        "functional_failure_vs_cosmetic"
+      ]
+    },
+    {
+      "text": "Defective product received",
+      "category": "product_complaint",
+      "language": "english",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "safety_hazard_present",
+        "functional_failure_vs_cosmetic"
+      ]
+    },
+    {
+      "text": "Defective product recieved",
+      "category": "product_complaint",
+      "language": "english",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "safety_hazard_present",
+        "functional_failure_vs_cosmetic"
+      ]
+    },
+    {
+      "text": "Hello team, Kharab utpad mila",
+      "category": "product_complaint",
+      "language": "hinglish",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "safety_hazard_present",
+        "functional_failure_vs_cosmetic"
+      ]
+    },
+    {
+      "text": "Item quality bekaar hai",
+      "category": "product_complaint",
+      "language": "hinglish",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "safety_hazard_present",
+        "functional_failure_vs_cosmetic"
+      ]
+    },
+    {
+      "text": "Kharab utpad mila",
+      "category": "product_complaint",
+      "language": "hinglish",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "safety_hazard_present",
+        "functional_failure_vs_cosmetic"
+      ]
+    },
+    {
+      "text": "Missing accessories",
+      "category": "product_complaint",
+      "language": "english",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "safety_hazard_present",
+        "functional_failure_vs_cosmetic"
+      ]
+    },
+    {
+      "text": "Nakli saman",
+      "category": "product_complaint",
+      "language": "english",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "safety_hazard_present",
+        "functional_failure_vs_cosmetic"
+      ]
+    },
+    {
+      "text": "Nakli saman mila hai",
+      "category": "product_complaint",
+      "language": "hinglish",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "safety_hazard_present",
+        "functional_failure_vs_cosmetic"
+      ]
+    },
+    {
+      "text": "Poor quality product",
+      "category": "product_complaint",
+      "language": "english",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "safety_hazard_present",
+        "functional_failure_vs_cosmetic"
+      ]
+    },
+    {
+      "text": "Product kharab nikla",
+      "category": "product_complaint",
+      "language": "hinglish",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "safety_hazard_present",
+        "functional_failure_vs_cosmetic"
+      ]
+    },
+    {
+      "text": "Saman toota hua hai",
+      "category": "product_complaint",
+      "language": "hinglish",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "safety_hazard_present",
+        "functional_failure_vs_cosmetic"
+      ]
+    },
+    {
+      "text": "Utpad shikayat",
+      "category": "product_complaint",
+      "language": "hinglish",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "safety_hazard_present",
+        "functional_failure_vs_cosmetic"
+      ]
+    },
+    {
+      "text": "Yaar Saman toota hua hai",
+      "category": "product_complaint",
+      "language": "hinglish",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "safety_hazard_present",
+        "functional_failure_vs_cosmetic"
+      ]
+    },
+    {
+      "text": "उत्पाद की शिकायत",
+      "category": "product_complaint",
+      "language": "hindi",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "safety_hazard_present",
+        "functional_failure_vs_cosmetic"
+      ]
+    },
+    {
+      "text": "खराब उत्पाद मिला",
+      "category": "product_complaint",
+      "language": "hindi",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "safety_hazard_present",
+        "functional_failure_vs_cosmetic"
+      ]
+    },
+    {
+      "text": "सामान नकली है",
+      "category": "product_complaint",
+      "language": "hindi",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "safety_hazard_present",
+        "functional_failure_vs_cosmetic"
+      ]
+    },
+    {
+      "text": "Arrey bhai Refund ki sthiti janni hai.",
+      "category": "refund_request",
+      "language": "hinglish",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "days_elapsed_since_return",
+        "refund_amount",
+        "promised_sla_breached"
+      ]
+    },
+    {
+      "text": "Dhan wapas karo",
+      "category": "refund_request",
+      "language": "hinglish",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "days_elapsed_since_return",
+        "refund_amount",
+        "promised_sla_breached"
+      ]
+    },
+    {
+      "text": "Dhan wapas kro",
+      "category": "refund_request",
+      "language": "hinglish",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "days_elapsed_since_return",
+        "refund_amount",
+        "promised_sla_breached"
+      ]
+    },
+    {
+      "text": "Hello team, Dhan wapas karo",
+      "category": "refund_request",
+      "language": "hinglish",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "days_elapsed_since_return",
+        "refund_amount",
+        "promised_sla_breached"
+      ]
+    },
+    {
+      "text": "Mera refnd nhi aaya",
+      "category": "refund_request",
+      "language": "hinglish",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "days_elapsed_since_return",
+        "refund_amount",
+        "promised_sla_breached"
+      ]
+    },
+    {
+      "text": "Mera refund nahi aaya",
+      "category": "refund_request",
+      "language": "hinglish",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "days_elapsed_since_return",
+        "refund_amount",
+        "promised_sla_breached"
+      ]
+    },
+    {
+      "text": "Money refund please",
+      "category": "refund_request",
+      "language": "english",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "days_elapsed_since_return",
+        "refund_amount",
+        "promised_sla_breached"
+      ]
+    },
+    {
+      "text": "Money refund plz",
+      "category": "refund_request",
+      "language": "english",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "days_elapsed_since_return",
+        "refund_amount",
+        "promised_sla_breached"
+      ]
+    },
+    {
+      "text": "Paisa kab aayega?",
+      "category": "refund_request",
+      "language": "hinglish",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "days_elapsed_since_return",
+        "refund_amount",
+        "promised_sla_breached"
+      ]
+    },
+    {
+      "text": "Paise wapas chahiye",
+      "category": "refund_request",
+      "language": "hinglish",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "days_elapsed_since_return",
+        "refund_amount",
+        "promised_sla_breached"
+      ]
+    },
+    {
+      "text": "Refnd kab milega?",
+      "category": "refund_request",
+      "language": "hinglish",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "days_elapsed_since_return",
+        "refund_amount",
+        "promised_sla_breached"
+      ]
+    },
+    {
+      "text": "Refund chahiye",
+      "category": "refund_request",
+      "language": "hinglish",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "days_elapsed_since_return",
+        "refund_amount",
+        "promised_sla_breached"
+      ]
+    },
+    {
+      "text": "Refund kab milega?",
+      "category": "refund_request",
+      "language": "hinglish",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "days_elapsed_since_return",
+        "refund_amount",
+        "promised_sla_breached"
+      ]
+    },
+    {
+      "text": "Refund not received",
+      "category": "refund_request",
+      "language": "english",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "days_elapsed_since_return",
+        "refund_amount",
+        "promised_sla_breached"
+      ]
+    },
+    {
+      "text": "Return refund status?",
+      "category": "refund_request",
+      "language": "english",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "days_elapsed_since_return",
+        "refund_amount",
+        "promised_sla_breached"
+      ]
+    },
+    {
+      "text": "Want my money back",
+      "category": "refund_request",
+      "language": "english",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "days_elapsed_since_return",
+        "refund_amount",
+        "promised_sla_breached"
+      ]
+    },
+    {
+      "text": "पैसे वापस चाहिए",
+      "category": "refund_request",
+      "language": "hindi",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "days_elapsed_since_return",
+        "refund_amount",
+        "promised_sla_breached"
+      ]
+    },
+    {
+      "text": "रिफंड कब आएगा?",
+      "category": "refund_request",
+      "language": "hindi",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "days_elapsed_since_return",
+        "refund_amount",
+        "promised_sla_breached"
+      ]
+    },
+    {
+      "text": "रिफंड नहीं मिला",
+      "category": "refund_request",
+      "language": "hindi",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "days_elapsed_since_return",
+        "refund_amount",
+        "promised_sla_breached"
+      ]
+    },
+    {
+      "text": "Cancel subscription",
+      "category": "subscription",
+      "language": "english",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "unauthorized_charge_occurred",
+        "renewal_cutoff_window"
+      ]
+    },
+    {
+      "text": "Membership not working",
+      "category": "subscription",
+      "language": "english",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "unauthorized_charge_occurred",
+        "renewal_cutoff_window"
+      ]
+    },
+    {
+      "text": "Premium plan band karo???",
+      "category": "subscription",
+      "language": "hinglish",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "unauthorized_charge_occurred",
+        "renewal_cutoff_window"
+      ]
+    },
+    {
+      "text": "Renewal fee charged",
+      "category": "subscription",
+      "language": "english",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "unauthorized_charge_occurred",
+        "renewal_cutoff_window"
+      ]
+    },
+    {
+      "text": "Sir please Premium plan band karo",
+      "category": "subscription",
+      "language": "hinglish",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "unauthorized_charge_occurred",
+        "renewal_cutoff_window"
+      ]
+    },
+    {
+      "text": "Subscription auto charge",
+      "category": "subscription",
+      "language": "english",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "unauthorized_charge_occurred",
+        "renewal_cutoff_window"
+      ]
+    },
+    {
+      "text": "Subscription band karo",
+      "category": "subscription",
+      "language": "hinglish",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "unauthorized_charge_occurred",
+        "renewal_cutoff_window"
+      ]
+    },
+    {
+      "text": "Subscription band kro",
+      "category": "subscription",
+      "language": "hinglish",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "unauthorized_charge_occurred",
+        "renewal_cutoff_window"
+      ]
+    },
+    {
+      "text": "Subscription shulk wapas karein.",
+      "category": "subscription",
+      "language": "hinglish",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "unauthorized_charge_occurred",
+        "renewal_cutoff_window"
+      ]
+    },
+    {
+      "text": "Yaar Subscription cancel karo",
+      "category": "subscription",
+      "language": "hinglish",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "unauthorized_charge_occurred",
+        "renewal_cutoff_window"
+      ]
+    },
+    {
+      "text": "ऑटो-डेबिट बंद करें",
+      "category": "subscription",
+      "language": "hindi",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "unauthorized_charge_occurred",
+        "renewal_cutoff_window"
+      ]
+    },
+    {
+      "text": "सदस्यता शुल्क कटा",
+      "category": "subscription",
+      "language": "hindi",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "unauthorized_charge_occurred",
+        "renewal_cutoff_window"
+      ]
+    },
+    {
+      "text": "सब्सक्रिप्शन बंद करो",
+      "category": "subscription",
+      "language": "hindi",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "unauthorized_charge_occurred",
+        "renewal_cutoff_window"
+      ]
+    },
+    {
+      "text": "App band ho raha hai",
+      "category": "technical_issue",
+      "language": "hinglish",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "checkout_blocking_outage_vs_ui_bug",
+        "affected_user_scope"
+      ]
+    },
+    {
+      "text": "App crash ho raha hai",
+      "category": "technical_issue",
+      "language": "hinglish",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "checkout_blocking_outage_vs_ui_bug",
+        "affected_user_scope"
+      ]
+    },
+    {
+      "text": "App not loading",
+      "category": "technical_issue",
+      "language": "english",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "checkout_blocking_outage_vs_ui_bug",
+        "affected_user_scope"
+      ]
+    },
+    {
+      "text": "Arrey bhai Error aa raha hai",
+      "category": "technical_issue",
+      "language": "hinglish",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "checkout_blocking_outage_vs_ui_bug",
+        "affected_user_scope"
+      ]
+    },
+    {
+      "text": "Bug aa raha hai",
+      "category": "technical_issue",
+      "language": "hinglish",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "checkout_blocking_outage_vs_ui_bug",
+        "affected_user_scope"
+      ]
+    },
+    {
+      "text": "Cart page bug",
+      "category": "technical_issue",
+      "language": "english",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "checkout_blocking_outage_vs_ui_bug",
+        "affected_user_scope"
+      ]
+    },
+    {
+      "text": "Error aa raha hai",
+      "category": "technical_issue",
+      "language": "hinglish",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "checkout_blocking_outage_vs_ui_bug",
+        "affected_user_scope"
+      ]
+    },
+    {
+      "text": "Hello team, Page load nahi ho raha",
+      "category": "technical_issue",
+      "language": "hinglish",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "checkout_blocking_outage_vs_ui_bug",
+        "affected_user_scope"
+      ]
+    },
+    {
+      "text": "Takneeki kharabi",
+      "category": "technical_issue",
+      "language": "hinglish",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "checkout_blocking_outage_vs_ui_bug",
+        "affected_user_scope"
+      ]
+    },
+    {
+      "text": "Yaar App band ho raha hai",
+      "category": "technical_issue",
+      "language": "hinglish",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "checkout_blocking_outage_vs_ui_bug",
+        "affected_user_scope"
+      ]
+    },
+    {
+      "text": "Yaar Takneeki kharabi",
+      "category": "technical_issue",
+      "language": "hinglish",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "checkout_blocking_outage_vs_ui_bug",
+        "affected_user_scope"
+      ]
+    },
+    {
+      "text": "ऐप काम नहीं कर रहा",
+      "category": "technical_issue",
+      "language": "hindi",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "checkout_blocking_outage_vs_ui_bug",
+        "affected_user_scope"
+      ]
+    },
+    {
+      "text": "तकनीकी समस्या है",
+      "category": "technical_issue",
+      "language": "hindi",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "checkout_blocking_outage_vs_ui_bug",
+        "affected_user_scope"
+      ]
+    },
+    {
+      "text": "पेज लोड नहीं हुआ",
+      "category": "technical_issue",
+      "language": "hindi",
+      "adjudicated_priority": "medium",
+      "missing_operational_context": [
+        "checkout_blocking_outage_vs_ui_bug",
+        "affected_user_scope"
+      ]
+    }
+  ]
+}

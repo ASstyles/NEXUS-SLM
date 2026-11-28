@@ -1,13 +1,12 @@
 """Comprehensive regression tests for Phase 1 Backend Engineering & Phase 2 Intelligence enhancements."""
 
-import os
 import pytest
 from fastapi import FastAPI, Depends
 from fastapi.testclient import TestClient
 
 from api.main import app
 from api.auth import verify_admin_access
-from api.middleware import SlidingWindowRateLimiter, RateLimitingMiddleware, RequestTracingMiddleware
+from api.middleware import SlidingWindowRateLimiter, RateLimitingMiddleware
 from src.utils.config import reload_config
 from src.utils.security import sanitize_pii, inspect_prompt_injection
 from src.models.calibration import (

@@ -1,0 +1,229 @@
+{
+  "dataset_version": "v3.0.0",
+  "rubric_version": "rubric_v3.0.0",
+  "created_at_utc": "2026-11-25T17:56:40.396629+00:00",
+  "source_disclosure": "Deduplicated and rubric-adjudicated V2 clean template clusters combined with V3 syntactically diverse synthetic scenarios. Historical v2_clean_template_grouped preserved immutably.",
+  "conflict_adjudication_log": "data/v3/conflict_adjudication_log.jsonl",
+  "conflict_groups_documented": 347,
+  "priority_conflict_groups_resolved": 337,
+  "escalation_conflict_groups_resolved": 264,
+  "cross_split_leakage_verification": {
+    "train_vs_val": {
+      "norm_overlap": 0,
+      "group_overlap": 0
+    },
+    "train_vs_cal": {
+      "norm_overlap": 0,
+      "group_overlap": 0
+    },
+    "train_vs_test": {
+      "norm_overlap": 0,
+      "group_overlap": 0
+    },
+    "val_vs_cal": {
+      "norm_overlap": 0,
+      "group_overlap": 0
+    },
+    "val_vs_test": {
+      "norm_overlap": 0,
+      "group_overlap": 0
+    },
+    "cal_vs_test": {
+      "norm_overlap": 0,
+      "group_overlap": 0
+    }
+  },
+  "splits": {
+    "train": {
+      "file": "data/v3/train.jsonl",
+      "count": 829,
+      "unique_groups": 829,
+      "category_counts": {
+        "account_access": 56,
+        "account_closure": 52,
+        "billing": 52,
+        "delivery_issue": 62,
+        "fraud_report": 53,
+        "general_query": 63,
+        "order_cancel": 54,
+        "order_tracking": 52,
+        "password_reset": 58,
+        "payment_failure": 77,
+        "product_complaint": 64,
+        "refund_request": 72,
+        "subscription": 59,
+        "technical_issue": 55
+      },
+      "priority_counts": {
+        "critical": 73,
+        "high": 288,
+        "low": 89,
+        "medium": 379
+      },
+      "language_counts": {
+        "english": 277,
+        "hindi": 232,
+        "hinglish": 320
+      },
+      "safety_risk_tier_counts": {
+        "none": 508,
+        "tier_1_account_fraud": 55,
+        "tier_2_privacy_legal": 52,
+        "tier_3_physical_outage": 170,
+        "tier_5_ambiguity_sparsity": 44
+      },
+      "requires_human_counts": {
+        "False": 425,
+        "True": 404
+      },
+      "hashes": {
+        "raw_sha256": "ae35d7a75b83a6df6441416845e038b148c14ab21c7189ba7d9946503fd1ba3c",
+        "canonical_lf_sha256": "8569f1c24eeb1a0cfd73a04e403c701d215fbe546214b8391259e9cb6902e472",
+        "canonical_logical_sha256": "a935b0ad9d1cce4d1fbaaf4d502a884be2dc9c7dfc8582642b2432ba9282600d"
+      }
+    },
+    "val": {
+      "file": "data/v3/val.jsonl",
+      "count": 242,
+      "unique_groups": 242,
+      "category_counts": {
+        "account_access": 18,
+        "account_closure": 17,
+        "billing": 17,
+        "delivery_issue": 20,
+        "fraud_report": 16,
+        "general_query": 16,
+        "order_cancel": 16,
+        "order_tracking": 18,
+        "password_reset": 17,
+        "payment_failure": 20,
+        "product_complaint": 15,
+        "refund_request": 17,
+        "subscription": 17,
+        "technical_issue": 18
+      },
+      "priority_counts": {
+        "critical": 18,
+        "high": 90,
+        "low": 23,
+        "medium": 111
+      },
+      "language_counts": {
+        "english": 70,
+        "hindi": 69,
+        "hinglish": 103
+      },
+      "safety_risk_tier_counts": {
+        "none": 151,
+        "tier_1_account_fraud": 16,
+        "tier_2_privacy_legal": 17,
+        "tier_3_physical_outage": 52,
+        "tier_5_ambiguity_sparsity": 6
+      },
+      "requires_human_counts": {
+        "True": 120,
+        "False": 122
+      },
+      "hashes": {
+        "raw_sha256": "a877340246abe65190ea944c988d5c3fa02727ec84815a40543db54d2a0f0a2b",
+        "canonical_lf_sha256": "ab1ddf00f26465f83850f57cbdf05d2454eaaf5528451272d6f4486d5672390f",
+        "canonical_logical_sha256": "cfe28432059d720db960a4c231e91d6fcd81cc967cc4028fae8b3e580e914062"
+      }
+    },
+    "cal": {
+      "file": "data/v3/cal.jsonl",
+      "count": 68,
+      "unique_groups": 68,
+      "category_counts": {
+        "account_access": 4,
+        "account_closure": 5,
+        "billing": 5,
+        "delivery_issue": 5,
+        "fraud_report": 5,
+        "general_query": 5,
+        "order_cancel": 5,
+        "order_tracking": 5,
+        "password_reset": 5,
+        "payment_failure": 4,
+        "product_complaint": 5,
+        "refund_request": 5,
+        "subscription": 5,
+        "technical_issue": 5
+      },
+      "priority_counts": {
+        "critical": 6,
+        "high": 22,
+        "low": 7,
+        "medium": 33
+      },
+      "language_counts": {
+        "english": 26,
+        "hindi": 14,
+        "hinglish": 28
+      },
+      "safety_risk_tier_counts": {
+        "none": 48,
+        "tier_1_account_fraud": 5,
+        "tier_2_privacy_legal": 5,
+        "tier_3_physical_outage": 10
+      },
+      "requires_human_counts": {
+        "True": 28,
+        "False": 40
+      },
+      "hashes": {
+        "raw_sha256": "6ee671dd0bb9fcb1ce0ad6541b56a7e89bc5b91f9ee3a5b44aa970d4f01c0b6c",
+        "canonical_lf_sha256": "0a12eece7366c9b3f41b5f26ba4f1ecaad38a259e066a0db7dfe17f273368517",
+        "canonical_logical_sha256": "6a1cd2779e3feb9b30bda71e6defa81505f38d476a8e0d4c0d0d1f151b5b158d"
+      }
+    },
+    "test": {
+      "file": "data/v3/test.jsonl",
+      "count": 150,
+      "unique_groups": 150,
+      "category_counts": {
+        "account_access": 11,
+        "account_closure": 10,
+        "billing": 10,
+        "delivery_issue": 9,
+        "fraud_report": 9,
+        "general_query": 9,
+        "order_cancel": 16,
+        "order_tracking": 14,
+        "password_reset": 12,
+        "payment_failure": 10,
+        "product_complaint": 9,
+        "refund_request": 12,
+        "subscription": 8,
+        "technical_issue": 11
+      },
+      "priority_counts": {
+        "critical": 9,
+        "high": 69,
+        "low": 13,
+        "medium": 59
+      },
+      "language_counts": {
+        "english": 45,
+        "hindi": 41,
+        "hinglish": 64
+      },
+      "safety_risk_tier_counts": {
+        "none": 94,
+        "tier_1_account_fraud": 9,
+        "tier_2_privacy_legal": 10,
+        "tier_3_physical_outage": 29,
+        "tier_5_ambiguity_sparsity": 8
+      },
+      "requires_human_counts": {
+        "True": 85,
+        "False": 65
+      },
+      "hashes": {
+        "raw_sha256": "b5184cb0131fe7753919fc6a954ebfed2d30af9892576b297a6399337cd524bb",
+        "canonical_lf_sha256": "7c39ee5cdb4fabaac817ddd47c7031af40259dd8088f4f69d481b3f3da9e4932",
+        "canonical_logical_sha256": "0c50ad989b61f1eabde7dc40ee55ec98e1f07a26879a550bd704e4de22343bd9"
+      }
+    }
+  }
+}

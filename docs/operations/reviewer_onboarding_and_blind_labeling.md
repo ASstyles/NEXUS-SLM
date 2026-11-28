@@ -61,7 +61,7 @@ To satisfy BLK-03, a minimum of **five qualified support specialists** must be f
 
 ## 4. Double-Blind Labeling Procedure
 
-The double-blind ground-truth workflow is implemented in [src/pilot/evaluation_protocol.py](file:///c:/Users/avira/OneDrive/Desktop/NEXUS-SLM/src/pilot/evaluation_protocol.py):
+The double-blind ground-truth workflow is implemented in [src/pilot/evaluation_protocol.py](../../src/pilot/evaluation_protocol.py):
 
 ```mermaid
 sequenceDiagram

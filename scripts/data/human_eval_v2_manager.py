@@ -27,6 +27,7 @@ if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 from src.utils.constants import CATEGORIES, PRIORITIES, LANGUAGES
+from src.utils.security import CARD_REGEX, EMAIL_REGEX, PHONE_REGEX, UPI_REGEX, sanitize_pii
 
 GUIDELINE_VERSION = "2.0.0"
 
@@ -50,8 +51,20 @@ EXISTING_EXPOSED_DATASETS = [
     PROJECT_ROOT / "data/human_eval/annotation_template.jsonl",
     PROJECT_ROOT / "data/evaluation/high_risk_challenge_set.jsonl",
     PROJECT_ROOT / "data/train/train.jsonl",
-    PROJECT_ROOT / "data/val/val.jsonl",
+    PROJECT_ROOT / "data/validation/validation.jsonl",
     PROJECT_ROOT / "data/test/test.jsonl",
+    PROJECT_ROOT / "data/v3/train.jsonl",
+    PROJECT_ROOT / "data/v3/val.jsonl",
+    PROJECT_ROOT / "data/v3/cal.jsonl",
+    PROJECT_ROOT / "data/v3/test.jsonl",
+    PROJECT_ROOT / "data/v3_diverse/train_v3.jsonl",
+    PROJECT_ROOT / "data/v3_diverse/val_v3.jsonl",
+    PROJECT_ROOT / "data/v3_diverse/cal_v3.jsonl",
+    PROJECT_ROOT / "data/v3_diverse/dev_audit_v3.jsonl",
+    PROJECT_ROOT / "data/v4/train.jsonl",
+    PROJECT_ROOT / "data/v4/val.jsonl",
+    PROJECT_ROOT / "data/v4/cal.jsonl",
+    PROJECT_ROOT / "data/v4/test.jsonl",
 ]
 
 
@@ -366,7 +379,7 @@ def _load_existing_exposed_texts(extra_paths: Optional[Sequence[Path]] = None) -
             if not line.strip():
                 continue
             rec = json.loads(line)
-            txt = rec.get("text")
+            txt = rec.get("text") or rec.get("redacted_text") or rec.get("raw_text")
             if isinstance(txt, str) and txt.strip():
                 corpus.append((p.name, txt.strip()))
     return corpus
@@ -430,12 +443,21 @@ def validate_and_adjudicate(
     if not authored:
         issues.append("No authored scenarios present; independent collection is PENDING.")
 
-    # Check duplicates & near-duplicates within authored cohort
+    # Check duplicates, near-duplicates & unredacted PII within authored cohort
     seen_norm: Dict[str, str] = {}
     authored_norms: List[Tuple[str, str, str]] = []
+    pii_violations: List[Dict[str, Any]] = []
     for rec in authored:
         sid = rec["slot_id"]
         txt = rec["text"].strip()
+        pii_redacted = sanitize_pii(txt)
+        if pii_redacted != txt:
+            detected_types = [
+                label
+                for label, rx in (("card", CARD_REGEX), ("email", EMAIL_REGEX), ("upi", UPI_REGEX), ("phone", PHONE_REGEX))
+                if rx.search(txt)
+            ]
+            pii_violations.append({"slot_id": sid, "redacted_types": detected_types or ["pii"]})
         norm = normalize_text(txt)
         if norm in seen_norm:
             exact_dups.append((seen_norm[norm], sid))
@@ -566,6 +588,7 @@ def validate_and_adjudicate(
         and len(exact_dups) == 0
         and len(near_dups) == 0
         and len(leakage_hits) == 0
+        and len(pii_violations) == 0
         and len(provenance_errors) == 0
         and unresolved_count == 0
         and all(cat_support.get(c, 0) > 0 for c in CATEGORIES)
@@ -589,6 +612,7 @@ def validate_and_adjudicate(
             "exact_duplicate_pairs": exact_dups,
             "near_duplicate_pairs": near_dups,
             "cross_dataset_leakage_hits": leakage_hits,
+            "pii_violations": pii_violations,
             "provenance_errors": provenance_errors,
             "disagreements_total": len(disagreements),
             "disagreements_unresolved": unresolved_count,

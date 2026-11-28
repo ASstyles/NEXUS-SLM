@@ -117,7 +117,7 @@ Credentials for the CRM mirror webhook must never be stored in repository files,
 ## 6. Privacy, Redaction, and Data Retention Controls
 
 ### 6.1 Synchronous Ingress Redaction (`PrivacyRedactor`)
-Prior to being enqueued in the shadow buffer or presented to model tokenization, all ticket text is sanitized synchronously by [src/pilot/privacy_redactor.py](file:///c:/Users/avira/OneDrive/Desktop/NEXUS-SLM/src/pilot/privacy_redactor.py):
+Prior to being enqueued in the shadow buffer or presented to model tokenization, all ticket text is sanitized synchronously by [src/pilot/privacy_redactor.py](../../src/pilot/privacy_redactor.py):
 - **Payment Card Numbers (PAN)**: 13–19 digit sequences matching Luhn checksum are replaced with `[CARD_REDACTED]`.
 - **Card Security Codes (CVV)**: 3–4 digit codes adjacent to card patterns are replaced with `[CVV_REDACTED]`.
 - **Authentication Secrets**: Bearer tokens, private keys, API keys, passwords, and authorization headers are replaced with `[SECRET_REDACTED]`.

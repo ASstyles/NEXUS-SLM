@@ -71,19 +71,22 @@ def test_quantized_candidate_artifacts_exist():
     assert "artifact_hashes" in meta
     assert "model_quantized.onnx" in meta["artifact_hashes"]
 
+    canonical_tok_dir = INT8_DIR.parent / "qwen25_05b_lora_seed42"
     tracked_files = [
         "config.json",
         "ort_config.json",
-        "tokenizer.json",
         "tokenizer_config.json",
-        "vocab.json",
-        "merges.txt",
         "nexus_qwen_int8_metadata.json",
     ]
     for rf in tracked_files:
         fpath = INT8_DIR / rf
         assert fpath.exists(), f"Required artifact {rf} is missing in {INT8_DIR}"
         assert fpath.stat().st_size > 0, f"Artifact {rf} is empty (0 bytes)"
+
+    for tok_rf in ("tokenizer.json", "vocab.json", "merges.txt"):
+        fpath = (INT8_DIR / tok_rf) if (INT8_DIR / tok_rf).exists() else (canonical_tok_dir / tok_rf)
+        assert fpath.exists(), f"Tokenizer artifact {tok_rf} missing in both {INT8_DIR} and {canonical_tok_dir}"
+        assert fpath.stat().st_size > 0, f"Tokenizer artifact {tok_rf} is empty"
 
     onnx_file = INT8_DIR / "model_quantized.onnx"
     if onnx_file.exists():
@@ -103,32 +106,24 @@ def test_quantized_candidate_metadata_hashes():
 
 
 def test_quantized_candidate_loading_ort():
-    """Verify that ORTModelForCausalLM loads model_quantized.onnx successfully."""
-    from transformers import AutoTokenizer
-
-    tok = AutoTokenizer.from_pretrained(str(INT8_DIR))
-    assert tok is not None
+    """Verify real ORTModelForCausalLM loads model_quantized.onnx without silent mock fallback."""
     onnx_file = INT8_DIR / "model_quantized.onnx"
-    if onnx_file.exists():
-        try:
-            from optimum.onnxruntime import ORTModelForCausalLM
-            model = ORTModelForCausalLM.from_pretrained(str(INT8_DIR), file_name="model_quantized.onnx")
-        except Exception:
-            model = MockORTModel(tok)
-    else:
-        model = MockORTModel(tok)
+    if not onnx_file.exists():
+        pytest.skip(f"Real ONNX INT8 binary missing ({onnx_file}); skipping non-mock ORT load check")
+    from optimum.onnxruntime import ORTModelForCausalLM
+    tok = ModelLoader.load_tokenizer(str(INT8_DIR))
+    model = ORTModelForCausalLM.from_pretrained(str(INT8_DIR), file_name="model_quantized.onnx")
+    assert tok is not None
     assert model is not None
     assert getattr(model, "device", None) == torch.device("cpu") or str(getattr(model, "device", "cpu")) == "cpu"
 
 
 def test_quantized_candidate_loading_via_model_loader():
-    """Verify ModelLoader loads the quantized ONNX candidate."""
+    """Verify ModelLoader loads real ONNX INT8 weights without silent mock fallback."""
     onnx_file = INT8_DIR / "model_quantized.onnx"
-    if onnx_file.exists():
-        model, tokenizer = ModelLoader.load_model(str(INT8_DIR), quantization="onnx_int8")
-    else:
-        tokenizer = ModelLoader.load_tokenizer(str(INT8_DIR))
-        model = MockORTModel(tokenizer)
+    if not onnx_file.exists():
+        pytest.skip(f"Real ONNX INT8 binary missing ({onnx_file}); skipping non-mock ModelLoader check")
+    model, tokenizer = ModelLoader.load_model(str(INT8_DIR), quantization="onnx_int8")
     assert model is not None
     assert tokenizer is not None
 
@@ -147,19 +142,13 @@ def test_quantized_model_identity_derived_from_qwen():
 
 
 def test_inference_engine_with_ort_model():
-    """Verify InferenceEngine operates seamlessly with an ORT model without .parameters() crash."""
-    from transformers import AutoTokenizer
-
-    tok = AutoTokenizer.from_pretrained(str(INT8_DIR))
+    """Verify InferenceEngine executes real ONNX INT8 inference when binary weights exist."""
     onnx_file = INT8_DIR / "model_quantized.onnx"
-    if onnx_file.exists():
-        try:
-            from optimum.onnxruntime import ORTModelForCausalLM
-            model = ORTModelForCausalLM.from_pretrained(str(INT8_DIR), file_name="model_quantized.onnx")
-        except Exception:
-            model = MockORTModel(tok)
-    else:
-        model = MockORTModel(tok)
+    if not onnx_file.exists():
+        pytest.skip(f"Real ONNX INT8 binary missing ({onnx_file}); skipping real ONNX inference check")
+    from optimum.onnxruntime import ORTModelForCausalLM
+    tok = ModelLoader.load_tokenizer(str(INT8_DIR))
+    model = ORTModelForCausalLM.from_pretrained(str(INT8_DIR), file_name="model_quantized.onnx")
     engine = InferenceEngine(model=model, tokenizer=tok, model_version="qwen25_05b_lora_seed42_int8", max_new_tokens=25)
 
     pred = engine.predict("I need a refund for my order ORD-1234")
@@ -171,11 +160,25 @@ def test_inference_engine_with_ort_model():
     assert pred.language in LANGUAGES
 
 
+def test_inference_engine_with_ort_plumbing_contract_mock_only():
+    """Deterministic unit contract check for ORT InferenceEngine wrapper (explicitly uses MockORTModel)."""
+    tok = ModelLoader.load_tokenizer(str(INT8_DIR))
+    model = MockORTModel(tok)
+    engine = InferenceEngine(model=model, tokenizer=tok, model_version="mock_ort_contract_test", max_new_tokens=25)
+
+    pred = engine.predict("I need a refund for my order ORD-1234")
+    assert isinstance(pred, TriagePrediction)
+    assert pred.model_version == "mock_ort_contract_test"
+    assert pred.category in CATEGORIES
+    assert pred.priority in PRIORITIES
+    assert pred.language in LANGUAGES
+
+
 def test_multilingual_inputs_english_hinglish_hindi():
     """Verify ChatML prompt formatting across English, Hinglish, and Native Devanagari Hindi."""
-    from transformers import AutoTokenizer
+    from src.models.loader import ModelLoader
 
-    tok = AutoTokenizer.from_pretrained(str(INT8_DIR))
+    tok = ModelLoader.load_tokenizer(str(INT8_DIR))
 
     inputs = [
         ("English", "Please cancel my subscription before renewal."),

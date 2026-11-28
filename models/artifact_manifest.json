@@ -1,7 +1,7 @@
 {
   "schema_version": "nexus_model_artifact_manifest_v1",
   "generated_at_utc": "2026-11-25T10:46:21.482340+00:00",
-  "production_active_engine": "heuristic_fallback_v2 (deterministic Python modules under src/inference/, 0 external binary weights required for clean clone)",
+  "production_active_engine": "heuristic_fallback_v3 (hardened_policy_v3_1 deterministic Python modules under src/inference/, 0 external binary weights required for clean clone)",
   "clean_clone_neural_reproducibility_note": "Large binary weights (*.safetensors, *.gguf, *.onnx, *.pt) are excluded from Git via .gitignore. Clean clones run Heuristic Fallback out of the box and can deterministically train V2 multitask heads via scripts/experiments_v2/run_v2_architecture_experiments.py once HF base Qwen/Qwen2.5-0.5B-Instruct is available.",
   "hf_base_snapshot_verified": {
     "repo_id": "Qwen/Qwen2.5-0.5B-Instruct",

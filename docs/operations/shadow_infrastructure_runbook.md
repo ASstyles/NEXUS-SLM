@@ -23,7 +23,7 @@ This operational runbook provides the verified deployment specifications, resour
 Resource limits must be sized to prevent Out-Of-Memory (OOM) kills while avoiding compute waste:
 
 ### 2.1 Empirical Memory Profiling Summary
-From [experiments/artifacts/deployment_capacity_evaluation.json](file:///c:/Users/avira/OneDrive/Desktop/NEXUS-SLM/experiments/artifacts/deployment_capacity_evaluation.json):
+From [experiments/artifacts/deployment_capacity_evaluation.json](../../experiments/artifacts/deployment_capacity_evaluation.json):
 - **Base Process RSS (Python runtime)**: `205.86 MB`
 - **Post-Warmup Process RSS (Model + Adapter loaded)**: `1,001.69 MB`
 - **Peak Process RSS Under High Concurrency ($C=4$)**: `1,210.66 MB`

@@ -1,8 +1,8 @@
 """Strict Pydantic schemas for NEXUS-SLM FastAPI inference service."""
 
 from enum import Enum
-from typing import Any, Dict, List, Literal, Optional
-from pydantic import BaseModel, Field, field_validator, model_validator
+from typing import Any, Dict, Optional
+from pydantic import BaseModel, Field, model_validator
 
 
 class SupportCategory(str, Enum):
@@ -80,7 +80,7 @@ class PredictResponse(BaseModel):
     language: SupportLanguage = Field(description="Detected language modality")
     requires_human: bool = Field(description="Whether escalation to a human agent is recommended")
     confidence: Optional[float] = Field(default=None, ge=0.0, le=1.0, description="Heuristic model confidence score in [0.0, 1.0], or None when log-probabilities are unavailable")
-    
+
     # Operational & observability metadata fields
     latency_ms: Optional[float] = Field(default=None, description="Inference execution latency in milliseconds")
     model_version: Optional[str] = Field(default="nexus-qlora-v1", description="Model version executing prediction")
@@ -89,6 +89,8 @@ class PredictResponse(BaseModel):
     calibrated_confidence: Optional[float] = Field(default=None, ge=0.0, le=1.0, description="Post-hoc calibrated confidence score if available")
     confidence_status: Optional[str] = Field(default="uncalibrated_heuristic", description="Confidence calibration reliability status")
     escalation_reason: Optional[str] = Field(default=None, description="Safety policy trigger reasoning")
+    safety_risk_tier: Optional[str] = Field(default=None, description="Independent 5-tier safety taxonomy classification")
+    priority_context_status: Optional[str] = Field(default=None, description="Operational context sufficiency status ('sufficient' or 'context_needed_underspecified')")
     raw_output: Optional[str] = Field(default=None, description="Raw generation string for debugging")
     raw_category: Optional[str] = Field(default=None, description="Raw unnormalized category from model before alias standardization")
     raw_priority: Optional[str] = Field(default=None, description="Raw unnormalized priority from model")

@@ -1,0 +1,617 @@
+{
+  "experiment_id": "canon_human_development_heuristic",
+  "dataset_id": "human-development",
+  "dataset_version": "human_eval_v1_dev_exposed",
+  "dataset_sha256": {
+    "raw_sha256": "e26d4eec99ddd247d3037652466df0024100b0cc85b9ca48e0fa32ed300923d3",
+    "canonical_lf_sha256": "c27374cbbc185e5b950dc2a1db15841affb290c8499f1eaa7af70ae68dafebfd",
+    "canonical_logical_sha256": "8e7d938c66f93d014a16ff4b78311018f0ac0a0268b17ccf3a854e44390b80c8"
+  },
+  "dataset_split": "dev_exposed_184",
+  "record_count": 184,
+  "unique_texts": 184,
+  "unique_normalized_texts": 184,
+  "unique_templates": 184,
+  "effective_sample_size": {
+    "rows": 184,
+    "unique_raw_texts": 184,
+    "unique_normalized_texts": 184,
+    "independent_template_groups": 184,
+    "compression_ratio": 1.0
+  },
+  "model_id": "heuristic_fallback_v3_hardened",
+  "model_version": "heuristic_fallback_v3_hardened",
+  "policy_version": "hardened_policy_v3_1",
+  "model_artifact_hash": "deterministic_python_rules_no_weights",
+  "artifact_checksums": {
+    "dataset_raw_sha256": "e26d4eec99ddd247d3037652466df0024100b0cc85b9ca48e0fa32ed300923d3",
+    "dataset_canonical_lf_sha256": "c27374cbbc185e5b950dc2a1db15841affb290c8499f1eaa7af70ae68dafebfd",
+    "dataset_canonical_logical_sha256": "8e7d938c66f93d014a16ff4b78311018f0ac0a0268b17ccf3a854e44390b80c8",
+    "model_artifact_hash": "deterministic_python_rules_no_weights"
+  },
+  "training_configuration": {
+    "engine": "heuristic",
+    "inference_mode": "deterministic_rules",
+    "trained_on_dataset": "none_deterministic_rules",
+    "live_inference": false
+  },
+  "source_commit_sha": "60463247094344729edf4f61a85c871e05702da5",
+  "random_seed": 42,
+  "hardware_information": {
+    "cpu_model": "Intel64 Family 6 Model 154 Stepping 3, GenuineIntel",
+    "cpu_count": 12,
+    "device": "cpu",
+    "os": "Windows-10-10.0.26300-SP0"
+  },
+  "environment": {
+    "python_version": "3.10.11",
+    "os": "Windows-10-10.0.26300-SP0",
+    "torch_version": "2.14.1+cpu",
+    "cpu_count": 12
+  },
+  "metric_definitions": {
+    "category_accuracy": "exact match proportion across 14 categories",
+    "category_macro_f1": "unweighted arithmetic mean of F1 across 14 category labels",
+    "balanced_accuracy": "unweighted mean recall across active classes",
+    "high_risk_recall": "TP / (TP + FN) for requires_human=True tickets",
+    "critical_recall": "TP / total for ground-truth critical priority tickets escalated to human",
+    "cluster_bootstrap_95ci": "1000-resample cluster bootstrap at template/group_id level (2.5th, 97.5th percentiles)"
+  },
+  "evaluation_timestamp": "2026-11-28T15:18:37.091299+00:00",
+  "evaluation_script": "nexus/evaluate.py",
+  "category_metrics": {
+    "accuracy": 0.875,
+    "balanced_accuracy": 0.8642,
+    "macro_precision": 0.9318,
+    "macro_recall": 0.8642,
+    "macro_f1": 0.8814,
+    "weighted_f1": 0.8811,
+    "per_class": {
+      "payment_failure": {
+        "precision": 0.8333,
+        "recall": 0.8333,
+        "f1": 0.8333,
+        "support": 12,
+        "recall_wilson_95ci": [
+          0.552,
+          0.953
+        ],
+        "is_sparse": false
+      },
+      "refund_request": {
+        "precision": 0.9286,
+        "recall": 1.0,
+        "f1": 0.963,
+        "support": 13,
+        "recall_wilson_95ci": [
+          0.7719,
+          1.0
+        ],
+        "is_sparse": false
+      },
+      "account_access": {
+        "precision": 0.9167,
+        "recall": 0.8462,
+        "f1": 0.88,
+        "support": 13,
+        "recall_wilson_95ci": [
+          0.5776,
+          0.9567
+        ],
+        "is_sparse": false
+      },
+      "password_reset": {
+        "precision": 1.0,
+        "recall": 0.8333,
+        "f1": 0.9091,
+        "support": 12,
+        "recall_wilson_95ci": [
+          0.552,
+          0.953
+        ],
+        "is_sparse": false
+      },
+      "order_cancel": {
+        "precision": 1.0,
+        "recall": 0.9167,
+        "f1": 0.9565,
+        "support": 12,
+        "recall_wilson_95ci": [
+          0.6461,
+          0.9851
+        ],
+        "is_sparse": false
+      },
+      "order_tracking": {
+        "precision": 1.0,
+        "recall": 0.8333,
+        "f1": 0.9091,
+        "support": 12,
+        "recall_wilson_95ci": [
+          0.552,
+          0.953
+        ],
+        "is_sparse": false
+      },
+      "subscription": {
+        "precision": 0.9375,
+        "recall": 1.0,
+        "f1": 0.9677,
+        "support": 15,
+        "recall_wilson_95ci": [
+          0.7961,
+          1.0
+        ],
+        "is_sparse": false
+      },
+      "billing": {
+        "precision": 1.0,
+        "recall": 0.7143,
+        "f1": 0.8333,
+        "support": 14,
+        "recall_wilson_95ci": [
+          0.4535,
+          0.8828
+        ],
+        "is_sparse": false
+      },
+      "technical_issue": {
+        "precision": 1.0,
+        "recall": 0.5455,
+        "f1": 0.7059,
+        "support": 11,
+        "recall_wilson_95ci": [
+          0.2801,
+          0.7873
+        ],
+        "is_sparse": false
+      },
+      "fraud_report": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 17,
+        "recall_wilson_95ci": [
+          0.8157,
+          1.0
+        ],
+        "is_sparse": false
+      },
+      "delivery_issue": {
+        "precision": 0.9286,
+        "recall": 1.0,
+        "f1": 0.963,
+        "support": 13,
+        "recall_wilson_95ci": [
+          0.7719,
+          1.0
+        ],
+        "is_sparse": false
+      },
+      "account_closure": {
+        "precision": 1.0,
+        "recall": 0.9091,
+        "f1": 0.9524,
+        "support": 11,
+        "recall_wilson_95ci": [
+          0.6226,
+          0.9838
+        ],
+        "is_sparse": false
+      },
+      "product_complaint": {
+        "precision": 1.0,
+        "recall": 0.6667,
+        "f1": 0.8,
+        "support": 12,
+        "recall_wilson_95ci": [
+          0.3906,
+          0.8619
+        ],
+        "is_sparse": false
+      },
+      "general_query": {
+        "precision": 0.5,
+        "recall": 1.0,
+        "f1": 0.6667,
+        "support": 17,
+        "recall_wilson_95ci": [
+          0.8157,
+          1.0
+        ],
+        "is_sparse": false
+      }
+    },
+    "confusion_matrix": [
+      [
+        10,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        2
+      ],
+      [
+        0,
+        13,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        11,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        2
+      ],
+      [
+        0,
+        0,
+        1,
+        10,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        11,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        10,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        2
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        15,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        10,
+        0,
+        0,
+        0,
+        0,
+        0,
+        2
+      ],
+      [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        6,
+        0,
+        0,
+        0,
+        0,
+        4
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        17,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        13,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        10,
+        0,
+        1
+      ],
+      [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        8,
+        2
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        17
+      ]
+    ]
+  },
+  "priority_metrics": {
+    "accuracy": 0.6359,
+    "balanced_accuracy": 0.6995,
+    "macro_f1": 0.6763,
+    "weighted_f1": 0.6326,
+    "adjacent_class_accuracy": 0.9891,
+    "critical_recall": 1.0,
+    "per_class": {
+      "low": {
+        "precision": 0.7381,
+        "recall": 0.6458,
+        "f1": 0.6889,
+        "support": 48
+      },
+      "medium": {
+        "precision": 0.5556,
+        "recall": 0.6522,
+        "f1": 0.6,
+        "support": 69
+      },
+      "high": {
+        "precision": 0.6341,
+        "recall": 0.5,
+        "f1": 0.5591,
+        "support": 52
+      },
+      "critical": {
+        "precision": 0.75,
+        "recall": 1.0,
+        "f1": 0.8571,
+        "support": 15
+      }
+    },
+    "confusion_matrix": [
+      [
+        31,
+        17,
+        0,
+        0
+      ],
+      [
+        9,
+        45,
+        15,
+        0
+      ],
+      [
+        2,
+        19,
+        26,
+        5
+      ],
+      [
+        0,
+        0,
+        0,
+        15
+      ]
+    ]
+  },
+  "language_metrics": {
+    "overall_accuracy": 0.9946,
+    "macro_f1": 0.9935,
+    "breakdown": {
+      "english": {
+        "support": 80,
+        "language_id_accuracy": 1.0,
+        "category_accuracy": 0.9,
+        "category_macro_f1": 0.8983,
+        "priority_accuracy": 0.675,
+        "priority_macro_f1": 0.7085
+      },
+      "hindi": {
+        "support": 46,
+        "language_id_accuracy": 1.0,
+        "category_accuracy": 0.7609,
+        "category_macro_f1": 0.7858,
+        "priority_accuracy": 0.5652,
+        "priority_macro_f1": 0.5966
+      },
+      "hinglish": {
+        "support": 58,
+        "language_id_accuracy": 0.9828,
+        "category_accuracy": 0.931,
+        "category_macro_f1": 0.9161,
+        "priority_accuracy": 0.6379,
+        "priority_macro_f1": 0.6656
+      }
+    }
+  },
+  "escalation_metrics": {
+    "overall_escalation_rate": 0.6304,
+    "high_risk_recall": 0.9206,
+    "high_risk_precision": 0.5,
+    "high_risk_false_negatives": 5,
+    "high_risk_false_positives": 58,
+    "unnecessary_escalation_rate": 0.4793,
+    "critical_recall": 1.0,
+    "critical_false_negatives": 0,
+    "safety_risk_separation": {
+      "safety_risk_support": 52,
+      "safety_risk_recall": 0.9808,
+      "safety_risk_precision": 1.0,
+      "safety_risk_fn": 1,
+      "safety_risk_fp": 0,
+      "operational_urgency_accuracy": 0.6359
+    },
+    "json_validity_rate": 1.0
+  },
+  "latency_ms": {
+    "p50": 0.3126,
+    "p95": 0.5224,
+    "p99": 0.7763,
+    "mean": 0.3274,
+    "throughput_req_per_sec": 3054.23
+  },
+  "statistical_uncertainty": {
+    "row_level_wilson_95ci": {
+      "category_accuracy": [
+        0.8194,
+        0.9152
+      ],
+      "priority_accuracy": [
+        0.5642,
+        0.702
+      ],
+      "assumptions": "Assumes IID row sampling; overstates precision when rows repeat templates."
+    },
+    "cluster_level_bootstrap_95ci": {
+      "category_accuracy": {
+        "point_estimate": 0.875,
+        "ci_95_low": 0.8315,
+        "ci_95_high": 0.9185,
+        "n_clusters": 184,
+        "n_boot": 1000
+      },
+      "category_macro_f1": {
+        "point_estimate": 0.8814,
+        "ci_95_low": 0.8298,
+        "ci_95_high": 0.9215,
+        "n_clusters": 184,
+        "n_boot": 1000
+      },
+      "priority_accuracy": {
+        "point_estimate": 0.6359,
+        "ci_95_low": 0.5705,
+        "ci_95_high": 0.7065,
+        "n_clusters": 184,
+        "n_boot": 1000
+      },
+      "priority_macro_f1": {
+        "point_estimate": 0.6763,
+        "ci_95_low": 0.6089,
+        "ci_95_high": 0.7371,
+        "n_clusters": 184,
+        "n_boot": 1000
+      },
+      "assumptions": "Non-parametric cluster bootstrap resampling independent template/scenario groups with replacement; accounts for intra-template correlation."
+    }
+  },
+  "known_limitations": [
+    "Synthetic V2 clean splits exhibit template redundancy (7.31x compression on test_clean) and stochastic priority label noise (41/291 conflicting unique test texts).",
+    "Human-development split (N=184) was exposed during rule & policy refinement; independent virgin human validation (N>=300) remains PENDING.",
+    "Heuristic mode emits confidence=null (confidence_status='unavailable'); generative Qwen token likelihood is not a calibrated class probability."
+  ]
+}

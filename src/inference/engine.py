@@ -1,7 +1,7 @@
 """Inference engine for NEXUS-SLM with latency tracking and confidence scoring."""
 
 import time
-from typing import Any, Dict, Optional, Tuple
+from typing import Any, Optional, Tuple
 import torch
 from src.data.schemas import TriagePrediction
 from src.inference.parser import OutputParser

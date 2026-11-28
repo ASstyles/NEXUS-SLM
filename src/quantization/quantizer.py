@@ -1,13 +1,9 @@
 """Quantization optimizer and precision trade-off benchmarking for NEXUS-SLM."""
 
 import json
-import time
 from datetime import datetime
 from pathlib import Path
-from typing import Any, Callable, Dict, List, Optional
-import psutil
-import torch
-from src.evaluation.metrics import EvaluationMetrics
+from typing import Any, Dict
 from src.utils.hardware import get_hardware_info
 from src.utils.logger import get_logger
 

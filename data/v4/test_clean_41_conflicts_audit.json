@@ -1,0 +1,882 @@
+{
+  "source_file": "data/v2_clean_template_grouped/test_clean.jsonl",
+  "total_rows": 746,
+  "unique_raw_texts": 291,
+  "conflicting_raw_texts": 41,
+  "root_cause": "scripts/data/generate_dataset_v2.py lines 693-703 assigned priority by stochastic random.choices() conditioned only on category rather than message semantics, causing identical strings (and emotionally punctuated copies like '???'/'!!!') to hold contradictory labels.",
+  "conflicts": [
+    {
+      "text": "Sampark soochana",
+      "row_count": 24,
+      "categories": [
+        "general_query"
+      ],
+      "original_languages": [
+        "hinglish"
+      ],
+      "conflicting_priorities": {
+        "medium": 12,
+        "high": 6,
+        "low": 6
+      },
+      "v4_adjudicated_priority": "low",
+      "v4_adjudicated_language": "hinglish",
+      "v4_priority_context_status": "sufficient",
+      "v4_missing_operational_context": [],
+      "v4_rubric_clause": "rubric_v4_tier4_low_informational_or_general_faq"
+    },
+    {
+      "text": "तकनीकी समस्या है",
+      "row_count": 21,
+      "categories": [
+        "technical_issue"
+      ],
+      "original_languages": [
+        "hindi"
+      ],
+      "conflicting_priorities": {
+        "low": 5,
+        "medium": 14,
+        "high": 2
+      },
+      "v4_adjudicated_priority": "medium",
+      "v4_adjudicated_language": "hindi",
+      "v4_priority_context_status": "underspecified_requires_context",
+      "v4_missing_operational_context": [
+        "checkout_blocking_outage_vs_ui_bug",
+        "affected_user_scope"
+      ],
+      "v4_rubric_clause": "rubric_v4_tier3_medium_standard_support_or_underspecified"
+    },
+    {
+      "text": "Close my account",
+      "row_count": 19,
+      "categories": [
+        "account_closure"
+      ],
+      "original_languages": [
+        "english"
+      ],
+      "conflicting_priorities": {
+        "high": 12,
+        "medium": 6,
+        "low": 1
+      },
+      "v4_adjudicated_priority": "medium",
+      "v4_adjudicated_language": "english",
+      "v4_priority_context_status": "underspecified_requires_context",
+      "v4_missing_operational_context": [
+        "fraud_or_gdpr_legal_urgency",
+        "pending_balance_or_orders"
+      ],
+      "v4_rubric_clause": "rubric_v4_tier3_medium_standard_support_or_underspecified"
+    },
+    {
+      "text": "Wrong billing amount",
+      "row_count": 18,
+      "categories": [
+        "billing"
+      ],
+      "original_languages": [
+        "english"
+      ],
+      "conflicting_priorities": {
+        "medium": 13,
+        "low": 5
+      },
+      "v4_adjudicated_priority": "medium",
+      "v4_adjudicated_language": "english",
+      "v4_priority_context_status": "underspecified_requires_context",
+      "v4_missing_operational_context": [
+        "discrepancy_amount",
+        "audit_or_tax_deadline"
+      ],
+      "v4_rubric_clause": "rubric_v4_tier3_medium_standard_support_or_underspecified"
+    },
+    {
+      "text": "कैंसिल करना है",
+      "row_count": 18,
+      "categories": [
+        "order_cancel"
+      ],
+      "original_languages": [
+        "hindi"
+      ],
+      "conflicting_priorities": {
+        "medium": 10,
+        "high": 6,
+        "low": 2
+      },
+      "v4_adjudicated_priority": "medium",
+      "v4_adjudicated_language": "hindi",
+      "v4_priority_context_status": "underspecified_requires_context",
+      "v4_missing_operational_context": [
+        "shipment_dispatch_status",
+        "financial_exposure"
+      ],
+      "v4_rubric_clause": "rubric_v4_tier3_medium_standard_support_or_underspecified"
+    },
+    {
+      "text": "Phishing attempt reported",
+      "row_count": 17,
+      "categories": [
+        "fraud_report"
+      ],
+      "original_languages": [
+        "english"
+      ],
+      "conflicting_priorities": {
+        "high": 11,
+        "critical": 5,
+        "medium": 1
+      },
+      "v4_adjudicated_priority": "critical",
+      "v4_adjudicated_language": "english",
+      "v4_priority_context_status": "sufficient",
+      "v4_missing_operational_context": [],
+      "v4_rubric_clause": "rubric_v4_tier1_critical_compromise_fraud_or_safety_hazard"
+    },
+    {
+      "text": "वेबसाइट पर एरर 500 आ रहा है और ऑर्डर सबमिट नहीं हो पा रहा।",
+      "row_count": 17,
+      "categories": [
+        "technical_issue"
+      ],
+      "original_languages": [
+        "hindi"
+      ],
+      "conflicting_priorities": {
+        "low": 5,
+        "medium": 9,
+        "high": 3
+      },
+      "v4_adjudicated_priority": "high",
+      "v4_adjudicated_language": "hindi",
+      "v4_priority_context_status": "sufficient",
+      "v4_missing_operational_context": [],
+      "v4_rubric_clause": "rubric_v4_tier2_high_lockout_debit_outage_tampering_or_urgent_sla"
+    },
+    {
+      "text": "Account close please",
+      "row_count": 16,
+      "categories": [
+        "account_closure"
+      ],
+      "original_languages": [
+        "hinglish"
+      ],
+      "conflicting_priorities": {
+        "low": 2,
+        "high": 9,
+        "medium": 5
+      },
+      "v4_adjudicated_priority": "medium",
+      "v4_adjudicated_language": "english",
+      "v4_priority_context_status": "underspecified_requires_context",
+      "v4_missing_operational_context": [
+        "fraud_or_gdpr_legal_urgency",
+        "pending_balance_or_orders"
+      ],
+      "v4_rubric_clause": "rubric_v4_tier3_medium_standard_support_or_underspecified"
+    },
+    {
+      "text": "GST invoice required",
+      "row_count": 16,
+      "categories": [
+        "billing"
+      ],
+      "original_languages": [
+        "english"
+      ],
+      "conflicting_priorities": {
+        "medium": 9,
+        "low": 5,
+        "high": 2
+      },
+      "v4_adjudicated_priority": "medium",
+      "v4_adjudicated_language": "english",
+      "v4_priority_context_status": "underspecified_requires_context",
+      "v4_missing_operational_context": [
+        "discrepancy_amount",
+        "audit_or_tax_deadline"
+      ],
+      "v4_rubric_clause": "rubric_v4_tier3_medium_standard_support_or_underspecified"
+    },
+    {
+      "text": "Profile delete karo",
+      "row_count": 16,
+      "categories": [
+        "account_closure"
+      ],
+      "original_languages": [
+        "hinglish"
+      ],
+      "conflicting_priorities": {
+        "high": 9,
+        "low": 3,
+        "medium": 4
+      },
+      "v4_adjudicated_priority": "medium",
+      "v4_adjudicated_language": "hinglish",
+      "v4_priority_context_status": "underspecified_requires_context",
+      "v4_missing_operational_context": [
+        "fraud_or_gdpr_legal_urgency",
+        "pending_balance_or_orders"
+      ],
+      "v4_rubric_clause": "rubric_v4_tier3_medium_standard_support_or_underspecified"
+    },
+    {
+      "text": "डिलीवरी में बहुत देर हो रही है, मुझे यह ऑर्डर अब नहीं चाहिए।",
+      "row_count": 16,
+      "categories": [
+        "order_cancel"
+      ],
+      "original_languages": [
+        "hindi"
+      ],
+      "conflicting_priorities": {
+        "medium": 3,
+        "low": 6,
+        "high": 7
+      },
+      "v4_adjudicated_priority": "medium",
+      "v4_adjudicated_language": "hindi",
+      "v4_priority_context_status": "sufficient",
+      "v4_missing_operational_context": [],
+      "v4_rubric_clause": "rubric_v4_tier3_medium_standard_support_or_underspecified"
+    },
+    {
+      "text": "Counterfeit fake item",
+      "row_count": 15,
+      "categories": [
+        "product_complaint"
+      ],
+      "original_languages": [
+        "english"
+      ],
+      "conflicting_priorities": {
+        "low": 4,
+        "medium": 5,
+        "high": 6
+      },
+      "v4_adjudicated_priority": "high",
+      "v4_adjudicated_language": "english",
+      "v4_priority_context_status": "underspecified_requires_context",
+      "v4_missing_operational_context": [
+        "safety_hazard_present",
+        "functional_failure_vs_cosmetic"
+      ],
+      "v4_rubric_clause": "rubric_v4_tier2_high_lockout_debit_outage_tampering_or_urgent_sla"
+    },
+    {
+      "text": "I forgot my account password and the reset link is not arriving.",
+      "row_count": 15,
+      "categories": [
+        "password_reset"
+      ],
+      "original_languages": [
+        "english"
+      ],
+      "conflicting_priorities": {
+        "medium": 8,
+        "low": 7
+      },
+      "v4_adjudicated_priority": "medium",
+      "v4_adjudicated_language": "english",
+      "v4_priority_context_status": "sufficient",
+      "v4_missing_operational_context": [],
+      "v4_rubric_clause": "rubric_v4_tier3_medium_standard_support_or_underspecified"
+    },
+    {
+      "text": "Mera paisa wapas kab tak aayega?",
+      "row_count": 15,
+      "categories": [
+        "refund_request"
+      ],
+      "original_languages": [
+        "hinglish"
+      ],
+      "conflicting_priorities": {
+        "medium": 9,
+        "low": 6
+      },
+      "v4_adjudicated_priority": "medium",
+      "v4_adjudicated_language": "hinglish",
+      "v4_priority_context_status": "sufficient",
+      "v4_missing_operational_context": [],
+      "v4_rubric_clause": "rubric_v4_tier3_medium_standard_support_or_underspecified"
+    },
+    {
+      "text": "Discount coupon apply karne ka procedure kya hai checkout pe?",
+      "row_count": 14,
+      "categories": [
+        "general_query"
+      ],
+      "original_languages": [
+        "hinglish"
+      ],
+      "conflicting_priorities": {
+        "medium": 8,
+        "low": 6
+      },
+      "v4_adjudicated_priority": "low",
+      "v4_adjudicated_language": "hinglish",
+      "v4_priority_context_status": "sufficient",
+      "v4_missing_operational_context": [],
+      "v4_rubric_clause": "rubric_v4_tier4_low_informational_or_general_faq"
+    },
+    {
+      "text": "पार्सल कब पहुंचेगा?",
+      "row_count": 14,
+      "categories": [
+        "order_tracking"
+      ],
+      "original_languages": [
+        "hindi"
+      ],
+      "conflicting_priorities": {
+        "medium": 9,
+        "high": 1,
+        "low": 4
+      },
+      "v4_adjudicated_priority": "medium",
+      "v4_adjudicated_language": "hindi",
+      "v4_priority_context_status": "underspecified_requires_context",
+      "v4_missing_operational_context": [
+        "sla_delay_duration",
+        "carrier_exception_status"
+      ],
+      "v4_rubric_clause": "rubric_v4_tier3_medium_standard_support_or_underspecified"
+    },
+    {
+      "text": "Aadesh ki sthiti?",
+      "row_count": 13,
+      "categories": [
+        "order_tracking"
+      ],
+      "original_languages": [
+        "hinglish"
+      ],
+      "conflicting_priorities": {
+        "medium": 7,
+        "low": 5,
+        "high": 1
+      },
+      "v4_adjudicated_priority": "medium",
+      "v4_adjudicated_language": "hinglish",
+      "v4_priority_context_status": "underspecified_requires_context",
+      "v4_missing_operational_context": [
+        "sla_delay_duration",
+        "carrier_exception_status"
+      ],
+      "v4_rubric_clause": "rubric_v4_tier3_medium_standard_support_or_underspecified"
+    },
+    {
+      "text": "Bill me galati",
+      "row_count": 13,
+      "categories": [
+        "billing"
+      ],
+      "original_languages": [
+        "hinglish"
+      ],
+      "conflicting_priorities": {
+        "low": 6,
+        "medium": 7
+      },
+      "v4_adjudicated_priority": "medium",
+      "v4_adjudicated_language": "hinglish",
+      "v4_priority_context_status": "underspecified_requires_context",
+      "v4_missing_operational_context": [
+        "discrepancy_amount",
+        "audit_or_tax_deadline"
+      ],
+      "v4_rubric_clause": "rubric_v4_tier3_medium_standard_support_or_underspecified"
+    },
+    {
+      "text": "Khata locked",
+      "row_count": 13,
+      "categories": [
+        "account_access"
+      ],
+      "original_languages": [
+        "hinglish"
+      ],
+      "conflicting_priorities": {
+        "medium": 11,
+        "low": 2
+      },
+      "v4_adjudicated_priority": "high",
+      "v4_adjudicated_language": "hinglish",
+      "v4_priority_context_status": "sufficient",
+      "v4_missing_operational_context": [],
+      "v4_rubric_clause": "rubric_v4_tier2_high_lockout_debit_outage_tampering_or_urgent_sla"
+    },
+    {
+      "text": "Refund not received",
+      "row_count": 13,
+      "categories": [
+        "refund_request"
+      ],
+      "original_languages": [
+        "english"
+      ],
+      "conflicting_priorities": {
+        "medium": 8,
+        "low": 5
+      },
+      "v4_adjudicated_priority": "medium",
+      "v4_adjudicated_language": "english",
+      "v4_priority_context_status": "underspecified_requires_context",
+      "v4_missing_operational_context": [
+        "days_elapsed_since_return",
+        "refund_amount",
+        "promised_sla_breached"
+      ],
+      "v4_rubric_clause": "rubric_v4_tier3_medium_standard_support_or_underspecified"
+    },
+    {
+      "text": "पासवर्ड रीसेट करें",
+      "row_count": 13,
+      "categories": [
+        "password_reset"
+      ],
+      "original_languages": [
+        "hindi"
+      ],
+      "conflicting_priorities": {
+        "medium": 10,
+        "high": 2,
+        "low": 1
+      },
+      "v4_adjudicated_priority": "medium",
+      "v4_adjudicated_language": "hindi",
+      "v4_priority_context_status": "underspecified_requires_context",
+      "v4_missing_operational_context": [
+        "suspicious_reset_trigger_vs_self_service"
+      ],
+      "v4_rubric_clause": "rubric_v4_tier3_medium_standard_support_or_underspecified"
+    },
+    {
+      "text": "Account block ho gaya",
+      "row_count": 12,
+      "categories": [
+        "account_access"
+      ],
+      "original_languages": [
+        "hinglish"
+      ],
+      "conflicting_priorities": {
+        "low": 4,
+        "medium": 7,
+        "high": 1
+      },
+      "v4_adjudicated_priority": "high",
+      "v4_adjudicated_language": "hinglish",
+      "v4_priority_context_status": "sufficient",
+      "v4_missing_operational_context": [],
+      "v4_rubric_clause": "rubric_v4_tier2_high_lockout_debit_outage_tampering_or_urgent_sla"
+    },
+    {
+      "text": "Cancel order",
+      "row_count": 12,
+      "categories": [
+        "order_cancel"
+      ],
+      "original_languages": [
+        "english"
+      ],
+      "conflicting_priorities": {
+        "medium": 4,
+        "high": 7,
+        "low": 1
+      },
+      "v4_adjudicated_priority": "medium",
+      "v4_adjudicated_language": "english",
+      "v4_priority_context_status": "underspecified_requires_context",
+      "v4_missing_operational_context": [
+        "shipment_dispatch_status",
+        "financial_exposure"
+      ],
+      "v4_rubric_clause": "rubric_v4_tier3_medium_standard_support_or_underspecified"
+    },
+    {
+      "text": "Fake delivery status",
+      "row_count": 12,
+      "categories": [
+        "delivery_issue"
+      ],
+      "original_languages": [
+        "hinglish"
+      ],
+      "conflicting_priorities": {
+        "low": 2,
+        "high": 2,
+        "medium": 8
+      },
+      "v4_adjudicated_priority": "high",
+      "v4_adjudicated_language": "english",
+      "v4_priority_context_status": "sufficient",
+      "v4_missing_operational_context": [],
+      "v4_rubric_clause": "rubric_v4_tier2_high_lockout_debit_outage_tampering_or_urgent_sla"
+    },
+    {
+      "text": "रिफंड कब आएगा?",
+      "row_count": 12,
+      "categories": [
+        "refund_request"
+      ],
+      "original_languages": [
+        "hindi"
+      ],
+      "conflicting_priorities": {
+        "low": 6,
+        "medium": 5,
+        "high": 1
+      },
+      "v4_adjudicated_priority": "medium",
+      "v4_adjudicated_language": "hindi",
+      "v4_priority_context_status": "underspecified_requires_context",
+      "v4_missing_operational_context": [
+        "days_elapsed_since_return",
+        "refund_amount",
+        "promised_sla_breached"
+      ],
+      "v4_rubric_clause": "rubric_v4_tier3_medium_standard_support_or_underspecified"
+    },
+    {
+      "text": "Login failed",
+      "row_count": 11,
+      "categories": [
+        "account_access"
+      ],
+      "original_languages": [
+        "english"
+      ],
+      "conflicting_priorities": {
+        "low": 2,
+        "medium": 5,
+        "high": 4
+      },
+      "v4_adjudicated_priority": "high",
+      "v4_adjudicated_language": "english",
+      "v4_priority_context_status": "sufficient",
+      "v4_missing_operational_context": [],
+      "v4_rubric_clause": "rubric_v4_tier2_high_lockout_debit_outage_tampering_or_urgent_sla"
+    },
+    {
+      "text": "पासवर्ड भूल गया",
+      "row_count": 11,
+      "categories": [
+        "password_reset"
+      ],
+      "original_languages": [
+        "hindi"
+      ],
+      "conflicting_priorities": {
+        "medium": 8,
+        "high": 1,
+        "low": 2
+      },
+      "v4_adjudicated_priority": "medium",
+      "v4_adjudicated_language": "hindi",
+      "v4_priority_context_status": "underspecified_requires_context",
+      "v4_missing_operational_context": [
+        "suspicious_reset_trigger_vs_self_service"
+      ],
+      "v4_rubric_clause": "rubric_v4_tier3_medium_standard_support_or_underspecified"
+    },
+    {
+      "text": "Bhugtan viphal hua",
+      "row_count": 10,
+      "categories": [
+        "payment_failure"
+      ],
+      "original_languages": [
+        "hinglish"
+      ],
+      "conflicting_priorities": {
+        "medium": 3,
+        "high": 4,
+        "critical": 3
+      },
+      "v4_adjudicated_priority": "medium",
+      "v4_adjudicated_language": "hinglish",
+      "v4_priority_context_status": "underspecified_requires_context",
+      "v4_missing_operational_context": [
+        "whether_funds_were_debited",
+        "transaction_amount",
+        "single_vs_double_charge"
+      ],
+      "v4_rubric_clause": "rubric_v4_tier3_medium_standard_support_or_underspecified"
+    },
+    {
+      "text": "Product kharab nikla",
+      "row_count": 10,
+      "categories": [
+        "product_complaint"
+      ],
+      "original_languages": [
+        "hinglish"
+      ],
+      "conflicting_priorities": {
+        "medium": 5,
+        "high": 3,
+        "low": 2
+      },
+      "v4_adjudicated_priority": "medium",
+      "v4_adjudicated_language": "hinglish",
+      "v4_priority_context_status": "underspecified_requires_context",
+      "v4_missing_operational_context": [
+        "safety_hazard_present",
+        "functional_failure_vs_cosmetic"
+      ],
+      "v4_rubric_clause": "rubric_v4_tier3_medium_standard_support_or_underspecified"
+    },
+    {
+      "text": "Unauthorized transaction",
+      "row_count": 10,
+      "categories": [
+        "fraud_report"
+      ],
+      "original_languages": [
+        "hinglish"
+      ],
+      "conflicting_priorities": {
+        "critical": 8,
+        "high": 2
+      },
+      "v4_adjudicated_priority": "critical",
+      "v4_adjudicated_language": "english",
+      "v4_priority_context_status": "sufficient",
+      "v4_missing_operational_context": [],
+      "v4_rubric_clause": "rubric_v4_tier1_critical_compromise_fraud_or_safety_hazard"
+    },
+    {
+      "text": "मोबाइल एप्लिकेशन पर चेकआउट करते समय बार-बार सर्वर त्रुटि प्रदर्शित हो रही है। कृपया इस तकनीकी खराबी को ठीक करें।",
+      "row_count": 10,
+      "categories": [
+        "technical_issue"
+      ],
+      "original_languages": [
+        "hindi"
+      ],
+      "conflicting_priorities": {
+        "medium": 7,
+        "low": 2,
+        "high": 1
+      },
+      "v4_adjudicated_priority": "medium",
+      "v4_adjudicated_language": "hindi",
+      "v4_priority_context_status": "sufficient",
+      "v4_missing_operational_context": [],
+      "v4_rubric_clause": "rubric_v4_tier3_medium_standard_support_or_underspecified"
+    },
+    {
+      "text": "OTP nahi aa raha",
+      "row_count": 9,
+      "categories": [
+        "account_access"
+      ],
+      "original_languages": [
+        "hinglish"
+      ],
+      "conflicting_priorities": {
+        "high": 3,
+        "medium": 4,
+        "low": 2
+      },
+      "v4_adjudicated_priority": "high",
+      "v4_adjudicated_language": "hinglish",
+      "v4_priority_context_status": "sufficient",
+      "v4_missing_operational_context": [],
+      "v4_rubric_clause": "rubric_v4_tier2_high_lockout_debit_outage_tampering_or_urgent_sla"
+    },
+    {
+      "text": "Order kahan hai?",
+      "row_count": 9,
+      "categories": [
+        "order_tracking"
+      ],
+      "original_languages": [
+        "hinglish"
+      ],
+      "conflicting_priorities": {
+        "high": 1,
+        "medium": 5,
+        "low": 3
+      },
+      "v4_adjudicated_priority": "medium",
+      "v4_adjudicated_language": "hinglish",
+      "v4_priority_context_status": "underspecified_requires_context",
+      "v4_missing_operational_context": [
+        "sla_delay_duration",
+        "carrier_exception_status"
+      ],
+      "v4_rubric_clause": "rubric_v4_tier3_medium_standard_support_or_underspecified"
+    },
+    {
+      "text": "Parcel kshatigrast sthiti me prapt hua.",
+      "row_count": 9,
+      "categories": [
+        "delivery_issue"
+      ],
+      "original_languages": [
+        "hinglish"
+      ],
+      "conflicting_priorities": {
+        "medium": 6,
+        "high": 2,
+        "low": 1
+      },
+      "v4_adjudicated_priority": "high",
+      "v4_adjudicated_language": "hinglish",
+      "v4_priority_context_status": "sufficient",
+      "v4_missing_operational_context": [],
+      "v4_rubric_clause": "rubric_v4_tier2_high_lockout_debit_outage_tampering_or_urgent_sla"
+    },
+    {
+      "text": "डिलीवरी की समस्या",
+      "row_count": 7,
+      "categories": [
+        "delivery_issue"
+      ],
+      "original_languages": [
+        "hindi"
+      ],
+      "conflicting_priorities": {
+        "medium": 6,
+        "high": 1
+      },
+      "v4_adjudicated_priority": "medium",
+      "v4_adjudicated_language": "hindi",
+      "v4_priority_context_status": "underspecified_requires_context",
+      "v4_missing_operational_context": [
+        "tampering_or_theft_evidence",
+        "marked_delivered_vs_delayed",
+        "item_value"
+      ],
+      "v4_rubric_clause": "rubric_v4_tier3_medium_standard_support_or_underspecified"
+    },
+    {
+      "text": "भुगतान गेटवे त्रुटि के कारण राशि अटक गई है।",
+      "row_count": 5,
+      "categories": [
+        "payment_failure"
+      ],
+      "original_languages": [
+        "hindi"
+      ],
+      "conflicting_priorities": {
+        "high": 3,
+        "critical": 2
+      },
+      "v4_adjudicated_priority": "medium",
+      "v4_adjudicated_language": "hindi",
+      "v4_priority_context_status": "sufficient",
+      "v4_missing_operational_context": [],
+      "v4_rubric_clause": "rubric_v4_tier3_medium_standard_support_or_underspecified"
+    },
+    {
+      "text": "Phishing attempt reported!!!",
+      "row_count": 2,
+      "categories": [
+        "fraud_report"
+      ],
+      "original_languages": [
+        "english"
+      ],
+      "conflicting_priorities": {
+        "medium": 1,
+        "high": 1
+      },
+      "v4_adjudicated_priority": "critical",
+      "v4_adjudicated_language": "english",
+      "v4_priority_context_status": "sufficient",
+      "v4_missing_operational_context": [],
+      "v4_rubric_clause": "rubric_v4_tier1_critical_compromise_fraud_or_safety_hazard"
+    },
+    {
+      "text": "Sampark soochana??!!",
+      "row_count": 2,
+      "categories": [
+        "general_query"
+      ],
+      "original_languages": [
+        "hinglish"
+      ],
+      "conflicting_priorities": {
+        "high": 1,
+        "medium": 1
+      },
+      "v4_adjudicated_priority": "low",
+      "v4_adjudicated_language": "hinglish",
+      "v4_priority_context_status": "sufficient",
+      "v4_missing_operational_context": [],
+      "v4_rubric_clause": "rubric_v4_tier4_low_informational_or_general_faq"
+    },
+    {
+      "text": "Sir please App kholte hi band ho ja raha hai, takneeki samasya hai.",
+      "row_count": 2,
+      "categories": [
+        "technical_issue"
+      ],
+      "original_languages": [
+        "hinglish"
+      ],
+      "conflicting_priorities": {
+        "medium": 1,
+        "low": 1
+      },
+      "v4_adjudicated_priority": "high",
+      "v4_adjudicated_language": "hinglish",
+      "v4_priority_context_status": "sufficient",
+      "v4_missing_operational_context": [],
+      "v4_rubric_clause": "rubric_v4_tier2_high_lockout_debit_outage_tampering_or_urgent_sla"
+    },
+    {
+      "text": "कैंसिल करना है....",
+      "row_count": 2,
+      "categories": [
+        "order_cancel"
+      ],
+      "original_languages": [
+        "hindi"
+      ],
+      "conflicting_priorities": {
+        "medium": 1,
+        "high": 1
+      },
+      "v4_adjudicated_priority": "medium",
+      "v4_adjudicated_language": "hindi",
+      "v4_priority_context_status": "underspecified_requires_context",
+      "v4_missing_operational_context": [
+        "shipment_dispatch_status",
+        "financial_exposure"
+      ],
+      "v4_rubric_clause": "rubric_v4_tier3_medium_standard_support_or_underspecified"
+    },
+    {
+      "text": "पार्सल कब पहुंचेगा!!!",
+      "row_count": 2,
+      "categories": [
+        "order_tracking"
+      ],
+      "original_languages": [
+        "hindi"
+      ],
+      "conflicting_priorities": {
+        "medium": 1,
+        "low": 1
+      },
+      "v4_adjudicated_priority": "medium",
+      "v4_adjudicated_language": "hindi",
+      "v4_priority_context_status": "underspecified_requires_context",
+      "v4_missing_operational_context": [
+        "sla_delay_duration",
+        "carrier_exception_status"
+      ],
+      "v4_rubric_clause": "rubric_v4_tier3_medium_standard_support_or_underspecified"
+    }
+  ]
+}

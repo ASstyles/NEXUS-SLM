@@ -57,15 +57,23 @@ Verify readiness:
 ```bash
 curl http://127.0.0.1:8000/health
 ```
-Expected output:
+Expected output (default honest heuristic runtime without loading experimental neural weights at startup):
 ```json
 {
   "status": "healthy",
-  "model_loaded": true,
+  "model_loaded": false,
   "model_version": "nexus-qlora-v1",
-  "inference_mode": "neural"
+  "inference_mode": "heuristic_fallback",
+  "rate_limiter": {
+    "backend": "memory",
+    "status": "ok",
+    "fail_closed": true
+  }
 }
 ```
+> Note: Production Compose deployments set `NEXUS_RATE_LIMITING_BACKEND=redis` and `ENVIRONMENT=production` (fail-closed distributed rate limiting). `nexus-v2-hybrid-multitask` remains `EXPERIMENTAL_NOT_PROMOTED`.
+
+Every `POST /predict` response also surfaces `safety_risk_tier` (5-tier safety taxonomy) and `priority_context_status` (distinguishing explicit operational severity vs underspecified tickets requiring context).
 
 #### Step 2: Start the Next.js Dashboard
 Open Terminal 2:
@@ -141,8 +149,8 @@ Demonstrates hot-swapping active models without restarting services:
 3. Observe instant notification:  
    *Model successfully switched to "baseline-smollm-135m" (heuristic_fallback mode). Zero-downtime rollback executed.*
 4. Triage a ticket and observe `model_version: baseline-smollm-135m` in the output and telemetry header.
-5. Click **nexus-qlora-v1 (Production LoRA)** to restore the active production candidate.
-6. Verify live health reflects `nexus-qlora-v1`.
+5. Click **nexus-qlora-v1 (Registry Baseline)** to restore the registered version (`inference_mode` remains `heuristic_fallback` under default runtime governance).
+6. Verify live health via `GET /health` and canonical summary via `GET /evaluation/summary`.
 
 ---
 
@@ -157,7 +165,7 @@ Demonstrates hot-swapping active models without restarting services:
 
 ## 4. Ten-Category Synthetic Fixtures Catalog Reference
 
-All 30 documented synthetic demo fixtures are located in [`data/demo_fixtures.json`](file:///c:/Users/avira/OneDrive/Desktop/NEXUS-SLM/data/demo_fixtures.json):
+All 30 documented synthetic demo fixtures are located in [`data/demo_fixtures.json`](../data/demo_fixtures.json):
 
 | Category | English Preset | Hinglish Preset | Hindi Devanagari Preset | Escalation Rule |
 | :--- | :--- | :--- | :--- | :--- |
@@ -176,12 +184,14 @@ All 30 documented synthetic demo fixtures are located in [`data/demo_fixtures.js
 
 ## 5. Automated Verification Test Suite
 
-Run the full integration test suite verifying demo fixtures, safety policies, and rollback:
+Run the integration test suite verifying demo fixtures, safety policies, and rollback:
 ```powershell
 .\.venv\Scripts\pytest.exe tests/test_demo_integration.py -v
 ```
 
-Run all 99 project tests:
+Run the full verified test and governance suite:
 ```powershell
-.\.venv\Scripts\pytest.exe -q
+.\.venv\Scripts\python.exe -m nexus test
+.\.venv\Scripts\python.exe -m nexus audit
+.\.venv\Scripts\python.exe -m nexus evaluate --suite all
 ```

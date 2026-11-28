@@ -3,8 +3,7 @@
 import json
 from datetime import datetime
 from pathlib import Path
-from typing import Any, Callable, Dict, List, Tuple
-from src.evaluation.metrics import EvaluationMetrics
+from typing import Any, Callable, Dict
 from src.utils.logger import get_logger
 
 logger = get_logger(__name__)

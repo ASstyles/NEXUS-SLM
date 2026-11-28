@@ -10,7 +10,6 @@ Verifies:
 """
 
 import json
-from pathlib import Path
 import pytest
 import torch
 from transformers import AutoConfig, AutoTokenizer
@@ -18,7 +17,7 @@ from transformers import AutoConfig, AutoTokenizer
 from src.models.prompt_formatter import PromptFormatter
 from src.inference.parser import OutputParser
 from src.data.schemas import TriagePrediction
-from api.schemas import PredictResponse, SupportCategory, SupportPriority, SupportLanguage
+from api.schemas import PredictResponse
 from src.utils.constants import CATEGORIES, PRIORITIES, LANGUAGES
 
 MODEL_ID = "Qwen/Qwen2.5-0.5B-Instruct"

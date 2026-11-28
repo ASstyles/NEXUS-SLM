@@ -3,9 +3,8 @@
 import json
 from datetime import datetime
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List
 from collections import Counter
-from src.utils.constants import ERROR_TYPES
 from src.utils.logger import get_logger
 
 logger = get_logger(__name__)

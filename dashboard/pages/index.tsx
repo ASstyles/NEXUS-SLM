@@ -32,6 +32,8 @@ interface TriageResult {
   inference_mode?: string;
   confidence_status?: string;
   escalation_reason?: string;
+  safety_risk_tier?: string;
+  priority_context_status?: string;
   request_id?: string;
   calibrated_confidence?: number | null;
 }
@@ -70,6 +72,8 @@ export default function Dashboard() {
   const [analysisError, setAnalysisError] = useState<string | null>(null);
   const [activeModelVersion, setActiveModelVersion] = useState<string>('nexus-qlora-v1');
   const [inferenceMode, setInferenceMode] = useState<string>('heuristic_fallback');
+  const [modelLoaded, setModelLoaded] = useState<boolean>(false);
+  const [apiError, setApiError] = useState<string | null>(null);
   const [isRollingBack, setIsRollingBack] = useState<boolean>(false);
   const [rollbackSuccessMsg, setRollbackSuccessMsg] = useState<string | null>(null);
   const [predictionHistory, setPredictionHistory] = useState<HistoryItem[]>([]);
@@ -108,7 +112,9 @@ export default function Dashboard() {
       if (res.ok) {
         const data = await res.json();
         setApiConnected(true);
+        setApiError(null);
         setHardwareInfo(data.hardware);
+        setModelLoaded(Boolean(data.model_loaded));
         if (data.model_version) {
           setActiveModelVersion(data.model_version);
         }
@@ -120,9 +126,11 @@ export default function Dashboard() {
         }
       } else {
         setApiConnected(false);
+        setApiError(`API /health returned HTTP ${res.status}`);
       }
     } catch {
       setApiConnected(false);
+      setApiError('Unable to reach FastAPI backend (/health)');
     }
   };
 
@@ -321,9 +329,9 @@ export default function Dashboard() {
               display: 'inline-block'
             }} />
             <span style={{ fontSize: '0.8rem', fontWeight: 500, color: apiConnected ? '#34d399' : '#f87171' }}>
-              {apiConnected 
-                ? (inferenceMode === 'neural' ? 'Neural SLM Candidate Online' : 'Heuristic V2 Fallback Online')
-                : 'API Connecting...'}
+              {apiConnected
+                ? (inferenceMode === 'neural' ? 'Neural SLM Candidate Online' : 'Heuristic V3.1 Fallback Online')
+                : 'API Offline / Reconnecting...'}
             </span>
           </div>
 
@@ -347,12 +355,13 @@ export default function Dashboard() {
       </header>
 
       {/* Navigation Bar */}
-      <nav style={{
-        padding: '12px 32px',
+      <nav aria-label="Dashboard sections" role="tablist" style={{
+        padding: '12px 24px',
         borderBottom: '1px solid var(--border-subtle)',
         background: 'rgba(14, 19, 31, 0.4)',
         display: 'flex',
         gap: '8px',
+        flexWrap: 'wrap',
         overflowX: 'auto'
       }}>
         <button
@@ -421,15 +430,21 @@ export default function Dashboard() {
 
               <div className="glass-panel" style={{ padding: '22px' }}>
                 <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-                  Prod Macro-F1 (N=746)
+                  Prod Macro-F1 (V4 / V3)
                 </span>
                 <div style={{ fontSize: '2rem', fontWeight: 700, marginTop: '8px', color: '#a5f3fc', fontFamily: 'var(--font-heading)' }}>
-                  {evalSummary?.heuristic_v2_synthetic?.category_metrics?.macro_f1 != null
-                    ? evalSummary.heuristic_v2_synthetic.category_metrics.macro_f1.toFixed(4)
+                  {(evalSummary?.canonical_v4_heuristic?.category_metrics?.macro_f1 ??
+                    evalSummary?.canonical_v3_heuristic?.category_metrics?.macro_f1 ??
+                    evalSummary?.heuristic_v2_synthetic?.category_metrics?.macro_f1) != null
+                    ? Number(
+                        evalSummary?.canonical_v4_heuristic?.category_metrics?.macro_f1 ??
+                        evalSummary?.canonical_v3_heuristic?.category_metrics?.macro_f1 ??
+                        evalSummary?.heuristic_v2_synthetic?.category_metrics?.macro_f1
+                      ).toFixed(4)
                     : '—'}
                 </div>
                 <div style={{ fontSize: '0.75rem', color: 'var(--text-faint)', marginTop: '4px' }}>
-                  Heuristic V2 Locked Synthetic
+                  Heuristic V3.1 Canonical ({evalSummary?.canonical_v4_heuristic ? 'V4 N=144' : 'V3 N=150'})
                 </div>
               </div>
 
@@ -479,7 +494,19 @@ export default function Dashboard() {
                     color: inferenceMode === 'neural' ? '#a5b4fc' : '#6ee7b7',
                     border: inferenceMode === 'neural' ? '1px solid rgba(99, 102, 241, 0.4)' : '1px solid rgba(16, 185, 129, 0.4)'
                   }}>
-                    {inferenceMode === 'neural' ? 'Neural Candidate (Experimental)' : 'Production Heuristic V2'}
+                    {inferenceMode === 'neural' ? 'Neural Candidate (Experimental)' : 'Production Heuristic V3.1'}
+                  </span>
+                  <span style={{
+                    display: 'inline-block',
+                    padding: '3px 8px',
+                    borderRadius: '4px',
+                    fontSize: '0.72rem',
+                    fontWeight: 600,
+                    background: modelLoaded ? 'rgba(16, 185, 129, 0.15)' : 'rgba(148, 163, 184, 0.15)',
+                    color: modelLoaded ? '#6ee7b7' : '#cbd5e1',
+                    border: '1px solid rgba(148, 163, 184, 0.25)'
+                  }}>
+                    Weights: {modelLoaded ? 'Loaded' : 'Fallback'}
                   </span>
                   <span style={{
                     display: 'inline-block',
@@ -497,15 +524,21 @@ export default function Dashboard() {
               </div>
             </div>
 
+            {apiError && (
+              <div role="alert" style={{ padding: '12px 16px', borderRadius: '8px', background: 'rgba(239, 68, 68, 0.15)', border: '1px solid rgba(239, 68, 68, 0.35)', color: '#fca5a5', fontSize: '0.84rem' }}>
+                Backend Connectivity Notice: {apiError}
+              </div>
+            )}
+
             {/* Quick System Architecture Banner */}
             <div className="glass-panel" style={{ padding: '28px', background: 'linear-gradient(135deg, rgba(99, 102, 241, 0.08) 0%, rgba(6, 182, 212, 0.05) 100%)' }}>
               <h2 style={{ fontFamily: 'var(--font-heading)', fontSize: '1.2rem', marginBottom: '8px' }}>
-                Architecture & Measured System Architecture
+                Architecture & Measured System State
               </h2>
               <p style={{ color: 'var(--text-muted)', fontSize: '0.92rem', lineHeight: 1.6, maxWidth: '1000px' }}>
                 NEXUS-SLM classifies support tickets across 14 categories, 4 operational priority levels, and 3 language modalities
-                (English, native Devanagari Hindi, Romanized Hinglish) under deterministic safety escalation gates (`HumanEscalationPolicy`).
-                Live production traffic executes on deterministic Heuristic Fallback V2 while experimental `0.5B` Qwen2.5 neural candidates
+                (English, native Devanagari Hindi, Romanized Hinglish) under deterministic safety escalation gates (`HumanEscalationPolicy V3.1`).
+                Live production traffic executes on deterministic Heuristic Fallback V3.1 while experimental neural and supervised ML candidates
                 remain gated pending independent human V2 evaluation (`N &gt;= 300`, currently `PENDING`).
               </p>
               <div style={{ display: 'flex', gap: '16px', marginTop: '20px' }}>
@@ -984,9 +1017,21 @@ export default function Dashboard() {
                       </div>
 
                       <div style={{ fontSize: '0.72rem', color: '#fde68a', lineHeight: 1.4 }}>
-                        <strong>Calibration Integrity Notice:</strong> When calibrated multiclass probabilities are absent (e.g., Heuristic V2 or autoregressive text decoding), confidence is emitted cleanly as <code>null</code> and never used to bypass deterministic human safety escalation.
+                        <strong>Calibration Integrity Notice:</strong> When calibrated multiclass probabilities are absent (e.g., Heuristic V3.1 or autoregressive text decoding), confidence is emitted cleanly as <code>null</code> and never used to bypass deterministic human safety escalation.
                       </div>
                     </div>
+
+                    {/* Safety Risk Tier & Context Sufficiency Row */}
+                    {(analysisResult.safety_risk_tier || analysisResult.priority_context_status) && (
+                      <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', fontSize: '0.75rem' }}>
+                        <span className="badge badge-default">
+                          Safety Tier: {analysisResult.safety_risk_tier || 'none'}
+                        </span>
+                        <span className="badge badge-default">
+                          Context Status: {analysisResult.priority_context_status || 'sufficient'}
+                        </span>
+                      </div>
+                    )}
 
                     {/* Metadata & Raw JSON View */}
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.75rem', color: 'var(--text-muted)' }}>
@@ -1187,7 +1232,7 @@ export default function Dashboard() {
                     <div>
                       <h3 style={{ fontSize: '1.1rem', fontWeight: 600 }}>Locked Clean Test Benchmark ($N=746$)</h3>
                       <p style={{ color: 'var(--text-muted)', fontSize: '0.82rem' }}>
-                        Reconciled Production Heuristic V2, True Uncontaminated HF Qwen2.5-0.5B LoRA, and Experimental V2 Neural Candidates.
+                        Reconciled Production Heuristic V3.1, True Uncontaminated HF Qwen2.5-0.5B LoRA, and Experimental V2/V4 Neural Candidates.
                       </p>
                     </div>
                     <span className="badge badge-default" style={{ fontSize: '0.72rem' }}>
@@ -1200,7 +1245,7 @@ export default function Dashboard() {
                       <thead>
                         <tr style={{ borderBottom: '1px solid var(--border-subtle)', background: 'rgba(255,255,255,0.02)' }}>
                           <th style={{ padding: '12px 16px', color: 'var(--text-muted)', fontWeight: 600 }}>Metric</th>
-                          <th style={{ padding: '12px 16px', color: '#34d399', fontWeight: 600 }}>Heuristic V2 (Prod)</th>
+                          <th style={{ padding: '12px 16px', color: '#34d399', fontWeight: 600 }}>Heuristic V3.1 (Prod)</th>
                           <th style={{ padding: '12px 16px', color: '#fbbf24', fontWeight: 600 }}>Qwen LoRA (True Base)</th>
                           <th style={{ padding: '12px 16px', color: '#818cf8', fontWeight: 700 }}>Best V2 Neural (Exp)</th>
                         </tr>
@@ -1240,6 +1285,43 @@ export default function Dashboard() {
                     <strong>Governance & Integrity Notice:</strong> Independent Human Eval V2 (`N &gt;= 300`, `data/human_eval_v2/`) status is <strong>{evalSummary?.human_eval_v2_status?.status || 'PENDING'}</strong> ({evalSummary?.human_eval_v2_status?.counts?.sealed_final_eval_ready ?? 0}/300 ready). Historical `184` scenarios remain classified as development-exposed.
                   </div>
                 </div>
+
+                {/* V4 Conflict-Free Baseline vs Neural Model Leaderboard Bar Comparison */}
+                {(evalSummary?.baseline_ladder?.v4_baseline_ladder || evalSummary?.baseline_ladder?.v3_baseline_ladder) && (
+                  <div className="glass-panel" style={{ padding: '24px' }}>
+                    <h3 style={{ fontSize: '1.08rem', fontWeight: 600, marginBottom: '6px' }}>
+                      Conflict-Free Dataset Leaderboard (V4 N=144 / V3 N=150 — Macro-F1 &amp; P95 Latency)
+                    </h3>
+                    <p style={{ color: 'var(--text-muted)', fontSize: '0.82rem', marginBottom: '16px' }}>
+                      Direct multi-seed comparison across Majority, Word/Char TF-IDF, Calibrated Linear SVM, Production Heuristic V3.1, Hybrid Qwen V2, Gated Dual-Stream V4, and Distilled Student.
+                    </p>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                      {Object.entries(evalSummary?.baseline_ladder?.v4_baseline_ladder || evalSummary?.baseline_ladder?.v3_baseline_ladder || {}).map(([mKey, mVal]: [string, any]) => {
+                        const f1 = Number(mVal?.category_macro_f1_mean ?? mVal?.category_macro_f1 ?? 0);
+                        const acc = Number(mVal?.category_accuracy_mean ?? mVal?.category_accuracy ?? 0);
+                        const pf1 = Number(mVal?.priority_macro_f1_mean ?? mVal?.priority_macro_f1 ?? 0);
+                        const p95 = mVal?.full_backbone_latency_p95_ms ?? mVal?.latency_p95_ms;
+                        return (
+                          <div key={mKey} style={{ display: 'grid', gridTemplateColumns: 'minmax(180px, 240px) 1fr 180px', alignItems: 'center', gap: '12px' }}>
+                            <div style={{ fontSize: '0.8rem', fontFamily: 'var(--font-mono)', color: '#e2e8f0' }}>{mKey}</div>
+                            <div style={{ background: 'rgba(255,255,255,0.06)', borderRadius: '6px', height: '14px', overflow: 'hidden' }}>
+                              <div
+                                style={{
+                                  width: `${Math.max(4, Math.min(100, f1 * 100)).toFixed(1)}%`,
+                                  height: '100%',
+                                  background: mKey.includes('svm') || mKey.includes('gated') || mKey.includes('distilled') ? '#818cf8' : '#34d399',
+                                }}
+                              />
+                            </div>
+                            <div style={{ fontSize: '0.76rem', fontFamily: 'var(--font-mono)', color: '#cbd5e1', textAlign: 'right' }}>
+                              F1 {f1.toFixed(3)} · Acc {(acc * 100).toFixed(1)}% · PF1 {pf1.toFixed(2)}{p95 != null ? ` · ${Number(p95).toFixed(1)}ms` : ''}
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
 
                 {/* Language Breakdown & Class Collapses */}
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '20px' }}>
@@ -1429,26 +1511,30 @@ export default function Dashboard() {
               <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
                 <div className="glass-panel" style={{ padding: '24px' }}>
                   <h3 style={{ fontSize: '1.1rem', fontWeight: 600, marginBottom: '6px' }}>
-                    Latency & Concurrency Profile (Production Heuristic V2 vs Archived V1 SmolLM Baseline)
+                    Latency & Concurrency Profile (Production Heuristic V3.1 vs Archived V1 SmolLM Baseline)
                   </h3>
                   <p style={{ color: 'var(--text-muted)', fontSize: '0.82rem', marginBottom: '18px' }}>
-                    Live HTTP concurrency metrics sourced from `distributed_reliability_live_audit.json`; heuristic direct-call SLA from `eval_synthetic_test_refined_v2.json`.
+                    Live HTTP concurrency metrics sourced from `distributed_reliability_live_audit.json`; heuristic direct-call SLA from canonical V3/V4 evaluations.
                   </p>
 
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '16px', marginBottom: '24px' }}>
                     <div style={{ padding: '16px', borderRadius: '10px', background: 'rgba(255,255,255,0.02)', border: '1px solid var(--border-subtle)' }}>
-                      <span style={{ fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--text-muted)' }}>Heuristic V2 Direct P50</span>
+                      <span style={{ fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--text-muted)' }}>Heuristic V3.1 Direct P50</span>
                       <div style={{ fontSize: '1.4rem', fontWeight: 700, marginTop: '4px', color: '#34d399' }}>
-                        {evalSummary?.heuristic_v2_synthetic?.latency_ms?.p50 != null ? `${evalSummary.heuristic_v2_synthetic.latency_ms.p50.toFixed(4)} ms` : '—'}
+                        {(evalSummary?.canonical_v4_heuristic?.latency_ms?.p50 ?? evalSummary?.canonical_v3_heuristic?.latency_ms?.p50 ?? evalSummary?.heuristic_v2_synthetic?.latency_ms?.p50) != null
+                          ? `${Number(evalSummary?.canonical_v4_heuristic?.latency_ms?.p50 ?? evalSummary?.canonical_v3_heuristic?.latency_ms?.p50 ?? evalSummary?.heuristic_v2_synthetic?.latency_ms?.p50).toFixed(4)} ms`
+                          : '—'}
                       </div>
-                      <span style={{ fontSize: '0.72rem', color: 'var(--text-faint)' }}>Refined V2 direct call</span>
+                      <span style={{ fontSize: '0.72rem', color: 'var(--text-faint)' }}>Canonical V4/V3 direct call</span>
                     </div>
                     <div style={{ padding: '16px', borderRadius: '10px', background: 'rgba(255,255,255,0.02)', border: '1px solid var(--border-subtle)' }}>
-                      <span style={{ fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--text-muted)' }}>Heuristic V2 Direct P95</span>
+                      <span style={{ fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--text-muted)' }}>Heuristic V3.1 Direct P95</span>
                       <div style={{ fontSize: '1.4rem', fontWeight: 700, marginTop: '4px', color: '#38bdf8' }}>
-                        {evalSummary?.heuristic_v2_synthetic?.latency_ms?.p95 != null ? `${evalSummary.heuristic_v2_synthetic.latency_ms.p95.toFixed(4)} ms` : '—'}
+                        {(evalSummary?.canonical_v4_heuristic?.latency_ms?.p95 ?? evalSummary?.canonical_v3_heuristic?.latency_ms?.p95 ?? evalSummary?.heuristic_v2_synthetic?.latency_ms?.p95) != null
+                          ? `${Number(evalSummary?.canonical_v4_heuristic?.latency_ms?.p95 ?? evalSummary?.canonical_v3_heuristic?.latency_ms?.p95 ?? evalSummary?.heuristic_v2_synthetic?.latency_ms?.p95).toFixed(4)} ms`
+                          : '—'}
                       </div>
-                      <span style={{ fontSize: '0.72rem', color: 'var(--text-faint)' }}>Refined V2 N=746</span>
+                      <span style={{ fontSize: '0.72rem', color: 'var(--text-faint)' }}>Canonical direct call</span>
                     </div>
                     <div style={{ padding: '16px', borderRadius: '10px', background: 'rgba(255,255,255,0.02)', border: '1px solid var(--border-subtle)' }}>
                       <span style={{ fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--text-muted)' }}>Archived V1 SmolLM P95</span>
@@ -1914,7 +2000,7 @@ export default function Dashboard() {
                       {scorecard?.selected_candidate?.configuration?.lora_r ? ` + LoRA (r=${scorecard.selected_candidate.configuration.lora_r})` : ''}
                     </h3>
                     <p style={{ fontSize: '0.82rem', color: 'var(--text-muted)', marginTop: '4px' }}>
-                      {scorecard?.selected_candidate?.decision_rationale ?? 'Historical scorecard loaded from experiments/artifacts/evaluation_scorecard.json. Production runtime currently uses Heuristic V2 until neural gates pass.'}
+                      {scorecard?.selected_candidate?.decision_rationale ?? 'Historical scorecard loaded from experiments/artifacts/evaluation_scorecard.json. Production runtime currently uses Heuristic V3.1 until neural/ML promotion gates pass.'}
                     </p>
                   </div>
                   <div style={{ textAlign: 'right' }}>

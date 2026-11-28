@@ -1,6 +1,5 @@
 """Rigorous tests for the strict inference API contract and safety escalation policy."""
 
-import pytest
 from fastapi.testclient import TestClient
 from api.main import app
 from src.utils.constants import CATEGORIES, PRIORITIES, LANGUAGES

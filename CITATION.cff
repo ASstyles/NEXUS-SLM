@@ -1,0 +1,15 @@
+cff-version: 1.2.0
+title: "NEXUS-SLM: Multilingual Customer Support Routing & Safety-Gated Triage System"
+message: "If you use this software, datasets, or evaluation framework, please cite it using the metadata below."
+type: software
+authors:
+  - name: "ASstyles"
+repository-code: "https://github.com/ASstyles/NEXUS-SLM"
+license: Apache-2.0
+keywords:
+  - customer-support-routing
+  - multilingual-nlp
+  - hinglish
+  - small-language-models
+  - calibration
+  - safety-escalation

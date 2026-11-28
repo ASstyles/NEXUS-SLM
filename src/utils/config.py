@@ -65,7 +65,9 @@ class AppConfig:
     """Production application configuration with environment overrides and validation."""
 
     # Environment
-    env: str = field(default_factory=lambda: os.getenv("NEXUS_ENV", "production").lower())
+    env: str = field(
+        default_factory=lambda: (os.getenv("NEXUS_ENV") or os.getenv("ENVIRONMENT") or "production").lower()
+    )
     debug: bool = field(default_factory=lambda: os.getenv("NEXUS_DEBUG", "false").lower() in ("true", "1", "yes"))
 
     # Active Model
@@ -87,13 +89,15 @@ class AppConfig:
     trusted_proxies: List[str] = field(
         default_factory=lambda: [
             p.strip()
-            for p in os.getenv("NEXUS_TRUSTED_PROXIES", "127.0.0.1,::1,localhost").split(",")
+            for p in (os.getenv("NEXUS_TRUSTED_PROXIES") or os.getenv("TRUSTED_PROXIES") or "127.0.0.1,::1,localhost").split(",")
             if p.strip()
         ]
     )
 
     # Security & Administration
-    admin_api_key: str = field(default_factory=lambda: os.getenv("NEXUS_ADMIN_KEY", ""))
+    admin_api_key: str = field(
+        default_factory=lambda: os.getenv("NEXUS_ADMIN_KEY") or os.getenv("ADMIN_API_KEY") or ""
+    )
     enforce_admin_auth: bool = field(
         default_factory=lambda: os.getenv("NEXUS_ENFORCE_ADMIN_AUTH", "true").lower() in ("true", "1", "yes")
     )
@@ -105,7 +109,9 @@ class AppConfig:
     )
 
     # Traffic, Latency & Concurrency SLAs
-    rate_limit_per_minute: int = field(default_factory=lambda: int(os.getenv("NEXUS_RATE_LIMIT_PER_MINUTE", "120")))
+    rate_limit_per_minute: int = field(
+        default_factory=lambda: int(os.getenv("NEXUS_RATE_LIMIT_PER_MINUTE") or os.getenv("RATE_LIMIT_MAX_REQUESTS") or "120")
+    )
     request_timeout_seconds: float = field(
         default_factory=lambda: float(os.getenv("NEXUS_REQUEST_TIMEOUT_SECONDS", "30.0"))
     )
@@ -116,14 +122,20 @@ class AppConfig:
     telemetry_file: str = field(default_factory=lambda: os.getenv("TELEMETRY_LOG_FILE", "monitoring/telemetry.jsonl"))
 
     # Distributed Rate Limiting & Persistence
-    rate_limiting_backend: str = field(
-        default_factory=lambda: os.getenv("NEXUS_RATE_LIMITING_BACKEND", "memory").lower()
-    )
     redis_url: Optional[str] = field(
         default_factory=lambda: os.getenv("REDIS_URL") or os.getenv("NEXUS_REDIS_URL")
     )
+    rate_limiting_backend: str = field(
+        default_factory=lambda: (
+            os.getenv("NEXUS_RATE_LIMITING_BACKEND")
+            or ("redis" if (os.getenv("REDIS_URL") or os.getenv("NEXUS_REDIS_URL")) else "memory")
+        ).lower()
+    )
     rate_limit_failure_mode: str = field(
-        default_factory=lambda: os.getenv("NEXUS_RATE_LIMIT_FAILURE_MODE", "degraded_local").lower()
+        default_factory=lambda: (
+            os.getenv("NEXUS_RATE_LIMIT_FAILURE_MODE")
+            or ("strict_reject" if os.getenv("RATE_LIMIT_FAIL_CLOSED", "").lower() in ("true", "1", "yes") else "degraded_local")
+        ).lower()
     )
     redis_recovery_cooldown_seconds: float = field(
         default_factory=lambda: float(os.getenv("NEXUS_REDIS_RECOVERY_COOLDOWN_SECONDS", "5.0"))

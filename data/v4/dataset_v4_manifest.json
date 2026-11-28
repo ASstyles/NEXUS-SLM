@@ -1,0 +1,258 @@
+{
+  "dataset_version": "dataset_v4",
+  "rubric_version": "4.0.0",
+  "generated_at_utc": "2026-11-28T14:49:31.020956+00:00",
+  "random_seed": 42,
+  "source_pool_rows": 7092,
+  "unique_core_rows_after_boilerplate_dedup": 2072,
+  "unique_merged_groups_jaccard_085": 792,
+  "cross_split_leakage": {
+    "train_vs_val_group_overlap": 0,
+    "train_vs_val_norm_overlap": 0,
+    "train_vs_cal_group_overlap": 0,
+    "train_vs_cal_norm_overlap": 0,
+    "train_vs_test_group_overlap": 0,
+    "train_vs_test_norm_overlap": 0,
+    "val_vs_cal_group_overlap": 0,
+    "val_vs_cal_norm_overlap": 0,
+    "val_vs_test_group_overlap": 0,
+    "val_vs_test_norm_overlap": 0,
+    "cal_vs_test_group_overlap": 0,
+    "cal_vs_test_norm_overlap": 0
+  },
+  "max_cross_split_test_3gram_jaccard": 0.8118,
+  "adjudication_changes_logged": 1110,
+  "test_clean_41_conflicts_reproduced": 41,
+  "underspecified_unique_texts": 200,
+  "splits": {
+    "train": {
+      "rows": 679,
+      "unique_groups": 492,
+      "unique_scenarios": 679,
+      "effective_group_ratio": 0.7246,
+      "category_conflicts": 0,
+      "priority_conflicts": 0,
+      "language_conflicts": 0,
+      "escalation_conflicts": 0,
+      "underspecified_rows": 138,
+      "categories": {
+        "account_access": 46,
+        "account_closure": 38,
+        "billing": 48,
+        "delivery_issue": 54,
+        "fraud_report": 46,
+        "general_query": 38,
+        "order_cancel": 60,
+        "order_tracking": 49,
+        "password_reset": 48,
+        "payment_failure": 62,
+        "product_complaint": 45,
+        "refund_request": 65,
+        "subscription": 41,
+        "technical_issue": 39
+      },
+      "priorities": {
+        "critical": 48,
+        "high": 137,
+        "low": 45,
+        "medium": 449
+      },
+      "languages": {
+        "english": 217,
+        "hindi": 162,
+        "hinglish": 300
+      },
+      "script_profiles": {
+        "devanagari_hindi": 153,
+        "latin_english": 217,
+        "mixed_script": 9,
+        "roman_hinglish": 300
+      },
+      "high_risk_count": 121,
+      "requires_human_count": 185
+    },
+    "val": {
+      "rows": 94,
+      "unique_groups": 94,
+      "unique_scenarios": 94,
+      "effective_group_ratio": 1.0,
+      "category_conflicts": 0,
+      "priority_conflicts": 0,
+      "language_conflicts": 0,
+      "escalation_conflicts": 0,
+      "underspecified_rows": 18,
+      "categories": {
+        "account_access": 7,
+        "account_closure": 6,
+        "billing": 6,
+        "delivery_issue": 7,
+        "fraud_report": 6,
+        "general_query": 6,
+        "order_cancel": 7,
+        "order_tracking": 7,
+        "password_reset": 7,
+        "payment_failure": 8,
+        "product_complaint": 7,
+        "refund_request": 8,
+        "subscription": 6,
+        "technical_issue": 6
+      },
+      "priorities": {
+        "critical": 6,
+        "high": 23,
+        "low": 8,
+        "medium": 57
+      },
+      "languages": {
+        "english": 33,
+        "hindi": 22,
+        "hinglish": 39
+      },
+      "script_profiles": {
+        "devanagari_hindi": 21,
+        "latin_english": 33,
+        "mixed_script": 1,
+        "roman_hinglish": 39
+      },
+      "high_risk_count": 16,
+      "requires_human_count": 30
+    },
+    "cal": {
+      "rows": 62,
+      "unique_groups": 62,
+      "unique_scenarios": 62,
+      "effective_group_ratio": 1.0,
+      "category_conflicts": 0,
+      "priority_conflicts": 0,
+      "language_conflicts": 0,
+      "escalation_conflicts": 0,
+      "underspecified_rows": 19,
+      "categories": {
+        "account_access": 4,
+        "account_closure": 4,
+        "billing": 4,
+        "delivery_issue": 5,
+        "fraud_report": 4,
+        "general_query": 4,
+        "order_cancel": 5,
+        "order_tracking": 4,
+        "password_reset": 4,
+        "payment_failure": 6,
+        "product_complaint": 4,
+        "refund_request": 6,
+        "subscription": 4,
+        "technical_issue": 4
+      },
+      "priorities": {
+        "critical": 5,
+        "high": 12,
+        "low": 5,
+        "medium": 40
+      },
+      "languages": {
+        "english": 18,
+        "hindi": 15,
+        "hinglish": 29
+      },
+      "script_profiles": {
+        "devanagari_hindi": 15,
+        "latin_english": 18,
+        "roman_hinglish": 29
+      },
+      "high_risk_count": 10,
+      "requires_human_count": 17
+    },
+    "test": {
+      "rows": 144,
+      "unique_groups": 144,
+      "unique_scenarios": 144,
+      "effective_group_ratio": 1.0,
+      "category_conflicts": 0,
+      "priority_conflicts": 0,
+      "language_conflicts": 0,
+      "escalation_conflicts": 0,
+      "underspecified_rows": 25,
+      "categories": {
+        "account_access": 10,
+        "account_closure": 9,
+        "billing": 9,
+        "delivery_issue": 11,
+        "fraud_report": 9,
+        "general_query": 10,
+        "order_cancel": 11,
+        "order_tracking": 10,
+        "password_reset": 10,
+        "payment_failure": 13,
+        "product_complaint": 10,
+        "refund_request": 13,
+        "subscription": 10,
+        "technical_issue": 9
+      },
+      "priorities": {
+        "critical": 11,
+        "high": 38,
+        "low": 11,
+        "medium": 84
+      },
+      "languages": {
+        "english": 47,
+        "hindi": 39,
+        "hinglish": 58
+      },
+      "script_profiles": {
+        "devanagari_hindi": 39,
+        "latin_english": 47,
+        "roman_hinglish": 58
+      },
+      "high_risk_count": 26,
+      "requires_human_count": 49
+    }
+  },
+  "hashes": {
+    "train": {
+      "path": "data/v4/train.jsonl",
+      "rows": 679,
+      "raw_sha256": "eed51cae4b23ed743346e8f2816ac95040ed4e53b8c7a2e52a15be52c4bddc68",
+      "canonical_lf_sha256": "eed51cae4b23ed743346e8f2816ac95040ed4e53b8c7a2e52a15be52c4bddc68",
+      "canonical_logical_sha256": "398a124d129688ba10e7eab59953ff6c3b15edf5971a59344d4f707c9dfeac22"
+    },
+    "val": {
+      "path": "data/v4/val.jsonl",
+      "rows": 94,
+      "raw_sha256": "dae46e7db4b5a850b1ff6610709c2f99834942104e7f7bb1b56c1e32a6d07d3b",
+      "canonical_lf_sha256": "dae46e7db4b5a850b1ff6610709c2f99834942104e7f7bb1b56c1e32a6d07d3b",
+      "canonical_logical_sha256": "021769c519a005dfaf8d385e21a9893d927b446ff7c9eff2636f0c69fb154d09"
+    },
+    "cal": {
+      "path": "data/v4/cal.jsonl",
+      "rows": 62,
+      "raw_sha256": "ced63e684f66c6cc19c5324deb93b4a49a60e7e454468f3dae861c83b6c03419",
+      "canonical_lf_sha256": "ced63e684f66c6cc19c5324deb93b4a49a60e7e454468f3dae861c83b6c03419",
+      "canonical_logical_sha256": "3162a92ea34cda68cd0b23ecf6bf5caf72e64d0ff0afaf8599b4a63d59bd33c5"
+    },
+    "test": {
+      "path": "data/v4/test.jsonl",
+      "rows": 144,
+      "raw_sha256": "8fe9d30d76614e0c971e2e534af5f6d662ca37d67deaddc46d6cc2f2f9562411",
+      "canonical_lf_sha256": "8fe9d30d76614e0c971e2e534af5f6d662ca37d67deaddc46d6cc2f2f9562411",
+      "canonical_logical_sha256": "913e4cf74c1af3b3222bcaa212f9fecc6a332102527e51f01e5578368a692e93"
+    }
+  },
+  "supporting_artifacts": {
+    "conflict_adjudication_log": {
+      "raw_sha256": "73e9bd3d19cb29445d180759b1acea7d2bb87a1cdd0d990dd0b9a040cf3d3fcd",
+      "canonical_lf_sha256": "73e9bd3d19cb29445d180759b1acea7d2bb87a1cdd0d990dd0b9a040cf3d3fcd",
+      "canonical_logical_sha256": "b428a88e2b7c9fef98393fd88cd41404c63c3bac2b26357d2fd2e011e9de741f"
+    },
+    "test_clean_41_conflicts_audit": {
+      "raw_sha256": "457519c409767815c145aa7fe88521c67e70b2f417fb51b18adae6a647eb4ab8",
+      "canonical_lf_sha256": "457519c409767815c145aa7fe88521c67e70b2f417fb51b18adae6a647eb4ab8",
+      "canonical_logical_sha256": "bac92fcabf28775bbf481b72533a6eed1e17d38d08e85aefffc81e1aff89d831"
+    },
+    "underspecified_context_catalog": {
+      "raw_sha256": "fbc0518de3eb9469b087b849817d54e45bf9bc22d5c369066d37535957cb8ca6",
+      "canonical_lf_sha256": "fbc0518de3eb9469b087b849817d54e45bf9bc22d5c369066d37535957cb8ca6",
+      "canonical_logical_sha256": "aba958fe8c6e80ff17d64a319f0ded4e9cb22b36a8e315d4691023b2bf578cd9"
+    }
+  }
+}

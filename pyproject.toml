@@ -12,6 +12,9 @@ license = { text = "Apache-2.0" }
 classifiers = [
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
     "Topic :: Scientific/Engineering :: Artificial Intelligence",
     "Topic :: Software Development :: Libraries :: Python Modules",
 ]
@@ -19,7 +22,7 @@ dependencies = [
     "torch>=2.2.0",
     "transformers>=4.44.0",
     "scikit-learn>=1.4.0",
-    "numpy>=1.26.0,<2.1.0",
+    "numpy>=1.26.0,<2.4.0",
     "pandas>=2.2.0",
     "fastapi>=0.112.0",
     "uvicorn[standard]>=0.30.0",
@@ -53,10 +56,15 @@ test = [
 ]
 
 [project.scripts]
+nexus = "nexus.cli:main"
 nexus-data = "src.data.pipeline:main"
 nexus-train = "src.training.trainer:main"
 nexus-eval = "src.evaluation.evaluator:main"
 nexus-api = "api.main:start"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["nexus*", "src*", "api*", "monitoring*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -64,6 +72,14 @@ pythonpath = ["."]
 python_files = ["test_*.py"]
 python_functions = ["test_*"]
 asyncio_mode = "auto"
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W"]
+ignore = ["E501"]
 
 [tool.black]
 line-length = 100

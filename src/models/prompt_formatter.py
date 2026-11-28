@@ -1,6 +1,6 @@
 """Prompt formatting and ChatML templating for NEXUS-SLM."""
 
-from typing import Any, Dict, List, Optional
+from typing import Any, Optional
 from src.utils.constants import SYSTEM_PROMPT, CATEGORIES, PRIORITIES, LANGUAGES
 
 

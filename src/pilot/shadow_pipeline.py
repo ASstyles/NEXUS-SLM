@@ -16,7 +16,7 @@ import time
 from collections import OrderedDict
 from datetime import datetime
 from pathlib import Path
-from typing import Any, Callable, Dict, List, Optional, Tuple
+from typing import Any, Callable, Dict, Optional, Tuple
 
 from src.inference.policy import HumanEscalationPolicy
 from src.pilot.privacy_redactor import PrivacyRedactor

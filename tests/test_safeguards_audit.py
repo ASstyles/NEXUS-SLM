@@ -1,11 +1,9 @@
 """Comprehensive audit tests for critical routing safeguards, native Hindi fallback, and confidence handling."""
 
-import pytest
 from fastapi.testclient import TestClient
 from api.main import app
 from api.schemas import PredictResponse, SupportCategory, SupportPriority, SupportLanguage
 from src.inference.policy import HumanEscalationPolicy
-from src.utils.constants import CATEGORIES, PRIORITIES, LANGUAGES
 
 client = TestClient(app)
 
