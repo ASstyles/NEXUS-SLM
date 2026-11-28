@@ -199,12 +199,20 @@ Route (pages)
 ## 9. Docker Validation & GitHub Actions CI Status
 
 - **Local Docker Build & Container Smoke Test:** **NOT RUN** locally (`docker` CLI is not installed on the Windows host).
-- **CI Container & Pipeline Validation:** Updated `.github/workflows/ci.yml` runs both `build-dashboard` (Node 22 + `npm ci` + `npm ls --depth=0` + `npm audit` + `lint` + `tsc` + `typecheck` + `test` + `build`) and `Build & Verify Dashboard Production Container with Live API` inside `docker-production-smoke` on Ubuntu Linux.
-- **GitHub Actions Reference Runs:**
-  - PR #13 failed dashboard build: Workflow Run `46184350951`
-  - PR #14 failed `npm install` (`ERESOLVE`): Workflow Run `46187316841`
-  - PR #19 failed `npm install` (`ERESOLVE`): Workflow Run `46187451273`
-  - Branch `fix/dashboard-dependency-alignment`: *See push / CI update status below once pushed to `origin`.*
+- **CI Container & Pipeline Validation (Verified Green):**
+  - **Workflow Run:** [`46193897673`](https://github.com/ASstyles/NEXUS-SLM/actions/runs/46193897673) on `fix/dashboard-dependency-alignment` (`95b3612`) — **`completed / success`**
+  - [`Quality, Security, & Test Suite (Python 3.10)`](https://github.com/ASstyles/NEXUS-SLM/actions/runs/46193897673/job/141130640434): **PASS**
+  - [`Quality, Security, & Test Suite (Python 3.11)`](https://github.com/ASstyles/NEXUS-SLM/actions/runs/46193897673/job/141130640423): **PASS**
+  - [`Quality, Security, & Test Suite (Python 3.12)`](https://github.com/ASstyles/NEXUS-SLM/actions/runs/46193897673/job/141130640212): **PASS**
+  - [`Quality, Security, & Test Suite (Python 3.13)`](https://github.com/ASstyles/NEXUS-SLM/actions/runs/46193897673/job/141130640457): **PASS**
+  - [`Build, Lint, Audit & Test Next.js Dashboard`](https://github.com/ASstyles/NEXUS-SLM/actions/runs/46193897673/job/141132406680): **PASS** (Node 22 LTS, `npm ci`, `npm ls --depth=0`, `npm audit`, `npm audit --omit=dev`, `npm run lint`, `npx tsc --noEmit`, `npm run typecheck`, `npm test`, `npm run build`)
+  - [`Multi-Stage Docker, Compose & Non-Root Container Audit`](https://github.com/ASstyles/NEXUS-SLM/actions/runs/46193897673/job/141132406705): **PASS** (`Validate Docker Compose Stack Definition`, `Build Multi-Stage Production API Image`, `Scan Container Image for Vulnerabilities (Trivy)`, `Container Non-Root, Redis Rate Limit & Auth Gate Verification`, `Build & Verify Dashboard Production Container with Live API` with custom `PORT=3100`, non-root UID, zero devDependencies, live `API_BACKEND_URL`, and `HEALTHCHECK` healthy)
+- **Superseded Dependabot Reference PRs & Runs (Kept Open & Unmodified):**
+  - PR #13: <https://github.com/ASstyles/NEXUS-SLM/pull/13> (`open`, head `5f675b0`, failed Workflow Run `46184350951`)
+  - PR #14: <https://github.com/ASstyles/NEXUS-SLM/pull/14> (`open`, head `21e0dd1`, failed Workflow Run `46187316841`)
+  - PR #19: <https://github.com/ASstyles/NEXUS-SLM/pull/19> (`open`, head `1fc1c00`, failed Workflow Run `46187451273`)
+  - PR #20: <https://github.com/ASstyles/NEXUS-SLM/pull/20> (`open`, `mergeable=False`, `dirty`, head `a87c117`)
+- **Create Draft PR URL:** <https://github.com/ASstyles/NEXUS-SLM/pull/new/fix/dashboard-dependency-alignment> (`gh` CLI is not installed on the local host to open it from terminal).
 
 ---
 
