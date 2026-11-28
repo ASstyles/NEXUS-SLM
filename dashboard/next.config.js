@@ -1,15 +1,10 @@
 /** @type {import('next').NextConfig} */
-const apiBackendUrl = (process.env.API_BACKEND_URL || 'http://localhost:8000').replace(/\/+$/, '');
-
+// Runtime `/api/backend/*` proxying lives in `pages/api/backend/[[...path]].ts`
+// so `API_BACKEND_URL` is resolved per request instead of baked at build time.
 const nextConfig = {
   reactStrictMode: true,
-  async rewrites() {
-    return [
-      {
-        source: '/api/backend/:path*',
-        destination: `${apiBackendUrl}/:path*`,
-      },
-    ];
+  turbopack: {
+    root: __dirname,
   },
 };
 

@@ -2,7 +2,7 @@ name: NEXUS-SLM CI/CD & Quality Pipeline
 
 on:
   push:
-    branches: ["main", "sprint/**"]
+    branches: ["main", "sprint/**", "fix/**"]
   pull_request:
     branches: ["main"]
 
@@ -158,8 +158,84 @@ jobs:
           docker rm -f nexus-ci-api nexus-ci-redis || true
           docker network rm nexus-ci-net || true
 
+      - name: Build & Verify Dashboard Production Container with Live API
+        run: |
+          CI_ADMIN_KEY="$(python3 -c 'import secrets; print(secrets.token_urlsafe(32))')"
+          docker network create nexus-dash-net || true
+          docker run -d --name nexus-dash-redis --network nexus-dash-net redis:7.4-alpine
+          sleep 3
+          docker run -d --name nexus-dash-api --network nexus-dash-net \
+            -e ENVIRONMENT=production \
+            -e REDIS_URL=redis://nexus-dash-redis:6379/0 \
+            -e NEXUS_RATE_LIMITING_BACKEND=redis \
+            -e RATE_LIMIT_FAIL_CLOSED=true \
+            -e ADMIN_API_KEY="$CI_ADMIN_KEY" \
+            -e NEXUS_FALLBACK_ONLY=true \
+            nexus-slm-api:ci
+
+          for i in $(seq 1 30); do
+            if docker exec nexus-dash-api python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/ready', timeout=3).read()" >/dev/null 2>&1; then
+              break
+            fi
+            sleep 1
+          done
+
+          docker build -t nexus-slm-dashboard:ci ./dashboard
+
+          # Verify non-root execution inside dashboard container
+          DASH_UID="$(docker run --rm --entrypoint id nexus-slm-dashboard:ci -u)"
+          if [ "$DASH_UID" = "0" ]; then
+            echo "SECURITY FAILURE: Dashboard container running as root UID 0!"
+            exit 1
+          fi
+
+          # Verify custom PORT and runtime API_BACKEND_URL rewrite connectivity
+          docker run -d --name nexus-ci-dashboard --network nexus-dash-net -p 3100:3100 \
+            -e PORT=3100 \
+            -e API_BACKEND_URL=http://nexus-dash-api:8000 \
+            nexus-slm-dashboard:ci
+
+          for i in $(seq 1 30); do
+            if curl -sf http://localhost:3100/ >/dev/null 2>&1; then
+              break
+            fi
+            sleep 1
+          done
+          if ! curl -sf http://localhost:3100/ >/dev/null 2>&1; then
+            echo "Dashboard container failed to respond on custom PORT 3100; dumping logs:"
+            docker logs nexus-ci-dashboard || true
+            exit 1
+          fi
+
+          # Verify zero devDependencies shipped in production dashboard container
+          docker exec nexus-ci-dashboard sh -c 'test ! -d /app/node_modules/eslint && test ! -d /app/node_modules/typescript'
+
+          # Verify Next.js server-side proxy rewrite reaches live API container
+          curl -sf http://localhost:3100/api/backend/health | grep -Eq '"status"[[:space:]]*:[[:space:]]*"healthy"'
+          curl -sf http://localhost:3100/api/backend/evaluation/summary | grep -q 'canonical_v4_heuristic'
+          curl -sf -X POST http://localhost:3100/api/backend/predict -H "Content-Type: application/json" -d '{"ticket":"Mera payment kat gaya"}' | grep -q 'payment_failure'
+
+          # Verify Docker HEALTHCHECK transitions to healthy
+          HEALTH_OK=0
+          for i in $(seq 1 30); do
+            HEALTH_STATE="$(docker inspect --format='{{.State.Health.Status}}' nexus-ci-dashboard || echo 'none')"
+            if [ "$HEALTH_STATE" = "healthy" ]; then
+              HEALTH_OK=1
+              break
+            fi
+            sleep 2
+          done
+          if [ "$HEALTH_OK" != "1" ]; then
+            echo "Dashboard container healthcheck did not become healthy (last state: $HEALTH_STATE)"
+            docker logs nexus-ci-dashboard || true
+            exit 1
+          fi
+
+          docker rm -f nexus-ci-dashboard nexus-dash-api nexus-dash-redis || true
+          docker network rm nexus-dash-net || true
+
   build-dashboard:
-    name: Build Next.js Dashboard
+    name: Build, Lint, Audit & Test Next.js Dashboard
     runs-on: ubuntu-latest
     needs: lint-and-tests
 
@@ -167,15 +243,34 @@ jobs:
       - name: Checkout Codebase
         uses: actions/checkout@v4
 
-      - name: Setup Node.js 20
+      - name: Setup Node.js 22 LTS
         uses: actions/setup-node@v7
         with:
-          node-version: 20
+          node-version: "22"
           cache: "npm"
-          cache-dependency-path: dashboard/package.json
+          cache-dependency-path: dashboard/package-lock.json
 
-      - name: Install & Build Dashboard
+      - name: Validate Node.js Runtime Version (>=20.9.0)
+        run: |
+          node -e "const [maj, min] = process.versions.node.split('.').map(Number); if (maj < 20 || (maj === 20 && min < 9)) { console.error('Unsupported Node.js version:', process.version); process.exit(1); } console.log('Validated Node.js:', process.version, 'npm:', require('child_process').execSync('npm -v').toString().trim());"
+
+      - name: Install Dashboard Dependencies (Deterministic Lockfile)
         working-directory: dashboard
         run: |
-          npm install
+          npm ci
+          npm ls --depth=0
+
+      - name: Security Audit (npm audit)
+        working-directory: dashboard
+        run: |
+          npm audit
+          npm audit --omit=dev
+
+      - name: Lint, Typecheck, Test & Build Dashboard
+        working-directory: dashboard
+        run: |
+          npm run lint
+          npx tsc --noEmit
+          npm run typecheck
+          npm test
           npm run build
