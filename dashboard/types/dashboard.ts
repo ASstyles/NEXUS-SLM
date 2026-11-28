@@ -1,0 +1,329 @@
+export type MainTab =
+  | 'overview'
+  | 'analyze'
+  | 'benchmark'
+  | 'experiments'
+  | 'error_analysis'
+  | 'registry'
+  | 'monitoring';
+
+export type BenchmarkSubTab = 'comparison' | 'quantization' | 'efficiency' | 'cost';
+
+export type ExperimentSubTab =
+  | 'leaderboard'
+  | 'group_a'
+  | 'group_b'
+  | 'group_c'
+  | 'scorecard';
+
+export type LanguageFilter = 'all' | 'english' | 'hinglish' | 'hindi';
+
+export interface TriageResult {
+  category: string;
+  priority: string;
+  language: string;
+  requires_human: boolean;
+  confidence: number | null;
+  latency_ms: number;
+  model_version: string;
+  raw_output?: string;
+  inference_mode?: string;
+  confidence_status?: string;
+  escalation_reason?: string;
+  safety_risk_tier?: string;
+  priority_context_status?: string;
+  request_id?: string;
+  calibrated_confidence?: number | null;
+}
+
+export interface HistoryItem {
+  id: string;
+  timestamp: string;
+  ticket: string;
+  result: TriageResult;
+}
+
+export interface GpuInfo {
+  name: string;
+  total_vram_gb: number;
+}
+
+export interface HardwareInfo {
+  device?: string;
+  cpu_count?: number;
+  ram_total_gb?: number;
+  gpus?: GpuInfo[];
+}
+
+export interface RateLimiterStatus {
+  backend?: string;
+  mode?: string;
+  healthy?: boolean;
+  degraded?: boolean;
+  fail_closed?: boolean;
+  rate_limit_rejections_total?: number;
+}
+
+export interface HealthResponse {
+  status: string;
+  model_loaded: boolean;
+  model_version: string;
+  inference_mode: string;
+  hardware?: HardwareInfo;
+  rate_limiter?: RateLimiterStatus;
+}
+
+export interface ModelInfoResponse {
+  active_version: string;
+  base_model: string;
+  quantization: string;
+  model_hash: string;
+  deployment_status: string;
+  dataset_version: string;
+  metrics?: Record<string, unknown>;
+}
+
+export interface TelemetryStats {
+  total_requests?: number;
+  error_rate?: number;
+  human_escalation_rate?: number;
+  mean_latency_ms?: number;
+  latency_percentiles?: {
+    p50?: number;
+    p95?: number;
+  };
+  json_validity_rate?: number;
+  languages?: Record<string, number>;
+}
+
+export interface ExperimentRun {
+  run_name: string;
+  params?: {
+    dataset_size?: number | string;
+    lora_r?: number | string;
+    lora?: { r?: number | string };
+    learning_rate?: number | string;
+    trainable_parameters?: number;
+    epochs?: number | string;
+    train_loss?: number | string;
+    eval_loss?: number | string;
+  };
+  metrics?: {
+    macro_f1?: number;
+    category_f1?: number;
+    priority_f1?: number;
+    json_validity_rate?: number;
+    latency_p95_ms?: number;
+    train_duration_sec?: number;
+    peak_ram_mb?: number;
+  };
+}
+
+export interface RegistryModel {
+  version: string;
+  base_model: string;
+  quantization: string;
+  deployment_status?: string;
+  status?: string;
+  lifecycle_stage?: string;
+  selection_rationale?: string;
+  evaluation_results?: {
+    macro_f1?: number;
+    json_validity_rate?: number;
+  };
+  hardware_benchmark?: {
+    latency_p95_ms?: number;
+  };
+}
+
+export interface ErrorCause {
+  rank?: number;
+  cause: string;
+  pct?: string;
+  percentage?: string;
+}
+
+export interface HardestCategory {
+  category: string;
+  error_count: number;
+}
+
+export interface ErrorReport {
+  status?: string;
+  top_causes?: ErrorCause[];
+  hardest_categories?: HardestCategory[];
+}
+
+export interface ScorecardDimension {
+  id: string;
+  name: string;
+  weight: number;
+}
+
+export interface ScorecardCandidate {
+  name: string;
+  dimension_scores?: Record<string, number | string>;
+}
+
+export interface Scorecard {
+  status?: string;
+  selected_candidate?: {
+    configuration?: {
+      model?: string;
+      lora_r?: number | string;
+    };
+    decision_rationale?: string;
+    composite_score?: number;
+  };
+  candidates?: ScorecardCandidate[];
+  dimensions?: ScorecardDimension[];
+}
+
+export interface QuantizationFormatRow {
+  precision: string;
+  model_size_mb?: number;
+  macro_f1?: number;
+  json_validity_rate?: number;
+  latency_p95_ms?: number;
+  throughput_req_per_sec?: number;
+  status?: string;
+}
+
+export interface QuantizationData {
+  status?: string;
+  formats_benchmarked?: QuantizationFormatRow[];
+  hardware_limited_formats?: QuantizationFormatRow[];
+}
+
+export interface LatencyData {
+  status?: string;
+  total_request_latency?: {
+    p95_ms?: number;
+  };
+}
+
+export interface BenchmarkV2RunEntry {
+  experiment_id: string;
+  locked_test_clean?: {
+    raw_category?: { accuracy?: number; macro_f1?: number };
+    raw_priority?: { accuracy?: number; macro_f1?: number };
+    raw_language?: { accuracy?: number };
+    safety_policy?: { critical_recall?: number; overall_escalation_rate?: number };
+  };
+}
+
+export interface BaselineLadderEntry {
+  category_macro_f1_mean?: number;
+  category_macro_f1?: number;
+  category_accuracy_mean?: number;
+  category_accuracy?: number;
+  priority_macro_f1_mean?: number;
+  priority_macro_f1?: number;
+  full_backbone_latency_p95_ms?: number;
+  latency_p95_ms?: number;
+}
+
+export interface RuntimeBenchmarkRow {
+  runtime?: string;
+  runtime_name?: string;
+  id?: string;
+  probe_cat_accuracy_v2?: number;
+  probe_cat_accuracy?: number;
+  probe_cat_accuracy_seed42?: number;
+  probe_n?: number;
+  weight_disk_mb?: number;
+  artifact_size_mb?: number;
+  json_validity_rate?: number;
+  latency_p95_ms?: number;
+  throughput_req_per_sec?: number;
+  status?: string;
+  note?: string;
+}
+
+export interface LiveConcurrencyRow {
+  concurrency: number;
+  requests?: number;
+  total_requests?: number;
+  status_counts?: Record<string, number>;
+  failed_requests?: number;
+  throughput_req_per_sec?: number;
+  latency_p50_ms?: number;
+  p50_ms?: number;
+  latency_p95_ms?: number;
+  p95_ms?: number;
+}
+
+export interface MultilingualHeuristicSummaryItem {
+  count?: number;
+  category_accuracy?: number;
+  language_detection_accuracy: number;
+  escalation_agreement: number;
+}
+
+export interface HeuristicCanonicalReport {
+  metadata?: { sha256?: string };
+  category_metrics?: { accuracy?: number; macro_f1?: number };
+  priority_metrics?: { accuracy?: number; macro_f1?: number };
+  language_metrics?: {
+    overall_accuracy?: number;
+    breakdown?: {
+      english?: { accuracy?: number; support?: number };
+      hinglish?: { accuracy?: number; support?: number };
+      hindi?: { accuracy?: number; support?: number };
+    };
+  };
+  critical_safety_metrics?: { critical_recall?: number };
+  escalation_metrics?: { overall_escalation_rate?: number };
+  latency_ms?: { p50?: number; p95?: number };
+}
+
+export interface EvalSummary {
+  canonical_v4_heuristic?: HeuristicCanonicalReport | null;
+  canonical_v3_heuristic?: HeuristicCanonicalReport | null;
+  heuristic_v2_synthetic?: HeuristicCanonicalReport | null;
+  qwen_true_base?: {
+    raw_model_metrics?: {
+      category?: { accuracy?: number; macro_f1?: number };
+      priority?: { accuracy?: number; macro_f1?: number };
+      language?: { accuracy?: number };
+    };
+    policy_applied_metrics?: {
+      escalation?: { critical_recall?: number; overall_escalation_rate?: number };
+    };
+    language_breakdown?: {
+      english?: { raw_category_accuracy?: number };
+      hindi?: { raw_category_accuracy?: number };
+      hinglish?: { raw_category_accuracy?: number };
+    };
+  } | null;
+  experiments_v2?: {
+    runs?: BenchmarkV2RunEntry[];
+    selected_best_val_experiment?: string;
+    promotion_decision?: string;
+  } | null;
+  baseline_ladder?: {
+    v4_baseline_ladder?: Record<string, BaselineLadderEntry>;
+    v3_baseline_ladder?: Record<string, BaselineLadderEntry>;
+  } | null;
+  calibration_v2?: {
+    locked_test_temperature_scaled?: { ece?: number; brier_score?: number };
+    fitted_scalar_temperature?: number;
+  } | null;
+  multilingual_safety_v3?: {
+    multilingual_end_to_end?: {
+      heuristic_summary?: Record<string, MultilingualHeuristicSummaryItem>;
+    };
+  } | null;
+  runtime_benchmarks_v2?: {
+    benchmarks?: RuntimeBenchmarkRow[];
+  } | null;
+  distributed_reliability?: {
+    live_uvicorn_http_audit?: {
+      live_http_concurrency_benchmarks?: LiveConcurrencyRow[];
+    };
+  } | null;
+  human_eval_v2_status?: {
+    status?: string;
+    counts?: { sealed_final_eval_ready?: number };
+  } | null;
+}

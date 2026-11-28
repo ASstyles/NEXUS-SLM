@@ -118,6 +118,19 @@ docker compose up -d
 - **Triage Monitoring Dashboard**: `http://localhost:3000`
 - **MLflow Model Registry**: `http://localhost:5000`
 
+### Local Dashboard Development (Without Docker)
+Requires **Node.js `>=20.9.0`** (Node.js **22 LTS** recommended, pinned in `dashboard/.nvmrc`):
+
+```bash
+cd dashboard
+npm ci
+npm run lint
+npx tsc --noEmit
+npm test
+npm run build
+API_BACKEND_URL=http://localhost:8000 npm start
+```
+
 ---
 
 ## 6. Zero-Downtime Rollback Procedure

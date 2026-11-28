@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import {
   Activity,
   AlertTriangle,
@@ -19,51 +19,40 @@ import {
   ShieldAlert,
   Zap,
 } from 'lucide-react';
-
-interface TriageResult {
-  category: string;
-  priority: string;
-  language: string;
-  requires_human: boolean;
-  confidence: number | null;
-  latency_ms: number;
-  model_version: string;
-  raw_output?: string;
-  inference_mode?: string;
-  confidence_status?: string;
-  escalation_reason?: string;
-  safety_risk_tier?: string;
-  priority_context_status?: string;
-  request_id?: string;
-  calibrated_confidence?: number | null;
-}
-
-interface HistoryItem {
-  id: string;
-  timestamp: string;
-  ticket: string;
-  result: TriageResult;
-}
-
-interface BenchmarkData {
-  columns: string[];
-  rows: Array<{
-    metric: string;
-    base_slm: string;
-    nexus_slm: string;
-    large_llm: string;
-  }>;
-  status: {
-    base_measured: boolean;
-    nexus_measured: boolean;
-    large_measured: boolean;
-  };
-}
+import type {
+  BenchmarkSubTab,
+  ErrorCause,
+  ErrorReport,
+  EvalSummary,
+  ExperimentRun,
+  ExperimentSubTab,
+  HardestCategory,
+  HardwareInfo,
+  HealthResponse,
+  HistoryItem,
+  LanguageFilter,
+  LatencyData,
+  LiveConcurrencyRow,
+  MainTab,
+  ModelInfoResponse,
+  MultilingualHeuristicSummaryItem,
+  QuantizationData,
+  QuantizationFormatRow,
+  RateLimiterStatus,
+  RegistryModel,
+  RuntimeBenchmarkRow,
+  Scorecard,
+  ScorecardCandidate,
+  ScorecardDimension,
+  TelemetryStats,
+  TriageResult,
+} from '../types/dashboard';
 
 export default function Dashboard() {
-  const [activeTab, setActiveTab] = useState<'overview' | 'analyze' | 'benchmark' | 'experiments' | 'error_analysis' | 'registry' | 'monitoring'>('overview');
+  const [activeTab, setActiveTab] = useState<MainTab>('overview');
   const [apiConnected, setApiConnected] = useState<boolean>(false);
-  const [hardwareInfo, setHardwareInfo] = useState<any>(null);
+  const [isInitialLoading, setIsInitialLoading] = useState<boolean>(true);
+  const [hardwareInfo, setHardwareInfo] = useState<HardwareInfo | null>(null);
 
   // Analysis & Demo State
   const [ticketInput, setTicketInput] = useState<string>('Mera payment kat gaya but order confirm nahi hua.');
@@ -71,34 +60,30 @@ export default function Dashboard() {
   const [analysisResult, setAnalysisResult] = useState<TriageResult | null>(null);
   const [analysisError, setAnalysisError] = useState<string | null>(null);
   const [activeModelVersion, setActiveModelVersion] = useState<string>('nexus-qlora-v1');
+  const [activeModelInfo, setActiveModelInfo] = useState<ModelInfoResponse | null>(null);
   const [inferenceMode, setInferenceMode] = useState<string>('heuristic_fallback');
   const [modelLoaded, setModelLoaded] = useState<boolean>(false);
   const [apiError, setApiError] = useState<string | null>(null);
+  const [dataError, setDataError] = useState<string | null>(null);
   const [isRollingBack, setIsRollingBack] = useState<boolean>(false);
   const [rollbackSuccessMsg, setRollbackSuccessMsg] = useState<string | null>(null);
   const [predictionHistory, setPredictionHistory] = useState<HistoryItem[]>([]);
-  const [selectedLanguageFilter, setSelectedLanguageFilter] = useState<'all' | 'english' | 'hinglish' | 'hindi'>('all');
-  const [selectedCategoryFilter, setSelectedCategoryFilter] = useState<string>('all');
+  const [selectedLanguageFilter, setSelectedLanguageFilter] = useState<LanguageFilter>('all');
 
   // Data states
-  const [benchmarkData, setBenchmarkData] = useState<BenchmarkData | null>(null);
-  const [experiments, setExperiments] = useState<any[]>([]);
-  const [telemetryStats, setTelemetryStats] = useState<any>(null);
-  const [registryModels, setRegistryModels] = useState<any[]>([]);
-  const [errorReport, setErrorReport] = useState<any>(null);
-  const [scorecard, setScorecard] = useState<any>(null);
-  const [expSubTab, setExpSubTab] = useState<'leaderboard' | 'group_a' | 'group_b' | 'group_c' | 'group_d' | 'group_e' | 'group_f' | 'group_g' | 'scorecard'>('leaderboard');
-  const [benchmarkSubTab, setBenchmarkSubTab] = useState<'comparison' | 'quantization' | 'efficiency' | 'cost'>('comparison');
+  const [experiments, setExperiments] = useState<ExperimentRun[]>([]);
+  const [telemetryStats, setTelemetryStats] = useState<TelemetryStats | null>(null);
+  const [registryModels, setRegistryModels] = useState<RegistryModel[]>([]);
+  const [errorReport, setErrorReport] = useState<ErrorReport | null>(null);
+  const [scorecard, setScorecard] = useState<Scorecard | null>(null);
+  const [expSubTab, setExpSubTab] = useState<ExperimentSubTab>('leaderboard');
+  const [benchmarkSubTab, setBenchmarkSubTab] = useState<BenchmarkSubTab>('comparison');
 
   // Benchmark detail states
-  const [modelComparisonData, setModelComparisonData] = useState<any>(null);
-  const [quantizationData, setQuantizationData] = useState<any>(null);
-  const [latencyData, setLatencyData] = useState<any>(null);
-  const [memoryData, setMemoryData] = useState<any>(null);
-  const [throughputData, setThroughputData] = useState<any>(null);
-  const [costData, setCostData] = useState<any>(null);
-  const [evalSummary, setEvalSummary] = useState<any>(null);
-  const [rateLimiterStatus, setRateLimiterStatus] = useState<any>(null);
+  const [quantizationData, setQuantizationData] = useState<QuantizationData | null>(null);
+  const [latencyData, setLatencyData] = useState<LatencyData | null>(null);
+  const [evalSummary, setEvalSummary] = useState<EvalSummary | null>(null);
+  const [rateLimiterStatus, setRateLimiterStatus] = useState<RateLimiterStatus | null>(null);
 
   // Cost simulator state
   const [simVolume, setSimVolume] = useState<number>(50000);
@@ -106,24 +91,28 @@ export default function Dashboard() {
 
   const API_BASE = '/api/backend';
 
-  const checkHealth = async () => {
+  const applyHealthData = useCallback((data: HealthResponse) => {
+    setApiConnected(true);
+    setApiError(null);
+    setHardwareInfo(data.hardware ?? null);
+    setModelLoaded(Boolean(data.model_loaded));
+    if (data.model_version) {
+      setActiveModelVersion(data.model_version);
+    }
+    if (data.inference_mode) {
+      setInferenceMode(data.inference_mode);
+    }
+    if (data.rate_limiter) {
+      setRateLimiterStatus(data.rate_limiter);
+    }
+  }, []);
+
+  const checkHealth = useCallback(async () => {
     try {
       const res = await fetch(`${API_BASE}/health`);
       if (res.ok) {
-        const data = await res.json();
-        setApiConnected(true);
-        setApiError(null);
-        setHardwareInfo(data.hardware);
-        setModelLoaded(Boolean(data.model_loaded));
-        if (data.model_version) {
-          setActiveModelVersion(data.model_version);
-        }
-        if (data.inference_mode) {
-          setInferenceMode(data.inference_mode);
-        }
-        if (data.rate_limiter) {
-          setRateLimiterStatus(data.rate_limiter);
-        }
+        const data: HealthResponse = await res.json();
+        applyHealthData(data);
       } else {
         setApiConnected(false);
         setApiError(`API /health returned HTTP ${res.status}`);
@@ -132,52 +121,96 @@ export default function Dashboard() {
       setApiConnected(false);
       setApiError('Unable to reach FastAPI backend (/health)');
     }
-  };
+  }, [applyHealthData]);
 
-  const fetchDashboardData = async () => {
+  const fetchDashboardData = useCallback(async () => {
     try {
-      const [bmRes, expRes, telRes, regRes, errRes, scoreRes, compRes, quantRes, latRes, memRes, tpRes, costRes, evalSumRes] = await Promise.all([
-        fetch(`${API_BASE}/benchmark`),
+      const [
+        modelRes,
+        expRes,
+        telRes,
+        regRes,
+        errRes,
+        scoreRes,
+        quantRes,
+        latRes,
+        evalSumRes,
+      ] = await Promise.all([
+        fetch(`${API_BASE}/model`),
         fetch(`${API_BASE}/experiments`),
         fetch(`${API_BASE}/metrics`),
         fetch(`${API_BASE}/registry`),
         fetch(`${API_BASE}/error-analysis`),
         fetch(`${API_BASE}/scorecard`),
-        fetch(`${API_BASE}/benchmark/model-comparison`),
         fetch(`${API_BASE}/benchmark/quantization`),
         fetch(`${API_BASE}/benchmark/latency`),
-        fetch(`${API_BASE}/benchmark/memory`),
-        fetch(`${API_BASE}/benchmark/throughput`),
-        fetch(`${API_BASE}/benchmark/cost`),
         fetch(`${API_BASE}/evaluation/summary`),
       ]);
 
-      if (bmRes.ok) setBenchmarkData(await bmRes.json());
-      if (expRes.ok) setExperiments(await expRes.json());
-      if (telRes.ok) setTelemetryStats(await telRes.json());
-      if (regRes.ok) setRegistryModels(await regRes.json());
-      if (errRes.ok) setErrorReport(await errRes.json());
-      if (scoreRes.ok) setScorecard(await scoreRes.json());
-      if (compRes.ok) setModelComparisonData(await compRes.json());
-      if (quantRes.ok) setQuantizationData(await quantRes.json());
-      if (latRes.ok) setLatencyData(await latRes.json());
-      if (memRes.ok) setMemoryData(await memRes.json());
-      if (tpRes.ok) setThroughputData(await tpRes.json());
-      if (costRes.ok) setCostData(await costRes.json());
-      if (evalSumRes.ok) setEvalSummary(await evalSumRes.json());
-    } catch (e) {
-      console.warn('Dashboard data fetch error:', e);
+      const failures: string[] = [];
+      if (modelRes.ok) {
+        setActiveModelInfo((await modelRes.json()) as ModelInfoResponse);
+      } else {
+        failures.push(`/model (${modelRes.status})`);
+      }
+      if (expRes.ok) setExperiments((await expRes.json()) as ExperimentRun[]);
+      if (telRes.ok) setTelemetryStats((await telRes.json()) as TelemetryStats);
+      if (regRes.ok) setRegistryModels((await regRes.json()) as RegistryModel[]);
+      if (errRes.ok) setErrorReport((await errRes.json()) as ErrorReport);
+      if (scoreRes.ok) setScorecard((await scoreRes.json()) as Scorecard);
+      if (quantRes.ok) setQuantizationData((await quantRes.json()) as QuantizationData);
+      if (latRes.ok) setLatencyData((await latRes.json()) as LatencyData);
+      if (evalSumRes.ok) {
+        setEvalSummary((await evalSumRes.json()) as EvalSummary);
+      } else {
+        failures.push(`/evaluation/summary (${evalSumRes.status})`);
+      }
+
+      setDataError(failures.length > 0 ? `Failed to load backend endpoints: ${failures.join(', ')}` : null);
+    } catch (e: unknown) {
+      const msg = e instanceof Error ? e.message : 'Network error loading dashboard data';
+      setDataError(`Dashboard data fetch error: ${msg}`);
     }
-  };
+  }, []);
 
   useEffect(() => {
-    checkHealth();
-    fetchDashboardData();
+    let active = true;
+
+    const loadInitial = async () => {
+      try {
+        const healthPromise = fetch(`${API_BASE}/health`).then(async (res) => {
+          if (!active) return;
+          if (res.ok) {
+            const data: HealthResponse = await res.json();
+            applyHealthData(data);
+          } else {
+            setApiConnected(false);
+            setApiError(`API /health returned HTTP ${res.status}`);
+          }
+        }).catch(() => {
+          if (!active) return;
+          setApiConnected(false);
+          setApiError('Unable to reach FastAPI backend (/health)');
+        });
+
+        const dataPromise = fetchDashboardData();
+        await Promise.allSettled([healthPromise, dataPromise]);
+      } finally {
+        if (active) {
+          setIsInitialLoading(false);
+        }
+      }
+    };
+
+    void loadInitial();
     const interval = setInterval(() => {
-      checkHealth();
+      void checkHealth();
     }, 10000);
-    return () => clearInterval(interval);
-  }, []);
+    return () => {
+      active = false;
+      clearInterval(interval);
+    };
+  }, [applyHealthData, checkHealth, fetchDashboardData]);
 
   const handleAnalyze = async () => {
     if (!ticketInput.trim()) return;
@@ -206,10 +239,11 @@ export default function Dashboard() {
         ticket: ticketInput,
         result: data,
       };
-      setPredictionHistory(prev => [historyItem, ...prev.slice(0, 19)]);
-      fetchDashboardData();
-    } catch (err: any) {
-      setAnalysisError(err.message || 'Failed to execute triage');
+      setPredictionHistory((prev) => [historyItem, ...prev.slice(0, 19)]);
+      void fetchDashboardData();
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Failed to execute triage';
+      setAnalysisError(msg);
     } finally {
       setIsAnalyzing(false);
     }
@@ -229,16 +263,17 @@ export default function Dashboard() {
         headers,
       });
       if (!res.ok) {
-        const err = await res.json().catch(() => ({ detail: 'Rollback failed' }));
+        const err = (await res.json().catch(() => ({ detail: 'Rollback failed' }))) as { detail?: string };
         throw new Error(err.detail || `HTTP ${res.status}`);
       }
-      const data = await res.json();
+      const data = (await res.json()) as { active_version: string; inference_mode: string };
       setActiveModelVersion(data.active_version);
       setRollbackSuccessMsg(`Model successfully switched to "${data.active_version}" (${data.inference_mode} mode). Zero-downtime rollback executed.`);
-      checkHealth();
-      fetchDashboardData();
-    } catch (err: any) {
-      setAnalysisError(`Rollback error: ${err.message} (Hint: protected endpoint requires NEXUS_ADMIN_KEY Bearer token in Admin Token input.)`);
+      void checkHealth();
+      void fetchDashboardData();
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Rollback failed';
+      setAnalysisError(`Rollback error: ${msg} (Hint: protected endpoint requires NEXUS_ADMIN_KEY Bearer token in Admin Token input.)`);
     } finally {
       setIsRollingBack(false);
     }
@@ -272,18 +307,7 @@ export default function Dashboard() {
   return (
     <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
       {/* Top Header */}
-      <header style={{
-        borderBottom: '1px solid var(--border-subtle)',
-        background: 'rgba(7, 9, 14, 0.85)',
-        backdropFilter: 'blur(20px)',
-        position: 'sticky',
-        top: 0,
-        zIndex: 50,
-        padding: '16px 32px',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-      }}>
+      <header className="dashboard-header">
         <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
           <div style={{
             width: '42px',
@@ -311,27 +335,39 @@ export default function Dashboard() {
         </div>
 
         {/* Global Status Badges */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '16px', flexWrap: 'wrap' }}>
           <div style={{
             display: 'flex',
             alignItems: 'center',
             gap: '8px',
             padding: '6px 14px',
             borderRadius: '20px',
-            background: apiConnected ? 'rgba(16, 185, 129, 0.1)' : 'rgba(239, 68, 68, 0.1)',
-            border: `1px solid ${apiConnected ? 'rgba(16, 185, 129, 0.3)' : 'rgba(239, 68, 68, 0.3)'}`
+            background: isInitialLoading
+              ? 'rgba(99, 102, 241, 0.1)'
+              : (apiConnected ? 'rgba(16, 185, 129, 0.1)' : 'rgba(239, 68, 68, 0.1)'),
+            border: `1px solid ${
+              isInitialLoading
+                ? 'rgba(99, 102, 241, 0.3)'
+                : (apiConnected ? 'rgba(16, 185, 129, 0.3)' : 'rgba(239, 68, 68, 0.3)')
+            }`
           }}>
             <span style={{
               width: '8px',
               height: '8px',
               borderRadius: '50%',
-              backgroundColor: apiConnected ? '#10b981' : '#ef4444',
+              backgroundColor: isInitialLoading ? '#818cf8' : (apiConnected ? '#10b981' : '#ef4444'),
               display: 'inline-block'
             }} />
-            <span style={{ fontSize: '0.8rem', fontWeight: 500, color: apiConnected ? '#34d399' : '#f87171' }}>
-              {apiConnected
-                ? (inferenceMode === 'neural' ? 'Neural SLM Candidate Online' : 'Heuristic V3.1 Fallback Online')
-                : 'API Offline / Reconnecting...'}
+            <span style={{
+              fontSize: '0.8rem',
+              fontWeight: 500,
+              color: isInitialLoading ? '#c7d2fe' : (apiConnected ? '#34d399' : '#f87171')
+            }}>
+              {isInitialLoading
+                ? 'Connecting to API...'
+                : apiConnected
+                  ? (inferenceMode === 'neural' ? 'Neural SLM Candidate Online' : 'Heuristic V3.1 Fallback Online')
+                  : 'API Offline / Reconnecting...'}
             </span>
           </div>
 
@@ -365,42 +401,56 @@ export default function Dashboard() {
         overflowX: 'auto'
       }}>
         <button
+          role="tab"
+          aria-selected={activeTab === 'overview'}
           className={`nav-tab-btn ${activeTab === 'overview' ? 'active' : ''}`}
           onClick={() => setActiveTab('overview')}
         >
           <Activity size={16} /> Overview
         </button>
         <button
+          role="tab"
+          aria-selected={activeTab === 'analyze'}
           className={`nav-tab-btn ${activeTab === 'analyze' ? 'active' : ''}`}
           onClick={() => setActiveTab('analyze')}
         >
           <Play size={16} /> Analyze
         </button>
         <button
+          role="tab"
+          aria-selected={activeTab === 'benchmark'}
           className={`nav-tab-btn ${activeTab === 'benchmark' ? 'active' : ''}`}
           onClick={() => setActiveTab('benchmark')}
         >
           <BarChart3 size={16} /> Benchmark
         </button>
         <button
+          role="tab"
+          aria-selected={activeTab === 'experiments'}
           className={`nav-tab-btn ${activeTab === 'experiments' ? 'active' : ''}`}
           onClick={() => setActiveTab('experiments')}
         >
           <Layers size={16} /> Experiments
         </button>
         <button
+          role="tab"
+          aria-selected={activeTab === 'error_analysis'}
           className={`nav-tab-btn ${activeTab === 'error_analysis' ? 'active' : ''}`}
           onClick={() => setActiveTab('error_analysis')}
         >
           <AlertTriangle size={16} /> Error Analysis
         </button>
         <button
+          role="tab"
+          aria-selected={activeTab === 'registry'}
           className={`nav-tab-btn ${activeTab === 'registry' ? 'active' : ''}`}
           onClick={() => setActiveTab('registry')}
         >
           <Database size={16} /> Model Registry
         </button>
         <button
+          role="tab"
+          aria-selected={activeTab === 'monitoring'}
           className={`nav-tab-btn ${activeTab === 'monitoring' ? 'active' : ''}`}
           onClick={() => setActiveTab('monitoring')}
         >
@@ -409,7 +459,44 @@ export default function Dashboard() {
       </nav>
 
       {/* Main Container */}
-      <main style={{ flex: 1, padding: '32px', maxWidth: '1440px', margin: '0 auto', width: '100%' }}>
+      <main className="dashboard-main">
+        {isInitialLoading && (
+          <div
+            role="status"
+            style={{
+              marginBottom: '20px',
+              padding: '12px 16px',
+              borderRadius: '10px',
+              background: 'rgba(99, 102, 241, 0.1)',
+              border: '1px solid rgba(99, 102, 241, 0.25)',
+              color: '#c7d2fe',
+              fontSize: '0.84rem',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '10px',
+            }}
+          >
+            <RefreshCw size={15} style={{ animation: 'spin 1s linear infinite' }} />
+            <span>Loading backend health, model metadata, and evaluation artifacts...</span>
+          </div>
+        )}
+
+        {(apiError || dataError) && (
+          <div
+            role="alert"
+            style={{
+              marginBottom: '20px',
+              padding: '12px 16px',
+              borderRadius: '8px',
+              background: 'rgba(239, 68, 68, 0.15)',
+              border: '1px solid rgba(239, 68, 68, 0.35)',
+              color: '#fca5a5',
+              fontSize: '0.84rem',
+            }}
+          >
+            Backend Connectivity Notice: {apiError || dataError}
+          </div>
+        )}
 
         {/* 1. OVERVIEW TAB */}
         {activeTab === 'overview' && (
@@ -521,14 +608,13 @@ export default function Dashboard() {
                     RL: {rateLimiterStatus?.mode || 'memory_local'}
                   </span>
                 </div>
+                {activeModelInfo && (
+                  <div style={{ fontSize: '0.72rem', color: 'var(--text-faint)', marginTop: '8px', fontFamily: 'var(--font-mono)' }}>
+                    {activeModelInfo.base_model} • {activeModelInfo.quantization} • {activeModelInfo.dataset_version}
+                  </div>
+                )}
               </div>
             </div>
-
-            {apiError && (
-              <div role="alert" style={{ padding: '12px 16px', borderRadius: '8px', background: 'rgba(239, 68, 68, 0.15)', border: '1px solid rgba(239, 68, 68, 0.35)', color: '#fca5a5', fontSize: '0.84rem' }}>
-                Backend Connectivity Notice: {apiError}
-              </div>
-            )}
 
             {/* Quick System Architecture Banner */}
             <div className="glass-panel" style={{ padding: '28px', background: 'linear-gradient(135deg, rgba(99, 102, 241, 0.08) 0%, rgba(6, 182, 212, 0.05) 100%)' }}>
@@ -541,7 +627,7 @@ export default function Dashboard() {
                 Live production traffic executes on deterministic Heuristic Fallback V3.1 while experimental neural and supervised ML candidates
                 remain gated pending independent human V2 evaluation (`N &gt;= 300`, currently `PENDING`).
               </p>
-              <div style={{ display: 'flex', gap: '16px', marginTop: '20px' }}>
+              <div style={{ display: 'flex', gap: '16px', marginTop: '20px', flexWrap: 'wrap' }}>
                 <button className="btn-primary" onClick={() => setActiveTab('analyze')}>
                   Test Interactive Triage <ArrowRight size={16} />
                 </button>
@@ -619,6 +705,7 @@ export default function Dashboard() {
 
                   <input
                     type="password"
+                    aria-label="Bearer NEXUS_ADMIN_KEY"
                     value={adminToken}
                     onChange={(e) => setAdminToken(e.target.value)}
                     placeholder="Bearer NEXUS_ADMIN_KEY"
@@ -627,7 +714,7 @@ export default function Dashboard() {
                       borderRadius: '6px',
                       border: '1px solid var(--border-subtle)',
                       background: 'rgba(255,255,255,0.03)',
-                      color: 'var(--text-primary)',
+                      color: 'var(--text-main)',
                       fontSize: '0.75rem',
                       width: '185px',
                     }}
@@ -682,11 +769,11 @@ export default function Dashboard() {
             </div>
 
             {/* Interactive Triage Main Grid */}
-            <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 1fr', gap: '24px' }}>
+            <div className="grid-analyze">
               {/* Input & Presets Column */}
               <div className="glass-panel" style={{ padding: '24px', display: 'flex', flexDirection: 'column', gap: '18px' }}>
                 <div>
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px', flexWrap: 'wrap', gap: '6px' }}>
                     <h2 style={{ fontFamily: 'var(--font-heading)', fontSize: '1.15rem' }}>
                       Support Ticket Input
                     </h2>
@@ -705,16 +792,16 @@ export default function Dashboard() {
                     <span style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-muted)', textTransform: 'uppercase' }}>
                       Language Filter:
                     </span>
-                    <div style={{ display: 'flex', gap: '6px' }}>
-                      {[
+                    <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+                      {([
                         { id: 'all', label: 'All (30)' },
                         { id: 'english', label: 'English (10)' },
                         { id: 'hinglish', label: 'Hinglish (10)' },
                         { id: 'hindi', label: 'Hindi Devanagari (10)' },
-                      ].map((lf) => (
+                      ] as const).map((lf) => (
                         <button
                           key={lf.id}
-                          onClick={() => setSelectedLanguageFilter(lf.id as any)}
+                          onClick={() => setSelectedLanguageFilter(lf.id)}
                           style={{
                             padding: '4px 10px',
                             borderRadius: '6px',
@@ -812,6 +899,7 @@ export default function Dashboard() {
                 </div>
 
                 <textarea
+                  aria-label="Customer support ticket text"
                   value={ticketInput}
                   onChange={(e) => setTicketInput(e.target.value)}
                   rows={5}
@@ -831,7 +919,7 @@ export default function Dashboard() {
                   }}
                 />
 
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
                   <button
                     className="btn-primary"
                     onClick={handleAnalyze}
@@ -849,12 +937,12 @@ export default function Dashboard() {
                     )}
                   </button>
                   <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
-                    Active Runtime: <strong style={{ color: '#818cf8' }}>{activeModelVersion}</strong> ({inferenceMode === 'neural' ? 'Neural Candidate' : 'Production Heuristic V2'})
+                    Active Runtime: <strong style={{ color: '#818cf8' }}>{activeModelVersion}</strong> ({inferenceMode === 'neural' ? 'Neural Candidate' : 'Production Heuristic V3.1'})
                   </span>
                 </div>
 
                 {analysisError && (
-                  <div style={{
+                  <div role="alert" style={{
                     padding: '12px 16px',
                     borderRadius: '8px',
                     background: 'rgba(239, 68, 68, 0.15)',
@@ -883,7 +971,7 @@ export default function Dashboard() {
                 {analysisResult ? (
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
                     {/* Primary Predictions Row */}
-                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '10px' }}>
+                    <div className="grid-three-col">
                       <div style={{ background: 'rgba(0,0,0,0.3)', padding: '10px 14px', borderRadius: '10px', border: '1px solid var(--border-subtle)' }}>
                         <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', textTransform: 'uppercase' }}>Category</div>
                         <div style={{ marginTop: '4px' }}>
@@ -1196,16 +1284,16 @@ export default function Dashboard() {
                 </p>
               </div>
 
-              <div style={{ display: 'flex', gap: '8px', background: 'rgba(255,255,255,0.03)', padding: '4px', borderRadius: '10px', border: '1px solid var(--border-subtle)' }}>
-                {[
+              <div style={{ display: 'flex', gap: '8px', background: 'rgba(255,255,255,0.03)', padding: '4px', borderRadius: '10px', border: '1px solid var(--border-subtle)', flexWrap: 'wrap' }}>
+                {([
                   { id: 'comparison', label: 'Model Comparison' },
                   { id: 'quantization', label: 'Quantization' },
                   { id: 'efficiency', label: 'Latency & Throughput' },
                   { id: 'cost', label: 'Cost Analysis' },
-                ].map((st) => (
+                ] as const).map((st) => (
                   <button
                     key={st.id}
-                    onClick={() => setBenchmarkSubTab(st.id as any)}
+                    onClick={() => setBenchmarkSubTab(st.id)}
                     style={{
                       padding: '8px 16px',
                       borderRadius: '8px',
@@ -1256,9 +1344,9 @@ export default function Dashboard() {
                           const qtb = evalSummary?.qwen_true_base;
                           const runs = evalSummary?.experiments_v2?.runs || [];
                           const bestId = evalSummary?.experiments_v2?.selected_best_val_experiment;
-                          const bestRun = runs.find((r: any) => r.experiment_id === bestId)?.locked_test_clean || runs[runs.length - 1]?.locked_test_clean;
-                          const pct = (v: any) => (v != null ? `${(v * 100).toFixed(2)}%` : '—');
-                          const num = (v: any) => (v != null ? Number(v).toFixed(4) : '—');
+                          const bestRun = runs.find((r) => r.experiment_id === bestId)?.locked_test_clean || runs[runs.length - 1]?.locked_test_clean;
+                          const pct = (v: number | null | undefined) => (v != null ? `${(v * 100).toFixed(2)}%` : '—');
+                          const num = (v: number | null | undefined) => (v != null ? Number(v).toFixed(4) : '—');
                           return [
                             { metric: 'Category Accuracy', h: pct(hv2?.category_metrics?.accuracy), q: pct(qtb?.raw_model_metrics?.category?.accuracy), v2: pct(bestRun?.raw_category?.accuracy) },
                             { metric: 'Category Macro-F1', h: num(hv2?.category_metrics?.macro_f1), q: num(qtb?.raw_model_metrics?.category?.macro_f1), v2: num(bestRun?.raw_category?.macro_f1) },
@@ -1296,13 +1384,13 @@ export default function Dashboard() {
                       Direct multi-seed comparison across Majority, Word/Char TF-IDF, Calibrated Linear SVM, Production Heuristic V3.1, Hybrid Qwen V2, Gated Dual-Stream V4, and Distilled Student.
                     </p>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-                      {Object.entries(evalSummary?.baseline_ladder?.v4_baseline_ladder || evalSummary?.baseline_ladder?.v3_baseline_ladder || {}).map(([mKey, mVal]: [string, any]) => {
+                      {Object.entries(evalSummary?.baseline_ladder?.v4_baseline_ladder || evalSummary?.baseline_ladder?.v3_baseline_ladder || {}).map(([mKey, mVal]) => {
                         const f1 = Number(mVal?.category_macro_f1_mean ?? mVal?.category_macro_f1 ?? 0);
                         const acc = Number(mVal?.category_accuracy_mean ?? mVal?.category_accuracy ?? 0);
                         const pf1 = Number(mVal?.priority_macro_f1_mean ?? mVal?.priority_macro_f1 ?? 0);
                         const p95 = mVal?.full_backbone_latency_p95_ms ?? mVal?.latency_p95_ms;
                         return (
-                          <div key={mKey} style={{ display: 'grid', gridTemplateColumns: 'minmax(180px, 240px) 1fr 180px', alignItems: 'center', gap: '12px' }}>
+                          <div key={mKey} className="leaderboard-row">
                             <div style={{ fontSize: '0.8rem', fontFamily: 'var(--font-mono)', color: '#e2e8f0' }}>{mKey}</div>
                             <div style={{ background: 'rgba(255,255,255,0.06)', borderRadius: '6px', height: '14px', overflow: 'hidden' }}>
                               <div
@@ -1397,7 +1485,7 @@ export default function Dashboard() {
                       </thead>
                       <tbody>
                         {(evalSummary?.multilingual_safety_v3?.multilingual_end_to_end?.heuristic_summary
-                          ? Object.entries(evalSummary.multilingual_safety_v3.multilingual_end_to_end.heuristic_summary).map(([langKey, s]: any) => ({
+                          ? Object.entries(evalSummary.multilingual_safety_v3.multilingual_end_to_end.heuristic_summary).map(([langKey, s]: [string, MultilingualHeuristicSummaryItem]) => ({
                               seg: `Heuristic V3 Hardened (${langKey.toUpperCase()})`,
                               n: s.count ?? '—',
                               acc: s.category_accuracy != null ? `${(s.category_accuracy * 100).toFixed(2)}%` : '—',
@@ -1408,7 +1496,7 @@ export default function Dashboard() {
                               { seg: 'Hinglish (Locked Test)', n: evalSummary?.heuristic_v2_synthetic?.language_metrics?.breakdown?.hinglish?.support ?? '—', acc: evalSummary?.heuristic_v2_synthetic?.language_metrics?.breakdown?.hinglish?.accuracy != null ? `${(evalSummary.heuristic_v2_synthetic.language_metrics.breakdown.hinglish.accuracy * 100).toFixed(2)}%` : '—', note: 'Heuristic V2 Reference (Lang Acc)' },
                               { seg: 'Hindi Devanagari (Locked Test)', n: evalSummary?.heuristic_v2_synthetic?.language_metrics?.breakdown?.hindi?.support ?? '—', acc: evalSummary?.heuristic_v2_synthetic?.language_metrics?.breakdown?.hindi?.accuracy != null ? `${(evalSummary.heuristic_v2_synthetic.language_metrics.breakdown.hindi.accuracy * 100).toFixed(2)}%` : '—', note: 'Mandated human escalation by policy' },
                             ]
-                        ).map((r: any, i: number) => (
+                        ).map((r, i) => (
                           <tr key={i} style={{ borderBottom: '1px solid rgba(255,255,255,0.04)' }}>
                             <td style={{ padding: '10px', fontWeight: 600 }}>{r.seg}</td>
                             <td style={{ padding: '10px', textAlign: 'center', fontFamily: 'var(--font-mono)', color: 'var(--text-muted)' }}>{r.n}</td>
@@ -1451,7 +1539,7 @@ export default function Dashboard() {
                       </thead>
                       <tbody>
                         {(evalSummary?.runtime_benchmarks_v2?.benchmarks
-                          ? evalSummary.runtime_benchmarks_v2.benchmarks.map((b: any) => {
+                          ? evalSummary.runtime_benchmarks_v2.benchmarks.map((b: RuntimeBenchmarkRow) => {
                               const acc = b.probe_cat_accuracy_v2 ?? b.probe_cat_accuracy ?? b.probe_cat_accuracy_seed42;
                               return {
                                 prec: b.runtime || b.runtime_name || b.id,
@@ -1465,7 +1553,7 @@ export default function Dashboard() {
                               };
                             })
                           : [
-                              ...(quantizationData?.formats_benchmarked || []).map((f: any) => ({
+                              ...(quantizationData?.formats_benchmarked || []).map((f: QuantizationFormatRow) => ({
                                 prec: `${f.precision} (Archived SmolLM V1)`,
                                 size: f.model_size_mb != null ? `${f.model_size_mb} MB` : '—',
                                 f1: f.macro_f1 != null ? f.macro_f1.toFixed(4) : '—',
@@ -1475,7 +1563,7 @@ export default function Dashboard() {
                                 status: 'ARCHIVED_V1',
                                 badge: 'badge-default',
                               })),
-                              ...(quantizationData?.hardware_limited_formats || []).map((f: any) => ({
+                              ...(quantizationData?.hardware_limited_formats || []).map((f: QuantizationFormatRow) => ({
                                 prec: f.precision,
                                 size: f.model_size_mb != null ? `${f.model_size_mb} MB` : '—',
                                 f1: '—',
@@ -1486,7 +1574,7 @@ export default function Dashboard() {
                                 badge: 'badge-default',
                               })),
                             ]
-                        ).map((q: any, idx: number) => (
+                        ).map((q, idx) => (
                           <tr key={idx} style={{ borderBottom: '1px solid rgba(255,255,255,0.04)' }}>
                             <td style={{ padding: '12px', fontWeight: 600 }}>{q.prec}</td>
                             <td style={{ padding: '12px', textAlign: 'center', fontFamily: 'var(--font-mono)' }}>{q.size}</td>
@@ -1569,7 +1657,7 @@ export default function Dashboard() {
                           </tr>
                         </thead>
                         <tbody>
-                          {evalSummary.distributed_reliability.live_uvicorn_http_audit.live_http_concurrency_benchmarks.map((row: any, i: number) => {
+                          {evalSummary.distributed_reliability.live_uvicorn_http_audit.live_http_concurrency_benchmarks.map((row: LiveConcurrencyRow, i: number) => {
                             const reqCount = row.requests ?? row.total_requests ?? 0;
                             const okCount = row.status_counts?.['200'] ?? row.status_counts?.[200] ?? reqCount;
                             const errCount = row.failed_requests ?? Math.max(0, reqCount - okCount);
@@ -1643,9 +1731,9 @@ export default function Dashboard() {
                   </div>
 
                   {/* Interactive Slider & Plot */}
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '24px', alignItems: 'center' }}>
+                  <div className="grid-two-col" style={{ alignItems: 'center' }}>
                     <div>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px', flexWrap: 'wrap', gap: '8px' }}>
                         <span style={{ fontSize: '0.88rem' }}>Monthly Support Ticket Volume:</span>
                         <span style={{ fontFamily: 'var(--font-mono)', fontWeight: 700, color: '#38bdf8' }}>
                           {simVolume.toLocaleString()} tickets / month
@@ -1653,6 +1741,7 @@ export default function Dashboard() {
                       </div>
                       <input
                         type="range"
+                        aria-label="Monthly support ticket volume"
                         min="5000"
                         max="500000"
                         step="5000"
@@ -1661,7 +1750,7 @@ export default function Dashboard() {
                         style={{ width: '100%', accentColor: 'var(--accent-primary)', cursor: 'pointer', marginBottom: '20px' }}
                       />
 
-                      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '12px' }}>
+                      <div className="grid-three-col">
                         <div style={{ padding: '14px', borderRadius: '10px', background: 'rgba(99, 102, 241, 0.1)', border: '1px solid rgba(99, 102, 241, 0.3)' }}>
                           <span style={{ fontSize: '0.72rem', textTransform: 'uppercase', color: '#c7d2fe', fontWeight: 600 }}>NEXUS-SLM</span>
                           <div style={{ fontSize: '1.4rem', fontWeight: 700, marginTop: '4px', color: '#fff', fontFamily: 'var(--font-heading)' }}>${calcNexusCost(simVolume)}</div>
@@ -1685,7 +1774,7 @@ export default function Dashboard() {
                         src="/api/backend/artifacts/cost_comparison.png"
                         alt="Cost Scaling Curves"
                         style={{ maxWidth: '100%', borderRadius: '12px', border: '1px solid var(--border-subtle)', boxShadow: '0 8px 30px rgba(0,0,0,0.4)' }}
-                        onError={(e: any) => { e.target.style.display = 'none'; }}
+                        onError={(e: React.SyntheticEvent<HTMLImageElement>) => { e.currentTarget.style.display = 'none'; }}
                       />
                     </div>
                   </div>
@@ -1709,17 +1798,17 @@ export default function Dashboard() {
               </div>
 
               {/* Sub-tab navigation */}
-              <div style={{ display: 'flex', gap: '8px', background: 'rgba(255,255,255,0.03)', padding: '4px', borderRadius: '10px', border: '1px solid var(--border-subtle)' }}>
-                {[
+              <div style={{ display: 'flex', gap: '8px', background: 'rgba(255,255,255,0.03)', padding: '4px', borderRadius: '10px', border: '1px solid var(--border-subtle)', flexWrap: 'wrap' }}>
+                {([
                   { id: 'leaderboard', label: 'Leaderboard' },
                   { id: 'group_a', label: 'Group A: Scaling' },
                   { id: 'group_b', label: 'Group B: LoRA Rank' },
                   { id: 'group_c', label: 'Group C: Hyperparams' },
                   { id: 'scorecard', label: 'Scorecard & Selection' },
-                ].map((st) => (
+                ] as const).map((st) => (
                   <button
                     key={st.id}
-                    onClick={() => setExpSubTab(st.id as any)}
+                    onClick={() => setExpSubTab(st.id)}
                     style={{
                       padding: '6px 14px',
                       borderRadius: '8px',
@@ -1825,7 +1914,7 @@ export default function Dashboard() {
 
             {/* Sub-tab 2: Group A - Dataset Scaling */}
             {expSubTab === 'group_a' && (
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '24px' }}>
+              <div className="grid-two-col">
                 <div>
                   <h3 style={{ fontSize: '1rem', fontWeight: 600, marginBottom: '8px' }}>
                     Group A: Dataset Size Scaling (50 → 100 → 200 → 316)
@@ -1875,7 +1964,7 @@ export default function Dashboard() {
                     src="/api/backend/artifacts/dataset_scaling_curve.png"
                     alt="Dataset Scaling Curve"
                     style={{ maxWidth: '100%', borderRadius: '12px', border: '1px solid var(--border-subtle)', boxShadow: '0 8px 30px rgba(0,0,0,0.4)' }}
-                    onError={(e: any) => { e.target.style.display = 'none'; }}
+                    onError={(e: React.SyntheticEvent<HTMLImageElement>) => { e.currentTarget.style.display = 'none'; }}
                   />
                 </div>
               </div>
@@ -1883,7 +1972,7 @@ export default function Dashboard() {
 
             {/* Sub-tab 3: Group B - LoRA Rank */}
             {expSubTab === 'group_b' && (
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '24px' }}>
+              <div className="grid-two-col">
                 <div>
                   <h3 style={{ fontSize: '1rem', fontWeight: 600, marginBottom: '8px' }}>
                     Group B: LoRA Rank Capacity Ablation (r=8 vs r=16 vs r=32)
@@ -1930,7 +2019,7 @@ export default function Dashboard() {
                     src="/api/backend/artifacts/lora_rank_ablation.png"
                     alt="LoRA Rank Ablation"
                     style={{ maxWidth: '100%', borderRadius: '12px', border: '1px solid var(--border-subtle)', boxShadow: '0 8px 30px rgba(0,0,0,0.4)' }}
-                    onError={(e: any) => { e.target.style.display = 'none'; }}
+                    onError={(e: React.SyntheticEvent<HTMLImageElement>) => { e.currentTarget.style.display = 'none'; }}
                   />
                 </div>
               </div>
@@ -1938,7 +2027,7 @@ export default function Dashboard() {
 
             {/* Sub-tab 4: Group C - Hyperparameters */}
             {expSubTab === 'group_c' && (
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '24px' }}>
+              <div className="grid-two-col">
                 <div>
                   <h3 style={{ fontSize: '1rem', fontWeight: 600, marginBottom: '8px' }}>
                     Group C: Learning Rate & Epoch Optimization
@@ -1981,7 +2070,7 @@ export default function Dashboard() {
                     src="/api/backend/artifacts/training_loss_curves.png"
                     alt="Training Loss Curves"
                     style={{ maxWidth: '100%', borderRadius: '12px', border: '1px solid var(--border-subtle)', boxShadow: '0 8px 30px rgba(0,0,0,0.4)' }}
-                    onError={(e: any) => { e.target.style.display = 'none'; }}
+                    onError={(e: React.SyntheticEvent<HTMLImageElement>) => { e.currentTarget.style.display = 'none'; }}
                   />
                 </div>
               </div>
@@ -1990,7 +2079,7 @@ export default function Dashboard() {
             {/* Sub-tab 5: Group I - Evaluation Scorecard */}
             {expSubTab === 'scorecard' && (
               <div>
-                <div style={{ padding: '16px 20px', borderRadius: '12px', background: 'rgba(99,102,241,0.08)', border: '1px solid rgba(99,102,241,0.3)', marginBottom: '24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <div style={{ padding: '16px 20px', borderRadius: '12px', background: 'rgba(99,102,241,0.08)', border: '1px solid rgba(99,102,241,0.3)', marginBottom: '24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
                   <div>
                     <span style={{ fontSize: '0.78rem', textTransform: 'uppercase', color: 'var(--accent-primary)', fontWeight: 700 }}>
                       Historical Archive Evaluation Scorecard (Group I)
@@ -2011,14 +2100,14 @@ export default function Dashboard() {
                   </div>
                 </div>
 
-                {scorecard?.candidates ? (
+                {scorecard?.candidates && scorecard?.dimensions ? (
                   <div style={{ overflowX: 'auto' }}>
                     <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.85rem' }}>
                       <thead>
                         <tr style={{ borderBottom: '1px solid var(--border-subtle)', background: 'rgba(255,255,255,0.02)' }}>
                           <th style={{ padding: '12px', textAlign: 'left', color: 'var(--text-muted)' }}>Evaluation Dimension</th>
                           <th style={{ padding: '12px', textAlign: 'center', color: 'var(--text-muted)' }}>Weight</th>
-                          {scorecard.candidates.map((c: any, i: number) => (
+                          {scorecard.candidates.map((c: ScorecardCandidate, i: number) => (
                             <th key={i} style={{ padding: '12px', textAlign: 'center', color: '#f8fafc', fontWeight: 700 }}>
                               {c.name}
                             </th>
@@ -2026,11 +2115,11 @@ export default function Dashboard() {
                         </tr>
                       </thead>
                       <tbody>
-                        {scorecard.dimensions.map((dim: any, dIdx: number) => (
+                        {scorecard.dimensions.map((dim: ScorecardDimension, dIdx: number) => (
                           <tr key={dIdx} style={{ borderBottom: '1px solid rgba(255,255,255,0.04)' }}>
                             <td style={{ padding: '12px', fontWeight: 600 }}>{dim.name}</td>
                             <td style={{ padding: '12px', textAlign: 'center', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)' }}>{dim.weight}%</td>
-                            {scorecard.candidates.map((c: any, cIdx: number) => (
+                            {scorecard.candidates?.map((c: ScorecardCandidate, cIdx: number) => (
                               <td key={cIdx} style={{ padding: '12px', textAlign: 'center', fontFamily: 'var(--font-mono)' }}>
                                 {c.dimension_scores?.[dim.id] ?? '—'}
                               </td>
@@ -2061,7 +2150,7 @@ export default function Dashboard() {
                 Empirical error decomposition across semantic categories, language modalities, and synthetic perturbations.
               </p>
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '24px', marginBottom: '28px' }}>
+              <div className="grid-two-col" style={{ marginBottom: '28px' }}>
                 {/* Confusion Matrix Visual */}
                 <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
                   <h3 style={{ fontSize: '0.95rem', marginBottom: '12px', color: '#f8fafc', alignSelf: 'flex-start' }}>
@@ -2071,7 +2160,7 @@ export default function Dashboard() {
                     src="/api/backend/artifacts/confusion_matrix.png"
                     alt="Category Confusion Matrix"
                     style={{ maxWidth: '100%', borderRadius: '12px', border: '1px solid var(--border-subtle)', boxShadow: '0 8px 30px rgba(0,0,0,0.4)' }}
-                    onError={(e: any) => { e.target.style.display = 'none'; }}
+                    onError={(e: React.SyntheticEvent<HTMLImageElement>) => { e.currentTarget.style.display = 'none'; }}
                   />
                 </div>
 
@@ -2085,7 +2174,7 @@ export default function Dashboard() {
                       { rank: 1, cause: 'Semantic Overlap / Boundary Ambiguity', pct: '45%' },
                       { rank: 2, cause: 'Hinglish Colloquial Phrasing / Roman Script Ambiguity', pct: '30%' },
                       { rank: 3, cause: 'Rare Class Underrepresentation in Training Slices', pct: '15%' },
-                    ]).map((tc: any, idx: number) => (
+                    ]).map((tc: ErrorCause, idx: number) => (
                       <div key={idx} style={{ padding: '12px 16px', borderRadius: '8px', background: 'rgba(255,255,255,0.03)', border: '1px solid var(--border-subtle)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                         <div>
                           <span style={{ fontSize: '0.75rem', color: 'var(--accent-primary)', fontWeight: 700 }}>#{tc.rank ?? idx + 1} ROOT CAUSE</span>
@@ -2101,7 +2190,7 @@ export default function Dashboard() {
                   </h3>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
                     {errorReport?.hardest_categories ? (
-                      errorReport.hardest_categories.map((item: any, idx: number) => (
+                      errorReport.hardest_categories.map((item: HardestCategory, idx: number) => (
                         <div key={idx} style={{ display: 'flex', justifyContent: 'space-between', padding: '10px 14px', borderRadius: '8px', background: 'rgba(255,255,255,0.02)', border: '1px solid var(--border-subtle)' }}>
                           <span style={{ fontSize: '0.82rem' }}>{item.category}</span>
                           <span className="badge badge-high">{item.error_count} errors</span>
@@ -2125,6 +2214,7 @@ export default function Dashboard() {
             </h2>
             <p style={{ color: 'var(--text-muted)', fontSize: '0.85rem', marginBottom: '24px' }}>
               Versioned model artifacts with cryptographic hash verification and deployment statuses.
+              {activeModelInfo ? ` Active: ${activeModelInfo.active_version} (${activeModelInfo.deployment_status}).` : ''}
             </p>
 
             {registryModels.length > 0 ? (
@@ -2205,7 +2295,7 @@ export default function Dashboard() {
 
               <div style={{ padding: '18px', borderRadius: '12px', background: 'rgba(255,255,255,0.02)', border: '1px solid var(--border-subtle)' }}>
                 <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Error Rate</span>
-                <div style={{ fontSize: '1.6rem', fontWeight: 700, marginTop: '6px', color: telemetryStats?.error_rate > 0 ? '#f87171' : '#34d399' }}>
+                <div style={{ fontSize: '1.6rem', fontWeight: 700, marginTop: '6px', color: (telemetryStats?.error_rate ?? 0) > 0 ? '#f87171' : '#34d399' }}>
                   {telemetryStats?.error_rate != null ? `${(telemetryStats.error_rate * 100).toFixed(2)}%` : '0.00%'}
                 </div>
               </div>
@@ -2232,8 +2322,8 @@ export default function Dashboard() {
             {telemetryStats?.languages && (
               <div>
                 <h3 style={{ fontSize: '0.95rem', marginBottom: '14px' }}>Language Traffic Distribution</h3>
-                <div style={{ display: 'flex', gap: '16px' }}>
-                  {Object.entries(telemetryStats.languages).map(([lang, cnt]: any, idx) => (
+                <div style={{ display: 'flex', gap: '16px', flexWrap: 'wrap' }}>
+                  {Object.entries(telemetryStats.languages).map(([lang, cnt], idx) => (
                     <div key={idx} style={{ padding: '12px 18px', borderRadius: '8px', background: 'rgba(255,255,255,0.03)', border: '1px solid var(--border-subtle)' }}>
                       <span style={{ fontSize: '0.8rem', textTransform: 'uppercase', color: 'var(--text-muted)' }}>{lang}</span>
                       <div style={{ fontSize: '1.2rem', fontWeight: 700, marginTop: '4px' }}>{cnt}</div>
@@ -2248,14 +2338,7 @@ export default function Dashboard() {
       </main>
 
       {/* Footer */}
-      <footer style={{
-        padding: '20px 32px',
-        borderTop: '1px solid var(--border-subtle)',
-        display: 'flex',
-        justifyContent: 'space-between',
-        fontSize: '0.8rem',
-        color: 'var(--text-faint)'
-      }}>
+      <footer className="dashboard-footer">
         <span>NEXUS-SLM — Neural Support Intelligence Enterprise Platform</span>
         <span>Apache-2.0 License • PyTorch • PEFT QLoRA • Next.js • FastAPI</span>
       </footer>
