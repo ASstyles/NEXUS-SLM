@@ -10,7 +10,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
-    "typecheck": "next typegen && tsc --noEmit",
+    "typecheck": "tsc --noEmit",
     "test": "node --import tsx --import ./tests/setup-env.mjs --test tests/dashboard.test.tsx"
   },
   "dependencies": {
@@ -25,10 +25,17 @@
     "@types/node": "^22.15.0",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
+    "@typescript/native": "npm:typescript@^7.0.2",
     "eslint": "^9.39.5",
     "eslint-config-next": "^16.4.6",
     "happy-dom": "^21.0.4",
     "tsx": "^4.23.15",
-    "typescript": "^6.0.3"
+    "typescript": "npm:@typescript/typescript6@^6.0.2",
+    "typescript-eslint": "~8.72.2"
+  },
+  "overrides": {
+    "@typescript-eslint/typescript-estree": {
+      "minimatch": "^11.0.9"
+    }
   }
 }
