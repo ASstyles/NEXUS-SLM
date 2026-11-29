@@ -154,4 +154,10 @@ Updated `.github/workflows/ci.yml` (`build-dashboard` job):
 4. Runs `npm run lint`, `npm run typecheck`, `npm test`, and `npm run build` without ignoring exit codes.
 5. Preserves Python 3.10–3.13 quality/security/test matrix and `docker-production-smoke` jobs (`Build & Verify Dashboard Production Container with Live API`).
 
-- **GitHub Actions Run:** *Pending verification once committed & pushed to `fix/dashboard-dependency-alignment`.*
+- **Verified CI Run (`6320578`):** [`46243801024`](https://github.com/ASstyles/NEXUS-SLM/actions/runs/46243801024) — **`completed / success`**
+  - [`Quality, Security, & Test Suite (Python 3.10)`](https://github.com/ASstyles/NEXUS-SLM/actions/runs/46243801024/job/141286289542): **PASS**
+  - [`Quality, Security, & Test Suite (Python 3.11)`](https://github.com/ASstyles/NEXUS-SLM/actions/runs/46243801024/job/141286289382): **PASS**
+  - [`Quality, Security, & Test Suite (Python 3.12)`](https://github.com/ASstyles/NEXUS-SLM/actions/runs/46243801024/job/141286289525): **PASS**
+  - [`Quality, Security, & Test Suite (Python 3.13)`](https://github.com/ASstyles/NEXUS-SLM/actions/runs/46243801024/job/141286289551): **PASS**
+  - [`Build, Lint, Audit & Test Next.js Dashboard`](https://github.com/ASstyles/NEXUS-SLM/actions/runs/46243801024/job/141287964747): **PASS** (`Validate Node.js Runtime Version`, `Install Dashboard Dependencies`, `Verify Side-by-Side TypeScript 6 & TypeScript 7 Resolution`, `Security Audit (npm audit)`, `Lint, Typecheck, Test & Build Dashboard`)
+  - [`Multi-Stage Docker, Compose & Non-Root Container Audit`](https://github.com/ASstyles/NEXUS-SLM/actions/runs/46243801024/job/141287964874): **PASS** (`Validate Docker Compose Stack Definition`, `Build Multi-Stage Production API Image`, `Scan Container Image for Vulnerabilities (Trivy)`, `Container Non-Root, Redis Rate Limit & Auth Gate Verification`, `Build & Verify Dashboard Production Container with Live API`)
