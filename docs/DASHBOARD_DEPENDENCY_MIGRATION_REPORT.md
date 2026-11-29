@@ -1,5 +1,7 @@
 # NEXUS-SLM Dashboard Dependency Recovery & Next.js 16 Migration Report
 
+> **TypeScript 7.0.2 Side-by-Side Addendum:** TypeScript was subsequently moved to Microsoft's official side-by-side configuration (`typescript: npm:@typescript/typescript6@^6.0.2` + `@typescript/native: npm:typescript@^7.0.2`). See [TYPESCRIPT_7_ESLINT_COMPATIBILITY_REPORT.md](./TYPESCRIPT_7_ESLINT_COMPATIBILITY_REPORT.md) for full details and CI verification.
+
 - **Branch:** `fix/dashboard-dependency-alignment`
 - **Base Commit (`origin/main`):** `2fbf5ac60dc743815cd955b512636586e9b8e290`
 - **Repository:** `https://github.com/ASstyles/NEXUS-SLM`
