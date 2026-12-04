@@ -43,6 +43,9 @@ jobs:
           python -m pip check
 
       - name: Verify Single-Source Dependency Sync & Reproducible Core Imports
+        env:
+          NEXUS_ENV: test
+          ADMIN_API_KEY: ci-ephemeral-test-admin-key-min-32-chars
         run: |
           python scripts/ci/check_dependency_sync.py
           python -c "import api.main, nexus.cli, nexus.evaluate, nexus.statistical_validation, src.inference.policy, src.models.multilingual_dual_stream; print('Core imports OK')"
@@ -187,6 +190,9 @@ jobs:
           head -n 25 /tmp/requirements-lock.generated.txt
 
       - name: Verify Clean Installation & Dependency Audit from Generated Lockfile
+        env:
+          NEXUS_ENV: test
+          ADMIN_API_KEY: ci-ephemeral-test-admin-key-min-32-chars
         run: |
           python -m venv /tmp/venv-lock
           /tmp/venv-lock/bin/python -m pip install --upgrade pip
@@ -197,6 +203,7 @@ jobs:
           /tmp/venv-lock/bin/pip-audit --local --format json -o pip-audit-locked-venv.json
 
       - name: Upload Generated Lockfile & Audit Artifacts
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: generated-requirements-lock-py311
