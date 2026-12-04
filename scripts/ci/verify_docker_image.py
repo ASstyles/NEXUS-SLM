@@ -2,12 +2,14 @@
 
 from __future__ import annotations
 
+import argparse
 import json
 import os
 import re
 import sqlite3
 import subprocess
 import sys
+import zipfile
 import zlib
 from email.parser import HeaderParser
 from pathlib import Path
@@ -25,11 +27,19 @@ MIN_DEBIAN_TRIXIE_VERSIONS: Dict[str, str] = {
 }
 
 SKIP_FS_PREFIXES = ("/proc", "/sys", "/dev", "/run")
+TARGET_PKGS = ("setuptools", "wheel", "pyminizip")
 
 
 def _parse_dist_version(name: str, dist_name: str) -> str:
-    m = re.match(rf"^{re.escape(dist_name)}-(.+?)(?:\.dist-info|\.egg-info|-py\d.*|\.whl)$", name, re.I)
+    m = re.match(rf"^{re.escape(dist_name)}-(.+?)(?:\.dist-info|\.egg-info|-py\d.*|\.whl|\.egg)$", name, re.I)
     return m.group(1) if m else "unknown"
+
+
+def _parse_metadata_text(raw: str) -> tuple[str, str] | None:
+    msg = HeaderParser().parsestr(raw)
+    name = (msg.get("Name") or "").strip().lower()
+    version = (msg.get("Version") or "").strip()
+    return (name, version) if name else None
 
 
 def _parse_metadata_name_version(meta_path: Path) -> tuple[str, str] | None:
@@ -37,24 +47,47 @@ def _parse_metadata_name_version(meta_path: Path) -> tuple[str, str] | None:
         raw = meta_path.read_text(encoding="utf-8", errors="ignore")
     except OSError:
         return None
-    msg = HeaderParser().parsestr(raw)
-    name = (msg.get("Name") or "").strip().lower()
-    version = (msg.get("Version") or "").strip()
-    return (name, version) if name else None
+    return _parse_metadata_text(raw)
 
 
-def _scan_packaging_artifacts(roots: List[Path]) -> Dict[str, List[Dict[str, str]]]:
-    found: Dict[str, List[Dict[str, str]]] = {
+def _scan_zip_archive(archive_path: Path, found: Dict[str, List[Dict[str, str]]]) -> None:
+    try:
+        with zipfile.ZipFile(archive_path) as zf:
+            for member in zf.namelist():
+                lm = member.lower()
+                if lm.endswith(("/metadata", "/pkg-info")) or lm in ("metadata", "pkg-info"):
+                    raw = zf.read(member).decode("utf-8", errors="ignore")
+                    parsed = _parse_metadata_text(raw)
+                    if parsed and parsed[0] in TARGET_PKGS:
+                        found[parsed[0]].append(
+                            {
+                                "path": f"{archive_path}!/{member}",
+                                "version": parsed[1] or "unknown",
+                                "source": "archive",
+                            }
+                        )
+    except (OSError, zipfile.BadZipFile, RuntimeError):
+        pass
+
+
+def _scan_packaging_artifacts(roots: List[Path]) -> Dict[str, Any]:
+    found: Dict[str, Any] = {
         "ensurepip": [],
         "setuptools": [],
         "wheel": [],
         "pyminizip": [],
+        "unreadable_dirs": [],
     }
     seen_dist_dirs: set[str] = set()
+
+    def _on_walk_error(err: OSError) -> None:
+        if err.filename:
+            found["unreadable_dirs"].append(str(err.filename))
+
     for root in roots:
         if not root.exists():
             continue
-        for dirpath, dirnames, filenames in os.walk(root):
+        for dirpath, dirnames, filenames in os.walk(root, onerror=_on_walk_error):
             if any(dirpath == pref or dirpath.startswith(pref + "/") for pref in SKIP_FS_PREFIXES):
                 dirnames[:] = []
                 continue
@@ -64,12 +97,20 @@ def _scan_packaging_artifacts(roots: List[Path]) -> Dict[str, List[Dict[str, str
                 ld = dname.lower()
                 if ld == "ensurepip":
                     found["ensurepip"].append({"path": full_d})
-                elif ld.startswith("setuptools-") and (ld.endswith(".dist-info") or ld.endswith(".egg-info") or ld.endswith(".egg")):
+                elif ld.startswith("setuptools-") and (
+                    ld.endswith(".dist-info") or ld.endswith(".egg-info") or ld.endswith(".egg")
+                ):
                     seen_dist_dirs.add(full_d)
-                    found["setuptools"].append({"path": full_d, "version": _parse_dist_version(dname, "setuptools")})
-                elif ld.startswith("wheel-") and (ld.endswith(".dist-info") or ld.endswith(".egg-info") or ld.endswith(".egg")):
+                    found["setuptools"].append(
+                        {"path": full_d, "version": _parse_dist_version(dname, "setuptools"), "source": "dir"}
+                    )
+                elif ld.startswith("wheel-") and (
+                    ld.endswith(".dist-info") or ld.endswith(".egg-info") or ld.endswith(".egg")
+                ):
                     seen_dist_dirs.add(full_d)
-                    found["wheel"].append({"path": full_d, "version": _parse_dist_version(dname, "wheel")})
+                    found["wheel"].append(
+                        {"path": full_d, "version": _parse_dist_version(dname, "wheel"), "source": "dir"}
+                    )
                 elif ld.startswith("pyminizip"):
                     found["pyminizip"].append({"path": full_d})
 
@@ -77,18 +118,32 @@ def _scan_packaging_artifacts(roots: List[Path]) -> Dict[str, List[Dict[str, str
                 lf = fname.lower()
                 full_f = os.path.join(dirpath, fname)
                 if lf.startswith("setuptools-") and lf.endswith(".whl"):
-                    found["setuptools"].append({"path": full_f, "version": _parse_dist_version(fname, "setuptools")})
+                    found["setuptools"].append(
+                        {"path": full_f, "version": _parse_dist_version(fname, "setuptools"), "source": "whl"}
+                    )
                 elif lf.startswith("wheel-") and lf.endswith(".whl"):
-                    found["wheel"].append({"path": full_f, "version": _parse_dist_version(fname, "wheel")})
+                    found["wheel"].append(
+                        {"path": full_f, "version": _parse_dist_version(fname, "wheel"), "source": "whl"}
+                    )
+                elif lf.endswith(".whl") or lf.endswith(".egg"):
+                    _scan_zip_archive(Path(full_f), found)
                 elif "pyminizip" in lf:
                     found["pyminizip"].append({"path": full_f})
+                elif lf.endswith(".egg-info") or lf.endswith(".dist-info"):
+                    parsed = _parse_metadata_name_version(Path(full_f))
+                    if parsed and parsed[0] in TARGET_PKGS:
+                        found[parsed[0]].append({"path": full_f, "version": parsed[1] or "unknown", "source": "egg-file"})
+                    elif lf.startswith("setuptools-"):
+                        found["setuptools"].append(
+                            {"path": full_f, "version": _parse_dist_version(fname, "setuptools"), "source": "egg-file"}
+                        )
                 elif lf in ("metadata", "pkg-info"):
                     parent_dir = os.path.dirname(full_f)
                     if parent_dir in seen_dist_dirs:
                         continue
                     parsed = _parse_metadata_name_version(Path(full_f))
-                    if parsed and parsed[0] in ("setuptools", "wheel", "pyminizip"):
-                        found[parsed[0]].append({"path": full_f, "version": parsed[1]})
+                    if parsed and parsed[0] in TARGET_PKGS:
+                        found[parsed[0]].append({"path": full_f, "version": parsed[1] or "unknown", "source": "meta"})
     return found
 
 
@@ -128,11 +183,15 @@ def _read_os_release() -> Dict[str, str]:
     return info
 
 
-def main() -> int:
+def main(argv: List[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description="Verify runtime Docker container security and integrity.")
+    ap.add_argument("--allow-root-audit", action="store_true", help="Allow UID 0 purely for forensic /root scan.")
+    args = ap.parse_args(argv)
+
     errors: List[str] = []
 
     uid = os.getuid() if hasattr(os, "getuid") else -1
-    if uid == 0:
+    if uid == 0 and not args.allow_root_audit:
         errors.append("Container executed as root UID 0 instead of unprivileged nexususer.")
 
     os_release = _read_os_release()
@@ -159,7 +218,6 @@ def main() -> int:
         if rc != 0:
             errors.append(f"Vulnerable Debian package {pkg}={actual} (< {min_ver})")
 
-    # Check whether python3-setuptools or python3-wheel Debian packages are present
     deb_py_pkgs = subprocess.run(
         ["dpkg-query", "-W", "-f=${Package}\t${Version}\n", "*setuptools*", "*wheel*"],
         capture_output=True,
@@ -242,6 +300,9 @@ def main() -> int:
         "status": "PASS" if not errors else "FAIL",
     }
     print(json.dumps(report, indent=2))
+    if os.getenv("GITHUB_ACTIONS") == "true" and errors:
+        for err in errors[:10]:
+            print(f"::error title=Docker Verification Failure::{err}", file=sys.stderr)
     return 0 if not errors else 1
 
 

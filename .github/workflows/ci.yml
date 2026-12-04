@@ -246,10 +246,13 @@ jobs:
         run: |
           docker build -t nexus-slm-api:ci .
           docker inspect --format='Id={{.Id}} Created={{.Created}} RepoDigests={{.RepoDigests}}' nexus-slm-api:ci | tee docker-image-digest.txt
+          docker inspect --format='RootFSLayers={{json .RootFS.Layers}}' nexus-slm-api:ci | tee -a docker-image-digest.txt
+          docker history --no-trunc nexus-slm-api:ci | tee -a docker-image-digest.txt
 
       - name: Verify Runtime OS Package Patches, Python Hygiene & In-Container Imports
         run: |
-          docker run --rm -i --entrypoint /opt/venv/bin/python nexus-slm-api:ci - < scripts/ci/verify_docker_image.py | tee docker-image-inspection.json
+          docker run --rm -e GITHUB_ACTIONS -i --entrypoint /opt/venv/bin/python nexus-slm-api:ci - < scripts/ci/verify_docker_image.py | tee docker-image-inspection.json
+          docker run --rm --user 0 -e GITHUB_ACTIONS -i --entrypoint /opt/venv/bin/python nexus-slm-api:ci - --allow-root-audit < scripts/ci/verify_docker_image.py > docker-root-audit.json
 
       - name: Scan Container Image for Vulnerabilities (Trivy)
         run: |
@@ -419,6 +422,7 @@ jobs:
             trivy-builder-report.json
             trivy-dashboard-full.json
             docker-image-inspection.json
+            docker-root-audit.json
             docker-image-digest.txt
           if-no-files-found: ignore
 
