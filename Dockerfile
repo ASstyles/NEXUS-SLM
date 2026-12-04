@@ -17,23 +17,29 @@ RUN apt-get update \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/* /tmp/* /var/tmp/*
 
-RUN python -m pip install --no-cache-dir --upgrade "pip>=25.3" "setuptools>=78.1.1" "wheel>=0.46.2" \
-    && python -m venv --upgrade-deps /opt/venv \
-    && /opt/venv/bin/python -m pip install --no-cache-dir --upgrade "pip>=25.3" "setuptools>=78.1.1" "wheel>=0.46.2"
+RUN python -c "import pathlib, ensurepip; bd = pathlib.Path(ensurepip.__file__).resolve().parent / '_bundled'; print('ensurepip_bundled:', sorted(p.name for p in bd.glob('*')) if bd.exists() else 'missing')" \
+    && python -m pip install --no-cache-dir --upgrade "pip>=25.3" "setuptools>=78.1.1" "wheel>=0.46.2" \
+    && rm -rf /opt/venv \
+    && python -m venv --without-pip /opt/venv \
+    && /usr/local/bin/python -m pip --version \
+    && /usr/local/bin/python -m pip --python /opt/venv install --no-cache-dir --upgrade "setuptools>=78.1.1"
 ENV PATH="/opt/venv/bin:$PATH"
 
 ARG INSTALL_NEURAL=false
 ARG INSTALL_ONNX=false
 ARG INSTALL_GGUF=false
 COPY requirements-runtime.txt pyproject.toml ./
-RUN /opt/venv/bin/python -m pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cpu "torch>=2.5.0,<2.16.0" \
-    && /opt/venv/bin/python -m pip install --no-cache-dir -r requirements-runtime.txt \
-    && if [ "$INSTALL_NEURAL" = "true" ]; then /opt/venv/bin/python -m pip install --no-cache-dir ".[neural]"; fi \
-    && if [ "$INSTALL_ONNX" = "true" ]; then /opt/venv/bin/python -m pip install --no-cache-dir ".[onnx]"; fi \
-    && if [ "$INSTALL_GGUF" = "true" ]; then /opt/venv/bin/python -m pip install --no-cache-dir --extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cpu --prefer-binary ".[llamacpp]"; fi \
-    && /opt/venv/bin/python -m pip install --no-cache-dir --upgrade "pip>=25.3" "setuptools>=78.1.1" \
-    && /opt/venv/bin/python -m pip uninstall -y wheel \
-    && /opt/venv/bin/python -m pip check
+RUN /usr/local/bin/python -m pip --python /opt/venv install --no-cache-dir --index-url https://download.pytorch.org/whl/cpu "torch>=2.5.0,<2.16.0" \
+    && /usr/local/bin/python -m pip --python /opt/venv install --no-cache-dir -r requirements-runtime.txt \
+    && if [ "$INSTALL_NEURAL" = "true" ]; then /usr/local/bin/python -m pip --python /opt/venv install --no-cache-dir ".[neural]"; fi \
+    && if [ "$INSTALL_ONNX" = "true" ]; then /usr/local/bin/python -m pip --python /opt/venv install --no-cache-dir ".[onnx]"; fi \
+    && if [ "$INSTALL_GGUF" = "true" ]; then /usr/local/bin/python -m pip --python /opt/venv install --no-cache-dir --extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cpu --prefer-binary ".[llamacpp]"; fi \
+    && /usr/local/bin/python -m pip --python /opt/venv install --no-cache-dir --upgrade "setuptools>=78.1.1" \
+    && /usr/local/bin/python -m pip --python /opt/venv check
+
+COPY scripts/ci/verify_docker_image.py /tmp/verify_docker_image.py
+RUN /opt/venv/bin/python /tmp/verify_docker_image.py --builder-venv /opt/venv \
+    && rm -f /tmp/verify_docker_image.py
 
 
 FROM python:3.11-slim-trixie@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34 AS runtime

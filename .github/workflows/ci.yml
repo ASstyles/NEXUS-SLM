@@ -234,24 +234,32 @@ jobs:
 
       - name: Build Builder Stage & Archive Builder Security Scope (Trivy)
         run: |
-          docker build --target builder -t nexus-slm-api:builder-ci .
+          set -o pipefail
+          docker build --no-cache --pull --progress=plain --target builder -t nexus-slm-api:builder-ci . 2>&1 | tee docker-builder-build.log
+          docker run --rm --entrypoint /usr/local/bin/python nexus-slm-api:builder-ci -m pip --python /opt/venv check
+          docker run --rm --entrypoint /usr/local/bin/python nexus-slm-api:builder-ci -m pip --python /opt/venv list --format=json | tee builder-venv-inventory.json >/dev/null
+          docker run --rm -i --entrypoint /opt/venv/bin/python nexus-slm-api:builder-ci - --builder-venv /opt/venv < scripts/ci/verify_docker_image.py | tee builder-venv-verification.json
           docker run --rm \
             -v /var/run/docker.sock:/var/run/docker.sock \
             -v "$PWD:/reports" \
             ghcr.io/aquasecurity/trivy:0.77.0 image \
             --format json --output /reports/trivy-builder-report.json nexus-slm-api:builder-ci
+          python3 scripts/ci/diagnose_trivy_python_inventory.py trivy-builder-report.json --scope builder --report-only
           docker rmi nexus-slm-api:builder-ci || true
 
       - name: Build Multi-Stage Production API Image
         run: |
-          docker build -t nexus-slm-api:ci .
+          set -o pipefail
+          docker build --no-cache --pull --progress=plain -t nexus-slm-api:ci . 2>&1 | tee docker-runtime-build.log
           docker inspect --format='Id={{.Id}} Created={{.Created}} RepoDigests={{.RepoDigests}}' nexus-slm-api:ci | tee docker-image-digest.txt
           docker inspect --format='RootFSLayers={{json .RootFS.Layers}}' nexus-slm-api:ci | tee -a docker-image-digest.txt
           docker history --no-trunc nexus-slm-api:ci | tee -a docker-image-digest.txt
 
       - name: Verify Runtime OS Package Patches, Python Hygiene & In-Container Imports
         run: |
+          set -o pipefail
           docker run --rm -e GITHUB_ACTIONS -i --entrypoint /opt/venv/bin/python nexus-slm-api:ci - < scripts/ci/verify_docker_image.py | tee docker-image-inspection.json
+          python3 -c "import json; from pathlib import Path; d = json.loads(Path('docker-image-inspection.json').read_text()); Path('runtime-venv-inventory.json').write_text(json.dumps(d.get('runtime_distributions', []), indent=2))"
           docker run --rm --user 0 -e GITHUB_ACTIONS -i --entrypoint /opt/venv/bin/python nexus-slm-api:ci - --allow-root-audit < scripts/ci/verify_docker_image.py > docker-root-audit.json
 
       - name: Scan Container Image for Vulnerabilities (Trivy)
@@ -271,6 +279,11 @@ jobs:
             -v "$PWD:/reports" \
             ghcr.io/aquasecurity/trivy:0.77.0 image \
             --format cyclonedx --output /reports/sbom-runtime.cdx.json nexus-slm-api:ci
+          python3 scripts/ci/diagnose_trivy_python_inventory.py trivy-runtime-full.json || {
+            docker run --rm -v /var/run/docker.sock:/var/run/docker.sock \
+              ghcr.io/aquasecurity/trivy:0.77.0 image --debug --format table nexus-slm-api:ci > trivy-debug.log 2>&1 || true;
+            exit 1;
+          }
           python3 scripts/ci/evaluate_trivy_report.py trivy-runtime-full.json
           docker run --rm -v /var/run/docker.sock:/var/run/docker.sock \
             ghcr.io/aquasecurity/trivy:0.77.0 image \
@@ -424,6 +437,12 @@ jobs:
             docker-image-inspection.json
             docker-root-audit.json
             docker-image-digest.txt
+            docker-builder-build.log
+            docker-runtime-build.log
+            builder-venv-inventory.json
+            builder-venv-verification.json
+            runtime-venv-inventory.json
+            trivy-debug.log
           if-no-files-found: ignore
 
   build-dashboard:
