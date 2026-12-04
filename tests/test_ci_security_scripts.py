@@ -8,7 +8,13 @@ import pytest
 
 from scripts.ci.diagnose_trivy_python_inventory import diagnose_report
 from scripts.ci.evaluate_trivy_report import _resolve_pkg_details, evaluate_report
-from scripts.ci.verify_docker_image import _parse_dist_version, _scan_packaging_artifacts, verify_builder_venv
+from scripts.ci.verify_docker_image import (
+    _inspect_importlib_metadata,
+    _parse_dist_version,
+    _scan_packaging_artifacts,
+    _validate_packaging_state,
+    verify_builder_venv,
+)
 
 
 def test_trivy_gate_fails_on_fixable_critical_and_high(tmp_path: Path):
@@ -370,3 +376,22 @@ def test_trivy_setuptools_diagnostic_classifies_ghost_sbom_and_passes_clean_repo
     out_good = capsys.readouterr().out
     assert "real_installed_distribution" in out_good
     assert "TRIVY DIAGNOSTIC PASSED" in out_good
+
+
+def test_runtime_validation_ignores_setuptools_vendored_wheel_even_when_vendor_on_sys_path(tmp_path: Path):
+    venv = _make_clean_venv(tmp_path)
+    sp = venv / "lib/python3.11/site-packages"
+    vendor_sp = sp / "setuptools/_vendor"
+    artifacts = _scan_packaging_artifacts([tmp_path])
+    meta_info = _inspect_importlib_metadata(site_packages=[sp, vendor_sp])
+    errors = _validate_packaging_state(artifacts, meta_info, expected_root=venv, require_setuptools=True)
+    assert errors == []
+
+    # Standalone wheel directly in site-packages MUST still fail
+    standalone_whl = sp / "wheel-0.48.0.dist-info"
+    standalone_whl.mkdir()
+    (standalone_whl / "METADATA").write_text("Metadata-Version: 2.1\nName: wheel\nVersion: 0.48.0\n", encoding="utf-8")
+    artifacts_bad = _scan_packaging_artifacts([tmp_path])
+    meta_bad = _inspect_importlib_metadata(site_packages=[sp, vendor_sp])
+    errors_bad = _validate_packaging_state(artifacts_bad, meta_bad, expected_root=venv, require_setuptools=True)
+    assert any("wheel" in e.lower() for e in errors_bad)

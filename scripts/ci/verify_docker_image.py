@@ -306,6 +306,7 @@ def _inspect_importlib_metadata(site_packages: List[Path] | None = None) -> Dict
 
     for dist in dists:
         dist_path = str(getattr(dist, "_path", "") or "")
+        norm_dist_path = dist_path.replace("\\", "/")
         try:
             raw_name = (dist.metadata.get("Name") or "").strip()
             raw_ver = (dist.version or "").strip()
@@ -318,6 +319,8 @@ def _inspect_importlib_metadata(site_packages: List[Path] | None = None) -> Dict
             continue
 
         cname = canonicalize_name(raw_name)
+        if "/_vendor/" in norm_dist_path and cname not in ("setuptools", "pip"):
+            continue
         rec = {"name": raw_name, "canonical_name": cname, "version": raw_ver, "path": dist_path}
         records.append(rec)
         parsed_dists.append((cname, dist))
