@@ -1,19 +1,24 @@
-# Minimal Production Runtime Requirements for NEXUS-SLM API Container
-# Excludes training, synthetic dataset tooling, and dev/test libraries.
-# Install PyTorch CPU wheel first when building CPU containers:
-#   pip install --no-cache-dir --extra-index-url https://download.pytorch.org/whl/cpu -r requirements-runtime.txt
+# Minimal Production Core Runtime Requirements for NEXUS-SLM
+# Authoritative source of truth: pyproject.toml [project.dependencies].
+# Verified synchronized in CI by scripts/ci/check_dependency_sync.py.
+# Install PyTorch CPU wheel explicitly first on CPU containers:
+#   pip install --index-url https://download.pytorch.org/whl/cpu "torch>=2.5.0,<2.16.0"
 
-torch>=2.2.0
-transformers>=4.44.0
-peft>=0.12.0
+torch>=2.2.0,<2.16.0; python_version < '3.13'
+torch>=2.5.0,<2.16.0; python_version >= '3.13'
 scikit-learn>=1.4.0
+scipy>=1.12.0
 numpy>=1.26.0,<2.4.0
+joblib>=1.3.0
 fastapi>=0.112.0
 uvicorn[standard]>=0.30.0
 pydantic>=2.8.0
-python-dotenv>=1.0.1
-httpx>=0.27.0
-redis>=5.0.0
-psutil>=5.9.0
 pyyaml>=6.0.1
-joblib>=1.3.0
+python-dotenv>=1.0.1
+httpx>=0.27.0,<0.29.0
+requests>=2.32.0
+psutil>=5.9.0
+redis>=5.0.0
+certifi>=2026.10.18
+filelock>=4.2.1; python_version >= '3.11'
+opentelemetry-api>=1.45.2; python_version >= '3.11'

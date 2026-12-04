@@ -12,7 +12,6 @@ Verifies:
 import json
 import pytest
 import torch
-from transformers import AutoConfig, AutoTokenizer
 
 from src.models.prompt_formatter import PromptFormatter
 from src.inference.parser import OutputParser
@@ -20,12 +19,30 @@ from src.data.schemas import TriagePrediction
 from api.schemas import PredictResponse
 from src.utils.constants import CATEGORIES, PRIORITIES, LANGUAGES
 
+pytestmark = pytest.mark.neural
+
 MODEL_ID = "Qwen/Qwen2.5-0.5B-Instruct"
+
+
+def _resolve_model_target() -> str:
+    from pathlib import Path
+
+    hub = Path.home() / ".cache/huggingface/hub/models--Qwen--Qwen2.5-0.5B-Instruct/snapshots"
+    if hub.exists():
+        snaps = sorted(hub.iterdir(), key=lambda p: p.stat().st_mtime, reverse=True)
+        for snap in snaps:
+            if (snap / "config.json").exists():
+                return str(snap)
+    return MODEL_ID
 
 
 @pytest.fixture(scope="module")
 def qwen_tokenizer():
-    tok = AutoTokenizer.from_pretrained(MODEL_ID)
+    from transformers import AutoTokenizer
+
+    target = _resolve_model_target()
+    local_only = target != MODEL_ID
+    tok = AutoTokenizer.from_pretrained(target, local_files_only=local_only)
     if tok.pad_token is None:
         tok.pad_token = tok.eos_token
     return tok
@@ -33,7 +50,10 @@ def qwen_tokenizer():
 
 @pytest.fixture(scope="module")
 def qwen_config():
-    return AutoConfig.from_pretrained(MODEL_ID)
+    from transformers import AutoConfig
+
+    target = _resolve_model_target()
+    return AutoConfig.from_pretrained(target, local_files_only=(target != MODEL_ID))
 
 
 def test_vocab_size_discrepancy_recorded(qwen_tokenizer, qwen_config):

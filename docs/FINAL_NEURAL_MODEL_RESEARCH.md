@@ -1,6 +1,9 @@
-# Final Neural Model Research Report (Workstream 5)
+# Final Neural Model Research Report (Historical Workstream 5 Snapshot)
 
-> **Status:** Complete | **Deployment Gate Status:** `EXPERIMENTAL_NOT_PROMOTED`  
+> [!NOTE]
+> **Historical Workstream 5 Notice:** This report documents Workstream 5 experiments on Dataset V4 (`N=144`). The active V5 multilingual neural research suite (`Char-CNN+Script`, `Distil-mBERT`, `mBERT` completed locally; `XLM-R`, `MuRIL`, `IndicBERTv2`, `HingRoBERTa`, and `ScriptAwareDualStreamClassifier` packaged `NOT_RUN` for remote GPU) is tracked in [`docs/RESEARCH_GAP_AND_NOVELTY.md`](RESEARCH_GAP_AND_NOVELTY.md) and [`experiments/artifacts/research_v5/`](../experiments/artifacts/research_v5/).
+
+> **Status:** Complete (V4 Scope) | **Deployment Gate Status:** `EXPERIMENTAL_NOT_PROMOTED`  
 > **Code:** [`src/models/multitask_v2.py`](file:///C:/Users/avira/Desktop/NEXUS-SLM/src/models/multitask_v2.py), [`nexus/baselines.py`](file:///C:/Users/avira/Desktop/NEXUS-SLM/nexus/baselines.py)
 
 ---

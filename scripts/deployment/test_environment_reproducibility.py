@@ -19,22 +19,32 @@ logger = get_logger(__name__)
 
 CORE_DEPENDENCIES = [
     "torch",
-    "transformers",
-    "peft",
     "fastapi",
     "uvicorn",
     "pydantic",
     "sklearn",
+    "scipy",
     "numpy",
+    "joblib",
     "psutil",
     "httpx",
+    "requests",
+    "redis",
+    "yaml",
+]
+OPTIONAL_ML_DEPENDENCIES = [
+    "transformers",
+    "peft",
+    "accelerate",
+    "optimum",
+    "llama_cpp",
 ]
 
 
-def test_dependency_imports() -> Dict[str, Any]:
-    logger.info("Verifying core dependency imports from environment...")
+def test_dependency_imports(packages: List[str] = CORE_DEPENDENCIES) -> Dict[str, Any]:
+    logger.info("Verifying dependency imports from environment...")
     import_results = {}
-    for pkg in CORE_DEPENDENCIES:
+    for pkg in packages:
         try:
             mod = importlib.import_module(pkg)
             version = getattr(mod, "__version__", "installed")
@@ -91,7 +101,11 @@ def test_health_check() -> Dict[str, Any]:
 
 
 def main():
-    dep_results = test_dependency_imports()
+    dep_results = test_dependency_imports(CORE_DEPENDENCIES)
+    optional_results = {
+        pkg: res["version"] if res["status"] == "SUCCESS" else "NOT_INSTALLED"
+        for pkg, res in test_dependency_imports(OPTIONAL_ML_DEPENDENCIES).items()
+    }
     health_results = test_health_check()
     inf_results = test_dataset_independent_inference()
 
@@ -105,6 +119,7 @@ def main():
         "timestamp": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "overall_status": "PASS" if overall_pass else "FAIL",
         "dependencies": dep_results,
+        "optional_ml_dependencies": optional_results,
         "health_check": health_results,
         "dataset_independent_inference": inf_results,
     }

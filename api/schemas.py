@@ -1,7 +1,7 @@
 """Strict Pydantic schemas for NEXUS-SLM FastAPI inference service."""
 
 from enum import Enum
-from typing import Any, Dict, Optional
+from typing import Any, Dict, Literal, Optional
 from pydantic import BaseModel, Field, model_validator
 
 
@@ -125,3 +125,14 @@ class ModelInfoResponse(BaseModel):
     deployment_status: str
     dataset_version: str
     metrics: Dict[str, Any]
+
+
+class HumanReviewRequest(BaseModel):
+    """Validated request body for authenticated human audit review submission."""
+    ticket_id: str = Field(..., min_length=1, max_length=128)
+    text: str = Field(..., min_length=1, max_length=4000)
+    predicted: Dict[str, Any]
+    ground_truth: Optional[Dict[str, Any]] = None
+    human_judgment: Literal["Correct", "Incorrect", "Ambiguous"]
+    reviewer_id: str = Field(default="auditor_01", min_length=1, max_length=64)
+    notes: str = Field(default="", max_length=2000)

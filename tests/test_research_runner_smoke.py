@@ -1,0 +1,83 @@
+"""Smoke tests verifying research runner classical ladder, char-CNN neural training, and metrics output."""
+
+from nexus.research_runner import (
+    run_classical_and_heuristic_eval,
+    train_and_evaluate_neural,
+)
+from src.utils.constants import CATEGORIES, PRIORITIES
+
+
+def _make_sample_rows(n: int = 42, prefix: str = "tr"):
+    langs = ["english", "hindi", "hinglish"]
+    scripts = ["latin", "devanagari", "romanized_hinglish"]
+    sample_texts = [
+        "My Visa debit card payment failed twice at checkout please help.",
+        "मेरा पासवर्ड रीसेट लिंक काम नहीं कर रहा है कृपया सहायता करें।",
+        "bhai mera order abhi tak deliver nahi hua tracking status error dikha rha h.",
+    ]
+    rows = []
+    for i in range(n):
+        c = CATEGORIES[i % len(CATEGORIES)]
+        p = PRIORITIES[i % len(PRIORITIES)]
+        m = i % 3
+        rows.append({
+            "id": f"{prefix}_{i}",
+            "text": f"{sample_texts[m]} Ticket ref {prefix}_{i} {c.replace('_', ' ')}",
+            "category": c,
+            "priority": p,
+            "language": langs[m],
+            "script_type": scripts[m],
+            "safety_risk_tier": "tier_1_account_fraud" if c == "fraud_report" else "none",
+            "requires_human": c == "fraud_report",
+            "group_id": f"{prefix}_grp_{i}",
+            "organization_id": f"{prefix}_org_{i % 4}",
+        })
+    return rows
+
+
+def test_classical_and_char_stream_research_runner_smoke():
+    tr = _make_sample_rows(56, "tr")
+    val = _make_sample_rows(28, "val")
+    cal = _make_sample_rows(14, "cal")
+    te = _make_sample_rows(28, "te")
+
+    cl = run_classical_and_heuristic_eval(tr, val, cal, {"test": te}, seed=42)
+    assert "production_heuristic_v3_1" in cl
+    assert "calibrated_linear_svm" in cl
+    assert 0.0 <= cl["calibrated_linear_svm"]["splits"]["test"]["metrics"]["category_accuracy"] <= 1.0
+
+    nn_res = train_and_evaluate_neural(
+        "char_cnn_script_only",
+        None,
+        tr,
+        val,
+        cal,
+        {"test": te},
+        fusion_type="concat",
+        ablation_mode="char_script_only",
+        epochs=2,
+        batch_size=14,
+        seed=42,
+        measure_cpu_bench=True,
+    )
+    assert nn_res["status"] == "COMPLETED"
+    assert nn_res["cpu_benchmark"]["warm_p95_ms"] >= 0.0
+    assert len(nn_res["splits"]["test"]["predictions"]) == 28
+    # Verify Dataset V5 provenance slicing exists on test outputs
+    m_test = cl["calibrated_linear_svm"]["splits"]["test"]["metrics"]
+    assert "provenance_breakdown" in m_test
+
+
+def test_remote_gpu_plan_validation_safe_local():
+    from pathlib import Path
+    from scripts.training.run_remote_research_v5 import validate_remote_plan
+
+    root = Path(__file__).resolve().parents[1]
+    plan = validate_remote_plan(
+        root / "configs/training/research_v5_remote_gpu.yaml",
+        root / "experiments/artifacts/research_v5",
+    )
+    assert plan["status"] == "VALIDATED_READY"
+    assert plan["dataset_grand_total"] == 4144
+    assert "xlmr" in plan["encoders_configured"]
+    assert len(plan["seeds"]) == 5

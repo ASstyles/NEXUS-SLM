@@ -27,6 +27,8 @@ from src.data.schemas import TriagePrediction
 from api.schemas import PredictResponse, SupportCategory, SupportPriority, SupportLanguage
 from src.utils.constants import CATEGORIES, PRIORITIES, LANGUAGES
 
+pytestmark = pytest.mark.onnx
+
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 INT8_DIR = PROJECT_ROOT / "models" / "qwen25_05b_lora_seed42_int8"
 FP32_DIR = PROJECT_ROOT / "models" / "qwen25_05b_lora_seed42"

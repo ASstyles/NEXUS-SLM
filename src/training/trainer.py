@@ -90,7 +90,7 @@ class NexusTrainer:
         })
 
         # 2. Tokenizer
-        tokenizer = AutoTokenizer.from_pretrained(model_id, trust_remote_code=True)
+        tokenizer = AutoTokenizer.from_pretrained(model_id, trust_remote_code=False)
         if tokenizer.pad_token is None:
             tokenizer.pad_token = tokenizer.eos_token
 
@@ -110,7 +110,7 @@ class NexusTrainer:
             quantization_config=bnb_config,
             device_map="auto" if hw_info["cuda_available"] else None,
             torch_dtype=torch.float16 if hw_info["cuda_available"] else torch.float32,
-            trust_remote_code=True,
+            trust_remote_code=False,
         )
 
         if bnb_config is not None:

@@ -49,8 +49,11 @@ source .venv/bin/activate
 ### Step 2: Dependency Installation
 ```bash
 pip install --upgrade pip
-pip install -r requirements.txt
+pip install --index-url https://download.pytorch.org/whl/cpu "torch>=2.5.0,<2.16.0"
+# Production core runtime only:
 pip install -e .
+# Or with HuggingFace transformers/PEFT neural adapters:
+# pip install -e ".[neural]"
 ```
 
 ### Step 3: Configure Environment

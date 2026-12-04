@@ -3,7 +3,6 @@
 from pathlib import Path
 from typing import Any, Dict, List
 import numpy as np
-import matplotlib.pyplot as plt
 from src.utils.logger import get_logger
 
 logger = get_logger(__name__)
@@ -118,6 +117,13 @@ class ConfidenceCalibrator:
         output_path: str = "experiments/artifacts/confidence_calibration.png",
     ):
         """Generates reliability diagram and confidence distribution plots."""
+        try:
+            import matplotlib.pyplot as plt
+        except ImportError as exc:
+            raise ImportError(
+                "Matplotlib is required to plot reliability diagrams. Install `nexus-slm[training]`."
+            ) from exc
+
         buckets = calibration_results["buckets"]
         ranges = [f"{b['range'][0]:.1f}-{b['range'][1]:.1f}" for b in buckets]
         confs = [b["mean_confidence"] for b in buckets]

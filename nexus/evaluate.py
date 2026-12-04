@@ -468,6 +468,8 @@ def run_canonical_evaluation(
 
     pr_cats = [p["category"] for p in preds]
     pr_prios = [p["priority"] for p in preds]
+    pol_cats = [p.get("policy_category", p["category"]) for p in preds]
+    pol_prios = [p.get("policy_priority", p["priority"]) for p in preds]
     pr_langs = [p["language"] for p in preds]
     pr_hums = [bool(p["requires_human"]) for p in preds]
     pr_risks = [bool(p["is_safety_risk"]) for p in preds]
@@ -479,6 +481,9 @@ def run_canonical_evaluation(
         cat_m["per_class"][c]["recall_wilson_95ci"] = wilson_ci(corr, supp)
         cat_m["per_class"][c]["is_sparse"] = supp <= 10
 
+    pol_cat_m = EvaluationMetrics.calculate_classification_metrics(gt_cats, pol_cats, labels=CATEGORIES)
+    pol_prio_m = EvaluationMetrics.calculate_classification_metrics(gt_prios, pol_prios, labels=PRIORITIES)
+    pol_prio_m.update(_compute_priority_extras(gt_prios, pol_prios))
     prio_m = EvaluationMetrics.calculate_classification_metrics(gt_prios, pr_prios, labels=PRIORITIES)
     prio_m.update(_compute_priority_extras(gt_prios, pr_prios))
 
@@ -651,6 +656,24 @@ def run_canonical_evaluation(
             "p99": round(float(np.percentile(lat_arr, 99)), 4),
             "mean": round(mean_lat, 4),
             "throughput_req_per_sec": round(1000.0 / max(mean_lat, 1e-6), 2),
+            "measurement_mode": (
+                "cached_embedding_head_amortized"
+                if engine == "qwen-hybrid"
+                else ("live_end_to_end" if (live or engine in ("heuristic", "heuristic-v3")) else "replay_cached_or_artifact")
+            ),
+            **(
+                {"end_to_end_cpu_reference_p95_ms": 288.78}
+                if engine == "qwen-hybrid"
+                else {}
+            ),
+        },
+        "policy_adjusted_metrics": {
+            "note": "Category/priority after deterministic HumanEscalationPolicy keyword & safety overrides (contrasted with raw model head predictions above).",
+            "category_accuracy": pol_cat_m["accuracy"],
+            "category_macro_f1": pol_cat_m["macro_f1"],
+            "priority_accuracy": pol_prio_m["accuracy"],
+            "priority_macro_f1": pol_prio_m["macro_f1"],
+            "priority_critical_recall": pol_prio_m["critical_recall"],
         },
         "statistical_uncertainty": {
             "row_level_wilson_95ci": {

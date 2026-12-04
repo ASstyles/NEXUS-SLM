@@ -3,7 +3,7 @@
 import hashlib
 import json
 import math
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 from sklearn.metrics import accuracy_score, precision_recall_fscore_support
@@ -67,7 +67,7 @@ class PilotEvaluationProtocol:
             "human_requires_human": human_requires_human,
             "risk_type": risk_type or ("high_risk" if human_requires_human else "routine_safe"),
             "reviewer_id": reviewer_id,
-            "timestamp": datetime.utcnow().isoformat() + "Z",
+            "timestamp": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
             "notes": notes,
         }
 
@@ -104,7 +104,7 @@ class PilotEvaluationProtocol:
         manifest_hash = h.hexdigest()
 
         manifest = {
-            "freeze_timestamp": datetime.utcnow().isoformat() + "Z",
+            "freeze_timestamp": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
             "frozen_samples_count": len(records),
             "frozen_file_path": str(self.frozen_labels_path),
             "sha256_hash": manifest_hash,

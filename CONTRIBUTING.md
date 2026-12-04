@@ -8,7 +8,10 @@ Thank you for contributing to NEXUS-SLM. All contributors are expected to follow
 python -m venv .venv
 # Linux/macOS: source .venv/bin/activate
 # Windows PowerShell: .venv\Scripts\Activate.ps1
-pip install -e . -r requirements-ci.txt
+# Install CPU PyTorch from PyTorch's scoped CPU index, then core + dev tools:
+pip install --index-url https://download.pytorch.org/whl/cpu "torch>=2.5.0,<2.16.0"
+pip install -e ".[dev]"
+pip check
 ```
 
 ## Canonical Commands

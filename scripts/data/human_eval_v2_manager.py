@@ -567,13 +567,25 @@ def validate_and_adjudicate(
                 }
             )
 
+    from nexus.human_eval_portal import SAFETY_RISK_TIERS, compute_cohens_kappa_extended
+
+    safe_a = [ann_a[sid].get("safety_risk_tier", "none") for sid in paired_ids]
+    safe_b = [ann_b[sid].get("safety_risk_tier", "none") for sid in paired_ids]
     kappa_metrics = {
         "category": compute_cohens_kappa(cat_a, cat_b, possible_labels=CATEGORIES),
         "priority_unweighted": compute_cohens_kappa(prio_a, prio_b, possible_labels=PRIORITIES),
         "priority_linear_weighted": compute_cohens_kappa(prio_a, prio_b, possible_labels=PRIORITIES, linear_weights=PRIORITY_ORDINAL),
+        "priority_quadratic_weighted": compute_cohens_kappa_extended(prio_a, prio_b, possible_labels=PRIORITIES, weighting="quadratic"),
         "language": compute_cohens_kappa(lang_a, lang_b, possible_labels=sorted(valid_langs)),
+        "safety_risk": compute_cohens_kappa_extended(safe_a, safe_b, possible_labels=SAFETY_RISK_TIERS, weighting="unweighted"),
         "requires_human": compute_cohens_kappa(hum_a, hum_b, possible_labels=[False, True]),
     }
+    disagreement_matrices = {
+        "category": compute_cohens_kappa_extended(cat_a, cat_b, possible_labels=CATEGORIES, weighting="unweighted").get("disagreement_matrix", {}),
+        "priority": kappa_metrics["priority_quadratic_weighted"].get("disagreement_matrix", {}),
+        "safety_risk": kappa_metrics["safety_risk"].get("disagreement_matrix", {}),
+    }
+    adjudication_rate = round(len(disagreements) / len(paired_ids), 4) if paired_ids else None
 
     sealed_final = [r for r in adjudicated_records if r.get("partition", "sealed_final_eval") == "sealed_final_eval"]
     dev_reserved = [r for r in adjudicated_records if r.get("partition") == "dev_calibration_reserved"]
@@ -581,6 +593,15 @@ def validate_and_adjudicate(
     cat_support = dict(Counter(r["category"] for r in sealed_final))
     prio_support = dict(Counter(r["priority"] for r in sealed_final))
     lang_support = dict(Counter(r["language"] for r in sealed_final))
+
+    cat_kappa_val = kappa_metrics["category"].get("kappa")
+    prio_kappa_val = kappa_metrics["priority_linear_weighted"].get("kappa")
+    kappa_gate_ok = (
+        cat_kappa_val is not None
+        and cat_kappa_val >= 0.80
+        and prio_kappa_val is not None
+        and prio_kappa_val >= 0.80
+    )
 
     unresolved_count = sum(1 for d in disagreements if not d["resolved"])
     gates_passed = (
@@ -591,9 +612,16 @@ def validate_and_adjudicate(
         and len(pii_violations) == 0
         and len(provenance_errors) == 0
         and unresolved_count == 0
+        and kappa_gate_ok
         and all(cat_support.get(c, 0) > 0 for c in CATEGORIES)
         and all(prio_support.get(p, 0) > 0 for p in PRIORITIES)
     )
+
+    kappa_blocks = []
+    if len(paired_ids) > 0 and not kappa_gate_ok:
+        kappa_blocks.append(
+            f"Inter-annotator Kappa below 0.80 threshold (category={cat_kappa_val}, priority_linear={prio_kappa_val})"
+        )
 
     return {
         "audit_timestamp_utc": datetime.now(timezone.utc).isoformat(),
@@ -616,8 +644,10 @@ def validate_and_adjudicate(
             "provenance_errors": provenance_errors,
             "disagreements_total": len(disagreements),
             "disagreements_unresolved": unresolved_count,
+            "adjudication_rate": adjudication_rate,
         },
         "inter_annotator_agreement": kappa_metrics,
+        "disagreement_matrices": disagreement_matrices,
         "support_counts_sealed_final": {
             "category": cat_support,
             "priority": prio_support,
@@ -628,7 +658,7 @@ def validate_and_adjudicate(
             [f"Sealed ready count {len(sealed_final)} < required 300"] if len(sealed_final) < 300 else []
         ) + (
             [f"{unresolved_count} unresolved disagreements"] if unresolved_count > 0 else []
-        ) + provenance_errors,
+        ) + kappa_blocks + provenance_errors,
     }
 
 
@@ -648,6 +678,23 @@ def main():
     p_val.add_argument("--dir", type=Path, default=PROJECT_ROOT / "data/human_eval_v2")
     p_val.add_argument("--out-report", type=Path, default=PROJECT_ROOT / "experiments/artifacts/human_eval_v2_validation_status.json")
 
+    p_onb = sub.add_parser("onboard-reviewer", help="Onboard an external author/annotator/adjudicator with consent & PBKDF2 token")
+    p_onb.add_argument("--dir", type=Path, default=PROJECT_ROOT / "data/human_eval_v2")
+    p_onb.add_argument("--reviewer-id", required=True)
+    p_onb.add_argument("--role", required=True, choices=["author", "annotator_a", "annotator_b", "adjudicator", "study_admin"])
+    p_onb.add_argument("--languages", nargs="+", default=["english"])
+    p_onb.add_argument("--consent", action="store_true")
+
+    p_pstat = sub.add_parser("portal-status", help="Inspect portal RBAC store IAA, gate checks, and audit chain integrity")
+    p_pstat.add_argument("--dir", type=Path, default=PROJECT_ROOT / "data/human_eval_v2")
+    p_pstat.add_argument("--min-scenarios", type=int, default=300)
+    p_pstat.add_argument("--min-kappa", type=float, default=0.80)
+
+    p_seal = sub.add_parser("export-sealed", help="Generate sealed final eval dataset if all governance & Kappa >= 0.80 gates pass")
+    p_seal.add_argument("--dir", type=Path, default=PROJECT_ROOT / "data/human_eval_v2")
+    p_seal.add_argument("--min-scenarios", type=int, default=300)
+    p_seal.add_argument("--min-kappa", type=float, default=0.80)
+
     args = parser.parse_args()
     if args.command == "init-scaffold":
         res = init_scaffold(args.dir)
@@ -665,6 +712,21 @@ def main():
         args.out_report.parent.mkdir(parents=True, exist_ok=True)
         args.out_report.write_text(json.dumps(res, indent=2), encoding="utf-8")
         print(json.dumps({k: v for k, v in res.items() if k != "disagreements_queue"}, indent=2))
+    elif args.command == "onboard-reviewer":
+        from nexus.human_eval_portal import HumanEvalPortalStore
+
+        store = HumanEvalPortalStore(args.dir)
+        print(json.dumps(store.onboard_reviewer(args.reviewer_id, args.role, args.languages, args.consent), indent=2))
+    elif args.command == "portal-status":
+        from nexus.human_eval_portal import HumanEvalPortalStore
+
+        store = HumanEvalPortalStore(args.dir)
+        print(json.dumps(store.evaluate_status(args.min_scenarios, args.min_kappa), indent=2))
+    elif args.command == "export-sealed":
+        from nexus.human_eval_portal import HumanEvalPortalStore
+
+        store = HumanEvalPortalStore(args.dir)
+        print(json.dumps(store.export_sealed(min_scenarios=args.min_scenarios, min_kappa=args.min_kappa), indent=2))
 
 
 if __name__ == "__main__":

@@ -56,6 +56,17 @@ An independent quantitative audit of the three splits (`experiments/artifacts/da
 | **V4 Val (Rubric V4.0.0)** (`data/v4/val.jsonl`) | 94 | 94 | 94 | 94 | 0 | `dae46e7db4b5a850...` |
 | **V4 Cal (Rubric V4.0.0)** (`data/v4/cal.jsonl`) | 62 | 62 | 62 | 62 | 0 | `ced63e684f66c6cc...` |
 | **V4 Test (Rubric V4.0.0)** (`data/v4/test.jsonl`) | 144 | 144 | 144 | 144 | 0 | `8fe9d30d76614e0c...` |
+| **V5 Natural Train** (`data/v5/natural/train.jsonl`) | 1624 | 1624 | 1624 | 1624 | 0 | `52cf6fcf955a8cb9...` |
+| **V5 Natural Val** (`data/v5/natural/val.jsonl`) | 290 | 290 | 290 | 290 | 0 | `70a27558f31ad281...` |
+| **V5 Natural Cal** (`data/v5/natural/cal.jsonl`) | 232 | 232 | 232 | 232 | 0 | `ce7c8b557c677723...` |
+| **V5 Natural Test** (`data/v5/natural/test.jsonl`) | 750 | 750 | 750 | 750 | 0 | `84bb4573a46531a4...` |
+| **V5 Natural Unseen Org** (`data/v5/natural/test_unseen_org.jsonl`) | 270 | 270 | 270 | 270 | 0 | `d48b724c5cb35019...` |
+| **V5 Natural Future Time** (`data/v5/natural/test_future_time.jsonl`) | 197 | 197 | 197 | 197 | 0 | `cab35cd43be368ee...` |
+| **V5 Multilingual Train** (`data/v5/multilingual/train.jsonl`) | 277 | 277 | 277 | 277 | 0 | `1505e55865b7a322...` |
+| **V5 Multilingual Val** (`data/v5/multilingual/val.jsonl`) | 64 | 64 | 64 | 64 | 0 | `6fd11401814a97d0...` |
+| **V5 Multilingual Cal** (`data/v5/multilingual/cal.jsonl`) | 46 | 46 | 46 | 46 | 0 | `3df5bfc787e7418a...` |
+| **V5 Multilingual Test** (`data/v5/multilingual/test.jsonl`) | 190 | 190 | 190 | 190 | 0 | `a4bae4e8904570fe...` |
+| **V5 Challenge Suite** (`data/v5/challenge/enriched_safety_challenge_v5.jsonl`) | 204 | 204 | 204 | 204 | 0 | `6176b89b584772d1...` |
 <!-- SYNC:DATASET_METRICS:END -->
 
 > **Forensic Correction:** Historical documentation previously reported `4,797`, `449`, and `746` unique raw texts (`0` duplicates) in `v2_clean_template_grouped`. Direct audit proved only `1,506 / 4,797` (train), `163 / 449` (val), and `291 / 746` (test) are unique raw texts, with `292`, `24`, and `41` conflicting priority text groups respectively. See [`docs/DATASET_FORENSIC_AUDIT.md`](DATASET_FORENSIC_AUDIT.md) and [`docs/DATASET_V3_SPECIFICATION.md`](DATASET_V3_SPECIFICATION.md).

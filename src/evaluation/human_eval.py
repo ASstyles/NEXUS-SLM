@@ -1,7 +1,7 @@
 """Human-in-the-loop evaluation and audit workflow for NEXUS-SLM."""
 
 import json
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 from src.utils.logger import get_logger
@@ -46,7 +46,7 @@ class HumanEvaluator:
 
         reviews = self.load_reviews()
         record = {
-            "review_id": f"rev_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}_{ticket_id}",
+            "review_id": f"rev_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}_{ticket_id}",
             "ticket_id": ticket_id,
             "text": text,
             "predicted": predicted,

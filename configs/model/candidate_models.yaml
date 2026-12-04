@@ -91,4 +91,4 @@ active_configuration:
   max_sequence_length: 1024
   quantization_default: "4bit"
   torch_dtype: "bfloat16"
-  trust_remote_code: true
+  trust_remote_code: false

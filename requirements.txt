@@ -1,12 +1,12 @@
-# NEXUS-SLM Master Requirements Specification
-# For CPU-only environments, install PyTorch from CPU index first:
-#   pip install torch>=2.2.0 --index-url https://download.pytorch.org/whl/cpu
-# For GPU environments, standard PyPI torch installs CUDA runtime:
-#   pip install torch>=2.2.0
-torch>=2.2.0
+# NEXUS-SLM Full Developer Convenience Requirements
+# Authoritative definitions live in pyproject.toml.
+#
+# Core + Neural inference/research stack (Python 3.10–3.13):
+#   pip install --index-url https://download.pytorch.org/whl/cpu "torch>=2.5.0,<2.16.0"
+#   pip install -r requirements.txt
+#
+# Isolated optional stacks (install in separate virtual environments):
+#   pip install -e ".[test,onnx]"
+#   pip install --extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cpu --prefer-binary -e ".[test,llamacpp]"
 
-# CI / Runtime & Inference Requirements
--r requirements-ci.txt
-
-# Training & Experimentation Requirements
--r requirements-training.txt
+-e .[dev,neural]

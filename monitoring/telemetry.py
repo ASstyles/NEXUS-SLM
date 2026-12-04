@@ -3,7 +3,7 @@
 import json
 import math
 import uuid
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 from collections import Counter
@@ -67,7 +67,7 @@ class TelemetryLogger:
 
         rid = request_id or str(uuid.uuid4())
         entry: Dict[str, Any] = {
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
             "request_id": rid,
             "status": "error" if is_error else "success",
             "category": category,

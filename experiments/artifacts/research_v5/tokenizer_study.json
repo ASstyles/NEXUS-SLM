@@ -1,0 +1,240 @@
+{
+  "distil_mbert": {
+    "status": "COMPLETED",
+    "vocab_size": 119547,
+    "by_script": {
+      "devanagari": {
+        "n": 18,
+        "mean_fertility_subwords_per_word": 2.014,
+        "p95_token_length": 53,
+        "truncation_rate_len64": 0.0,
+        "truncation_rate_len128": 0.0
+      },
+      "latin": {
+        "n": 203,
+        "mean_fertility_subwords_per_word": 1.32,
+        "p95_token_length": 75,
+        "truncation_rate_len64": 0.0936,
+        "truncation_rate_len128": 0.0099
+      },
+      "mixed_script": {
+        "n": 12,
+        "mean_fertility_subwords_per_word": 2.154,
+        "p95_token_length": 86,
+        "truncation_rate_len64": 0.0833,
+        "truncation_rate_len128": 0.0
+      },
+      "romanized_hinglish": {
+        "n": 31,
+        "mean_fertility_subwords_per_word": 1.502,
+        "p95_token_length": 65,
+        "truncation_rate_len64": 0.0645,
+        "truncation_rate_len128": 0.0
+      }
+    }
+  },
+  "mbert": {
+    "status": "COMPLETED",
+    "vocab_size": 119547,
+    "by_script": {
+      "devanagari": {
+        "n": 18,
+        "mean_fertility_subwords_per_word": 2.014,
+        "p95_token_length": 53,
+        "truncation_rate_len64": 0.0,
+        "truncation_rate_len128": 0.0
+      },
+      "latin": {
+        "n": 203,
+        "mean_fertility_subwords_per_word": 1.32,
+        "p95_token_length": 75,
+        "truncation_rate_len64": 0.0936,
+        "truncation_rate_len128": 0.0099
+      },
+      "mixed_script": {
+        "n": 12,
+        "mean_fertility_subwords_per_word": 2.154,
+        "p95_token_length": 86,
+        "truncation_rate_len64": 0.0833,
+        "truncation_rate_len128": 0.0
+      },
+      "romanized_hinglish": {
+        "n": 31,
+        "mean_fertility_subwords_per_word": 1.502,
+        "p95_token_length": 65,
+        "truncation_rate_len64": 0.0645,
+        "truncation_rate_len128": 0.0
+      }
+    }
+  },
+  "hing_roberta": {
+    "status": "COMPLETED",
+    "vocab_size": 250002,
+    "by_script": {
+      "devanagari": {
+        "n": 18,
+        "mean_fertility_subwords_per_word": 1.32,
+        "p95_token_length": 38,
+        "truncation_rate_len64": 0.0,
+        "truncation_rate_len128": 0.0
+      },
+      "latin": {
+        "n": 203,
+        "mean_fertility_subwords_per_word": 1.301,
+        "p95_token_length": 79,
+        "truncation_rate_len64": 0.0936,
+        "truncation_rate_len128": 0.0
+      },
+      "mixed_script": {
+        "n": 12,
+        "mean_fertility_subwords_per_word": 1.558,
+        "p95_token_length": 61,
+        "truncation_rate_len64": 0.0833,
+        "truncation_rate_len128": 0.0
+      },
+      "romanized_hinglish": {
+        "n": 31,
+        "mean_fertility_subwords_per_word": 1.349,
+        "p95_token_length": 56,
+        "truncation_rate_len64": 0.0323,
+        "truncation_rate_len128": 0.0
+      }
+    }
+  },
+  "muril": {
+    "status": "COMPLETED",
+    "vocab_size": 197258,
+    "by_script": {
+      "devanagari": {
+        "n": 18,
+        "mean_fertility_subwords_per_word": 1.116,
+        "p95_token_length": 31,
+        "truncation_rate_len64": 0.0,
+        "truncation_rate_len128": 0.0
+      },
+      "latin": {
+        "n": 203,
+        "mean_fertility_subwords_per_word": 1.258,
+        "p95_token_length": 74,
+        "truncation_rate_len64": 0.0788,
+        "truncation_rate_len128": 0.0049
+      },
+      "mixed_script": {
+        "n": 12,
+        "mean_fertility_subwords_per_word": 1.437,
+        "p95_token_length": 61,
+        "truncation_rate_len64": 0.0833,
+        "truncation_rate_len128": 0.0
+      },
+      "romanized_hinglish": {
+        "n": 31,
+        "mean_fertility_subwords_per_word": 1.284,
+        "p95_token_length": 54,
+        "truncation_rate_len64": 0.0323,
+        "truncation_rate_len128": 0.0
+      }
+    }
+  },
+  "indicbert_v2": {
+    "status": "COMPLETED",
+    "vocab_size": 250000,
+    "by_script": {
+      "devanagari": {
+        "n": 18,
+        "mean_fertility_subwords_per_word": 1.084,
+        "p95_token_length": 31,
+        "truncation_rate_len64": 0.0,
+        "truncation_rate_len128": 0.0
+      },
+      "latin": {
+        "n": 203,
+        "mean_fertility_subwords_per_word": 1.222,
+        "p95_token_length": 73,
+        "truncation_rate_len64": 0.0837,
+        "truncation_rate_len128": 0.0049
+      },
+      "mixed_script": {
+        "n": 12,
+        "mean_fertility_subwords_per_word": 1.377,
+        "p95_token_length": 58,
+        "truncation_rate_len64": 0.0833,
+        "truncation_rate_len128": 0.0
+      },
+      "romanized_hinglish": {
+        "n": 31,
+        "mean_fertility_subwords_per_word": 1.263,
+        "p95_token_length": 59,
+        "truncation_rate_len64": 0.0645,
+        "truncation_rate_len128": 0.0
+      }
+    }
+  },
+  "xlmr": {
+    "status": "COMPLETED",
+    "vocab_size": 250002,
+    "by_script": {
+      "devanagari": {
+        "n": 18,
+        "mean_fertility_subwords_per_word": 1.32,
+        "p95_token_length": 38,
+        "truncation_rate_len64": 0.0,
+        "truncation_rate_len128": 0.0
+      },
+      "latin": {
+        "n": 203,
+        "mean_fertility_subwords_per_word": 1.301,
+        "p95_token_length": 79,
+        "truncation_rate_len64": 0.0936,
+        "truncation_rate_len128": 0.0
+      },
+      "mixed_script": {
+        "n": 12,
+        "mean_fertility_subwords_per_word": 1.558,
+        "p95_token_length": 61,
+        "truncation_rate_len64": 0.0833,
+        "truncation_rate_len128": 0.0
+      },
+      "romanized_hinglish": {
+        "n": 31,
+        "mean_fertility_subwords_per_word": 1.349,
+        "p95_token_length": 56,
+        "truncation_rate_len64": 0.0323,
+        "truncation_rate_len128": 0.0
+      }
+    }
+  },
+  "qwen25_05b": {
+    "status": "COMPLETED",
+    "vocab_size": 151665,
+    "by_script": {
+      "devanagari": {
+        "n": 18,
+        "mean_fertility_subwords_per_word": 4.51,
+        "p95_token_length": 113,
+        "truncation_rate_len64": 0.9444,
+        "truncation_rate_len128": 0.0556
+      },
+      "latin": {
+        "n": 203,
+        "mean_fertility_subwords_per_word": 1.198,
+        "p95_token_length": 77,
+        "truncation_rate_len64": 0.0788,
+        "truncation_rate_len128": 0.0049
+      },
+      "mixed_script": {
+        "n": 12,
+        "mean_fertility_subwords_per_word": 3.912,
+        "p95_token_length": 173,
+        "truncation_rate_len64": 0.5833,
+        "truncation_rate_len128": 0.1667
+      },
+      "romanized_hinglish": {
+        "n": 31,
+        "mean_fertility_subwords_per_word": 1.365,
+        "p95_token_length": 63,
+        "truncation_rate_len64": 0.0645,
+        "truncation_rate_len128": 0.0
+      }
+    }
+  }
+}

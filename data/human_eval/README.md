@@ -23,7 +23,7 @@
 ## 2. Directory Artifacts
 
 - **`annotation_schema.json` / `schema.json`:** JSON Schema (Draft 2020-12) defining rigorous validation rules for all ticket records, annotator blocks, provenance, and adjudication states.
-- **`annotation_template.jsonl`:** The canonical line-delimited JSON benchmark holding 164 human-authored and intake scenario records.
+- **`annotation_template.jsonl`:** The historical line-delimited JSON cohort holding `184` human-authored and intake scenario records (`Human Eval V1`, development-exposed — NOT an independent holdout). Independent `Human Eval V2` (`N >= 300`, blind dual-annotator) is tracked separately in `data/human_eval_v2/` (`0 / 300` annotations collected; `PENDING`).
 - **`../../docs/HUMAN_EVALUATION_PROTOCOL.md`:** Comprehensive protocol detailing sampling, double-blind annotation, Inter-Rater Reliability (IRR), dispute adjudication, and zero-PII compliance.
 - **`../../docs/HUMAN_EVALUATION_RESULTS.md`:** Empirical evaluation report documenting model performance and baseline metrics on this holdout cohort.
 
