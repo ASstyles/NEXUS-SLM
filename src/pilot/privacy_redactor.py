@@ -10,6 +10,17 @@ EMAIL_REGEX = re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b")
 PHONE_REGEX = re.compile(r"\b(?:\+?(\d{1,3}))?[-.\s]?(\d{10}|\d{3}[-.\s]\d{3}[-.\s]\d{4})\b")
 API_KEY_REGEX = re.compile(r"\b(?:bearer|token|api[_-]?key|secret)[:=\s]+([A-Za-z0-9_\-\.]{16,})\b", re.IGNORECASE)
 PASSWORD_REGEX = re.compile(r"\b(?:password|pwd|passcode)[:=\s]+([^\s,]{4,})\b", re.IGNORECASE)
+PAN_REGEX = re.compile(r"\b[A-Z]{5}[0-9]{4}[A-Z]\b")
+AADHAAR_REGEX = re.compile(r"(?<!\d)(?:\d{4}[\s-]\d{4}[\s-]\d{4}|\d{12})(?!\d)")
+UPI_REGEX = re.compile(
+    r"\b[a-zA-Z0-9._-]{2,}@(?:ok[a-z]+|ybl|ibl|axl|paytm|sbi|icici|hdfcbank|upi|apl)\b",
+    re.IGNORECASE,
+)
+OTP_REGEX = re.compile(
+    r"(?i)\b(otp|one[\s-]?time[\s-]?password|verification\s+code|pin)\b(\s*(?:is|:|=)?\s*)(\d{4,8})\b"
+)
+URL_REGEX = re.compile(r"https?://\S+", re.IGNORECASE)
+BEARER_REGEX = re.compile(r"(?i)\b(?:bearer|jwt)\s+[a-zA-Z0-9\-._~+/]+=*")
 
 
 class PrivacyRedactor:
@@ -28,6 +39,12 @@ class PrivacyRedactor:
             "phone": 0,
             "api_key": 0,
             "password": 0,
+            "pan": 0,
+            "aadhaar": 0,
+            "upi_vpa": 0,
+            "otp": 0,
+            "url": 0,
+            "bearer_token": 0,
         }
 
         # 1. Redact CVV / CVC
@@ -51,22 +68,41 @@ class PrivacyRedactor:
             return "[SECRET_TOKEN_REDACTED]"
         sanitized = API_KEY_REGEX.sub(_key_sub, sanitized)
 
-        # 4. Redact Passwords
+        def _bearer_sub(match):
+            redactions["bearer_token"] += 1
+            return "[REDACTED_TOKEN]"
+        sanitized = BEARER_REGEX.sub(_bearer_sub, sanitized)
+
+        # 4. Redact Passwords & OTPs
         def _pwd_sub(match):
             redactions["password"] += 1
             return "password: [PASSWORD_REDACTED]"
         sanitized = PASSWORD_REGEX.sub(_pwd_sub, sanitized)
 
-        # 5. Redact Email Addresses
+        sanitized, n_otp = OTP_REGEX.subn(r"\1\2[REDACTED_OTP]", sanitized)
+        redactions["otp"] = n_otp
+
+        # 5. Redact PAN, UPI VPAs, Emails, Aadhaar & Phones (UPI before generic email)
+        sanitized, n_pan = PAN_REGEX.subn("[REDACTED_PAN]", sanitized)
+        redactions["pan"] = n_pan
+
+        sanitized, n_upi = UPI_REGEX.subn("[REDACTED_UPI]", sanitized)
+        redactions["upi_vpa"] = n_upi
+
         def _email_sub(match):
             redactions["email"] += 1
             return "[EMAIL_REDACTED]"
         sanitized = EMAIL_REGEX.sub(_email_sub, sanitized)
 
-        # 6. Redact Phone Numbers
+        sanitized, n_aadhaar = AADHAAR_REGEX.subn("[REDACTED_AADHAAR]", sanitized)
+        redactions["aadhaar"] = n_aadhaar
+
         def _phone_sub(match):
             redactions["phone"] += 1
             return "[PHONE_REDACTED]"
         sanitized = PHONE_REGEX.sub(_phone_sub, sanitized)
+
+        sanitized, n_url = URL_REGEX.subn("[REDACTED_URL]", sanitized)
+        redactions["url"] = n_url
 
         return sanitized, redactions

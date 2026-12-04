@@ -1,0 +1,46 @@
+# NEXUS-SLM Dataset V5 Remote GPU Experiment Configuration
+# Designed for remote Linux CUDA environments (>= 16 GB VRAM, e.g., Kaggle T4/P100 or A10/A100).
+# DO NOT execute heavy transformer stages locally on low-RAM CPU/Windows development hosts.
+
+experiment_suite: "nexus_slm_research_v5"
+dataset_manifest: "data/v5/dataset_v5_manifest.json"
+output_dir: "experiments/artifacts/research_v5"
+trust_remote_code: false
+
+seeds: [42, 1337, 2026, 7, 99]
+
+hardware_policy:
+  require_cuda_for_neural_stages: true
+  min_recommended_vram_gb: 15.0
+  mixed_precision: "bf16_if_supported_else_fp16"
+
+encoders:
+  distil_mbert: "distilbert/distilbert-base-multilingual-cased"
+  mbert: "google-bert/bert-base-multilingual-cased"
+  hing_roberta: "l3cube-pune/hing-roberta"
+  muril: "google/muril-base-cased"
+  indicbert_v2: "ai4bharat/IndicBERTv2-MLM-only"
+  xlmr: "FacebookAI/xlm-roberta-base"
+
+dual_stream_architecture:
+  max_len: 128
+  max_bytes: 512
+  max_chars: 256
+  proj_dim: 256
+  dropout: 0.2
+  lora_r: 16
+  lora_alpha: 32
+  epochs: 6
+  batch_size: 16
+  loss_weights:
+    category_ce: 1.0
+    priority_ce: 0.65
+    ordinal_mse: 0.15
+    safety_risk_bce: 0.20
+
+ablations:
+  fusion_variants: ["concat", "gated", "attention", "residual"]
+  component_modes: ["full", "encoder_only", "encoder_char", "encoder_script"]
+  adaptation_regimes: ["frozen", "lora_r8", "lora_r16", "class_balanced", "hard_neg", "dapt_lora", "distil_full_ft_fp32"]
+  sequence_lengths: [64, 128, 256, 512]
+  learning_curve_fractions: [0.10, 0.25, 0.50, 0.75, 1.00]

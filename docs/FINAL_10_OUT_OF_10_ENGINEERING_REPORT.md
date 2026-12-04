@@ -1,4 +1,7 @@
-# NEXUS-SLM — Final 10/10 Engineering & Research Execution Report (Workstream 15 Synthesis)
+# NEXUS-SLM — Final 10/10 Engineering & Research Execution Report (Historical Workstream 15 Snapshot)
+
+> [!NOTE]
+> **Historical Snapshot Notice:** This document reflects the pre-V5 Workstream 15 state (`sprint/final-10-10-hardening`). Current machine-synchronized evidence, V5 real-public benchmarks (`N=4,144`), and the authoritative evidence-tagged recruiter assessment live in [`README.md`](../README.md), [`docs/RESULTS.md`](RESULTS.md), [`docs/FLAGSHIP_TRANSFORMATION_AUDIT.md`](FLAGSHIP_TRANSFORMATION_AUDIT.md), and `docs/FINAL_RECRUITER_AUDIT.md`. Notice that in the V4 table below, `qwen_hybrid_v2` `85.65%` vs `canon_v4_test_qwen_hybrid` (`96.53%`) reflects V2->V4 training overlap in legacy V2 checkpoints vs isolated `v4/train` runs.
 
 > **Branch:** `sprint/final-10-10-hardening` | **Governance Posture:** Strict Zero-Fabrication Verification — Every Completed, Experimental, Pending, and Blocked Gate Reported Explicitly
 

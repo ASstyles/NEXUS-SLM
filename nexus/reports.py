@@ -16,6 +16,82 @@ def _load(path: Path) -> dict:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+def _build_v5_summary_lines() -> List[str]:
+    v5_man_p = ROOT / "data/v5/dataset_v5_manifest.json"
+    v5_res_dir = ARTIFACTS_DIR / "research_v5"
+    cl_p = v5_res_dir / "classical_baselines.json"
+    if not (v5_man_p.exists() and cl_p.exists()):
+        return []
+
+    v5_man = _load(v5_man_p)
+    classical = _load(cl_p)
+    neural = _load(v5_res_dir / "model_ladder_neural.json") if (v5_res_dir / "model_ladder_neural.json").exists() else {}
+    qwen_hyb = _load(v5_res_dir / "qwen_hybrid_v5.json") if (v5_res_dir / "qwen_hybrid_v5.json").exists() else None
+
+    pops = v5_man["populations"]
+    lines: List[str] = [
+        "",
+        f"### Dataset V5 Benchmark Summary (`data/v5/`, $N={pops['grand_total_unique']}$ Unique: Natural {pops['natural_total']} + Multilingual {pops['multilingual_total']} + Challenge {pops['challenge_total']})",
+        "",
+        "> **Scope & Status Disclosure:** Natural (`N=3,363`) is 100% public human data (`real_public_*`); `multilingual/test.jsonl` (`N=190`) blends `73` `real_public_*` rows with `117` curated cross-script stress rows (`curated_multilingual_stress_v5`). `Char-CNN+Script`, `Distil-mBERT`, and `mBERT` are single-seed (`seed=42`) local checkpoints; `XLM-RoBERTa`, `MuRIL`, `IndicBERTv2`, `HingRoBERTa`, `ScriptAwareDualStreamClassifier` fusions, ablations, and 5-seed runs remain **`NOT_RUN`** (packaged for remote GPU execution).",
+        "",
+        "| Model / Engine | Status | Nat Test (`N=750`) Cat F1 | Unseen Org (`N=270`) Cat F1 | Future Time (`N=197`) Acc / F1* | ML Test (`N=190`) Cat F1 | Challenge (`N=204`) Prio F1 | CPU P95 (ms) |",
+        "|---|---|---:|---:|---:|---:|---:|---:|",
+    ]
+
+    def _row_metrics(name: str, status: str, splits: Dict[str, Any], p95: str) -> str:
+        def _cf(sp: str) -> str:
+            m = (splits.get(sp) or {}).get("metrics") or {}
+            return f"{m['category_macro_f1']:.4f}" if "category_macro_f1" in m else "—"
+
+        def _ft(sp: str) -> str:
+            m = (splits.get(sp) or {}).get("metrics") or {}
+            if "category_accuracy" in m and "category_macro_f1" in m:
+                return f"{m['category_accuracy']*100:.2f}% / {m['category_macro_f1']:.4f}"
+            return "—"
+
+        def _pf(sp: str) -> str:
+            m = (splits.get(sp) or {}).get("metrics") or {}
+            return f"{m['priority_macro_f1']:.4f}" if "priority_macro_f1" in m else "—"
+
+        return f"| **{name}** | {status} | {_cf('v5_natural_test')} | {_cf('v5_unseen_org')} | {_ft('v5_future_time')} | {_cf('v5_multilingual_test')} | {_pf('v5_challenge')} | {p95} |"
+
+    cl_labels = [
+        ("production_heuristic_v3_1", "Production Heuristic V3.1", "VERIFIED_BY_ARTIFACT"),
+        ("tfidf_word_lr", "TF-IDF Word (1-2) + LogReg", "VERIFIED_BY_ARTIFACT"),
+        ("tfidf_char_lr", "TF-IDF CharWB (3-5) + LogReg", "VERIFIED_BY_ARTIFACT"),
+        ("tfidf_word_char_lr", "TF-IDF Word+Char + LogReg", "VERIFIED_BY_ARTIFACT"),
+        ("calibrated_linear_svm", "Calibrated Linear SVM", "VERIFIED_BY_ARTIFACT"),
+    ]
+    for key, label, st in cl_labels:
+        if key in classical:
+            lines.append(_row_metrics(label, st, classical[key].get("splits", {}), f"{classical[key].get('cpu_latency_p95_ms', 0.0):.2f}"))
+
+    if qwen_hyb:
+        lines.append(_row_metrics("Qwen2.5-0.5B Hybrid V2 (Legacy Head)", "VERIFIED_BY_ARTIFACT", qwen_hyb.get("splits", {}), f"{qwen_hyb.get('cpu_latency_p95_ms', 0.0):.2f}"))
+
+    nn_labels = [
+        ("char_cnn_script_only", "Char-CNN + Script Stream (No Encoder)", "VERIFIED_BY_ARTIFACT (seed 42)"),
+        ("distil_mbert_cls", "Distil-mBERT LoRA r=16", "VERIFIED_BY_ARTIFACT (seed 42)"),
+        ("mbert_cls", "mBERT LoRA r=16", "VERIFIED_BY_ARTIFACT (seed 42)"),
+    ]
+    for key, label, st in nn_labels:
+        item = neural.get(key) or {}
+        if item.get("status") == "COMPLETED":
+            p95_v = (item.get("cpu_benchmark") or {}).get("warm_p95_ms", 0.0)
+            lines.append(_row_metrics(label, st, item.get("splits", {}), f"{p95_v:.2f}"))
+
+    for pending_name in (
+        "XLM-RoBERTa / MuRIL / IndicBERTv2 / HingRoBERTa (Single-Stream)",
+        "ScriptAwareDualStreamClassifier (Gated / Residual / Attention) + 5-Seed + Ablations",
+    ):
+        lines.append(f"| **{pending_name}** | `NOT_RUN` (Remote GPU Ready) | — | — | — | — | — | — |")
+
+    lines.append("")
+    lines.append("*Note on `v5_future_time` (`N=197`):* Composed 100% of post-2023-07-01 CFPB complaints covering 5 of 14 categories (`billing=129`, `fraud_report=52`, `account_access=9`, `payment_failure=4`, `account_closure=3`), so unweighted Macro-F1 penalizes sparse 3–4 row tail classes even when accuracy is ~82.7%.")
+    return lines
+
+
 def build_results_summary_block() -> str:
     """Build synchronized benchmark tables strictly from canonical JSON evaluation artifacts."""
     canon_v2_heur = _load(CANONICAL_DIR / "canon_synthetic_test_heuristic.json")
@@ -80,6 +156,16 @@ def build_results_summary_block() -> str:
         "| **Critical Safety Recall** | 100.00% (0 FN) | 100.00% (0 FN) | **100.00% (0 FN)** |",
     ]
 
+    ordered_keys = [
+        ("majority_class", "Majority Class Baseline"),
+        ("tfidf_word_logreg", "TF-IDF Word (1-2) + LogReg"),
+        ("tfidf_char_logreg", "TF-IDF CharWB (3-5) + LogReg"),
+        ("tfidf_word_char_logreg", "TF-IDF Word+Char + LogReg"),
+        ("linear_svm_calibrated", "Calibrated Linear SVM"),
+        ("heuristic_v3", "Production Heuristic V3.1"),
+        ("qwen_hybrid_multitask_v2", "Hybrid Qwen2.5-0.5B + Lexical V2"),
+    ]
+
     if ladder is not None:
         vm = ladder["v3_baseline_ladder"]
         lines.extend([
@@ -89,15 +175,6 @@ def build_results_summary_block() -> str:
             "| Model / Engine | Cat Acc (Mean±Std) | Cat Macro-F1 | Prio Acc (Mean±Std) | Prio Macro-F1 | Lang Acc | P95 Latency (ms) |",
             "|---|---:|---:|---:|---:|---:|---:|",
         ])
-        ordered_keys = [
-            ("majority_class", "Majority Class Baseline"),
-            ("tfidf_word_logreg", "TF-IDF Word (1-2) + LogReg"),
-            ("tfidf_char_logreg", "TF-IDF CharWB (3-5) + LogReg"),
-            ("tfidf_word_char_logreg", "TF-IDF Word+Char + LogReg"),
-            ("linear_svm_calibrated", "Calibrated Linear SVM"),
-            ("heuristic_v3", "Production Heuristic V3.1"),
-            ("qwen_hybrid_multitask_v2", "Hybrid Qwen2.5-0.5B + Lexical V2"),
-        ]
         for k, label in ordered_keys:
             if k not in vm:
                 continue
@@ -117,6 +194,9 @@ def build_results_summary_block() -> str:
                 la = f"{m['language_accuracy']*100:.2f}%"
                 p95 = f"{m['latency_p95_ms']:.3f}"
             lines.append(f"| **{label}** | {ca} | {cf} | {pa} | {pf} | {la} | {p95} |")
+
+        lines.append("")
+        lines.append("*Note on `Production Heuristic V3.1` on `v3/test`:* `94.67%` reflects `2026-11-28` regex hardening after V3 error inspection (pre-hardening `2026-11-25` scored `64.00%`); on unseen V4 (`77.08%`) and V5 natural (`40.10%` Macro-F1), regex generalization degrades sharply.")
 
     if ladder is not None and "v4_baseline_ladder" in ladder:
         v4m = ladder["v4_baseline_ladder"]
@@ -151,6 +231,7 @@ def build_results_summary_block() -> str:
                 p95 = f"{m['latency_p95_ms']:.3f}"
             lines.append(f"| **{label}** | {ca} | {cf} | {pa} | {pf} | {hr_r} | {hr_p} | {p95} |")
 
+    lines.extend(_build_v5_summary_lines())
     lines.append("<!-- SYNC:RESULTS_SUMMARY:END -->")
     return "\n".join(lines)
 
@@ -170,6 +251,17 @@ def build_dataset_card_block() -> str:
         ("V4 Val (Rubric V4.0.0)", "data/v4/val.jsonl"),
         ("V4 Cal (Rubric V4.0.0)", "data/v4/cal.jsonl"),
         ("V4 Test (Rubric V4.0.0)", "data/v4/test.jsonl"),
+        ("V5 Natural Train", "data/v5/natural/train.jsonl"),
+        ("V5 Natural Val", "data/v5/natural/val.jsonl"),
+        ("V5 Natural Cal", "data/v5/natural/cal.jsonl"),
+        ("V5 Natural Test", "data/v5/natural/test.jsonl"),
+        ("V5 Natural Unseen Org", "data/v5/natural/test_unseen_org.jsonl"),
+        ("V5 Natural Future Time", "data/v5/natural/test_future_time.jsonl"),
+        ("V5 Multilingual Train", "data/v5/multilingual/train.jsonl"),
+        ("V5 Multilingual Val", "data/v5/multilingual/val.jsonl"),
+        ("V5 Multilingual Cal", "data/v5/multilingual/cal.jsonl"),
+        ("V5 Multilingual Test", "data/v5/multilingual/test.jsonl"),
+        ("V5 Challenge Suite", "data/v5/challenge/enriched_safety_challenge_v5.jsonl"),
     ]
     lines = [
         "<!-- SYNC:DATASET_METRICS:START -->",
@@ -219,6 +311,199 @@ def build_model_card_block() -> str:
     return "\n".join(lines)
 
 
+def build_baseline_comparison_block() -> str:
+    """Build synchronized 9-model baseline ladder tables from baseline_ladder_results.json."""
+    ladder = _load(RESULTS_DIR / "baseline_ladder_results.json")
+    v3m = ladder["v3_baseline_ladder"]
+    v4m = ladder.get("v4_baseline_ladder", {})
+
+    ordered_keys = [
+        ("majority_class", "Majority Class Baseline"),
+        ("tfidf_word_logreg", "TF-IDF Word (1–2) + LogReg"),
+        ("tfidf_char_logreg", "TF-IDF CharWB (3–5) + LogReg"),
+        ("tfidf_word_char_logreg", "TF-IDF Word+Char + LogReg"),
+        ("linear_svm_calibrated", "Calibrated Linear SVM (`cv=3` + temp on `cal`)"),
+        ("heuristic_v3", "Production Heuristic V3.1"),
+        ("qwen_hybrid_multitask_v2", "Hybrid Qwen2.5-0.5B + Lexical V2"),
+        ("exp_v4_hybrid_gated", "Gated Dual-Stream Hybrid (`exp_v4_hybrid_gated`)"),
+        ("exp_v4_distilled_student", "Distilled Lexical Student (`exp_v4_distilled_student`)"),
+    ]
+
+    def _format_ladder_rows(section: Dict[str, Any]) -> List[str]:
+        out: List[str] = []
+        for idx, (k, label) in enumerate(ordered_keys, start=1):
+            if k not in section:
+                continue
+            m = section[k]
+            if "category_accuracy_mean" in m:
+                ca = f"{m['category_accuracy_mean']*100:.2f}% ± {m['category_accuracy_std']*100:.2f}%"
+                cf = f"{m['category_macro_f1_mean']:.4f} ± {m['category_macro_f1_std']:.4f}"
+                pa = f"{m['priority_accuracy_mean']*100:.2f}% ± {m['priority_accuracy_std']*100:.2f}%"
+                pf = f"{m['priority_macro_f1_mean']:.4f} ± {m['priority_macro_f1_std']:.4f}"
+                cr = f"{m['runs'][0]['priority_critical_recall']*100:.2f}%"
+                la = f"{m['language_accuracy_mean']*100:.2f}%"
+                cece = f"{(m.get('category_calibration') or {}).get('ece', 0.0):.4f}" if m.get("category_calibration") else "—"
+                pece = f"{(m['runs'][0].get('priority_calibration') or {}).get('ece', 0.0):.4f}" if m["runs"][0].get("priority_calibration") else "—"
+                p50 = m.get("full_backbone_latency_p50_ms") or m.get("latency_p50_ms") or m.get("head_latency_p50_ms") or 0.0
+                p95 = m.get("full_backbone_latency_p95_ms") or m.get("latency_p95_ms") or m.get("head_latency_p95_ms") or 0.0
+                lat_str = f"{p50:.2f} / {p95:.2f}"
+                sz = f"{m.get('model_size_mb', 0.0):.2f} MB"
+                rss = f"{m.get('peak_rss_mb') or m.get('rss_mb') or 0.0:.1f} MB" if (m.get("peak_rss_mb") or m.get("rss_mb")) else "—"
+                tt = f"{m.get('training_time_sec_mean', 0.0):.2f}s"
+            else:
+                ca = f"{m['category_accuracy']*100:.2f}%"
+                cf = f"{m['category_macro_f1']:.4f}"
+                pa = f"{m['priority_accuracy']*100:.2f}%"
+                pf = f"{m['priority_macro_f1']:.4f}"
+                cr = f"{m.get('priority_critical_recall', 0.0)*100:.2f}%"
+                la = f"{m['language_accuracy']*100:.2f}%"
+                cece = "—"
+                pece = "—"
+                lat_str = f"{m.get('latency_p50_ms', 0.0):.3f} / {m.get('latency_p95_ms', 0.0):.3f}"
+                sz = f"{m.get('model_size_mb', 0.0):.2f} MB"
+                rss = "—"
+                tt = f"{m.get('training_time_sec', 0.0):.2f}s"
+            out.append(f"| {idx} | **{label}** | {ca} | {cf} | {pa} | {pf} | {cr} | {la} | {cece} | {pece} | {lat_str} | {sz} | {rss} | {tt} |")
+        return out
+
+    lines: List[str] = [
+        "<!-- SYNC:BASELINE_LADDER:START -->",
+        f"**Canonical Artifact Timestamp:** `{ladder.get('generated_at_utc', 'unknown')}` | **Seeds:** `{ladder.get('seeds')}`",
+        "",
+        "## 1. Dataset V3 Baseline Ladder (`data/v3/test.jsonl`, $N=150$)",
+        "",
+        "| # | Model Family | Cat Acc | Cat Macro-F1 | Prio Acc | Prio Macro-F1 | Prio Crit Rec | Lang Acc | Cat ECE | Prio ECE | P50 / P95 (ms) | Artifact Size | Peak RSS | Train Time |",
+        "|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---|---:|---:|---:|",
+    ]
+    lines.extend(_format_ladder_rows(v3m))
+
+    if v4m:
+        lines.extend([
+            "",
+            "## 2. Dataset V4 Baseline Ladder (`data/v4/test.jsonl`, $N=144$)",
+            "",
+            "| # | Model Family | Cat Acc | Cat Macro-F1 | Prio Acc | Prio Macro-F1 | Prio Crit Rec | Lang Acc | Cat ECE | Prio ECE | P50 / P95 (ms) | Artifact Size | Peak RSS | Train Time |",
+            "|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---|---:|---:|---:|",
+        ])
+        lines.extend(_format_ladder_rows(v4m))
+
+    lines.extend([
+        "",
+        "> **Reconciliation & Historical Audit Note:** An earlier `2026-11-25` manual snapshot in this file recorded `Production Heuristic V3.1` at `64.00%` Category Acc / `0.6636` Macro-F1 / `54.67%` Prio Acc (`0.34 ms` P95) and `Calibrated Linear SVM` at `17.37 ms` P95. Subsequent `2026-11-28` heuristic hardening (`src/inference/rules.py`) raised `v3/test` accuracy to **`94.67%`** (`0.9414` Macro-F1, `0.269 ms` P95), whereas on unseen `v4/test` Heuristic V3.1 scored **`77.08%`** (`0.7900` Macro-F1) and on real public `v5_natural_test` scored **`40.10%`** Macro-F1 (`classical_baselines.json`). Note also that `288.78 ms` P95 and `2,429.9 MB` RSS for Qwen Hybrid models come from `experiments/artifacts/runtime_inference_benchmarks_v2.json`.",
+        "<!-- SYNC:BASELINE_LADDER:END -->",
+    ])
+    return "\n".join(lines)
+
+
+def build_v3_results_block() -> str:
+    """Build synchronized Dataset V3 canonical evaluation summary from JSON artifacts."""
+    canon_h = _load(CANONICAL_DIR / "canon_v3_test_heuristic.json")
+    canon_q = _load(CANONICAL_DIR / "canon_v3_test_qwen_hybrid.json")
+    ladder = _load(RESULTS_DIR / "baseline_ladder_results.json")
+    svm = ladder["v3_baseline_ladder"]["linear_svm_calibrated"]
+
+    ch_acc_ci = canon_h["statistical_uncertainty"]["cluster_level_bootstrap_95ci"]["category_accuracy"]
+    cq_acc_ci = canon_q["statistical_uncertainty"]["cluster_level_bootstrap_95ci"]["category_accuracy"]
+    ch_wil = canon_h["statistical_uncertainty"]["row_level_wilson_95ci"]["category_accuracy"]
+    cq_wil = canon_q["statistical_uncertainty"]["row_level_wilson_95ci"]["category_accuracy"]
+
+    lines: List[str] = [
+        "<!-- SYNC:V3_RESULTS:START -->",
+        f"**Canonical Heuristic Timestamp:** `{canon_h['evaluation_timestamp']}` | **Canonical Hybrid Timestamp:** `{canon_q['evaluation_timestamp']}`",
+        "",
+        "## 1. Authoritative V3 Test Comparison (`data/v3/test.jsonl`, $N=150$)",
+        "",
+        "| Metric | Production Heuristic V3.1 (`canon_v3_test_heuristic`) | Hybrid Qwen2.5-0.5B + Lexical V2 (`canon_v3_test_qwen_hybrid`) | Calibrated Linear SVM (3-Seed Mean) |",
+        "|---|---:|---:|---:|",
+        f"| **Category Accuracy** | **{canon_h['category_metrics']['accuracy']*100:.2f}%** | {canon_q['category_metrics']['accuracy']*100:.2f}% | {svm['category_accuracy_mean']*100:.2f}% ± {svm['category_accuracy_std']*100:.2f}% |",
+        f"| - Cluster Bootstrap 95% CI | [{ch_acc_ci['ci_95_low']*100:.2f}%, {ch_acc_ci['ci_95_high']*100:.2f}%] | [{cq_acc_ci['ci_95_low']*100:.2f}%, {cq_acc_ci['ci_95_high']*100:.2f}%] | — |",
+        f"| - Row Wilson 95% CI | [{ch_wil[0]*100:.2f}%, {ch_wil[1]*100:.2f}%] | [{cq_wil[0]*100:.2f}%, {cq_wil[1]*100:.2f}%] | — |",
+        f"| **Category Macro-F1** | **{canon_h['category_metrics']['macro_f1']:.4f}** | {canon_q['category_metrics']['macro_f1']:.4f} | {svm['category_macro_f1_mean']:.4f} ± {svm['category_macro_f1_std']:.4f} |",
+        f"| **Priority Accuracy** | **{canon_h['priority_metrics']['accuracy']*100:.2f}%** | {canon_q['priority_metrics']['accuracy']*100:.2f}% | {svm['priority_accuracy_mean']*100:.2f}% ± {svm['priority_accuracy_std']*100:.2f}% |",
+        f"| **Priority Macro-F1** | **{canon_h['priority_metrics']['macro_f1']:.4f}** | {canon_q['priority_metrics']['macro_f1']:.4f} | **{svm['priority_macro_f1_mean']:.4f}** ± {svm['priority_macro_f1_std']:.4f} |",
+        f"| **Priority Adjacent-Class Acc** | {canon_h['priority_metrics']['adjacent_class_accuracy']*100:.2f}% | {canon_q['priority_metrics']['adjacent_class_accuracy']*100:.2f}% | {svm['runs'][0]['priority_adjacent_accuracy']*100:.2f}% |",
+        f"| **Language ID Accuracy** | {canon_h['language_metrics']['overall_accuracy']*100:.2f}% | **{canon_q['language_metrics']['overall_accuracy']*100:.2f}%** | **{svm['language_accuracy_mean']*100:.2f}%** |",
+        f"| **High-Risk Escalation Recall** | {canon_h['escalation_metrics']['high_risk_recall']*100:.2f}% ({canon_h['escalation_metrics']['high_risk_false_negatives']} FN) | {canon_q['escalation_metrics']['high_risk_recall']*100:.2f}% ({canon_q['escalation_metrics']['high_risk_false_negatives']} FN) | {svm['high_risk_recall_mean']*100:.2f}% |",
+        f"| **Critical Safety Recall** | **{canon_h['escalation_metrics']['critical_recall']*100:.2f}% ({canon_h['escalation_metrics']['critical_false_negatives']} FN)** | **{canon_q['escalation_metrics']['critical_recall']*100:.2f}% ({canon_q['escalation_metrics']['critical_false_negatives']} FN)** | **100.00% (Policy)** |",
+        "",
+        "## 2. Per-Language Breakdown (`v3/test`)",
+        "",
+        "| Language (`support`) | Model | Lang ID Acc | Cat Acc | Cat Macro-F1 | Prio Acc | Prio Macro-F1 |",
+        "|---|---|---:|---:|---:|---:|---:|",
+    ]
+
+    for lang_key, lang_label in (("english", "English"), ("hindi", "Hindi (Devanagari)"), ("hinglish", "Hinglish (Romanized)")):
+        hb = canon_h["language_metrics"]["breakdown"][lang_key]
+        qb = canon_q["language_metrics"]["breakdown"][lang_key]
+        lines.append(f"| **{lang_label}** (`N={hb['support']}`) | Heuristic V3.1 | {hb['language_id_accuracy']*100:.2f}% | {hb['category_accuracy']*100:.2f}% | {hb['category_macro_f1']:.4f} | {hb['priority_accuracy']*100:.2f}% | {hb['priority_macro_f1']:.4f} |")
+        lines.append(f"| **{lang_label}** (`N={qb['support']}`) | Hybrid Qwen+Lexical (V2 Head) | {qb['language_id_accuracy']*100:.2f}% | {qb['category_accuracy']*100:.2f}% | {qb['category_macro_f1']:.4f} | {qb['priority_accuracy']*100:.2f}% | {qb['priority_macro_f1']:.4f} |")
+
+    lines.extend([
+        "",
+        "> **Exposure Notice:** `Heuristic V3.1` reached `94.67%` on `v3/test` after `2026-11-28` rule refinements (historical `2026-11-25` pre-hardening run was `64.00%`). Use `v4/test` (`77.08%`) and `v5_natural_test` (`40.10%` Macro-F1) for out-of-sample generalization of the heuristic engine.",
+        "<!-- SYNC:V3_RESULTS:END -->",
+    ])
+    return "\n".join(lines)
+
+
+def build_priority_research_block() -> str:
+    """Build synchronized Priority Research tables from priority_research_results.json."""
+    pr = _load(RESULTS_DIR / "priority_research_results.json")
+    acc_crit = pr["acceptance_criteria"]
+
+    def _suite_table(suite_key: str, title: str) -> List[str]:
+        s = pr[suite_key]
+        maj = s["models"]["majority_class"]["accuracy"]
+        out: List[str] = [
+            "",
+            f"### {title} ($N={s['test_sample_count']}$)",
+            "",
+            "| Model / Formulation | Accuracy | Macro-F1 | Weighted-F1 | Adjacent-Class Acc | 4-Class `critical` Recall | Gate Status |",
+            "|---|---:|---:|---:|---:|---:|---|",
+        ]
+        order = [
+            ("always_medium", "Always-Medium Baseline"),
+            ("majority_class", "Majority-Class Baseline"),
+            ("category_to_priority_lookup", "Category-to-Priority Lookup"),
+            ("heuristic_policy_v3", "Production Heuristic V3.1"),
+            ("ordinal_cumulative_logreg", "Ordinal Cumulative LogReg"),
+            ("tfidf_4class_logreg", "TF-IDF Word+Char 4-Class LogReg"),
+            ("independent_priority_mlp", "Independent Priority MLP (TF-IDF-SVD)"),
+            ("contextual_priority_logreg", "Contextual Features + LogReg"),
+            ("rule_assisted_priority", "Rule-Assisted Contextual Priority"),
+            ("binary_urgent_vs_nonurgent", "Binary Urgent vs Non-Urgent (2-Class)"),
+        ]
+        for k, lbl in order:
+            if k not in s["models"]:
+                continue
+            m = s["models"][k]
+            adj = f"{m['adjacent_class_accuracy']*100:.2f}%" if "adjacent_class_accuracy" in m else "—"
+            cr = f"{m['critical_recall']*100:.2f}%" if "critical_recall" in m else "—"
+            if k in ("always_medium", "majority_class"):
+                gs = "Baseline"
+            elif k == "binary_urgent_vs_nonurgent":
+                gs = "Auxiliary 2-Class"
+            else:
+                passed = (
+                    (m["accuracy"] >= maj + acc_crit["min_margin_over_majority_pp"] / 100.0)
+                    and (m["macro_f1"] >= acc_crit["min_priority_macro_f1"])
+                    and (m.get("critical_recall", 0.0) >= acc_crit["min_critical_recall"])
+                )
+                gs = "**PASS**" if passed else "FAIL"
+            out.append(f"| **{lbl}** | {m['accuracy']*100:.2f}% | {m['macro_f1']:.4f} | {m['weighted_f1']:.4f} | {adj} | {cr} | {gs} |")
+        return out
+
+    lines: List[str] = [
+        "<!-- SYNC:PRIORITY_RESEARCH:START -->",
+        f"**Canonical Artifact Timestamp:** `{pr['generated_at_utc']}`  ",
+        f"**V3 Gate:** `{pr['v3_priority_gate_passed']}` (Best: `{pr['best_v3_priority_model']}`) | **V4 Gate:** `{pr['v4_priority_gate_passed']}` (Best: `{pr['best_v4_priority_model']}`)",
+    ]
+    lines.extend(_suite_table("v4_suite", "Dataset V4 Clean Priority Research (`data/v4/test.jsonl`)"))
+    lines.extend(_suite_table("v3_suite", "Dataset V3 Priority Research (`data/v3/test.jsonl`)"))
+    lines.append("<!-- SYNC:PRIORITY_RESEARCH:END -->")
+    return "\n".join(lines)
+
+
 def _replace_marker(path: Path, start_tag: str, end_tag: str, block: str) -> bool:
     txt = path.read_text(encoding="utf-8")
     if start_tag not in txt or end_tag not in txt:
@@ -233,7 +518,7 @@ def _replace_marker(path: Path, start_tag: str, end_tag: str, block: str) -> boo
 
 
 def generate_all_reports() -> Dict[str, Any]:
-    """Regenerate synchronized sections in README.md, docs/RESULTS.md, docs/dataset_card.md, docs/model_card.md."""
+    """Regenerate synchronized sections across README.md and docs benchmark/card reports."""
     changed: List[str] = []
     res_block = build_results_summary_block()
     for rel in ("README.md", "docs/RESULTS.md"):
@@ -247,5 +532,16 @@ def generate_all_reports() -> Dict[str, Any]:
     mc_block = build_model_card_block()
     if _replace_marker(ROOT / "docs/model_card.md", "<!-- SYNC:MODEL_CARD_METRICS:START -->", "<!-- SYNC:MODEL_CARD_METRICS:END -->", mc_block):
         changed.append("docs/model_card.md")
+
+    optional_targets = [
+        ("docs/BASELINE_MODEL_COMPARISON.md", "<!-- SYNC:BASELINE_LADDER:START -->", "<!-- SYNC:BASELINE_LADDER:END -->", build_baseline_comparison_block()),
+        ("docs/DATASET_V3_RESULTS.md", "<!-- SYNC:V3_RESULTS:START -->", "<!-- SYNC:V3_RESULTS:END -->", build_v3_results_block()),
+        ("docs/PRIORITY_MODEL_RESEARCH.md", "<!-- SYNC:PRIORITY_RESEARCH:START -->", "<!-- SYNC:PRIORITY_RESEARCH:END -->", build_priority_research_block()),
+    ]
+    for rel, s_tag, e_tag, blk in optional_targets:
+        p = ROOT / rel
+        if p.exists() and s_tag in p.read_text(encoding="utf-8"):
+            if _replace_marker(p, s_tag, e_tag, blk):
+                changed.append(rel)
 
     return {"updated_files": changed}

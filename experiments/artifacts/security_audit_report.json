@@ -1,5 +1,5 @@
 {
-  "timestamp_utc": "2026-11-28T18:53:13.351876+00:00",
+  "timestamp_utc": "2026-12-04T07:27:53.042850+00:00",
   "overall_security_status": "PASS",
   "audits": {
     "secrets_scan": {
@@ -35,6 +35,7 @@
       "pii_scrubbing_verified": true,
       "prod_rejects_weak_admin_key": true,
       "prod_rejects_disabled_auth": true,
+      "prod_denies_wildcard_cors": true,
       "status": "PASS"
     },
     "api_security_controls": {
@@ -44,13 +45,16 @@
       "admin_auth_401_403_enforced": true,
       "error_messages_sanitized": true,
       "health_endpoint_safe": true,
+      "artifacts_mount_removed_404": true,
+      "human_eval_admin_auth_enforced": true,
       "untrusted_xff_spoof_blocked": true,
       "trusted_proxy_xff_honored": true,
       "status": "PASS"
     }
   },
   "residual_risks": [
-    "Default ALLOWED_ORIGINS='*' for local development dashboard convenience; production deployments should set explicit ALLOWED_ORIGINS origins.",
-    "HTTP 429 rate limiting resets across replicas unless NEXUS_RATE_LIMITING_BACKEND=redis and external Redis 7+ service is configured."
+    "Production fail-closes ALLOWED_ORIGINS=[] when unset; local dev/test defaults to '*' for dashboard development convenience.",
+    "HTTP 429 rate limiting falls back per-worker if Redis is unavailable unless NEXUS_RATE_LIMIT_FAILURE_MODE='strict_reject' and Redis 7+ is reachable.",
+    "Medium-severity Bandit advisories (mostly HF unpinned from_pretrained revision B615 and dev host 0.0.0.0 B104) are archived in CI artifacts (bandit-medium-report.json); High severity findings remain 0 and hard-fail CI."
   ]
 }

@@ -115,6 +115,37 @@ class TestAuthenticationEnforcement:
         assert resp.status_code == 200
         assert resp.json()["status"] == "SUCCESS"
 
+    def test_production_cors_defaults_empty_when_unset(self):
+        """Production must fail closed (empty allow_origins) if ALLOWED_ORIGINS is omitted."""
+        strong_key = generate_secure_admin_key()
+        with patch.dict(os.environ, {"NEXUS_ENV": "production", "NEXUS_ADMIN_KEY": strong_key}, clear=False):
+            os.environ.pop("ALLOWED_ORIGINS", None)
+            cfg = AppConfig()
+            assert cfg.allowed_origins == []
+
+    def test_artifacts_static_mount_removed(self):
+        """Unauthenticated /artifacts directory mount must not be exposed."""
+        resp = client.get("/artifacts/security_audit_report.json")
+        assert resp.status_code == 404
+
+    def test_human_eval_requires_admin_auth_and_valid_schema(self):
+        """POST /human-eval must enforce Bearer admin authentication and schema validation."""
+        payload = {
+            "ticket_id": "t_sec_01",
+            "text": "Order not delivered",
+            "predicted": {"category": "delivery_issue", "priority": "medium"},
+            "human_judgment": "Correct",
+        }
+        assert client.post("/human-eval", json=payload).status_code == 401
+        from src.utils.config import get_config
+        bad_payload = {**payload, "human_judgment": "InvalidLabel"}
+        r_bad = client.post(
+            "/human-eval",
+            json=bad_payload,
+            headers={"Authorization": f"Bearer {get_config().admin_api_key}"},
+        )
+        assert r_bad.status_code == 422
+
 
 class TestTrustedProxyAndRateLimiting:
     """Verifies proxy trust boundaries and distributed rate limiter mechanics."""

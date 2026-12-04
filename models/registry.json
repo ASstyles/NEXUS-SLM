@@ -2,7 +2,8 @@
   {
     "version": "nexus-qlora-v1",
     "status": "production",
-    "lifecycle_stage": "production",
+    "lifecycle_stage": "legacy_fallback",
+    "deployment_status": "LEGACY_SUPERSEDED_FALLBACK_ACTIVE",
     "base_model": "HuggingFaceTB/SmolLM-135M-Instruct",
     "adapter_version": "v1.0.0",
     "adapter_path": "models/nexus_qlora_v1",
@@ -48,7 +49,7 @@
       "peak_vram_mb": 0.0,
       "cost_per_1k_usd": 0.0058
     },
-    "selection_rationale": "Selected as production candidate due to 97.6% JSON validity rate, 57.1% accuracy on English & Hinglish, sub-1.35s latency on CPU, complete offline/air-gapped privacy compliance, and 87.3% lower operational cost than cloud APIs.",
+    "selection_rationale": "LEGACY_SUPERSEDED_FALLBACK_ACTIVE. Retained as legacy API/rollback reference entry only (SmolLM-135M V1 evaluation on N=42 clean holdout scored 42.86% category accuracy / 0.4089 Macro-F1 / 47.62% priority accuracy / 97.62% JSON validity). Production CPU runtime routes to Heuristic V3.1 + Calibrated Linear SVM supervised baseline; see docs/BASELINE_MODEL_COMPARISON.md.",
     "registered_at": "2026-10-06T16:17:54.452638",
     "updated_at": "2026-10-06T22:11:00Z"
   },

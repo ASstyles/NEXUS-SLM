@@ -1,5 +1,5 @@
 {
-  "audit_timestamp_utc": "2026-11-28T15:28:18.044969+00:00",
+  "audit_timestamp_utc": "2026-12-04T06:45:27.158367+00:00",
   "guideline_version": "2.0.0",
   "status": "PENDING",
   "counts": {
@@ -18,7 +18,8 @@
     "pii_violations": [],
     "provenance_errors": [],
     "disagreements_total": 0,
-    "disagreements_unresolved": 0
+    "disagreements_unresolved": 0,
+    "adjudication_rate": null
   },
   "inter_annotator_agreement": {
     "category": {
@@ -39,11 +40,31 @@
       "kappa": null,
       "status": "INSUFFICIENT_DATA"
     },
+    "priority_quadratic_weighted": {
+      "n": 0,
+      "kappa": null,
+      "se": null,
+      "ci95_low": null,
+      "ci95_high": null,
+      "raw_agreement": null,
+      "weighting": "quadratic",
+      "disagreement_matrix": {}
+    },
     "language": {
       "n": 0,
       "raw_agreement": null,
       "kappa": null,
       "status": "INSUFFICIENT_DATA"
+    },
+    "safety_risk": {
+      "n": 0,
+      "kappa": null,
+      "se": null,
+      "ci95_low": null,
+      "ci95_high": null,
+      "raw_agreement": null,
+      "weighting": "unweighted",
+      "disagreement_matrix": {}
     },
     "requires_human": {
       "n": 0,
@@ -51,6 +72,11 @@
       "kappa": null,
       "status": "INSUFFICIENT_DATA"
     }
+  },
+  "disagreement_matrices": {
+    "category": {},
+    "priority": {},
+    "safety_risk": {}
   },
   "support_counts_sealed_final": {
     "category": {},

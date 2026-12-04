@@ -7,13 +7,12 @@ import uuid
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Dict, Optional
+from typing import Dict, Optional
 
 from fastapi import Depends, FastAPI, HTTPException, Request, Response, status
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
-from fastapi.staticfiles import StaticFiles
 
 from api.auth import verify_admin_access
 from api.middleware import (
@@ -23,8 +22,10 @@ from api.middleware import (
     RequestTracingMiddleware,
     get_active_rate_limiter_status,
 )
+from api.reviewer_portal import router as human_eval_v2_router
 from api.schemas import (
     HealthResponse,
+    HumanReviewRequest,
     ModelInfoResponse,
     PredictRequest,
     PredictResponse,
@@ -257,7 +258,7 @@ async def validation_exception_handler(request: Request, exc: RequestValidationE
 
 @app.exception_handler(Exception)
 async def unhandled_exception_handler(request: Request, exc: Exception):
-    req_id = str(uuid.uuid4())
+    req_id = getattr(request.state, "request_id", str(uuid.uuid4()))
     safe_exc = sanitize_pii(str(exc))[:300]
     logger.error(f"Unhandled server error [ID={req_id}]: {type(exc).__name__}: {safe_exc}")
     return JSONResponse(
@@ -294,14 +295,10 @@ app.add_middleware(
 app.add_middleware(
     CORSMiddleware,
     allow_origins=cfg.allowed_origins,
-    allow_credentials=(cfg.allowed_origins != ["*"]),
+    allow_credentials=(cfg.allowed_origins != ["*"] and len(cfg.allowed_origins) > 0),
     allow_methods=["*"],
     allow_headers=["*"],
 )
-
-artifacts_mount_dir = Path("experiments/artifacts")
-artifacts_mount_dir.mkdir(parents=True, exist_ok=True)
-app.mount("/artifacts", StaticFiles(directory=str(artifacts_mount_dir)), name="artifacts")
 
 
 @app.post(
@@ -319,7 +316,7 @@ async def predict_ticket(req: PredictRequest, request: Request, response: Respon
     Deterministic safeguards enforce human escalation for safety-critical inputs.
     """
     start_time = time.perf_counter()
-    req_id = str(uuid.uuid4())
+    req_id = getattr(request.state, "request_id", str(uuid.uuid4()))
     ticket_text = req.ticket or req.text or ""
     active_cfg = get_config()
 
@@ -770,16 +767,20 @@ async def get_scorecard():
     return {"status": "NO_SCORECARD_GENERATED"}
 
 
-@app.post("/human-eval", summary="Submit human audit review")
-async def submit_human_review(review_data: Dict[str, Any]):
+@app.post(
+    "/human-eval",
+    dependencies=[Depends(verify_admin_access)],
+    summary="Submit human audit review",
+)
+async def submit_human_review(review_data: HumanReviewRequest):
     return human_evaluator.record_review(
-        ticket_id=review_data["ticket_id"],
-        text=review_data["text"],
-        predicted=review_data["predicted"],
-        ground_truth=review_data.get("ground_truth"),
-        human_judgment=review_data["human_judgment"],
-        reviewer_id=review_data.get("reviewer_id", "auditor_01"),
-        notes=review_data.get("notes", ""),
+        ticket_id=review_data.ticket_id,
+        text=review_data.text,
+        predicted=review_data.predicted,
+        ground_truth=review_data.ground_truth,
+        human_judgment=review_data.human_judgment,
+        reviewer_id=review_data.reviewer_id,
+        notes=review_data.notes,
     )
 
 
@@ -837,6 +838,9 @@ app.add_api_route("/api/v1/monitoring/drift", get_data_drift, methods=["GET"], i
 app.add_api_route("/api/v1/monitoring/alerts", get_monitoring_alerts, methods=["GET"], include_in_schema=True)
 app.add_api_route("/api/v1/labels", get_taxonomy_labels, methods=["GET"], include_in_schema=True)
 app.add_api_route("/api/v1/evaluation/summary", get_evaluation_summary, methods=["GET"], include_in_schema=True)
+
+app.include_router(human_eval_v2_router)
+app.include_router(human_eval_v2_router, prefix="/api/v1")
 
 
 def start():

@@ -145,6 +145,10 @@ class AppConfig:
     )
 
     def __post_init__(self):
+        # Fail-closed CORS in production if ALLOWED_ORIGINS is not explicitly configured
+        if not os.getenv("ALLOWED_ORIGINS") and self.is_production() and self.allowed_origins == ["*"]:
+            self.allowed_origins = []
+
         # In test or development environments, provide a default isolated key if unspecified
         if not self.admin_api_key:
             if self.is_test():

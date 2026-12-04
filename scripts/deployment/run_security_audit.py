@@ -117,11 +117,21 @@ def audit_pii_and_prod_config_guards() -> Dict[str, Any]:
     except ValueError:
         prod_blocks_disabled_auth = True
 
+    old_env = os.environ.get("ALLOWED_ORIGINS")
+    try:
+        os.environ.pop("ALLOWED_ORIGINS", None)
+        prod_cfg = AppConfig(env="production", admin_api_key="A" * 40, enforce_admin_auth=True)
+        prod_denies_wildcard_cors = (prod_cfg.allowed_origins == [])
+    finally:
+        if old_env is not None:
+            os.environ["ALLOWED_ORIGINS"] = old_env
+
     return {
         "pii_scrubbing_verified": pii_scrubbed,
         "prod_rejects_weak_admin_key": prod_blocks_weak_key,
         "prod_rejects_disabled_auth": prod_blocks_disabled_auth,
-        "status": "PASS" if (pii_scrubbed and prod_blocks_weak_key and prod_blocks_disabled_auth) else "FAIL",
+        "prod_denies_wildcard_cors": prod_denies_wildcard_cors,
+        "status": "PASS" if (pii_scrubbed and prod_blocks_weak_key and prod_blocks_disabled_auth and prod_denies_wildcard_cors) else "FAIL",
     }
 
 
@@ -158,6 +168,15 @@ def audit_api_security_controls() -> Dict[str, Any]:
         h_str = json.dumps(r_health.json()) if r_health.status_code == 200 else ""
         health_clean = (r_health.status_code == 200) and not any(k in h_str.lower() for k in ["admin_api_key", "secret_key", "password"])
 
+        r_artifacts = client.get("/artifacts/security_audit_report.json")
+        artifacts_removed = r_artifacts.status_code == 404
+
+        r_heval_unauth = client.post(
+            "/human-eval",
+            json={"ticket_id": "t1", "text": "test", "predicted": {}, "human_judgment": "Correct"},
+        )
+        human_eval_auth_enforced = r_heval_unauth.status_code == 401
+
     # Verify untrusted peer cannot spoof X-Forwarded-For to bypass rate limiter
     class _Peer:
         def __init__(self, host): self.host = host
@@ -177,6 +196,8 @@ def audit_api_security_controls() -> Dict[str, Any]:
         auth_enforced,
         error_hygiene_ok,
         health_clean,
+        artifacts_removed,
+        human_eval_auth_enforced,
         spoofed_ip_ignored,
         trusted_ip_honored,
     ])
@@ -187,6 +208,8 @@ def audit_api_security_controls() -> Dict[str, Any]:
         "admin_auth_401_403_enforced": auth_enforced,
         "error_messages_sanitized": error_hygiene_ok,
         "health_endpoint_safe": health_clean,
+        "artifacts_mount_removed_404": artifacts_removed,
+        "human_eval_admin_auth_enforced": human_eval_auth_enforced,
         "untrusted_xff_spoof_blocked": spoofed_ip_ignored,
         "trusted_proxy_xff_honored": trusted_ip_honored,
         "status": "PASS" if controls_pass else "FAIL",
@@ -210,8 +233,9 @@ def main():
             "api_security_controls": api_res,
         },
         "residual_risks": [
-            "Default ALLOWED_ORIGINS='*' for local development dashboard convenience; production deployments should set explicit ALLOWED_ORIGINS origins.",
-            "HTTP 429 rate limiting resets across replicas unless NEXUS_RATE_LIMITING_BACKEND=redis and external Redis 7+ service is configured.",
+            "Production fail-closes ALLOWED_ORIGINS=[] when unset; local dev/test defaults to '*' for dashboard development convenience.",
+            "HTTP 429 rate limiting falls back per-worker if Redis is unavailable unless NEXUS_RATE_LIMIT_FAILURE_MODE='strict_reject' and Redis 7+ is reachable.",
+            "Medium-severity Bandit advisories (mostly HF unpinned from_pretrained revision B615 and dev host 0.0.0.0 B104) are archived in CI artifacts (bandit-medium-report.json); High severity findings remain 0 and hard-fail CI.",
         ],
     }
 

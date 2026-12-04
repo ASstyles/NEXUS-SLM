@@ -1,0 +1,29 @@
+{
+  "suite": "research_v5",
+  "hardware_safety_note": "Heavy transformer training is blocked locally on 16GB Windows laptop; run via scripts/training/run_remote_research_v5.py on CUDA GPU.",
+  "artifacts": {
+    "tokenizer_study.json": "COMPLETED",
+    "classical_baselines.json": "COMPLETED",
+    "qwen_hybrid_v5.json": "COMPLETED",
+    "model_ladder_neural.json": "PARTIAL (3/11+ runs completed: char_cnn_script_only, distil_mbert_cls, mbert_cls at seed=42)",
+    "ablations_and_curves.json": "NOT_RUN",
+    "multiseed_runs.json": "NOT_RUN",
+    "statistical_validation_report.json": "NOT_RUN"
+  },
+  "models": {
+    "production_heuristic_v3_1": {"status": "COMPLETED", "seed": 42},
+    "tfidf_word_lr": {"status": "COMPLETED", "seed": 42},
+    "tfidf_char_lr": {"status": "COMPLETED", "seed": 42},
+    "tfidf_word_char_lr": {"status": "COMPLETED", "seed": 42},
+    "calibrated_linear_svm": {"status": "COMPLETED", "seed": 42},
+    "qwen25_05b_hybrid_v2": {"status": "COMPLETED", "seed": 42},
+    "char_cnn_script_only": {"status": "COMPLETED", "seed": 42, "val_combined_score": 0.5298},
+    "distil_mbert_cls": {"status": "COMPLETED", "seed": 42, "val_combined_score": 0.6656},
+    "mbert_cls": {"status": "COMPLETED", "seed": 42, "val_combined_score": 0.7073},
+    "hing_roberta_cls": {"status": "NOT_RUN"},
+    "muril_cls": {"status": "NOT_RUN"},
+    "indicbert_v2_cls": {"status": "NOT_RUN"},
+    "xlmr_cls": {"status": "NOT_RUN"},
+    "script_aware_dual_stream_variants": {"status": "NOT_RUN"}
+  }
+}

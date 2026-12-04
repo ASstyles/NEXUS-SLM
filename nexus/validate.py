@@ -7,9 +7,12 @@ from pathlib import Path
 from typing import List
 
 from nexus.reports import (
+    build_baseline_comparison_block,
     build_dataset_card_block,
     build_model_card_block,
+    build_priority_research_block,
     build_results_summary_block,
+    build_v3_results_block,
 )
 from src.utils.hashing import sha256_canonical_lf, sha256_canonical_logical, sha256_raw
 
@@ -157,6 +160,31 @@ def validate_all() -> List[str]:
             if ov_v != 0:
                 errors.append(f"Dataset V4 leakage detected on {ov_k}: {ov_v}")
 
+    # 3c. Dataset V5 manifest, SHA-256 & zero-leakage gate
+    v5_man_p = ROOT / "data/v5/dataset_v5_manifest.json"
+    if not v5_man_p.exists():
+        errors.append("Missing data/v5/dataset_v5_manifest.json")
+    else:
+        v5_man = json.loads(v5_man_p.read_text(encoding="utf-8"))
+        for sname, sinfo in v5_man.get("splits", {}).items():
+            sp = ROOT / sinfo["path"]
+            if not sp.exists():
+                errors.append(f"Missing Dataset V5 split ({sname}): {sinfo['path']}")
+                continue
+            if sha256_canonical_lf(sp) != sinfo["sha256"]:
+                errors.append(f"{sinfo['path']}: V5 canonical LF SHA-256 mismatch")
+        v5_leak = v5_man.get("leakage_audit", {})
+        if not v5_leak.get("leakage_free", False):
+            errors.append(f"Dataset V5 leakage_audit failed: {v5_leak}")
+        for lk_k in (
+            "exact_cross_split_collisions",
+            "normalized_cross_split_collisions",
+            "cross_split_near_dups_ge_085",
+            "unseen_org_overlap_count",
+        ):
+            if v5_leak.get(lk_k, 0) != 0:
+                errors.append(f"Dataset V5 {lk_k} non-zero: {v5_leak.get(lk_k)}")
+
     # 4. Immutable Archive V1 integrity
     arch_man_p = ARCHIVE_DIR / "ARCHIVE_MANIFEST.json"
     if not arch_man_p.exists():
@@ -188,6 +216,9 @@ def validate_all() -> List[str]:
         ("docs/RESULTS.md", "<!-- SYNC:RESULTS_SUMMARY:START -->", "<!-- SYNC:RESULTS_SUMMARY:END -->", build_results_summary_block()),
         ("docs/dataset_card.md", "<!-- SYNC:DATASET_METRICS:START -->", "<!-- SYNC:DATASET_METRICS:END -->", build_dataset_card_block()),
         ("docs/model_card.md", "<!-- SYNC:MODEL_CARD_METRICS:START -->", "<!-- SYNC:MODEL_CARD_METRICS:END -->", build_model_card_block()),
+        ("docs/BASELINE_MODEL_COMPARISON.md", "<!-- SYNC:BASELINE_LADDER:START -->", "<!-- SYNC:BASELINE_LADDER:END -->", build_baseline_comparison_block()),
+        ("docs/DATASET_V3_RESULTS.md", "<!-- SYNC:V3_RESULTS:START -->", "<!-- SYNC:V3_RESULTS:END -->", build_v3_results_block()),
+        ("docs/PRIORITY_MODEL_RESEARCH.md", "<!-- SYNC:PRIORITY_RESEARCH:START -->", "<!-- SYNC:PRIORITY_RESEARCH:END -->", build_priority_research_block()),
     ]
     for rel_doc, start_tag, end_tag, expected_block in checks:
         doc_p = ROOT / rel_doc

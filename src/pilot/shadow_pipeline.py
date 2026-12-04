@@ -14,7 +14,7 @@ import hashlib
 import json
 import time
 from collections import OrderedDict
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable, Dict, Optional, Tuple
 
@@ -102,7 +102,7 @@ class ShadowPipeline:
             "redacted_text": redacted_text,
             "metadata": metadata or {},
             "redaction_counts": redactions,
-            "ingest_timestamp": datetime.utcnow().isoformat(),
+            "ingest_timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
         # 3. Non-blocking enqueue with backpressure drop

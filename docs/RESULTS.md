@@ -143,6 +143,8 @@ Formal evaluation was executed under identical environment conditions:
 | **Production Heuristic V3.1** | 94.67% | 0.9414 | 73.33% | 0.7699 | 98.00% | 0.269 |
 | **Hybrid Qwen2.5-0.5B + Lexical V2** | 88.89% ± 1.13% | 0.8847 ± 0.0105 | 72.89% ± 0.31% | 0.8033 ± 0.0017 | 97.33% | 288.78 |
 
+*Note on `Production Heuristic V3.1` on `v3/test`:* `94.67%` reflects `2026-11-28` regex hardening after V3 error inspection (pre-hardening `2026-11-25` scored `64.00%`); on unseen V4 (`77.08%`) and V5 natural (`40.10%` Macro-F1), regex generalization degrades sharply.
+
 ### Dataset V4 Baseline Ladder (`data/v4/test.jsonl`, $N=144$ Conflict-Free Rubric V4.0.0 Test)
 
 | Model / Engine | Cat Acc (Mean±Std) | Cat Macro-F1 | Prio Acc (Mean±Std) | Prio Macro-F1 | HR Recall | HR Precision | P95 Latency (ms) |
@@ -154,6 +156,26 @@ Formal evaluation was executed under identical environment conditions:
 | **Calibrated Linear SVM** | 83.33% ± 0.00% | 0.8342 ± 0.0000 | 71.53% ± 0.00% | 0.6977 ± 0.0000 | 95.92% | 40.52% | 7.36 |
 | **Production Heuristic V3.1** | 77.08% | 0.7900 | 64.58% | 0.6780 | 95.92% | 48.45% | 0.377 |
 | **Hybrid Qwen2.5-0.5B + Lexical V2** | 85.65% ± 0.87% | 0.8582 ± 0.0089 | 71.76% ± 1.31% | 0.7319 ± 0.0060 | 93.88% | 41.07% | 288.78 |
+
+### Dataset V5 Benchmark Summary (`data/v5/`, $N=4144$ Unique: Natural 3363 + Multilingual 577 + Challenge 204)
+
+> **Scope & Status Disclosure:** Natural (`N=3,363`) is 100% public human data (`real_public_*`); `multilingual/test.jsonl` (`N=190`) blends `73` `real_public_*` rows with `117` curated cross-script stress rows (`curated_multilingual_stress_v5`). `Char-CNN+Script`, `Distil-mBERT`, and `mBERT` are single-seed (`seed=42`) local checkpoints; `XLM-RoBERTa`, `MuRIL`, `IndicBERTv2`, `HingRoBERTa`, `ScriptAwareDualStreamClassifier` fusions, ablations, and 5-seed runs remain **`NOT_RUN`** (packaged for remote GPU execution).
+
+| Model / Engine | Status | Nat Test (`N=750`) Cat F1 | Unseen Org (`N=270`) Cat F1 | Future Time (`N=197`) Acc / F1* | ML Test (`N=190`) Cat F1 | Challenge (`N=204`) Prio F1 | CPU P95 (ms) |
+|---|---|---:|---:|---:|---:|---:|---:|
+| **Production Heuristic V3.1** | VERIFIED_BY_ARTIFACT | 0.4010 | 0.4646 | 22.84% / 0.2058 | 0.4554 | 0.2341 | 1.29 |
+| **TF-IDF Word (1-2) + LogReg** | VERIFIED_BY_ARTIFACT | 0.8126 | 0.8124 | 75.13% / 0.2847 | 0.5524 | 0.3044 | 2.46 |
+| **TF-IDF CharWB (3-5) + LogReg** | VERIFIED_BY_ARTIFACT | 0.8243 | 0.7052 | 74.11% / 0.4079 | 0.6423 | 0.3622 | 4.60 |
+| **TF-IDF Word+Char + LogReg** | VERIFIED_BY_ARTIFACT | 0.8413 | 0.7543 | 73.60% / 0.2833 | 0.6310 | 0.3124 | 7.79 |
+| **Calibrated Linear SVM** | VERIFIED_BY_ARTIFACT | 0.8332 | 0.7977 | 75.13% / 0.2943 | 0.6023 | 0.3308 | 10.10 |
+| **Qwen2.5-0.5B Hybrid V2 (Legacy Head)** | VERIFIED_BY_ARTIFACT | 0.4298 | 0.4070 | 20.30% / 0.1618 | 0.6024 | 0.3517 | 476.95 |
+| **Char-CNN + Script Stream (No Encoder)** | VERIFIED_BY_ARTIFACT (seed 42) | 0.6912 | 0.6771 | 77.66% / 0.3602 | 0.4329 | 0.2247 | 22.83 |
+| **Distil-mBERT LoRA r=16** | VERIFIED_BY_ARTIFACT (seed 42) | 0.8133 | 0.7745 | 78.68% / 0.4230 | 0.4934 | 0.2892 | 90.23 |
+| **mBERT LoRA r=16** | VERIFIED_BY_ARTIFACT (seed 42) | 0.8486 | 0.7330 | 82.74% / 0.3399 | 0.5495 | 0.3778 | 521.87 |
+| **XLM-RoBERTa / MuRIL / IndicBERTv2 / HingRoBERTa (Single-Stream)** | `NOT_RUN` (Remote GPU Ready) | — | — | — | — | — | — |
+| **ScriptAwareDualStreamClassifier (Gated / Residual / Attention) + 5-Seed + Ablations** | `NOT_RUN` (Remote GPU Ready) | — | — | — | — | — | — |
+
+*Note on `v5_future_time` (`N=197`):* Composed 100% of post-2023-07-01 CFPB complaints covering 5 of 14 categories (`billing=129`, `fraud_report=52`, `account_access=9`, `payment_failure=4`, `account_closure=3`), so unweighted Macro-F1 penalizes sparse 3–4 row tail classes even when accuracy is ~82.7%.
 <!-- SYNC:RESULTS_SUMMARY:END -->
 
 ---
