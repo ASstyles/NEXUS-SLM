@@ -28,7 +28,7 @@ jobs:
 
     steps:
       - name: Checkout Codebase
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Python ${{ matrix.python-version }}
         uses: actions/setup-python@v7
@@ -70,7 +70,7 @@ jobs:
 
       - name: Upload Dependency & Static Security Reports
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: security-reports-py${{ matrix.python-version }}
           path: |
@@ -110,7 +110,7 @@ jobs:
 
     steps:
       - name: Checkout Codebase
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Python ${{ matrix.python-version }}
         uses: actions/setup-python@v7
@@ -138,7 +138,7 @@ jobs:
 
     steps:
       - name: Checkout Codebase
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Python 3.11
         uses: actions/setup-python@v7
@@ -177,7 +177,7 @@ jobs:
 
     steps:
       - name: Checkout Codebase
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Python 3.11
         uses: actions/setup-python@v7
@@ -208,7 +208,7 @@ jobs:
 
       - name: Upload Generated Lockfile & Audit Artifacts
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: generated-requirements-lock-py311
           path: |
@@ -222,7 +222,7 @@ jobs:
 
     steps:
       - name: Checkout Codebase
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Free Runner Disk Space
         run: |
@@ -232,14 +232,40 @@ jobs:
         run: |
           docker compose config -q
 
+      - name: Build Builder Stage & Archive Builder Security Scope (Trivy)
+        run: |
+          docker build --target builder -t nexus-slm-api:builder-ci .
+          docker run --rm \
+            -v /var/run/docker.sock:/var/run/docker.sock \
+            -v "$PWD:/reports" \
+            ghcr.io/aquasecurity/trivy:0.77.0 image \
+            --format json --output /reports/trivy-builder-report.json nexus-slm-api:builder-ci
+          docker rmi nexus-slm-api:builder-ci || true
+
       - name: Build Multi-Stage Production API Image
         run: |
           docker build -t nexus-slm-api:ci .
+          docker inspect --format='Id={{.Id}} Created={{.Created}} RepoDigests={{.RepoDigests}}' nexus-slm-api:ci | tee docker-image-digest.txt
+
+      - name: Verify Runtime OS Package Patches, Python Hygiene & In-Container Imports
+        run: |
+          docker run --rm -i --entrypoint /opt/venv/bin/python nexus-slm-api:ci - < scripts/ci/verify_docker_image.py | tee docker-image-inspection.json
 
       - name: Scan Container Image for Vulnerabilities (Trivy)
         run: |
+          docker run --rm \
+            -v /var/run/docker.sock:/var/run/docker.sock \
+            -v "$PWD:/reports" \
+            ghcr.io/aquasecurity/trivy:0.77.0 image \
+            --format json --output /reports/trivy-runtime-full.json nexus-slm-api:ci
+          docker run --rm \
+            -v /var/run/docker.sock:/var/run/docker.sock \
+            -v "$PWD:/reports" \
+            ghcr.io/aquasecurity/trivy:0.77.0 image \
+            --format table --output /reports/trivy-runtime-full.txt nexus-slm-api:ci
+          python3 scripts/ci/evaluate_trivy_report.py trivy-runtime-full.json
           docker run --rm -v /var/run/docker.sock:/var/run/docker.sock \
-            ghcr.io/aquasecurity/trivy:0.58.2 image \
+            ghcr.io/aquasecurity/trivy:0.77.0 image \
             --format table --exit-code 1 --ignore-unfixed --severity CRITICAL,HIGH nexus-slm-api:ci
 
       - name: Container Non-Root, Redis Rate Limit & Auth Gate Verification
@@ -277,8 +303,10 @@ jobs:
             docker logs nexus-ci-api || true
             exit 1
           fi
+          curl -sf http://localhost:8000/health | grep -q '"healthy"'
           curl -sf http://localhost:8000/metrics?format=prometheus | grep -q "nexus_redis_available 1"
-          curl -sf -X POST http://localhost:8000/predict -H "Content-Type: application/json" -d '{"ticket":"Mera payment kat gaya"}' | grep -q "payment_failure"
+          curl -sfD /tmp/predict_headers.txt -X POST http://localhost:8000/predict -H "Content-Type: application/json" -d '{"ticket":"Mera payment kat gaya"}' | grep -q "payment_failure"
+          grep -qi "x-ratelimit-mode: redis_distributed" /tmp/predict_headers.txt
 
           # Verify auth fails closed cleanly (401/403/200)
           [ "$(curl -s -o /dev/null -w '%{http_code}' -X POST 'http://localhost:8000/model/rollback?target_version=baseline-smollm-135m')" = "401" ]
@@ -311,6 +339,15 @@ jobs:
           done
 
           docker build -t nexus-slm-dashboard:ci ./dashboard
+          docker run --rm \
+            -v /var/run/docker.sock:/var/run/docker.sock \
+            -v "$PWD:/reports" \
+            ghcr.io/aquasecurity/trivy:0.77.0 image \
+            --format json --output /reports/trivy-dashboard-full.json nexus-slm-dashboard:ci
+          python3 scripts/ci/evaluate_trivy_report.py trivy-dashboard-full.json
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock \
+            ghcr.io/aquasecurity/trivy:0.77.0 image \
+            --format table --exit-code 1 --ignore-unfixed --severity CRITICAL,HIGH nexus-slm-dashboard:ci
 
           # Verify non-root execution inside dashboard container
           DASH_UID="$(docker run --rm --entrypoint id nexus-slm-dashboard:ci -u)"
@@ -364,6 +401,20 @@ jobs:
           docker rm -f nexus-ci-dashboard nexus-dash-api nexus-dash-redis || true
           docker network rm nexus-dash-net || true
 
+      - name: Upload Docker Inspection & Trivy Vulnerability Reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: docker-security-and-trivy-reports
+          path: |
+            trivy-runtime-full.json
+            trivy-runtime-full.txt
+            trivy-builder-report.json
+            trivy-dashboard-full.json
+            docker-image-inspection.json
+            docker-image-digest.txt
+          if-no-files-found: ignore
+
   build-dashboard:
     name: Build, Lint, Audit & Test Next.js Dashboard
     runs-on: ubuntu-latest
@@ -371,7 +422,7 @@ jobs:
 
     steps:
       - name: Checkout Codebase
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup Node.js 22 LTS
         uses: actions/setup-node@v7

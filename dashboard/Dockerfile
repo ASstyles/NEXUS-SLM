@@ -23,7 +23,10 @@ ENV NODE_ENV=production \
     HOSTNAME=0.0.0.0 \
     NEXT_TELEMETRY_DISABLED=1
 
-RUN addgroup -g 10001 -S nodejs && adduser -S nextjs -u 10001 -G nodejs
+RUN apk update \
+    && apk upgrade --no-cache \
+    && addgroup -g 10001 -S nodejs \
+    && adduser -S nextjs -u 10001 -G nodejs
 
 COPY --from=builder /app/package*.json ./
 COPY --from=prod-deps /app/node_modules ./node_modules
