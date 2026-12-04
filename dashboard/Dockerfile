@@ -23,8 +23,18 @@ ENV NODE_ENV=production \
     HOSTNAME=0.0.0.0 \
     NEXT_TELEMETRY_DISABLED=1
 
+# Upgrade Alpine OS packages and strip unused build-time package managers (npm/corepack/yarn)
+# from the production Node.js runtime image, matching the API runtime image hardening.
 RUN apk update \
     && apk upgrade --no-cache \
+    && rm -rf \
+        /usr/local/lib/node_modules/npm \
+        /usr/local/lib/node_modules/corepack \
+        /usr/local/bin/npm \
+        /usr/local/bin/npx \
+        /usr/local/bin/corepack \
+        /opt/yarn* \
+        /usr/local/bin/yarn* \
     && addgroup -g 10001 -S nodejs \
     && adduser -S nextjs -u 10001 -G nodejs
 

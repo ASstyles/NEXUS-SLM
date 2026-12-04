@@ -360,7 +360,7 @@ jobs:
             sleep 1
           done
 
-          docker build -t nexus-slm-dashboard:ci ./dashboard
+          docker build --no-cache --pull -t nexus-slm-dashboard:ci ./dashboard
           docker run --rm \
             -v /var/run/docker.sock:/var/run/docker.sock \
             -v "$PWD:/reports" \
