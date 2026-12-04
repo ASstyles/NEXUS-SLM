@@ -20,6 +20,8 @@ from src.data.schemas import TriagePrediction
 from api.schemas import PredictResponse
 from src.utils.constants import CATEGORIES, PRIORITIES, LANGUAGES
 
+pytestmark = pytest.mark.neural
+
 MODEL_ID = "Qwen/Qwen2.5-0.5B-Instruct"
 
 

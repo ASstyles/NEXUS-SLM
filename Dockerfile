@@ -19,11 +19,17 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 RUN python -m venv /opt/venv
 ENV PATH="/opt/venv/bin:$PATH"
 
+ARG INSTALL_NEURAL=false
+ARG INSTALL_ONNX=false
 ARG INSTALL_GGUF=false
 COPY requirements-runtime.txt pyproject.toml ./
 RUN pip install --upgrade pip setuptools wheel \
-    && pip install --no-cache-dir --extra-index-url https://download.pytorch.org/whl/cpu -r requirements-runtime.txt \
-    && if [ "$INSTALL_GGUF" = "true" ]; then pip install --no-cache-dir "llama-cpp-python>=0.2.80"; fi
+    && pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cpu "torch>=2.5.0,<2.16.0" \
+    && pip install --no-cache-dir -r requirements-runtime.txt \
+    && if [ "$INSTALL_NEURAL" = "true" ]; then pip install --no-cache-dir ".[neural]"; fi \
+    && if [ "$INSTALL_ONNX" = "true" ]; then pip install --no-cache-dir ".[onnx]"; fi \
+    && if [ "$INSTALL_GGUF" = "true" ]; then pip install --no-cache-dir --extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cpu --prefer-binary ".[llamacpp]"; fi \
+    && pip check
 
 
 FROM python:3.11.11-slim-bookworm AS runtime

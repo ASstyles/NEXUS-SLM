@@ -153,7 +153,14 @@ source .venv/bin/activate
 # .venv\Scripts\Activate.ps1
 
 pip install --upgrade pip
-pip install -e . -r requirements-ci.txt
+pip install --index-url https://download.pytorch.org/whl/cpu "torch>=2.5.0,<2.16.0"
+pip install -e ".[dev]"
+pip check
+
+# Optional isolated inference/training extras (see docs/DEPENDENCY_AND_LOCKFILE_POLICY.md):
+#   pip install -e ".[neural]"
+#   pip install -e ".[test,onnx]"
+#   pip install --extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cpu --prefer-binary -e ".[test,llamacpp]"
 ```
 
 ### 2. Canonical CLI (`python -m nexus`)
