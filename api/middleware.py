@@ -6,6 +6,7 @@ import os
 import threading
 import time
 import uuid
+import weakref
 from collections import defaultdict, deque
 from typing import Callable, Dict, List, Optional, Tuple
 
@@ -168,7 +169,15 @@ class RedisSlidingWindowRateLimiter(BaseRateLimiter):
         self._fallback_limiter = SlidingWindowRateLimiter(limit_per_minute, window_seconds)
 
         import redis.asyncio as aioredis
+        self._aioredis = aioredis
         self.redis = aioredis.from_url(redis_url, decode_responses=True)
+        self._managed_redis = self.redis
+        try:
+            self._bound_loop_ref: Optional["weakref.ref[asyncio.AbstractEventLoop]"] = weakref.ref(asyncio.get_running_loop())
+            self._loop_bound_once: bool = True
+        except RuntimeError:
+            self._bound_loop_ref = None
+            self._loop_bound_once = False
         self.mode: str = "redis_distributed"
         self._last_request_mode: str = "redis_distributed"
         self._degraded: bool = False
@@ -183,6 +192,31 @@ class RedisSlidingWindowRateLimiter(BaseRateLimiter):
     @property
     def limit(self) -> int:
         return self._limit
+
+    def _ensure_redis_for_current_loop(self) -> None:
+        """Bind a loop-local async Redis pool when switching event loops (e.g. FastAPI TestClient runs)."""
+        if self.redis is not self._managed_redis:
+            return
+        cur_loop = asyncio.get_running_loop()
+        if not self._loop_bound_once:
+            self._bound_loop_ref = weakref.ref(cur_loop)
+            self._loop_bound_once = True
+            return
+        prev_loop = self._bound_loop_ref() if self._bound_loop_ref is not None else None
+        if prev_loop is cur_loop:
+            return
+        old_client = self.redis
+        if prev_loop is not None and prev_loop.is_running() and not prev_loop.is_closed():
+            def _schedule_close() -> None:
+                prev_loop.create_task(old_client.aclose())
+
+            try:
+                prev_loop.call_soon_threadsafe(_schedule_close)
+            except Exception:
+                pass
+        self.redis = self._aioredis.from_url(self.redis_url, decode_responses=True)
+        self._managed_redis = self.redis
+        self._bound_loop_ref = weakref.ref(cur_loop)
 
     def get_status(self) -> Dict[str, object]:
         return {
@@ -221,6 +255,7 @@ class RedisSlidingWindowRateLimiter(BaseRateLimiter):
                 self.recovery_attempts += 1
                 self._last_probe_ts = now
 
+            self._ensure_redis_for_current_loop()
             # Atomic single-transaction sliding-window evaluation via Redis Lua script
             res = await self.redis.eval(
                 SLIDING_WINDOW_LUA_SCRIPT,

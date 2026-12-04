@@ -12,7 +12,6 @@ Verifies:
 import json
 import pytest
 import torch
-from transformers import AutoConfig, AutoTokenizer
 
 from src.models.prompt_formatter import PromptFormatter
 from src.inference.parser import OutputParser
@@ -39,6 +38,8 @@ def _resolve_model_target() -> str:
 
 @pytest.fixture(scope="module")
 def qwen_tokenizer():
+    from transformers import AutoTokenizer
+
     target = _resolve_model_target()
     local_only = target != MODEL_ID
     tok = AutoTokenizer.from_pretrained(target, local_files_only=local_only)
@@ -49,6 +50,8 @@ def qwen_tokenizer():
 
 @pytest.fixture(scope="module")
 def qwen_config():
+    from transformers import AutoConfig
+
     target = _resolve_model_target()
     return AutoConfig.from_pretrained(target, local_files_only=(target != MODEL_ID))
 

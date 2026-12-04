@@ -30,6 +30,7 @@ def generate_core_lockfile(
         "piptools",
         "compile",
         "--generate-hashes",
+        "--emit-index-url",
         "--strip-extras",
         "--resolver=backtracking",
         "--index-url",

@@ -472,8 +472,6 @@ def train_and_evaluate_neural(
     seed: int = 42,
     measure_cpu_bench: bool = False,
 ) -> Dict[str, Any]:
-    from transformers import AutoConfig, AutoModel, AutoTokenizer, get_cosine_schedule_with_warmup
-
     seed_everything(seed)
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     use_bf16 = device.type == "cuda" and torch.cuda.is_bf16_supported()
@@ -487,6 +485,8 @@ def train_and_evaluate_neural(
     if encoder_repo and ablation_mode != "char_script_only":
         if not snap:
             return {"status": "SKIPPED_MISSING_MODEL_CACHE", "repo": encoder_repo}
+        from transformers import AutoConfig, AutoModel, AutoTokenizer
+
         tok = AutoTokenizer.from_pretrained(snap, local_files_only=True)
         cfg = AutoConfig.from_pretrained(snap, local_files_only=True)
         hidden_size = int(getattr(cfg, "hidden_size", 768))
@@ -575,7 +575,15 @@ def train_and_evaluate_neural(
     opt = torch.optim.AdamW(param_groups, weight_decay=0.01)
     est_batches_per_ep = max(1, math.ceil(len(ds_tr) / batch_size))
     total_steps = max(1, est_batches_per_ep * epochs)
-    sched = get_cosine_schedule_with_warmup(opt, num_warmup_steps=max(1, int(0.10 * total_steps)), num_training_steps=total_steps)
+    num_warmup_steps = max(1, int(0.10 * total_steps))
+
+    def _cosine_with_warmup_lr(current_step: int) -> float:
+        if current_step < num_warmup_steps:
+            return float(current_step) / float(max(1, num_warmup_steps))
+        progress = float(current_step - num_warmup_steps) / float(max(1, total_steps - num_warmup_steps))
+        return max(0.0, 0.5 * (1.0 + math.cos(math.pi * min(1.0, progress))))
+
+    sched = torch.optim.lr_scheduler.LambdaLR(opt, _cosine_with_warmup_lr)
 
     def _infer_logits(mdl: torch.nn.Module, batches: Sequence[Dict[str, torch.Tensor]], total_n: int, infer_dev: torch.device):
         mdl.eval()

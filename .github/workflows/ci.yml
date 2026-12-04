@@ -84,6 +84,7 @@ jobs:
           NEXUS_ENV: test
           REDIS_URL: redis://localhost:6379/0
           NEXUS_RATE_LIMITING_BACKEND: redis
+          NEXUS_RATE_LIMIT_PER_MINUTE: "1000"
           ADMIN_API_KEY: ci-ephemeral-test-admin-key-min-32-chars
         run: |
           pytest -m "not neural and not onnx and not llamacpp" -v --tb=short --cov=src --cov=api --cov=nexus --cov-fail-under=60 --cov-report=xml --cov-report=term-missing
@@ -187,9 +188,10 @@ jobs:
         run: |
           python -m pip install --upgrade pip "pip-tools>=7.4.0" pip-audit
           python scripts/ci/generate_lockfile.py --output /tmp/requirements-lock.generated.txt
-          head -n 25 /tmp/requirements-lock.generated.txt
+          head -n 30 /tmp/requirements-lock.generated.txt
+          grep -q "+cpu" /tmp/requirements-lock.generated.txt
 
-      - name: Verify Clean Installation & Dependency Audit from Generated Lockfile
+      - name: Verify Clean Hash-Checked Installation from Generated Lockfile
         env:
           NEXUS_ENV: test
           ADMIN_API_KEY: ci-ephemeral-test-admin-key-min-32-chars
@@ -199,8 +201,10 @@ jobs:
           /tmp/venv-lock/bin/python -m pip install --require-hashes -r /tmp/requirements-lock.generated.txt
           /tmp/venv-lock/bin/python -m pip check
           PYTHONPATH=. /tmp/venv-lock/bin/python -c "import api.main, nexus.cli, nexus.validate; print('Locked runtime imports OK')"
-          /tmp/venv-lock/bin/python -m pip install pip-audit
-          /tmp/venv-lock/bin/pip-audit --local --format json -o pip-audit-locked-venv.json
+
+      - name: Audit Generated Hashed Lockfile Vulnerabilities
+        run: |
+          pip-audit --disable-pip --require-hashes -r /tmp/requirements-lock.generated.txt --format json -o pip-audit-locked-venv.json
 
       - name: Upload Generated Lockfile & Audit Artifacts
         if: always()
