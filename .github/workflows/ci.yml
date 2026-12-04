@@ -263,6 +263,11 @@ jobs:
             -v "$PWD:/reports" \
             ghcr.io/aquasecurity/trivy:0.77.0 image \
             --format table --output /reports/trivy-runtime-full.txt nexus-slm-api:ci
+          docker run --rm \
+            -v /var/run/docker.sock:/var/run/docker.sock \
+            -v "$PWD:/reports" \
+            ghcr.io/aquasecurity/trivy:0.77.0 image \
+            --format cyclonedx --output /reports/sbom-runtime.cdx.json nexus-slm-api:ci
           python3 scripts/ci/evaluate_trivy_report.py trivy-runtime-full.json
           docker run --rm -v /var/run/docker.sock:/var/run/docker.sock \
             ghcr.io/aquasecurity/trivy:0.77.0 image \
@@ -307,6 +312,7 @@ jobs:
           curl -sf http://localhost:8000/metrics?format=prometheus | grep -q "nexus_redis_available 1"
           curl -sfD /tmp/predict_headers.txt -X POST http://localhost:8000/predict -H "Content-Type: application/json" -d '{"ticket":"Mera payment kat gaya"}' | grep -q "payment_failure"
           grep -qi "x-ratelimit-mode: redis_distributed" /tmp/predict_headers.txt
+          curl -sf -X POST http://localhost:8000/predict -H "Content-Type: application/json" -d '{"ticket":"Urgent unauthorized charges of $500 on my card!"}' | grep -Eq '"requires_human"[[:space:]]*:[[:space:]]*true'
 
           # Verify auth fails closed cleanly (401/403/200)
           [ "$(curl -s -o /dev/null -w '%{http_code}' -X POST 'http://localhost:8000/model/rollback?target_version=baseline-smollm-135m')" = "401" ]
@@ -409,6 +415,7 @@ jobs:
           path: |
             trivy-runtime-full.json
             trivy-runtime-full.txt
+            sbom-runtime.cdx.json
             trivy-builder-report.json
             trivy-dashboard-full.json
             docker-image-inspection.json

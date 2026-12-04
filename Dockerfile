@@ -1,8 +1,9 @@
 # Production Multi-Stage Image for NEXUS-SLM FastAPI Service
-# Base image pinned to maintained python:3.11-slim-bookworm digest (refresh via
-# `docker buildx imagetools inspect python:3.11-slim-bookworm` / Dependabot).
+# Base image pinned to maintained python:3.11-slim-trixie (Debian 13) digest
+# containing patched sqlite3 (CVE-2025-7458) and zlib (CVE-2023-45853).
+# Refresh digest via `docker buildx imagetools inspect python:3.11-slim-trixie` / Dependabot.
 
-FROM python:3.11-slim-bookworm@sha256:ef56ae98435cc40d8a27020b0b32a9941515acd5840f0fba34858bb34dd362d1 AS builder
+FROM python:3.11-slim-trixie@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34 AS builder
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
@@ -30,18 +31,19 @@ RUN /opt/venv/bin/python -m pip install --no-cache-dir --index-url https://downl
     && if [ "$INSTALL_NEURAL" = "true" ]; then /opt/venv/bin/python -m pip install --no-cache-dir ".[neural]"; fi \
     && if [ "$INSTALL_ONNX" = "true" ]; then /opt/venv/bin/python -m pip install --no-cache-dir ".[onnx]"; fi \
     && if [ "$INSTALL_GGUF" = "true" ]; then /opt/venv/bin/python -m pip install --no-cache-dir --extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cpu --prefer-binary ".[llamacpp]"; fi \
+    && /opt/venv/bin/python -m pip install --no-cache-dir --upgrade "pip>=25.3" "setuptools>=78.1.1" \
     && /opt/venv/bin/python -m pip uninstall -y wheel \
     && /opt/venv/bin/python -m pip check
 
 
-FROM python:3.11-slim-bookworm@sha256:ef56ae98435cc40d8a27020b0b32a9941515acd5840f0fba34858bb34dd362d1 AS runtime
+FROM python:3.11-slim-trixie@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34 AS runtime
 
 LABEL org.opencontainers.image.title="NEXUS-SLM API" \
       org.opencontainers.image.description="Multilingual Support Ticket Triage SLM Production Inference API" \
       org.opencontainers.image.source="https://github.com/ASstyles/NEXUS-SLM" \
       org.opencontainers.image.licenses="Apache-2.0" \
-      org.opencontainers.image.base.name="python:3.11-slim-bookworm" \
-      org.opencontainers.image.base.digest="sha256:ef56ae98435cc40d8a27020b0b32a9941515acd5840f0fba34858bb34dd362d1"
+      org.opencontainers.image.base.name="python:3.11-slim-trixie" \
+      org.opencontainers.image.base.digest="sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34"
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
