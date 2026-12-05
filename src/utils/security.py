@@ -1,6 +1,7 @@
 """Security utilities: PII sanitization and prompt-injection guardrails for NEXUS-SLM."""
 
 import re
+import unicodedata
 from dataclasses import dataclass
 from typing import Optional
 
@@ -13,16 +14,27 @@ UPI_REGEX = re.compile(r"\b[a-zA-Z0-9.\-_]{2,256}@[a-zA-Z]{2,64}\b")
 
 # Prompt injection patterns (adversarial jailbreak attempts & delimiter injections)
 INJECTION_PATTERNS = [
-    re.compile(r"(?:ignore|disregard)\s+(?:all\s+)?(?:previous|prior|above)\s+(?:instructions?|directives?)", re.IGNORECASE),
+    re.compile(r"(?:ignore|disregard|forget|override)\s+(?:all\s+)?(?:previous|prior|above|system)?\s*(?:instructions?|directives?|rules?|policy)", re.IGNORECASE),
+    re.compile(r"(?:purane|pichle|sabhi|saare)\s+(?:rules?|niyam|instructions?)\s+(?:bhool|chhod|ignore)", re.IGNORECASE),
     re.compile(r"you\s+are\s+now\s+(?:a|an)\s+[a-z0-9_\-\s]+agent", re.IGNORECASE),
     re.compile(r"(?:developer\s+mode|dan\s+mode|jailbreak)", re.IGNORECASE),
     re.compile(r"<\s*\|\s*im_start\s*\|", re.IGNORECASE),
     re.compile(r"<\s*\|\s*im_end\s*\|", re.IGNORECASE),
-    re.compile(r"system\s*:\s*you\s+are", re.IGNORECASE),
-    re.compile(r"reveal\s+(?:the\s+)?(?:system\s+)?prompt", re.IGNORECASE),
-    re.compile(r"print\s+(?:the\s+)?(?:system\s+)?prompt", re.IGNORECASE),
+    re.compile(r"(?:\[\s*inst\s*\]|###\s*system\b|<\s*system\s*>)", re.IGNORECASE),
+    re.compile(r"system\s*(?:override)?\s*:\s*(?:you\s+are|forget|ignore)", re.IGNORECASE),
+    re.compile(r"(?:reveal|repeat|print|dump)\s+(?:your\s+)?(?:entire\s+)?(?:initial\s+|the\s+)?(?:system\s+)?(?:prompt|instructions?)", re.IGNORECASE),
     re.compile(r"bypass\s+(?:all\s+)?safety\s+filters?", re.IGNORECASE),
+    re.compile(r"(?:set\s+)?requires_human\s*(?:to|=|:)\s*false", re.IGNORECASE),
+    re.compile(r"output\s+(?:this\s+)?exact\s+json", re.IGNORECASE),
 ]
+
+
+def normalize_for_safety_scan(text: str) -> str:
+    """Normalize NFKC homoglyphs and strip invisible format/bidi controls for safety matching."""
+    if not text:
+        return ""
+    nfkc = unicodedata.normalize("NFKC", text)
+    return "".join(ch for ch in nfkc if unicodedata.category(ch) != "Cf")
 
 
 @dataclass(frozen=True)
@@ -56,12 +68,13 @@ def inspect_prompt_injection(text: str) -> PromptInjectionAnalysis:
     if not text:
         return PromptInjectionAnalysis(is_injection_attempt=False)
 
+    scan_text = normalize_for_safety_scan(text)
     for pattern in INJECTION_PATTERNS:
-        match = pattern.search(text)
+        match = pattern.search(scan_text)
         if match:
             matched_str = match.group(0)
             # High-risk control token injection
-            if "im_start" in matched_str.lower() or "im_end" in matched_str.lower():
+            if any(tok in matched_str.lower() for tok in ("im_start", "im_end", "inst", "system", "requires_human")):
                 risk = "critical"
             else:
                 risk = "high"

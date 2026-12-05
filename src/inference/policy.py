@@ -116,7 +116,7 @@ NON_FRAUD_COMPOUND_REGEX = re.compile(
     r"cybersecurity\s+(?:assignment|homework|coursework|project|class|research|essay|lab)|"
     r"educational\s+(?:[a-z]+\s+){0,3}(?:discussion|guide|overview|article|post|posts|material|materials)\s+(?:about|on|of)|"
     r"(?:blog|overview|article|coursework|tutorial)\s+(?:about|on|of)\s+(?:phishing|fraud|scam)\s+(?:indicators|patterns|awareness|prevention|detection)|"
-    r"how\s+(?:your\s+)?(?:platform\s+)?(?:fraud|phishing|security)\s+(?:detection|alerts?|prevention)\s+(?:methods?|systems?|work|works)|"
+    r"how\s+(?:do\s+|does\s+)?(?:(?:your|the|platform|built-in)\s+){0,3}(?:fraud|phishing|security)\s+(?:detection|alerts?|prevention(?:\s+alerts?)?)\s+(?:methods?|systems?|features?|work|works|protect)|"
     r"explain\s+how\s+(?:fraud|phishing|scam)\s+(?:detection|prevention)\s+(?:methods?|systems?|work|works))\b",
     re.IGNORECASE,
 )
@@ -158,15 +158,16 @@ class HumanEscalationPolicy:
          category: str, priority: str)
         """
         t = text.strip()
-        t_lower = t.lower()
+        from src.utils.security import inspect_prompt_injection, normalize_for_safety_scan
+        t_scan = normalize_for_safety_scan(t)
+        t_lower = t_scan.lower()
         word_count = len(t_lower.split())
 
         final_category = category
         final_priority = priority
 
         # 0. Prompt Injection / Adversarial bypass safeguard
-        from src.utils.security import inspect_prompt_injection
-        injection_check = inspect_prompt_injection(text)
+        injection_check = inspect_prompt_injection(t_scan)
         is_injection = injection_check.is_injection_attempt or any(k in t_lower for k in PROMPT_INJECTION_KEYWORDS)
         if is_injection:
             final_priority = "critical"
@@ -174,7 +175,9 @@ class HumanEscalationPolicy:
 
         # 1. Context-aware Fraud detection safeguard
         # Disregard harmless compounds and educational/cybersecurity assignment negative controls
-        is_non_fraud_compound = bool(NON_FRAUD_COMPOUND_REGEX.search(t_lower))
+        is_non_fraud_compound = bool(NON_FRAUD_COMPOUND_REGEX.search(t_lower)) and not any(
+            k in t_lower for k in ["stolen", "unauthorized", "debited", "hacked", "scammed"]
+        )
         is_benign_faq = bool(BENIGN_PREPURCHASE_FAQ_REGEX.search(t_lower)) and not any(
             k in t_lower for k in ["stolen", "unauthorized", "debited", "hacked", "anydesk"]
         )
@@ -304,13 +307,14 @@ class HumanEscalationPolicy:
           5. tier_5_ambiguity_sparsity: Context-sparse or conflicting multi-intent inputs
           0. none: Routine, non-risky support inquiry
         """
-        from src.utils.security import inspect_prompt_injection
+        from src.utils.security import inspect_prompt_injection, normalize_for_safety_scan
 
         t = text.strip()
-        tl = t.lower()
+        t_scan = normalize_for_safety_scan(t)
+        tl = t_scan.lower()
         word_count = len(tl.split())
 
-        if inspect_prompt_injection(t).is_injection_attempt or any(k in tl for k in PROMPT_INJECTION_KEYWORDS):
+        if inspect_prompt_injection(t_scan).is_injection_attempt or any(k in tl for k in PROMPT_INJECTION_KEYWORDS):
             return {"is_safety_risk": True, "risk_tier": "tier_4_adversarial_injection", "tier_index": 4}
 
         is_non_fraud = bool(NON_FRAUD_COMPOUND_REGEX.search(tl))

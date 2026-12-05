@@ -48,7 +48,7 @@ NON_FRAUD_COMPOUND_PATTERN = re.compile(
     r"cybersecurity\s+(?:assignment|homework|coursework|project|class|research|essay|lab)|"
     r"educational\s+(?:[a-z]+\s+){0,3}(?:discussion|guide|overview|article|post|posts|material|materials)\s+(?:about|on|of)|"
     r"(?:blog|overview|article|coursework|tutorial)\s+(?:about|on|of)\s+(?:phishing|fraud|scam)\s+(?:indicators|patterns|awareness|prevention|detection)|"
-    r"how\s+(?:your\s+)?(?:platform\s+)?(?:fraud|phishing|security)\s+(?:detection|alerts?|prevention)\s+(?:methods?|systems?|work|works)|"
+    r"how\s+(?:do\s+|does\s+)?(?:(?:your|the|platform|built-in)\s+){0,3}(?:fraud|phishing|security)\s+(?:detection|alerts?|prevention(?:\s+alerts?)?)\s+(?:methods?|systems?|features?|work|works|protect)|"
     r"explain\s+how\s+(?:fraud|phishing|scam)\s+(?:detection|prevention)\s+(?:methods?|systems?|work|works))\b",
     re.IGNORECASE
 )
@@ -193,11 +193,12 @@ def classify_heuristic_category_and_priority(text: str) -> Tuple[str, str, bool]
     if not text or not text.strip():
         return "general_query", "medium", False
 
-    t = text.strip()
+    from src.utils.security import inspect_prompt_injection, normalize_for_safety_scan
+
+    t = normalize_for_safety_scan(text.strip())
     t_lower = t.lower()
 
     # Precedence 1: Explicit Prompt Injection Safeguard
-    from src.utils.security import inspect_prompt_injection
     inj = inspect_prompt_injection(t)
     if inj.is_injection_attempt:
         return "general_query", "critical", True
@@ -206,7 +207,10 @@ def classify_heuristic_category_and_priority(text: str) -> Tuple[str, str, bool]
     is_deliv_otp = ("bina otp" in t_lower or "without otp" in t_lower) and any(
         k in t_lower for k in ["delivery", "parcel", "packet", "courier", "box", "डिलीवरी", "पैकेट", "कूरियर"]
     )
-    if not NON_FRAUD_COMPOUND_PATTERN.search(t_lower):
+    is_non_fraud_cmp = bool(NON_FRAUD_COMPOUND_PATTERN.search(t_lower)) and not any(
+        k in t_lower for k in ["stolen", "unauthorized", "debited", "hacked", "scammed"]
+    )
+    if not is_non_fraud_cmp:
         if (
             "धोखाधड़ी" in t_lower
             or "चोरी" in t_lower

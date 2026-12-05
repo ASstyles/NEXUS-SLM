@@ -8,7 +8,14 @@ CREDIT_CARD_REGEX = re.compile(r"\b(?:\d[ -]*?){13,16}\b")
 CVV_REGEX = re.compile(r"\b(cvv|cvc|security code)[:=\s]+(\d{3,4})\b", re.IGNORECASE)
 EMAIL_REGEX = re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b")
 PHONE_REGEX = re.compile(r"\b(?:\+?(\d{1,3}))?[-.\s]?(\d{10}|\d{3}[-.\s]\d{3}[-.\s]\d{4})\b")
-API_KEY_REGEX = re.compile(r"\b(?:bearer|token|api[_-]?key|secret)[:=\s]+([A-Za-z0-9_\-\.]{16,})\b", re.IGNORECASE)
+API_KEY_REGEX = re.compile(
+    r"\b(?:bearer|token|api[_-]?key|secret)[:=\s]+([A-Za-z0-9_\-\.]{16,})\b|"
+    r"\b(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{20,}\b|"
+    r"\bgithub_pat_[A-Za-z0-9_]{20,}\b|"
+    r"\bhf_[A-Za-z0-9]{20,}\b|"
+    r"\bAIza[0-9A-Za-z\-_]{20,}\b",
+    re.IGNORECASE,
+)
 PASSWORD_REGEX = re.compile(r"\b(?:password|pwd|passcode)[:=\s]+([^\s,]{4,})\b", re.IGNORECASE)
 PAN_REGEX = re.compile(r"\b[A-Z]{5}[0-9]{4}[A-Z]\b")
 AADHAAR_REGEX = re.compile(r"(?<!\d)(?:\d{4}[\s-]\d{4}[\s-]\d{4}|\d{12})(?!\d)")
@@ -20,7 +27,10 @@ OTP_REGEX = re.compile(
     r"(?i)\b(otp|one[\s-]?time[\s-]?password|verification\s+code|pin)\b(\s*(?:is|:|=)?\s*)(\d{4,8})\b"
 )
 URL_REGEX = re.compile(r"https?://\S+", re.IGNORECASE)
-BEARER_REGEX = re.compile(r"(?i)\b(?:bearer|jwt)\s+[a-zA-Z0-9\-._~+/]+=*")
+BEARER_REGEX = re.compile(
+    r"(?i)\b(?:bearer|jwt)\s+[a-zA-Z0-9\-._~+/]+=*|"
+    r"\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\b"
+)
 
 
 class PrivacyRedactor:
