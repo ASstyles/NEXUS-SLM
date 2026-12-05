@@ -33,10 +33,10 @@
 Every V5 JSONL record carries explicit provenance metadata:
 - `id` (stable unique identifier), `text`, `language`, `script_type`
 - `category` (14 classes), `priority` (4 levels), `requires_human`, `safety_risk_tier`
-- `provenance` (`real_public_banking77`, `real_public_cfpb_complaints`, `real_public_support_tweets`, `real_public_flipkart_reviews`, `real_public_indic_sentiment`, `curated_multilingual_stress_v5`, or challenge tag)
+- `provenance`: one of `real_public_support_tweets`, `real_public_polyai_banking77`, `real_public_cfpb_complaints`, `real_public_flipkart_complaints`, `real_public_support_tweets_indic`, `real_public_ai4bharat_indicsentiment_hi`, `real_public_flipkart_hinglish`, `curated_multilingual_stress_v5`, or `curated_enriched_challenge_v5`
 - `organization_id`, `timestamp_utc`, `group_id`, `rubric_version`, `annotation_status`
 
-Future V5.1+ rebuilds in [`nexus/v5_builder.py`](../nexus/v5_builder.py) use updated rarity-aware multi-label `_assign_group_stratified` (stratifying category, language, and priority across `train`/`val`/`cal`/`test` without splitting any `group_id`), while committed `data/v5/` files remain frozen until a versioned rebuild is explicitly authorized.
+**Calibration & Validation Tail-Class Sparsity Disclosure:** Committed Dataset V5.0.0 (`data/v5/`) preserves immutable SHA-256 locks from the initial release, in which held-out `natural/cal.jsonl` (`account_closure=1`, `order_cancel=2`, `subscription=3`), `multilingual/cal.jsonl` (`fraud_report=1`, `account_access=1`, `order_cancel=1`), and `multilingual/val.jsonl` (`password_reset=1`) contain single-digit rare-class strata. Future V5.1+ rebuilds in [`nexus/v5_builder.py`](../nexus/v5_builder.py) use updated rarity-aware multi-label `_assign_group_stratified` (stratifying category, language, and priority across `train`/`val`/`cal`/`test` without splitting any `group_id`), while committed `data/v5/` V5.0.0 files remain frozen and `nexus/audit_data.py` explicitly monitors these sparse strata.
 
 ---
 

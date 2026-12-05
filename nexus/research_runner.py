@@ -16,9 +16,14 @@ import argparse
 import gc
 import json
 import math
+import os
+import platform
 import random
+import subprocess
+import sys
 import time
 from collections import Counter
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence
 
@@ -45,6 +50,7 @@ from src.models.multilingual_dual_stream import (
     fit_temperature_scaler,
 )
 from src.utils.constants import CATEGORIES, PRIORITIES
+from src.utils.hashing import sha256_canonical_lf
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -96,6 +102,65 @@ def seed_everything(seed: int) -> None:
     torch.manual_seed(seed)
     if torch.cuda.is_available():
         torch.cuda.manual_seed_all(seed)
+
+
+def _safe_git_state() -> Dict[str, Any]:
+    sha = None
+    dirty = None
+    try:
+        sha = subprocess.check_output(
+            ["git", "rev-parse", "HEAD"], cwd=str(ROOT), stderr=subprocess.DEVNULL, text=True
+        ).strip()
+        dirty = bool(
+            subprocess.check_output(
+                ["git", "status", "--porcelain"], cwd=str(ROOT), stderr=subprocess.DEVNULL, text=True
+            ).strip()
+        )
+    except Exception:
+        pass
+    return {"git_commit_sha": sha, "git_dirty": dirty}
+
+
+def collect_run_metadata(
+    config_path: Optional[Path] = None,
+    seeds: Sequence[int] = FIVE_SEEDS,
+) -> Dict[str, Any]:
+    """Capture full reproducible run provenance across git, dataset, config, software, and hardware."""
+    cfg_p = config_path or (ROOT / "configs/training/research_v5_remote_gpu.yaml")
+    manifest_p = ROOT / "data/v5/dataset_v5_manifest.json"
+
+    try:
+        import transformers
+        transformers_ver = getattr(transformers, "__version__", "unknown")
+    except Exception:
+        transformers_ver = "unavailable"
+    try:
+        import sklearn
+        sklearn_ver = getattr(sklearn, "__version__", "unknown")
+    except Exception:
+        sklearn_ver = "unavailable"
+
+    cuda_avail = torch.cuda.is_available()
+    device_name = torch.cuda.get_device_name(0) if cuda_avail else "CPU"
+
+    return {
+        "timestamp_utc": datetime.now(timezone.utc).isoformat(),
+        **_safe_git_state(),
+        "dataset_manifest_path": manifest_p.relative_to(ROOT).as_posix() if manifest_p.exists() else None,
+        "dataset_manifest_sha256": sha256_canonical_lf(manifest_p) if manifest_p.exists() else None,
+        "config_path": cfg_p.relative_to(ROOT).as_posix() if cfg_p.exists() and cfg_p.is_relative_to(ROOT) else str(cfg_p),
+        "config_sha256": sha256_canonical_lf(cfg_p) if cfg_p.exists() else None,
+        "seeds": list(seeds),
+        "python_version": sys.version.split()[0],
+        "platform": platform.platform(),
+        "torch_version": torch.__version__,
+        "transformers_version": transformers_ver,
+        "sklearn_version": sklearn_ver,
+        "cuda_available": cuda_avail,
+        "device_name": device_name,
+        "gpu_count": torch.cuda.device_count() if cuda_avail else 0,
+        "cpu_count": os.cpu_count(),
+    }
 
 
 # ==============================================================================

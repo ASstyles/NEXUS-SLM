@@ -70,6 +70,7 @@ def test_classical_and_char_stream_research_runner_smoke():
 
 def test_remote_gpu_plan_validation_safe_local():
     from pathlib import Path
+    from nexus.research_runner import FIVE_SEEDS, collect_run_metadata
     from scripts.training.run_remote_research_v5 import validate_remote_plan
 
     root = Path(__file__).resolve().parents[1]
@@ -81,3 +82,13 @@ def test_remote_gpu_plan_validation_safe_local():
     assert plan["dataset_grand_total"] == 4144
     assert "xlmr" in plan["encoders_configured"]
     assert len(plan["seeds"]) == 5
+    assert plan["seeds"] == FIVE_SEEDS
+    assert len(plan["manifest_sha256"]) == 64
+    assert len(plan["config_sha256"]) == 64
+
+    meta = collect_run_metadata()
+    assert meta["dataset_manifest_sha256"] == plan["manifest_sha256"]
+    assert meta["config_sha256"] == plan["config_sha256"]
+    assert meta["seeds"] == FIVE_SEEDS
+    assert meta["torch_version"]
+    assert meta["python_version"]

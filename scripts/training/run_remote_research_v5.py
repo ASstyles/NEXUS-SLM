@@ -38,10 +38,13 @@ def validate_remote_plan(config_path: Path, out_dir: Path) -> Dict[str, Any]:
     status_data = json.loads(status_path.read_text(encoding="utf-8")) if status_path.exists() else {}
 
     import torch
+    from src.utils.hashing import sha256_canonical_lf
 
     return {
         "status": "VALIDATED_READY",
         "experiment_suite": cfg.get("experiment_suite"),
+        "config_sha256": sha256_canonical_lf(config_path),
+        "manifest_sha256": sha256_canonical_lf(man_path),
         "cuda_available": torch.cuda.is_available(),
         "cuda_device_count": torch.cuda.device_count() if torch.cuda.is_available() else 0,
         "dataset_grand_total": manifest.get("populations", {}).get("grand_total_unique"),

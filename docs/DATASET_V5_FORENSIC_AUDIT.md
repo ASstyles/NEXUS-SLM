@@ -1,7 +1,7 @@
 # Dataset V5 Forensic Audit & Leakage Verification Report
 
-- **Target Artifact:** [data/v5/dataset_v5_manifest.json](file:///c:/Users/avira/Desktop/NEXUS-SLM/data/v5/dataset_v5_manifest.json)
-- **Builder Pipeline:** [nexus/v5_builder.py](file:///c:/Users/avira/Desktop/NEXUS-SLM/nexus/v5_builder.py)
+- **Target Artifact:** [data/v5/dataset_v5_manifest.json](../data/v5/dataset_v5_manifest.json)
+- **Builder Pipeline:** [nexus/v5_builder.py](../nexus/v5_builder.py)
 - **Audit Status:** **`PASS` (`leakage_free = true`)**
 
 ---
@@ -46,9 +46,11 @@ Public social tweets (`MohammadOthman/mo-customer-support-tweets-945k`) and cons
 ## 4. Category & Priority Coverage Audit
 
 All 14 canonical categories (`payment_failure`, `refund_request`, `account_access`, `password_reset`, `order_cancel`, `order_tracking`, `subscription`, `billing`, `technical_issue`, `fraud_report`, `delivery_issue`, `account_closure`, `product_complaint`, `general_query`) are populated across:
-- `natural/train.jsonl` (min category support `= 32`)
-- `natural/test.jsonl` (min category support `= 29`)
-- `multilingual/train.jsonl` (min category support `= 7`)
-- `multilingual/test.jsonl` (min category support `= 7`).
+- `natural/train.jsonl` (min category support `= 32`, `payment_failure`)
+- `natural/test.jsonl` (min category support `= 35`, `payment_failure`)
+- `multilingual/train.jsonl` (min category support `= 7`, `account_access`)
+- `multilingual/test.jsonl` (min category support `= 7`, `order_tracking`).
 
 Natural expected class imbalances (e.g., higher `billing` and `fraud_report` volume in CFPB narratives; higher `technical_issue` volume in support tweets; absence of physical delivery in financial CFPB `test_future_time`) are preserved intentionally without artificial oversampling in evaluation sets.
+
+**Disclosed Rare-Class Sparsity in Held-Out Validation/Calibration Splits:** `natural/cal.jsonl` (`account_closure=1`, `order_cancel=2`, `subscription=3`), `natural/val.jsonl` (`account_closure=2`), `multilingual/cal.jsonl` (`fraud_report=1`, `account_access=1`, `order_cancel=1`), and `multilingual/val.jsonl` (`password_reset=1`) have single-digit rare-class support and are continuously surfaced by `nexus/audit_data.py` (`v5_audit`).

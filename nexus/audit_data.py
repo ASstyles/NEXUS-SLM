@@ -14,6 +14,7 @@ from src.utils.hashing import (
     compute_all_hashes,
     extract_template_skeleton,
     normalize_text_for_dedup,
+    sha256_canonical_lf,
 )
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -389,13 +390,111 @@ def run_forensic_audit(output_path: Optional[Path] = None) -> Dict[str, Any]:
             "test": v4_dir / "test.jsonl",
         })
 
+    v5_dir = ROOT / "data/v5"
+    if (v5_dir / "natural/train.jsonl").exists():
+        cross_splits["v5_natural"] = _cross_split_leakage({
+            "train": v5_dir / "natural/train.jsonl",
+            "val": v5_dir / "natural/val.jsonl",
+            "cal": v5_dir / "natural/cal.jsonl",
+            "test": v5_dir / "natural/test.jsonl",
+            "test_unseen_org": v5_dir / "natural/test_unseen_org.jsonl",
+            "test_future_time": v5_dir / "natural/test_future_time.jsonl",
+        })
+    if (v5_dir / "multilingual/train.jsonl").exists():
+        cross_splits["v5_multilingual"] = _cross_split_leakage({
+            "train": v5_dir / "multilingual/train.jsonl",
+            "val": v5_dir / "multilingual/val.jsonl",
+            "cal": v5_dir / "multilingual/cal.jsonl",
+            "test": v5_dir / "multilingual/test.jsonl",
+        })
+
+    v5_audit = audit_v5_dataset()
+
     summary = {
-        "audit_schema_version": "nexus_forensic_data_audit_v1",
+        "audit_schema_version": "nexus_forensic_data_audit_v2",
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
         "datasets": reports,
         "cross_split_leakage": cross_splits,
+        "v5_audit": v5_audit,
     }
     out = output_path or (ROOT / "experiments/artifacts/forensic_dataset_audit.json")
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(summary, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     return summary
+
+
+def audit_v5_dataset() -> Dict[str, Any]:
+    """Audit Dataset V5 manifest integrity, provenance segregation, and tail-class sparsity."""
+    manifest_p = ROOT / "data/v5/dataset_v5_manifest.json"
+    if not manifest_p.exists():
+        return {"status": "MISSING", "errors": ["Missing data/v5/dataset_v5_manifest.json"]}
+
+    manifest = json.loads(manifest_p.read_text(encoding="utf-8"))
+    errors: List[str] = []
+    provenance_totals: Counter[str] = Counter()
+    sparse_cal_val_strata: List[Dict[str, Any]] = []
+    train_orgs: Set[str] = set()
+    unseen_orgs: Set[str] = set()
+    future_dates: List[str] = []
+    train_norm_texts: Set[str] = set()
+    holdout_norm_texts: Set[str] = set()
+
+    for sname, sinfo in manifest.get("splits", {}).items():
+        sp = ROOT / sinfo["path"]
+        if not sp.exists():
+            errors.append(f"Missing V5 split: {sinfo['path']}")
+            continue
+        actual_sha = sha256_canonical_lf(sp)
+        if actual_sha != sinfo.get("sha256"):
+            errors.append(f"SHA-256 mismatch on {sinfo['path']}")
+        rows = [json.loads(ln) for ln in sp.read_text(encoding="utf-8").splitlines() if ln.strip()]
+        if len(rows) != int(sinfo.get("count", -1)):
+            errors.append(f"Count mismatch on {sinfo['path']}: expected {sinfo.get('count')}, got {len(rows)}")
+
+        cat_counts: Counter[str] = Counter()
+        for r in rows:
+            provenance_totals[str(r.get("provenance", "unknown"))] += 1
+            cat_counts[str(r.get("category", "unknown"))] += 1
+            norm_t = normalize_text_for_dedup(str(r.get("text", "")))
+            if sname.endswith(("_train", "_val", "_cal")):
+                train_norm_texts.add(norm_t)
+                if sname.startswith("natural_"):
+                    train_orgs.add(str(r.get("organization_id", "")))
+            else:
+                holdout_norm_texts.add(norm_t)
+                if sname == "natural_test_unseen_org":
+                    unseen_orgs.add(str(r.get("organization_id", "")))
+                if sname == "natural_test_future_time" and r.get("timestamp_utc"):
+                    future_dates.append(str(r["timestamp_utc"])[:10])
+
+        if sname.endswith(("_val", "_cal")):
+            for cat in CATEGORIES:
+                cnt = int(cat_counts.get(cat, 0))
+                if cnt < 5:
+                    sparse_cal_val_strata.append({"split": sname, "category": cat, "count": cnt})
+
+    cross_norm_overlap = len(train_norm_texts & holdout_norm_texts)
+    if cross_norm_overlap != 0:
+        errors.append(f"V5 normalized train+val+cal vs holdout overlap: {cross_norm_overlap}")
+    unseen_overlap = len((train_orgs & unseen_orgs) - {""})
+    if unseen_overlap != 0:
+        errors.append(f"V5 unseen_org overlap with natural train/val/cal: {unseen_overlap}")
+    min_future = min(future_dates) if future_dates else None
+    if min_future is None or min_future < "2023-07-01":
+        errors.append(f"V5 future_time min date below cutoff: {min_future}")
+
+    real_public_rows = sum(v for k, v in provenance_totals.items() if k.startswith("real_public_"))
+    curated_rows = sum(v for k, v in provenance_totals.items() if k.startswith("curated_"))
+    return {
+        "status": "PASS" if not errors else "FAIL",
+        "manifest_sha256": sha256_canonical_lf(manifest_p),
+        "populations": manifest.get("populations", {}),
+        "provenance_totals": dict(sorted(provenance_totals.items())),
+        "real_public_total": real_public_rows,
+        "curated_total": curated_rows,
+        "cross_split_normalized_overlap": cross_norm_overlap,
+        "unseen_org_overlap": unseen_overlap,
+        "future_time_min_date": min_future,
+        "sparse_cal_val_strata_lt5": sparse_cal_val_strata,
+        "errors": errors,
+    }

@@ -3,8 +3,9 @@
 from __future__ import annotations
 
 import json
+import math
 from pathlib import Path
-from typing import List
+from typing import Any, List
 
 from nexus.reports import (
     build_baseline_comparison_block,
@@ -184,6 +185,17 @@ def validate_all() -> List[str]:
         ):
             if v5_leak.get(lk_k, 0) != 0:
                 errors.append(f"Dataset V5 {lk_k} non-zero: {v5_leak.get(lk_k)}")
+        pops = v5_man.get("populations", {})
+        pop_sum = (
+            int(pops.get("natural_total", 0))
+            + int(pops.get("multilingual_total", 0))
+            + int(pops.get("challenge_total", 0))
+        )
+        if pop_sum != int(pops.get("grand_total_unique", -1)):
+            errors.append(f"Dataset V5 population sum mismatch: {pops}")
+        min_ft = str(v5_leak.get("future_time_min_date", ""))
+        if min_ft < "2023-07-01":
+            errors.append(f"Dataset V5 future_time_min_date below 2023-07-01: {min_ft}")
 
     # 4. Immutable Archive V1 integrity
     arch_man_p = ARCHIVE_DIR / "ARCHIVE_MANIFEST.json"
@@ -233,14 +245,42 @@ def validate_all() -> List[str]:
         if actual_block.strip() != expected_block.strip():
             errors.append(f"{rel_doc}: out of sync with canonical evaluation artifacts; run `python -m nexus generate-reports`")
 
-    # Block known stale static claims
+    # Block known stale static claims and non-portable local file links
+    for doc_rel in ("README.md", "docs/DATASET_V5_DATA_CARD.md", "docs/DATASET_V5_FORENSIC_AUDIT.md"):
+        dp = ROOT / doc_rel
+        if dp.exists():
+            dtxt = dp.read_text(encoding="utf-8")
+            for bad_prefix in ("file:///c:/Users/", "file:///C:/Users/"):
+                if bad_prefix in dtxt:
+                    errors.append(f"{doc_rel} contains non-portable local link prefix: {bad_prefix}")
+
     readme_txt = (ROOT / "README.md").read_text(encoding="utf-8")
-    for forbidden in ("tests-236%20passed", "tests-221%20passed", "tests-215%20passed", "file:///c:/Users/", "file:///C:/Users/"):
+    for forbidden in ("tests-236%20passed", "tests-221%20passed", "tests-215%20passed"):
         if forbidden in readme_txt:
             errors.append(f"README.md contains stale/forbidden string: {forbidden}")
 
     ds_txt = (ROOT / "docs/dataset_card.md").read_text(encoding="utf-8")
     if "| **Exact Raw Duplicates** | 0 | 0 | 0 |" in ds_txt:
         errors.append("docs/dataset_card.md still contains false 0-duplicate claim")
+
+    # Sanity-check any completed V5 research JSON artifacts for non-finite floats
+    rv5_dir = ROOT / "experiments/artifacts/research_v5"
+    if rv5_dir.exists():
+        for jp in sorted(rv5_dir.glob("*.json")):
+            try:
+                obj = json.loads(jp.read_text(encoding="utf-8"))
+            except Exception as exc:
+                errors.append(f"Malformed JSON in {jp.relative_to(ROOT)}: {exc}")
+                continue
+            stack: List[Any] = [obj]
+            while stack:
+                cur = stack.pop()
+                if isinstance(cur, dict):
+                    stack.extend(cur.values())
+                elif isinstance(cur, list):
+                    stack.extend(cur)
+                elif isinstance(cur, float) and (math.isnan(cur) or math.isinf(cur)):
+                    errors.append(f"Non-finite float detected in {jp.relative_to(ROOT)}")
+                    break
 
     return errors
