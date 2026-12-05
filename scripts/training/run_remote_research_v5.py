@@ -38,10 +38,13 @@ def validate_remote_plan(config_path: Path, out_dir: Path) -> Dict[str, Any]:
     status_data = json.loads(status_path.read_text(encoding="utf-8")) if status_path.exists() else {}
 
     import torch
+    from src.utils.hashing import sha256_canonical_lf
 
     return {
         "status": "VALIDATED_READY",
         "experiment_suite": cfg.get("experiment_suite"),
+        "config_sha256": sha256_canonical_lf(config_path),
+        "manifest_sha256": sha256_canonical_lf(man_path),
         "cuda_available": torch.cuda.is_available(),
         "cuda_device_count": torch.cuda.device_count() if torch.cuda.is_available() else 0,
         "dataset_grand_total": manifest.get("populations", {}).get("grand_total_unique"),
@@ -71,6 +74,9 @@ def main() -> None:
     ap.add_argument("--validate-only", action="store_true", help="Validate config/manifest without training.")
     ap.add_argument("--allow-cpu", action="store_true", help="Override CUDA safety guard for smoke runs.")
     ap.add_argument("--no-resume", action="store_true", help="Re-run completed checkpoints from scratch.")
+    ap.add_argument("--allow-hf-download", action="store_true", help="Allow fetching public HF weights if not cached.")
+    ap.add_argument("--max-dual-backbones", type=int, default=3, help="Number of backbones for Dual-Stream evaluation.")
+    ap.add_argument("--best-backbone", default=None, help="Optional backbone override for ablations/multiseed.")
     args = ap.parse_args()
 
     plan = validate_remote_plan(args.config, args.out_dir)
@@ -94,6 +100,9 @@ def main() -> None:
         out_dir=args.out_dir,
         resume=not args.no_resume,
         stage=args.stage,
+        allow_hf_download=args.allow_hf_download,
+        max_dual_backbones=args.max_dual_backbones,
+        best_backbone_override=args.best_backbone,
     )
     stat_res = None
     if (args.out_dir / "multiseed_runs.json").exists():

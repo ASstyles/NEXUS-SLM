@@ -27,17 +27,10 @@ def _build_v5_summary_lines() -> List[str]:
     classical = _load(cl_p)
     neural = _load(v5_res_dir / "model_ladder_neural.json") if (v5_res_dir / "model_ladder_neural.json").exists() else {}
     qwen_hyb = _load(v5_res_dir / "qwen_hybrid_v5.json") if (v5_res_dir / "qwen_hybrid_v5.json").exists() else None
+    stat_p = v5_res_dir / "statistical_validation_report.json"
+    stat_rep = _load(stat_p) if stat_p.exists() else None
 
     pops = v5_man["populations"]
-    lines: List[str] = [
-        "",
-        f"### Dataset V5 Benchmark Summary (`data/v5/`, $N={pops['grand_total_unique']}$ Unique: Natural {pops['natural_total']} + Multilingual {pops['multilingual_total']} + Challenge {pops['challenge_total']})",
-        "",
-        "> **Scope & Status Disclosure:** Natural (`N=3,363`) is 100% public human data (`real_public_*`); `multilingual/test.jsonl` (`N=190`) blends `73` `real_public_*` rows with `117` curated cross-script stress rows (`curated_multilingual_stress_v5`). `Char-CNN+Script`, `Distil-mBERT`, and `mBERT` are single-seed (`seed=42`) local checkpoints; `XLM-RoBERTa`, `MuRIL`, `IndicBERTv2`, `HingRoBERTa`, `ScriptAwareDualStreamClassifier` fusions, ablations, and 5-seed runs remain **`NOT_RUN`** (packaged for remote GPU execution).",
-        "",
-        "| Model / Engine | Status | Nat Test (`N=750`) Cat F1 | Unseen Org (`N=270`) Cat F1 | Future Time (`N=197`) Acc / F1* | ML Test (`N=190`) Cat F1 | Challenge (`N=204`) Prio F1 | CPU P95 (ms) |",
-        "|---|---|---:|---:|---:|---:|---:|---:|",
-    ]
 
     def _row_metrics(name: str, status: str, splits: Dict[str, Any], p95: str) -> str:
         def _cf(sp: str) -> str:
@@ -56,39 +49,128 @@ def _build_v5_summary_lines() -> List[str]:
 
         return f"| **{name}** | {status} | {_cf('v5_natural_test')} | {_cf('v5_unseen_org')} | {_ft('v5_future_time')} | {_cf('v5_multilingual_test')} | {_pf('v5_challenge')} | {p95} |"
 
-    cl_labels = [
+    if stat_rep is None:
+        lines: List[str] = [
+            "",
+            f"### Dataset V5 Benchmark Summary (`data/v5/`, $N={pops['grand_total_unique']}$ Unique: Natural {pops['natural_total']} + Multilingual {pops['multilingual_total']} + Challenge {pops['challenge_total']})",
+            "",
+            "> **Scope & Status Disclosure:** Natural (`N=3,363`) is 100% public human data (`real_public_*`); `multilingual/test.jsonl` (`N=190`) blends `73` `real_public_*` rows with `117` curated cross-script stress rows (`curated_multilingual_stress_v5`). `Char-CNN+Script`, `Distil-mBERT`, and `mBERT` are single-seed (`seed=42`) local checkpoints; `XLM-RoBERTa`, `MuRIL`, `IndicBERTv2`, `HingRoBERTa`, `ScriptAwareDualStreamClassifier` fusions, ablations, and 5-seed runs remain **`NOT_RUN`** (packaged for remote GPU execution).",
+            "",
+            "| Model / Engine | Status | Nat Test (`N=750`) Cat F1 | Unseen Org (`N=270`) Cat F1 | Future Time (`N=197`) Acc / F1* | ML Test (`N=190`) Cat F1 | Challenge (`N=204`) Prio F1 | CPU P95 (ms) |",
+            "|---|---|---:|---:|---:|---:|---:|---:|",
+        ]
+
+        cl_labels = [
+            ("production_heuristic_v3_1", "Production Heuristic V3.1", "VERIFIED_BY_ARTIFACT"),
+            ("tfidf_word_lr", "TF-IDF Word (1-2) + LogReg", "VERIFIED_BY_ARTIFACT"),
+            ("tfidf_char_lr", "TF-IDF CharWB (3-5) + LogReg", "VERIFIED_BY_ARTIFACT"),
+            ("tfidf_word_char_lr", "TF-IDF Word+Char + LogReg", "VERIFIED_BY_ARTIFACT"),
+            ("calibrated_linear_svm", "Calibrated Linear SVM", "VERIFIED_BY_ARTIFACT"),
+        ]
+        for key, label, st in cl_labels:
+            if key in classical:
+                lines.append(_row_metrics(label, st, classical[key].get("splits", {}), f"{classical[key].get('cpu_latency_p95_ms', 0.0):.2f}"))
+
+        if qwen_hyb:
+            lines.append(_row_metrics("Qwen2.5-0.5B Hybrid V2 (Legacy Head)", "VERIFIED_BY_ARTIFACT", qwen_hyb.get("splits", {}), f"{qwen_hyb.get('cpu_latency_p95_ms', 0.0):.2f}"))
+
+        nn_labels = [
+            ("char_cnn_script_only", "Char-CNN + Script Stream (No Encoder)", "VERIFIED_BY_ARTIFACT (seed 42)"),
+            ("distil_mbert_cls", "Distil-mBERT LoRA r=16", "VERIFIED_BY_ARTIFACT (seed 42)"),
+            ("mbert_cls", "mBERT LoRA r=16", "VERIFIED_BY_ARTIFACT (seed 42)"),
+        ]
+        for key, label, st in nn_labels:
+            item = neural.get(key) or {}
+            if item.get("status") == "COMPLETED":
+                p95_v = (item.get("cpu_benchmark") or {}).get("warm_p95_ms", 0.0)
+                lines.append(_row_metrics(label, st, item.get("splits", {}), f"{p95_v:.2f}"))
+
+        for pending_name in (
+            "XLM-RoBERTa / MuRIL / IndicBERTv2 / HingRoBERTa (Single-Stream)",
+            "ScriptAwareDualStreamClassifier (Gated / Residual / Attention) + 5-Seed + Ablations",
+        ):
+            lines.append(f"| **{pending_name}** | `NOT_RUN` (Remote GPU Ready) | — | — | — | — | — | — |")
+
+        lines.append("")
+        lines.append("*Note on `v5_future_time` (`N=197`):* Composed 100% of post-2023-07-01 CFPB complaints covering 5 of 14 categories (`billing=129`, `fraud_report=52`, `account_access=9`, `payment_failure=4`, `account_closure=3`), so unweighted Macro-F1 penalizes sparse 3–4 row tail classes even when accuracy is ~82.7%.")
+        return lines
+
+    # Complete Dataset V5 + Remote GPU + Statistical Synthesis tables
+    best_bb = stat_rep.get("best_backbone", "—")
+    lines = [
+        "",
+        f"### Dataset V5 Benchmark Summary (`data/v5/`, $N={pops['grand_total_unique']}$ Unique: Natural {pops['natural_total']} + Multilingual {pops['multilingual_total']} + Challenge {pops['challenge_total']})",
+        "",
+        f"> **Complete Remote GPU Evaluation (`best_backbone={best_bb}`):** Natural (`N=3,363`) is 100% public human data (`real_public_*`); `multilingual/test.jsonl` (`N=190`) is explicitly reported both overall and disaggregated (`real_public_only` $n=73$ vs. `curated_stress` $n=117$). Classical linear solvers are deterministic references; neural finalists span 5 independent training seeds (`[42, 1337, 2026, 7, 99]`).",
+        "",
+        "| Model / Engine | Status | Nat F1 | Unseen Org F1 | Future Time Acc / F1* | ML Overall F1 (Real / Curated) | Nat ECE / AURC | CPU P95 (ms) |",
+        "|---|---|---:|---:|---:|---:|---:|---:|",
+    ]
+    ladder_sum = stat_rep.get("ladder_summary", {})
+    ordered_keys = [
         ("production_heuristic_v3_1", "Production Heuristic V3.1", "VERIFIED_BY_ARTIFACT"),
         ("tfidf_word_lr", "TF-IDF Word (1-2) + LogReg", "VERIFIED_BY_ARTIFACT"),
         ("tfidf_char_lr", "TF-IDF CharWB (3-5) + LogReg", "VERIFIED_BY_ARTIFACT"),
         ("tfidf_word_char_lr", "TF-IDF Word+Char + LogReg", "VERIFIED_BY_ARTIFACT"),
         ("calibrated_linear_svm", "Calibrated Linear SVM", "VERIFIED_BY_ARTIFACT"),
-    ]
-    for key, label, st in cl_labels:
-        if key in classical:
-            lines.append(_row_metrics(label, st, classical[key].get("splits", {}), f"{classical[key].get('cpu_latency_p95_ms', 0.0):.2f}"))
-
-    if qwen_hyb:
-        lines.append(_row_metrics("Qwen2.5-0.5B Hybrid V2 (Legacy Head)", "VERIFIED_BY_ARTIFACT", qwen_hyb.get("splits", {}), f"{qwen_hyb.get('cpu_latency_p95_ms', 0.0):.2f}"))
-
-    nn_labels = [
-        ("char_cnn_script_only", "Char-CNN + Script Stream (No Encoder)", "VERIFIED_BY_ARTIFACT (seed 42)"),
+        ("qwen25_05b_hybrid_v2", "Qwen2.5-0.5B Hybrid V2 (Legacy)", "VERIFIED_BY_ARTIFACT"),
+        ("char_cnn_script_only", "Char-CNN + Script Stream", "VERIFIED_BY_ARTIFACT (seed 42)"),
         ("distil_mbert_cls", "Distil-mBERT LoRA r=16", "VERIFIED_BY_ARTIFACT (seed 42)"),
         ("mbert_cls", "mBERT LoRA r=16", "VERIFIED_BY_ARTIFACT (seed 42)"),
+        ("hing_roberta_cls", "HingRoBERTa LoRA r=16", "VERIFIED_BY_ARTIFACT (seed 42)"),
+        ("muril_cls", "MuRIL LoRA r=16", "VERIFIED_BY_ARTIFACT (seed 42)"),
+        ("indicbert_v2_cls", "IndicBERTv2 LoRA r=16", "VERIFIED_BY_ARTIFACT (seed 42)"),
+        ("xlmr_cls", "XLM-RoBERTa LoRA r=16", "VERIFIED_BY_ARTIFACT (seed 42)"),
     ]
-    for key, label, st in nn_labels:
-        item = neural.get(key) or {}
-        if item.get("status") == "COMPLETED":
-            p95_v = (item.get("cpu_benchmark") or {}).get("warm_p95_ms", 0.0)
-            lines.append(_row_metrics(label, st, item.get("splits", {}), f"{p95_v:.2f}"))
+    for mk in sorted(ladder_sum):
+        if mk.startswith("dual_stream_gated_"):
+            ordered_keys.append((mk, f"ScriptAwareDualStream ({mk.replace('dual_stream_gated_', '')})", "VERIFIED_BY_ARTIFACT (seed 42)"))
 
-    for pending_name in (
-        "XLM-RoBERTa / MuRIL / IndicBERTv2 / HingRoBERTa (Single-Stream)",
-        "ScriptAwareDualStreamClassifier (Gated / Residual / Attention) + 5-Seed + Ablations",
-    ):
-        lines.append(f"| **{pending_name}** | `NOT_RUN` (Remote GPU Ready) | — | — | — | — | — | — |")
+    def _fmt(v: Any, digits: int = 4) -> str:
+        return f"{float(v):.{digits}f}" if isinstance(v, (int, float)) else "—"
+
+    for mk, lbl, st_lbl in ordered_keys:
+        row = ladder_sum.get(mk)
+        if not row:
+            continue
+        ft_acc = "—"
+        ft_src = (classical.get(mk) or neural.get(mk) or (qwen_hyb if mk == "qwen25_05b_hybrid_v2" else None) or {}).get("splits", {}).get("v5_future_time", {}).get("metrics", {})
+        if isinstance(ft_src.get("category_accuracy"), (int, float)):
+            ft_acc = f"{ft_src['category_accuracy']*100:.2f}% / {_fmt(row.get('v5_future_time_macro_f1'))}"
+        ml_cell = f"{_fmt(row.get('v5_multilingual_macro_f1'))} ({_fmt(row.get('v5_ml_real_public_macro_f1'), 3)} / {_fmt(row.get('v5_ml_curated_macro_f1'), 3)})"
+        cal_cell = f"{_fmt(row.get('v5_natural_ece'), 3)} / {_fmt(row.get('v5_natural_aurc'), 3)}"
+        p95_s = _fmt(row.get("cpu_p95_ms"), 2)
+        lines.append(
+            f"| **{lbl}** | {row.get('status', st_lbl)} | {_fmt(row.get('v5_natural_macro_f1'))} | "
+            f"{_fmt(row.get('v5_unseen_org_macro_f1'))} | {ft_acc} | {ml_cell} | {cal_cell} | {p95_s} |"
+        )
+
+    ms_sum = stat_rep.get("multiseed_summary", {})
+    if ms_sum:
+        lines.extend([
+            "",
+            "### Dataset V5 Five-Seed Stability (`[42, 1337, 2026, 7, 99]`)",
+            "",
+            "| Model | Stochastic Init? | `N` Seeds | Nat Test Macro-F1 (Mean ± Std) | Unseen-Org Macro-F1 (Mean ± Std) | ML Test Macro-F1 (Mean ± Std) | Nat ECE / AURC |",
+            "|---|:---:|---:|---:|---:|---:|---:|",
+        ])
+        for mk, mstats in ms_sum.items():
+            stoch = "Yes (Neural)" if mstats.get("is_stochastic", True) else "No (Convex Solver CV)"
+            nat = mstats.get("v5_natural_test", {})
+            uo = mstats.get("v5_unseen_org", {})
+            ml = mstats.get("v5_multilingual_test", {})
+            if not nat:
+                continue
+            lines.append(
+                f"| **{mk}** | {stoch} | {nat.get('n_seeds', 0)} | "
+                f"{_fmt(nat.get('cat_f1_mean'))} ± {_fmt(nat.get('cat_f1_std'))} | "
+                f"{_fmt(uo.get('cat_f1_mean'))} ± {_fmt(uo.get('cat_f1_std'))} | "
+                f"{_fmt(ml.get('cat_f1_mean'))} ± {_fmt(ml.get('cat_f1_std'))} | "
+                f"{_fmt(nat.get('ece_mean'), 3)} / {_fmt(nat.get('aurc_mean'), 3)} |"
+            )
 
     lines.append("")
-    lines.append("*Note on `v5_future_time` (`N=197`):* Composed 100% of post-2023-07-01 CFPB complaints covering 5 of 14 categories (`billing=129`, `fraud_report=52`, `account_access=9`, `payment_failure=4`, `account_closure=3`), so unweighted Macro-F1 penalizes sparse 3–4 row tail classes even when accuracy is ~82.7%.")
+    lines.append("*Note on `v5_future_time` (`N=197`):* Composed 100% of post-2023-07-01 CFPB complaints covering 5 of 14 categories (`billing=129`, `fraud_report=52`, `account_access=9`, `payment_failure=4`, `account_closure=3`), so unweighted Macro-F1 penalizes sparse 3–4 row tail classes regardless of binary/top accuracy.")
     return lines
 
 

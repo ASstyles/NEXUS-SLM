@@ -116,3 +116,17 @@ def test_v5_group_stratified_splitter_preserves_rare_classes():
             if r["group_id"] in seen_groups:
                 assert seen_groups[r["group_id"]] == sp_name
             seen_groups[r["group_id"]] = sp_name
+
+
+def test_v5_forensic_audit_and_governance():
+    from nexus.audit_data import audit_v5_dataset
+    from nexus.validate import validate_all
+
+    v5_res = audit_v5_dataset()
+    assert v5_res["status"] == "PASS", v5_res.get("errors")
+    assert v5_res["cross_split_normalized_overlap"] == 0
+    assert v5_res["unseen_org_overlap"] == 0
+    assert v5_res["future_time_min_date"] >= "2023-07-01"
+    assert v5_res["real_public_total"] + v5_res["curated_total"] == 4144
+    assert any(s["split"].endswith("_cal") and s["count"] < 5 for s in v5_res["sparse_cal_val_strata_lt5"])
+    assert validate_all() == []

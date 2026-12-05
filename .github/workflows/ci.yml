@@ -2,7 +2,7 @@ name: NEXUS-SLM CI/CD & Quality Pipeline
 
 on:
   push:
-    branches: ["main", "sprint/**", "fix/**"]
+    branches: ["main", "sprint/**", "fix/**", "feat/**"]
   pull_request:
     branches: ["main"]
 

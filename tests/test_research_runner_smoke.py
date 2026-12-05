@@ -62,14 +62,47 @@ def test_classical_and_char_stream_research_runner_smoke():
     )
     assert nn_res["status"] == "COMPLETED"
     assert nn_res["cpu_benchmark"]["warm_p95_ms"] >= 0.0
+    assert nn_res["model_disk_mb"] > 0.0
+    assert len(nn_res["model_state_sha256"]) == 64
     assert len(nn_res["splits"]["test"]["predictions"]) == 28
+    assert "risk_prob" in nn_res["splits"]["test"]["predictions"][0]
+    assert "risk_head_metrics" in nn_res["splits"]["test"]["metrics"]
+    assert "cal_prio_calibrated_ece" in nn_res["calibration_fit"]
     # Verify Dataset V5 provenance slicing exists on test outputs
     m_test = cl["calibrated_linear_svm"]["splits"]["test"]["metrics"]
     assert "provenance_breakdown" in m_test
+    assert "cal_calibrated_ece" in cl["calibrated_linear_svm"]["calibration_fit"]
+
+
+def test_lora_target_inspection_and_stage_guard(tmp_path):
+    import torch.nn as nn
+    from nexus.research_runner import _get_lora_targets, run_all_research_experiments
+
+    class _FakeBert(nn.Module):
+        def __init__(self):
+            super().__init__()
+            self.query = nn.Linear(8, 8)
+            self.key = nn.Linear(8, 8)
+            self.value = nn.Linear(8, 8)
+            self.dense = nn.Linear(8, 8)
+
+    class _FakeDistil(nn.Module):
+        def __init__(self):
+            super().__init__()
+            self.q_lin = nn.Linear(8, 8)
+            self.v_lin = nn.Linear(8, 8)
+
+    assert _get_lora_targets("unknown/repo", module=_FakeBert()) == ["query", "key", "value", "dense"]
+    assert _get_lora_targets("unknown/repo", module=_FakeDistil()) == ["q_lin", "v_lin"]
+    # Ensure non-ablation stage does not trigger UnboundLocalError from ablations guard
+    idx = run_all_research_experiments(out_dir=tmp_path / "r5", resume=True, stage="tokenizer")
+    assert idx["stage_executed"] == "tokenizer"
+    assert "run_metadata" in idx
 
 
 def test_remote_gpu_plan_validation_safe_local():
     from pathlib import Path
+    from nexus.research_runner import FIVE_SEEDS, collect_run_metadata
     from scripts.training.run_remote_research_v5 import validate_remote_plan
 
     root = Path(__file__).resolve().parents[1]
@@ -81,3 +114,13 @@ def test_remote_gpu_plan_validation_safe_local():
     assert plan["dataset_grand_total"] == 4144
     assert "xlmr" in plan["encoders_configured"]
     assert len(plan["seeds"]) == 5
+    assert plan["seeds"] == FIVE_SEEDS
+    assert len(plan["manifest_sha256"]) == 64
+    assert len(plan["config_sha256"]) == 64
+
+    meta = collect_run_metadata()
+    assert meta["dataset_manifest_sha256"] == plan["manifest_sha256"]
+    assert meta["config_sha256"] == plan["config_sha256"]
+    assert meta["seeds"] == FIVE_SEEDS
+    assert meta["torch_version"]
+    assert meta["python_version"]

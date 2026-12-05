@@ -1,6 +1,6 @@
 {
-  "audit_schema_version": "nexus_forensic_data_audit_v1",
-  "generated_at_utc": "2026-12-04T07:29:11.157670+00:00",
+  "audit_schema_version": "nexus_forensic_data_audit_v2",
+  "generated_at_utc": "2026-12-05T17:36:42.938725+00:00",
   "datasets": {
     "data/evaluation/high_risk_challenge_set.jsonl": {
       "file": "data/evaluation/high_risk_challenge_set.jsonl",
@@ -64499,6 +64499,275 @@
         "template_skeleton_overlap": 0,
         "overlapping_templates_sample": []
       }
+    },
+    "v5_natural": {
+      "train_vs_val": {
+        "raw_exact_overlap": 0,
+        "normalized_exact_overlap": 0,
+        "template_skeleton_overlap": 0,
+        "overlapping_templates_sample": []
+      },
+      "train_vs_cal": {
+        "raw_exact_overlap": 0,
+        "normalized_exact_overlap": 0,
+        "template_skeleton_overlap": 0,
+        "overlapping_templates_sample": []
+      },
+      "train_vs_test": {
+        "raw_exact_overlap": 0,
+        "normalized_exact_overlap": 0,
+        "template_skeleton_overlap": 0,
+        "overlapping_templates_sample": []
+      },
+      "train_vs_test_unseen_org": {
+        "raw_exact_overlap": 0,
+        "normalized_exact_overlap": 0,
+        "template_skeleton_overlap": 0,
+        "overlapping_templates_sample": []
+      },
+      "train_vs_test_future_time": {
+        "raw_exact_overlap": 0,
+        "normalized_exact_overlap": 0,
+        "template_skeleton_overlap": 0,
+        "overlapping_templates_sample": []
+      },
+      "val_vs_cal": {
+        "raw_exact_overlap": 0,
+        "normalized_exact_overlap": 0,
+        "template_skeleton_overlap": 0,
+        "overlapping_templates_sample": []
+      },
+      "val_vs_test": {
+        "raw_exact_overlap": 0,
+        "normalized_exact_overlap": 0,
+        "template_skeleton_overlap": 0,
+        "overlapping_templates_sample": []
+      },
+      "val_vs_test_unseen_org": {
+        "raw_exact_overlap": 0,
+        "normalized_exact_overlap": 0,
+        "template_skeleton_overlap": 0,
+        "overlapping_templates_sample": []
+      },
+      "val_vs_test_future_time": {
+        "raw_exact_overlap": 0,
+        "normalized_exact_overlap": 0,
+        "template_skeleton_overlap": 0,
+        "overlapping_templates_sample": []
+      },
+      "cal_vs_test": {
+        "raw_exact_overlap": 0,
+        "normalized_exact_overlap": 0,
+        "template_skeleton_overlap": 0,
+        "overlapping_templates_sample": []
+      },
+      "cal_vs_test_unseen_org": {
+        "raw_exact_overlap": 0,
+        "normalized_exact_overlap": 0,
+        "template_skeleton_overlap": 0,
+        "overlapping_templates_sample": []
+      },
+      "cal_vs_test_future_time": {
+        "raw_exact_overlap": 0,
+        "normalized_exact_overlap": 0,
+        "template_skeleton_overlap": 0,
+        "overlapping_templates_sample": []
+      },
+      "test_vs_test_unseen_org": {
+        "raw_exact_overlap": 0,
+        "normalized_exact_overlap": 0,
+        "template_skeleton_overlap": 0,
+        "overlapping_templates_sample": []
+      },
+      "test_vs_test_future_time": {
+        "raw_exact_overlap": 0,
+        "normalized_exact_overlap": 0,
+        "template_skeleton_overlap": 0,
+        "overlapping_templates_sample": []
+      },
+      "test_unseen_org_vs_test_future_time": {
+        "raw_exact_overlap": 0,
+        "normalized_exact_overlap": 0,
+        "template_skeleton_overlap": 0,
+        "overlapping_templates_sample": []
+      }
+    },
+    "v5_multilingual": {
+      "train_vs_val": {
+        "raw_exact_overlap": 0,
+        "normalized_exact_overlap": 0,
+        "template_skeleton_overlap": 0,
+        "overlapping_templates_sample": []
+      },
+      "train_vs_cal": {
+        "raw_exact_overlap": 0,
+        "normalized_exact_overlap": 0,
+        "template_skeleton_overlap": 0,
+        "overlapping_templates_sample": []
+      },
+      "train_vs_test": {
+        "raw_exact_overlap": 0,
+        "normalized_exact_overlap": 0,
+        "template_skeleton_overlap": 0,
+        "overlapping_templates_sample": []
+      },
+      "val_vs_cal": {
+        "raw_exact_overlap": 0,
+        "normalized_exact_overlap": 0,
+        "template_skeleton_overlap": 0,
+        "overlapping_templates_sample": []
+      },
+      "val_vs_test": {
+        "raw_exact_overlap": 0,
+        "normalized_exact_overlap": 0,
+        "template_skeleton_overlap": 0,
+        "overlapping_templates_sample": []
+      },
+      "cal_vs_test": {
+        "raw_exact_overlap": 0,
+        "normalized_exact_overlap": 0,
+        "template_skeleton_overlap": 0,
+        "overlapping_templates_sample": []
+      }
     }
+  },
+  "v5_audit": {
+    "status": "PASS",
+    "manifest_sha256": "0f7848b76522249c981b79d07d17ab033d310332286f6bafa4174e4ba9447120",
+    "populations": {
+      "natural_total": 3363,
+      "multilingual_total": 577,
+      "challenge_total": 204,
+      "grand_total_unique": 4144
+    },
+    "provenance_totals": {
+      "curated_enriched_challenge_v5": 204,
+      "curated_multilingual_stress_v5": 323,
+      "real_public_ai4bharat_indicsentiment_hi": 47,
+      "real_public_cfpb_complaints": 683,
+      "real_public_flipkart_complaints": 198,
+      "real_public_flipkart_hinglish": 40,
+      "real_public_polyai_banking77": 1173,
+      "real_public_support_tweets": 1319,
+      "real_public_support_tweets_indic": 157
+    },
+    "real_public_total": 3617,
+    "curated_total": 527,
+    "cross_split_normalized_overlap": 0,
+    "unseen_org_overlap": 0,
+    "future_time_min_date": "2023-07-01",
+    "sparse_cal_val_strata_lt5": [
+      {
+        "split": "natural_val",
+        "category": "account_closure",
+        "count": 2
+      },
+      {
+        "split": "natural_cal",
+        "category": "order_cancel",
+        "count": 2
+      },
+      {
+        "split": "natural_cal",
+        "category": "subscription",
+        "count": 3
+      },
+      {
+        "split": "natural_cal",
+        "category": "account_closure",
+        "count": 1
+      },
+      {
+        "split": "ml_val",
+        "category": "refund_request",
+        "count": 4
+      },
+      {
+        "split": "ml_val",
+        "category": "account_access",
+        "count": 3
+      },
+      {
+        "split": "ml_val",
+        "category": "password_reset",
+        "count": 1
+      },
+      {
+        "split": "ml_val",
+        "category": "order_tracking",
+        "count": 3
+      },
+      {
+        "split": "ml_val",
+        "category": "fraud_report",
+        "count": 2
+      },
+      {
+        "split": "ml_val",
+        "category": "delivery_issue",
+        "count": 2
+      },
+      {
+        "split": "ml_val",
+        "category": "account_closure",
+        "count": 4
+      },
+      {
+        "split": "ml_cal",
+        "category": "refund_request",
+        "count": 4
+      },
+      {
+        "split": "ml_cal",
+        "category": "account_access",
+        "count": 1
+      },
+      {
+        "split": "ml_cal",
+        "category": "password_reset",
+        "count": 2
+      },
+      {
+        "split": "ml_cal",
+        "category": "order_cancel",
+        "count": 3
+      },
+      {
+        "split": "ml_cal",
+        "category": "order_tracking",
+        "count": 2
+      },
+      {
+        "split": "ml_cal",
+        "category": "subscription",
+        "count": 4
+      },
+      {
+        "split": "ml_cal",
+        "category": "billing",
+        "count": 2
+      },
+      {
+        "split": "ml_cal",
+        "category": "fraud_report",
+        "count": 1
+      },
+      {
+        "split": "ml_cal",
+        "category": "delivery_issue",
+        "count": 2
+      },
+      {
+        "split": "ml_cal",
+        "category": "product_complaint",
+        "count": 2
+      },
+      {
+        "split": "ml_cal",
+        "category": "general_query",
+        "count": 2
+      }
+    ],
+    "errors": []
   }
 }

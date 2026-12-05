@@ -2,7 +2,7 @@
 
 import hashlib
 import json
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 from src.utils.logger import get_logger
@@ -83,7 +83,7 @@ class ModelRegistry:
             "training_config": training_config or {},
             "evaluation_results": evaluation_results or {},
             "deployment_status": deployment_status,
-            "registered_at": datetime.utcnow().isoformat(),
+            "registered_at": datetime.now(timezone.utc).isoformat(),
         }
 
         # If setting to ACTIVE, demote other active models

@@ -27,13 +27,14 @@ Canonical evaluation JSON artifacts (`nexus/evaluate.py`) expose both raw `categ
 ## 3. Required Statistical Reporting Standard
 
 All comparative tables and promotion decisions must include:
-1. **Multi-Seed Variance:** Mean $\pm$ Std across `[42, 123, 456, 789, 2026]` (`5` seeds) in V5 research protocol (`[42, 1337, 2026]` in historical V3/V4 baselines). Any single-seed run (`seed=42`) must be explicitly labeled single-seed.
+1. **Multi-Seed Variance:** Mean $\pm$ Std across `[42, 1337, 2026, 7, 99]` (`5` independently executed seeds) in V5 research protocol (`[42, 1337, 2026]` in historical V3/V4 baselines), matching [`configs/training/research_v5_remote_gpu.yaml`](../configs/training/research_v5_remote_gpu.yaml). Any single-seed run (`seed=42`) must be explicitly labeled single-seed, and deterministic linear solvers (`LogisticRegression`, `LinearSVC`) must be explicitly disclosed as deterministic fits rather than misrepresented as stochastic seed robustness.
 2. **Uncertainty Quantification:**
-   - Overall metrics: 2,000-resample **group-aware cluster bootstrap 95% CIs**.
+   - Overall metrics: 1,000–2,000-resample **group-aware cluster bootstrap 95% CIs**.
    - Subgroup / safety / sparse recall rates: **exact Wilson score 95% CIs** alongside raw `numerator / denominator` counts.
+   - Multilingual provenance separation: mandatory disaggregated reporting of `real_public_only` vs. `curated_stress` slices and per-script (`latin`, `devanagari`, `romanized_hinglish`, `mixed_script`) breakdowns.
 3. **Paired Significance Testing:** Two-sided **exact McNemar test** (`exact_mcnemar`) with **Holm-Bonferroni** family-wise error correction (`holm_bonferroni`) and **Cohen's $h$** effect sizes (`cohens_h`) computed on paired test predictions.
-4. **Calibration & Selective Prediction:** 15-bin **ECE**, **MCE**, **Brier score**, and **AURC** (`compute_calibration_and_abstention`), measured post-calibration on test splits.
-5. **Compute & Latency Accounting:** Separate cached-embedding amortized timing (`measurement_mode = "cached_embedding_head_amortized"`) from end-to-end live CPU wall-clock P50/P95 (`ms`), model size on disk (`MB`), and peak resident RSS (`MB`).
+4. **Calibration & Selective Prediction:** 15-bin **ECE**, **MCE**, **Brier score**, and **AURC** (`compute_calibration_and_abstention`), measured post-calibration on test splits alongside uncalibrated vs. calibrated validation diagnostics and `cal` tail-class sparsity disclosures.
+5. **Run Provenance & Latency Accounting:** Every experimental artifact must record `run_metadata` (`git_commit_sha`, `dataset_manifest_sha256`, `config_sha256`, resolved Hugging Face revision SHA, Python/PyTorch/Transformers/Scikit-Learn versions, hardware/GPU info) and separate cached-embedding amortized timing (`measurement_mode = "cached_embedding_head_amortized"`) from end-to-end live CPU wall-clock P50/P95/P99 (`ms`), serialized model artifact disk size (`MB`), peak GPU VRAM (`MB`), and isolated delta RSS (`MB`).
 
 ---
 

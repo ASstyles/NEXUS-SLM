@@ -1,5 +1,5 @@
 # NEXUS-SLM Reproducible Zero-CVE Runtime Lockfile (Python >=3.11)
-# Matches Dockerfile python:3.11.11-slim-bookworm; verified 0 CVEs via pip-audit.
+# Verified in Linux CI (lockfile-verification); Dockerfile runtime pins python:3.15-slim-trixie.
 
 accelerate==1.16.0
 annotated-doc==0.0.7

@@ -277,6 +277,65 @@ export interface HeuristicCanonicalReport {
   latency_ms?: { p50?: number; p95?: number };
 }
 
+export interface DatasetV5ManifestSummary {
+  schema_version?: string;
+  populations?: {
+    natural_total?: number;
+    multilingual_total?: number;
+    challenge_total?: number;
+    grand_total_unique?: number;
+  };
+  leakage_audit?: {
+    leakage_free?: boolean;
+  };
+}
+
+export interface ResearchV5LadderRow {
+  status?: string;
+  encoder_repo?: string | null;
+  hf_resolved_revision?: string | null;
+  total_params?: number | null;
+  train_seconds?: number | null;
+  peak_vram_mb?: number | null;
+  model_disk_mb?: number | null;
+  cpu_p50_ms?: number | null;
+  cpu_p95_ms?: number | null;
+  v5_natural_macro_f1?: number | null;
+  v5_natural_acc?: number | null;
+  v5_natural_prio_f1?: number | null;
+  v5_natural_ece?: number | null;
+  v5_natural_aurc?: number | null;
+  v5_natural_high_risk_recall?: number | null;
+  v5_natural_critical_recall?: number | null;
+  v5_natural_esc_fpr?: number | null;
+  v5_unseen_org_macro_f1?: number | null;
+  v5_future_time_macro_f1?: number | null;
+  v5_multilingual_macro_f1?: number | null;
+  v5_ml_real_public_macro_f1?: number | null;
+  v5_ml_curated_macro_f1?: number | null;
+  v5_challenge_macro_f1?: number | null;
+}
+
+export interface SafetyRedTeamV5Summary {
+  overall_status?: string;
+  adversarial_probes?: { total?: number; passed?: number; pass_rate?: number };
+  negative_controls?: { total?: number; passed?: number; false_positive_rate?: number };
+  fail_closed_and_privacy?: Record<string, boolean>;
+}
+
+export interface PilotMetricsSummary {
+  pilot_state?: string;
+  pilot_phase?: string;
+  live_pilot_observations?: {
+    production_tickets_ingested?: number;
+    observation_days_elapsed?: number;
+  };
+  promotion_decision?: {
+    status?: string;
+    canary_rollout_permitted?: boolean;
+  };
+}
+
 export interface EvalSummary {
   canonical_v4_heuristic?: HeuristicCanonicalReport | null;
   canonical_v3_heuristic?: HeuristicCanonicalReport | null;
@@ -324,6 +383,31 @@ export interface EvalSummary {
   } | null;
   human_eval_v2_status?: {
     status?: string;
-    counts?: { sealed_final_eval_ready?: number };
+    counts?: { sealed_final_eval_ready?: number; paired_blind_annotations?: number; target_minimum_sealed?: number };
+  } | null;
+  dataset_v5_manifest?: DatasetV5ManifestSummary | null;
+  research_v5_status?: {
+    artifacts?: Record<string, string>;
+  } | null;
+  research_v5_classical?: Record<string, {
+    cpu_latency_p95_ms?: number | null;
+    splits?: Record<string, { metrics?: Record<string, unknown> }>;
+  }> | null;
+  research_v5_neural?: Record<string, {
+    status?: string;
+    model_disk_mb?: number | null;
+    peak_vram_mb?: number | null;
+    cpu_benchmark?: { warm_p95_ms?: number | null };
+    splits?: Record<string, { metrics?: Record<string, unknown> }>;
+  }> | null;
+  research_v5_statistical?: {
+    best_backbone?: string;
+    ladder_summary?: Record<string, ResearchV5LadderRow>;
+  } | null;
+  safety_red_team_v5?: SafetyRedTeamV5Summary | null;
+  pilot_metrics?: PilotMetricsSummary | null;
+  manifest_integrity?: {
+    verified?: boolean;
+    dataset_v5_manifest_sha256?: string | null;
   } | null;
 }

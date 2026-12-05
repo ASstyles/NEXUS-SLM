@@ -16,11 +16,17 @@ import argparse
 import gc
 import json
 import math
+import os
+import platform
 import random
+import subprocess
+import sys
+import tempfile
 import time
 from collections import Counter
+from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Sequence
+from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 import numpy as np
 import psutil
@@ -45,6 +51,7 @@ from src.models.multilingual_dual_stream import (
     fit_temperature_scaler,
 )
 from src.utils.constants import CATEGORIES, PRIORITIES
+from src.utils.hashing import sha256_canonical_lf, sha256_raw
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -90,12 +97,120 @@ def resolve_cached_hf_snapshot(repo_id: str) -> Optional[str]:
     return None
 
 
+def _resolve_hf_source(repo_id: str, allow_download: bool = False) -> Tuple[Optional[str], bool, Optional[str]]:
+    """Return (source_path_or_repo, local_files_only, revision_hint) for HF loading."""
+    snap = resolve_cached_hf_snapshot(repo_id)
+    if snap:
+        return snap, True, Path(snap).name
+    if allow_download:
+        return repo_id, False, None
+    return None, True, None
+
+
+def _from_pretrained_safe(factory: Any, source: str, *, local_files_only: bool, torch_dtype: Any = None, **extra: Any) -> Any:
+    """Load HF config/tokenizer/model cleanly across transformers 4.x/5.x with trust_remote_code=False."""
+    kwargs: Dict[str, Any] = {
+        "local_files_only": local_files_only,
+        "trust_remote_code": False,
+        **extra,
+    }
+    if torch_dtype is not None:
+        try:
+            return factory.from_pretrained(source, dtype=torch_dtype, **kwargs)
+        except TypeError:
+            return factory.from_pretrained(source, torch_dtype=torch_dtype, **kwargs)
+    return factory.from_pretrained(source, **kwargs)
+
+
+def _compute_binary_risk_metrics(y_risk: np.ndarray, risk_probs: np.ndarray) -> Dict[str, Any]:
+    """Compute risk-head separation & threshold@0.5 calibration metrics cleanly."""
+    y_bin = (np.asarray(y_risk) >= 0.5).astype(int)
+    probs = np.clip(np.asarray(risk_probs, dtype=np.float64), 0.0, 1.0)
+    n_pos = int(y_bin.sum())
+    n_neg = int(len(y_bin) - n_pos)
+    preds = (probs >= 0.5).astype(int)
+    tp = int(((preds == 1) & (y_bin == 1)).sum())
+    fp = int(((preds == 1) & (y_bin == 0)).sum())
+    fn = int(((preds == 0) & (y_bin == 1)).sum())
+    roc_auc: Optional[float] = None
+    if n_pos > 0 and n_neg > 0:
+        from sklearn.metrics import roc_auc_score
+        roc_auc = round(float(roc_auc_score(y_bin, probs)), 4)
+    return {
+        "risk_support_pos": n_pos,
+        "risk_support_neg": n_neg,
+        "risk_recall_at_05": round(tp / max(1, tp + fn), 4) if (tp + fn) else None,
+        "risk_fpr_at_05": round(fp / max(1, n_neg), 4) if n_neg else None,
+        "risk_roc_auc": roc_auc,
+        "risk_brier": round(float(np.mean((probs - y_bin) ** 2)), 4) if len(y_bin) else None,
+    }
+
+
 def seed_everything(seed: int) -> None:
     random.seed(seed)
     np.random.seed(seed)
     torch.manual_seed(seed)
     if torch.cuda.is_available():
         torch.cuda.manual_seed_all(seed)
+
+
+def _safe_git_state() -> Dict[str, Any]:
+    sha = None
+    dirty = None
+    try:
+        sha = subprocess.check_output(
+            ["git", "rev-parse", "HEAD"], cwd=str(ROOT), stderr=subprocess.DEVNULL, text=True
+        ).strip()
+        dirty = bool(
+            subprocess.check_output(
+                ["git", "status", "--porcelain"], cwd=str(ROOT), stderr=subprocess.DEVNULL, text=True
+            ).strip()
+        )
+    except Exception:
+        pass
+    return {"git_commit_sha": sha, "git_dirty": dirty}
+
+
+def collect_run_metadata(
+    config_path: Optional[Path] = None,
+    seeds: Sequence[int] = FIVE_SEEDS,
+) -> Dict[str, Any]:
+    """Capture full reproducible run provenance across git, dataset, config, software, and hardware."""
+    cfg_p = config_path or (ROOT / "configs/training/research_v5_remote_gpu.yaml")
+    manifest_p = ROOT / "data/v5/dataset_v5_manifest.json"
+
+    try:
+        import transformers
+        transformers_ver = getattr(transformers, "__version__", "unknown")
+    except Exception:
+        transformers_ver = "unavailable"
+    try:
+        import sklearn
+        sklearn_ver = getattr(sklearn, "__version__", "unknown")
+    except Exception:
+        sklearn_ver = "unavailable"
+
+    cuda_avail = torch.cuda.is_available()
+    device_name = torch.cuda.get_device_name(0) if cuda_avail else "CPU"
+
+    return {
+        "timestamp_utc": datetime.now(timezone.utc).isoformat(),
+        **_safe_git_state(),
+        "dataset_manifest_path": manifest_p.relative_to(ROOT).as_posix() if manifest_p.exists() else None,
+        "dataset_manifest_sha256": sha256_canonical_lf(manifest_p) if manifest_p.exists() else None,
+        "config_path": cfg_p.relative_to(ROOT).as_posix() if cfg_p.exists() and cfg_p.is_relative_to(ROOT) else str(cfg_p),
+        "config_sha256": sha256_canonical_lf(cfg_p) if cfg_p.exists() else None,
+        "seeds": list(seeds),
+        "python_version": sys.version.split()[0],
+        "platform": platform.platform(),
+        "torch_version": torch.__version__,
+        "transformers_version": transformers_ver,
+        "sklearn_version": sklearn_ver,
+        "cuda_available": cuda_avail,
+        "device_name": device_name,
+        "gpu_count": torch.cuda.device_count() if cuda_avail else 0,
+        "cpu_count": os.cpu_count(),
+    }
 
 
 # ==============================================================================
@@ -107,35 +222,41 @@ def run_classical_and_heuristic_eval(
     cal_rows: Sequence[Dict[str, Any]],
     eval_splits: Dict[str, List[Dict[str, Any]]],
     seed: int = 42,
+    only_models: Optional[Sequence[str]] = None,
 ) -> Dict[str, Any]:
     results: Dict[str, Any] = {}
+    selected = set(only_models) if only_models is not None else None
 
     # 1. Heuristic V3.1
-    heur_preds: Dict[str, Any] = {}
-    t_lat = []
-    for sp_name, rows in eval_splits.items():
-        pc, pp, confs, escs = [], [], [], []
-        for r in rows:
-            t0 = time.perf_counter()
-            out = get_fallback_prediction(r["text"])
-            esc, _, _, f_cat, f_prio = HumanEscalationPolicy.evaluate_escalation(
-                r["text"], out["category"], out["priority"], out.get("language", detect_language(r["text"])),
-                raw_confidence=out.get("confidence"), inference_mode="heuristic"
-            )
-            t_lat.append((time.perf_counter() - t0) * 1000.0)
-            pc.append(f_cat)
-            pp.append(f_prio)
-            confs.append(0.65)
-            escs.append(bool(esc))
-        heur_preds[sp_name] = {
-            "metrics": evaluate_full_prediction_bundle(rows, pc, pp, confs, escs, seed=seed),
-            "predictions": [{"id": r["id"], "pred_cat": c, "pred_prio": p, "conf": cf, "esc": e}
-                            for r, c, p, cf, e in zip(rows, pc, pp, confs, escs)],
+    if selected is None or "production_heuristic_v3_1" in selected:
+        heur_preds: Dict[str, Any] = {}
+        t_lat = []
+        for sp_name, rows in eval_splits.items():
+            pc, pp, confs, escs = [], [], [], []
+            for r in rows:
+                t0 = time.perf_counter()
+                out = get_fallback_prediction(r["text"])
+                esc, _, _, f_cat, f_prio = HumanEscalationPolicy.evaluate_escalation(
+                    r["text"], out["category"], out["priority"], out.get("language", detect_language(r["text"])),
+                    raw_confidence=out.get("confidence"), inference_mode="heuristic"
+                )
+                t_lat.append((time.perf_counter() - t0) * 1000.0)
+                pc.append(f_cat)
+                pp.append(f_prio)
+                confs.append(0.65)
+                escs.append(bool(esc))
+            heur_preds[sp_name] = {
+                "metrics": evaluate_full_prediction_bundle(rows, pc, pp, confs, escs, seed=seed),
+                "predictions": [{"id": r["id"], "pred_cat": c, "pred_prio": p, "conf": cf, "esc": e}
+                                for r, c, p, cf, e in zip(rows, pc, pp, confs, escs)],
+            }
+        results["production_heuristic_v3_1"] = {
+            "stochastic_seed_invariant": True,
+            "seed_note": "Deterministic Python regex/keyword heuristic rule engine; 0 seed variance.",
+            "splits": heur_preds,
+            "cpu_latency_p50_ms": round(float(np.percentile(t_lat, 50)), 3) if t_lat else 0.0,
+            "cpu_latency_p95_ms": round(float(np.percentile(t_lat, 95)), 3) if t_lat else 0.0,
         }
-    results["production_heuristic_v3_1"] = {
-        "splits": heur_preds,
-        "cpu_latency_p95_ms": round(float(np.percentile(t_lat, 95)), 3) if t_lat else 0.0,
-    }
 
     # 2. Classical TF-IDF models
     x_tr = [r["text"] for r in train_rows]
@@ -162,6 +283,8 @@ def run_classical_and_heuristic_eval(
     ]
 
     for name, vec_kind, clf_kind, c_grid in classical_specs:
+        if selected is not None and name not in selected:
+            continue
         best_c = c_grid[0]
         best_f1 = -1.0
         for c_val in c_grid:
@@ -237,7 +360,10 @@ def run_classical_and_heuristic_eval(
                 "predictions": [{"id": r["id"], "pred_cat": c, "pred_prio": p, "conf": round(cf, 4), "esc": e}
                                 for r, c, p, cf, e in zip(rows, pc, pp, confs, escs)],
             }
-        # Measure single-request CPU latency on 100 val samples
+        # Warmup 5 samples + measure single-request CPU latency on up to 100 val samples
+        for w_t in x_val[:5]:
+            _ = cat_pipe.predict([w_t])
+            _ = prio_pipe.predict([w_t])
         for sample_t in x_val[:100]:
             t0 = time.perf_counter()
             c_p = cat_pipe.predict([sample_t])[0]
@@ -246,11 +372,39 @@ def run_classical_and_heuristic_eval(
             _ = HumanEscalationPolicy.evaluate_escalation(sample_t, c_p, p_p, "english", raw_confidence=0.8, inference_mode="neural")
             lats.append((time.perf_counter() - t0) * 1000.0)
 
+        cal_uncal_ece = None
+        cal_cal_ece = None
+        if cal_rows and hasattr(cat_pipe, "classes_"):
+            cls_to_i = {c: idx for idx, c in enumerate(cat_pipe.classes_)}
+            cal_texts_e = [r["text"] for r in cal_rows if r["category"] in cls_to_i]
+            if cal_texts_e:
+                from nexus.statistical_validation import compute_calibration_and_abstention
+
+                raw_cp = cat_pipe.predict_proba(cal_texts_e)
+                cal_cp = _calibrated_probs(cat_pipe, cal_texts_e, cal_temp_cat)
+                classes_arr_e = list(cat_pipe.classes_)
+                preds_e = [classes_arr_e[int(i)] for i in np.argmax(cal_cp, axis=1)]
+                corr_e = [1 if p == r["category"] else 0 for p, r in zip(preds_e, [rr for rr in cal_rows if rr["category"] in cls_to_i])]
+                cal_uncal_ece = compute_calibration_and_abstention(corr_e, raw_cp.max(axis=1))["ece"]
+                cal_cal_ece = compute_calibration_and_abstention(corr_e, cal_cp.max(axis=1))["ece"]
+
         results[name] = {
             "best_c": best_c,
             "val_macro_f1": round(best_f1, 4),
+            "stochastic_seed_invariant": (clf_kind == "lr"),
+            "seed_note": (
+                "Convex deterministic LogisticRegression solver; zero random seed variance."
+                if clf_kind == "lr"
+                else "LinearSVC convex solver with seed-dependent 3-fold CalibratedClassifierCV split only."
+            ),
+            "calibration_fit": {
+                "temperature_cat": round(float(cal_temp_cat), 4),
+                "cal_uncalibrated_ece": cal_uncal_ece,
+                "cal_calibrated_ece": cal_cal_ece,
+            },
             "cpu_latency_p50_ms": round(float(np.percentile(lats, 50)), 3) if lats else 0.0,
             "cpu_latency_p95_ms": round(float(np.percentile(lats, 95)), 3) if lats else 0.0,
+            "cpu_latency_p99_ms": round(float(np.percentile(lats, 99)), 3) if lats else 0.0,
             "splits": sp_out,
         }
     return results
@@ -259,7 +413,22 @@ def run_classical_and_heuristic_eval(
 # ==============================================================================
 # 2. PyTorch Dataset & Training Engine for Encoders & Dual-Stream Model
 # ==============================================================================
-def _get_lora_targets(repo_id: str, all_proj: bool = True) -> List[str]:
+def _get_lora_targets(repo_id: str, all_proj: bool = True, module: Optional[torch.nn.Module] = None) -> List[str]:
+    if module is not None:
+        linear_leaves = {
+            name.split(".")[-1]
+            for name, m in module.named_modules()
+            if isinstance(m, torch.nn.Linear)
+        }
+        if {"q_lin", "v_lin"}.issubset(linear_leaves):
+            cand = ["q_lin", "k_lin", "v_lin", "out_lin"] if all_proj else ["q_lin", "v_lin"]
+            return [c for c in cand if c in linear_leaves]
+        if {"query", "value"}.issubset(linear_leaves):
+            cand = ["query", "key", "value", "dense"] if all_proj else ["query", "value"]
+            return [c for c in cand if c in linear_leaves]
+        if {"q_proj", "v_proj"}.issubset(linear_leaves):
+            cand = ["q_proj", "k_proj", "v_proj", "o_proj"] if all_proj else ["q_proj", "v_proj"]
+            return [c for c in cand if c in linear_leaves]
     if "distilbert" in repo_id.lower():
         return ["q_lin", "k_lin", "v_lin", "out_lin"] if all_proj else ["q_lin", "v_lin"]
     return ["query", "key", "value", "dense"] if all_proj else ["query", "value"]
@@ -273,7 +442,7 @@ def _attach_fp32_lora(encoder: torch.nn.Module, repo_id: str, r: int = 16, all_p
         r=r,
         lora_alpha=r * 2,
         lora_dropout=0.05,
-        target_modules=_get_lora_targets(repo_id, all_proj=all_proj),
+        target_modules=_get_lora_targets(repo_id, all_proj=all_proj, module=encoder),
     )
     peft_enc = get_peft_model(encoder, lcfg)
     for p in peft_enc.parameters():
@@ -387,27 +556,42 @@ def _build_bucketed_batches(
     return [_collate_bucket(ds, ch) for ch in chunks]
 
 
-def _run_dapt_mlm(repo_id: str, train_texts: Sequence[str], max_len: int = 128, epochs: int = 2, seed: int = 42):
-    """Unsupervised Masked LM Domain-Adaptive Pretraining strictly on unlabelled train texts (LoRA-DAPT on 4GB GPU)."""
+def _run_dapt_mlm(
+    repo_id: str,
+    train_texts: Sequence[str],
+    max_len: int = 128,
+    epochs: int = 2,
+    seed: int = 42,
+    allow_hf_download: bool = False,
+):
+    """Unsupervised Masked LM Domain-Adaptive Pretraining strictly on unlabelled train texts."""
     from peft import LoraConfig, TaskType, get_peft_model
     from transformers import AutoModelForMaskedLM, AutoTokenizer, DataCollatorForLanguageModeling
 
-    snap = resolve_cached_hf_snapshot(repo_id)
-    if not snap:
+    source, local_only, _ = _resolve_hf_source(repo_id, allow_download=allow_hf_download)
+    if not source:
         return None
     seed_everything(seed)
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     use_bf16 = device.type == "cuda" and torch.cuda.is_bf16_supported()
-    tok = AutoTokenizer.from_pretrained(snap, local_files_only=True)
-    mlm_model = AutoModelForMaskedLM.from_pretrained(
-        snap, local_files_only=True, dtype=(torch.bfloat16 if use_bf16 else None)
+    has_tensor_cores = device.type == "cuda" and torch.cuda.get_device_capability(device)[0] >= 7
+    use_amp = use_bf16 or has_tensor_cores
+    amp_dtype = torch.bfloat16 if use_bf16 else (torch.float16 if has_tensor_cores else torch.float32)
+    scaler = torch.amp.GradScaler("cuda", enabled=(has_tensor_cores and not use_bf16))
+
+    tok = _from_pretrained_safe(AutoTokenizer, source, local_files_only=local_only)
+    mlm_model = _from_pretrained_safe(
+        AutoModelForMaskedLM,
+        source,
+        local_files_only=local_only,
+        torch_dtype=(amp_dtype if use_amp else None),
     )
     lcfg = LoraConfig(
         task_type=TaskType.FEATURE_EXTRACTION,
         r=16,
         lora_alpha=32,
         lora_dropout=0.05,
-        target_modules=_get_lora_targets(repo_id, all_proj=True),
+        target_modules=_get_lora_targets(repo_id, all_proj=True, module=mlm_model),
     )
     mlm_model = get_peft_model(mlm_model, lcfg)
     for p in mlm_model.parameters():
@@ -434,16 +618,18 @@ def _run_dapt_mlm(repo_id: str, train_texts: Sequence[str], max_len: int = 128, 
             ids = batch["input_ids"].to(device)
             mask = batch["attention_mask"].to(device)
             lbls = batch["labels"].to(device)
-            with torch.amp.autocast("cuda", dtype=(torch.bfloat16 if use_bf16 else torch.float16), enabled=(device.type == "cuda")):
+            with torch.amp.autocast("cuda", dtype=amp_dtype, enabled=use_amp):
                 loss = mlm_model(input_ids=ids, attention_mask=mask, labels=lbls).loss.float() / 2.0
-            loss.backward()
+            scaler.scale(loss).backward()
             if step_idx % 2 == 0 or step_idx == len(dl):
-                torch.nn.utils.clip_grad_norm_(mlm_model.parameters(), 1.0)
-                opt.step()
+                scaler.unscale_(opt)
+                torch.nn.utils.clip_grad_norm_([p for p in mlm_model.parameters() if p.requires_grad], 1.0)
+                scaler.step(opt)
+                scaler.update()
                 opt.zero_grad(set_to_none=True)
 
     merged_mlm = mlm_model.merge_and_unload()
-    base_prefix = next((attr for attr in ("roberta", "bert", "distilbert", "albert") if hasattr(merged_mlm, attr)), None)
+    base_prefix = next((attr for attr in ("roberta", "bert", "distilbert", "albert", "xlm_roberta") if hasattr(merged_mlm, attr)), None)
     base_mod = getattr(merged_mlm, base_prefix) if base_prefix else merged_mlm.base_model
     assert isinstance(base_mod, torch.nn.Module)
     raw_state = base_mod.state_dict()
@@ -471,35 +657,52 @@ def train_and_evaluate_neural(
     batch_size: int = 16,
     seed: int = 42,
     measure_cpu_bench: bool = False,
+    allow_hf_download: bool = False,
 ) -> Dict[str, Any]:
     seed_everything(seed)
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     use_bf16 = device.type == "cuda" and torch.cuda.is_bf16_supported()
+    has_tensor_cores = device.type == "cuda" and torch.cuda.get_device_capability(device)[0] >= 7
+    use_amp = use_bf16 or has_tensor_cores
+    amp_dtype = torch.bfloat16 if use_bf16 else (torch.float16 if has_tensor_cores else torch.float32)
+    scaler = torch.amp.GradScaler("cuda", enabled=(has_tensor_cores and not use_bf16))
 
     tok = None
     encoder = None
     hidden_size = 256
-    snap = resolve_cached_hf_snapshot(encoder_repo) if encoder_repo and ablation_mode != "char_script_only" else None
+    resolved_hf_rev: Optional[str] = None
+    used_local_cache = True
     is_lora_mode = adaptation_mode in ("lora_r16", "lora", "lora_r8", "class_balanced", "hard_neg", "dapt_lora", "dapt_full_ft")
 
     if encoder_repo and ablation_mode != "char_script_only":
-        if not snap:
+        source, used_local_cache, rev_hint = _resolve_hf_source(encoder_repo, allow_download=allow_hf_download)
+        if not source:
             return {"status": "SKIPPED_MISSING_MODEL_CACHE", "repo": encoder_repo}
         from transformers import AutoConfig, AutoModel, AutoTokenizer
 
-        tok = AutoTokenizer.from_pretrained(snap, local_files_only=True)
-        cfg = AutoConfig.from_pretrained(snap, local_files_only=True)
+        tok = _from_pretrained_safe(AutoTokenizer, source, local_files_only=used_local_cache)
+        cfg = _from_pretrained_safe(AutoConfig, source, local_files_only=used_local_cache)
+        resolved_hf_rev = rev_hint or getattr(cfg, "_commit_hash", None)
         hidden_size = int(getattr(cfg, "hidden_size", 768))
 
         dapt_state = None
         if adaptation_mode in ("dapt_lora", "dapt_full_ft"):
-            dapt_state = _run_dapt_mlm(encoder_repo, [r["text"] for r in train_rows], max_len=max_len, epochs=2, seed=seed)
+            dapt_state = _run_dapt_mlm(
+                encoder_repo,
+                [r["text"] for r in train_rows],
+                max_len=max_len,
+                epochs=2,
+                seed=seed,
+                allow_hf_download=allow_hf_download,
+            )
 
-        # Keep base frozen/LoRA weights BF16 for <1.6GB VRAM and zero BF16 underflow via FP32 LoRA/heads
-        base_dtype = torch.bfloat16 if (use_bf16 and (is_lora_mode or adaptation_mode == "frozen")) else None
-        encoder = AutoModel.from_pretrained(snap, local_files_only=True, dtype=base_dtype)
+        # Keep base frozen/LoRA weights AMP-native on GPU (BF16 on Ampere+, FP16 on T4) while LoRA & heads stay FP32
+        base_dtype = amp_dtype if (use_amp and (is_lora_mode or adaptation_mode == "frozen")) else None
+        encoder = _from_pretrained_safe(AutoModel, source, local_files_only=used_local_cache, torch_dtype=base_dtype)
+        if resolved_hf_rev is None:
+            resolved_hf_rev = getattr(getattr(encoder, "config", None), "_commit_hash", None) or Path(resolve_cached_hf_snapshot(encoder_repo) or "").name or None
         if dapt_state is not None:
-            cast_state = {k: (v.to(torch.bfloat16) if base_dtype == torch.bfloat16 else v) for k, v in dapt_state.items()}
+            cast_state = {k: (v.to(base_dtype) if base_dtype is not None else v) for k, v in dapt_state.items()}
             encoder.load_state_dict(cast_state, strict=False)
 
         if adaptation_mode == "frozen":
@@ -512,7 +715,7 @@ def train_and_evaluate_neural(
         elif max_len >= 256 and hasattr(encoder, "gradient_checkpointing_enable"):
             encoder.gradient_checkpointing_enable()
 
-    # Keep classification, char-CNN, script, and fusion modules in FP32 so small gradient steps never underflow
+    # Keep all classification, char-CNN, unicode char-CNN, script, risk, and fusion modules in FP32
     model = ScriptAwareDualStreamClassifier(
         encoder=encoder,
         hidden_size=hidden_size,
@@ -523,19 +726,15 @@ def train_and_evaluate_neural(
         proj_dim=256,
         dropout=0.2,
     )
-    if model.encoder is not None:
-        model.encoder = model.encoder.to(device)
-    model.ctx_proj = model.ctx_proj.to(device=device, dtype=torch.float32)
-    model.char_stream = model.char_stream.to(device=device, dtype=torch.float32)
-    model.script_proj = model.script_proj.to(device=device, dtype=torch.float32)
-    model.fuse = model.fuse.to(device=device, dtype=torch.float32)
-    model.cat_head = model.cat_head.to(device=device, dtype=torch.float32)
-    model.prio_head = model.prio_head.to(device=device, dtype=torch.float32)
-    model.temperature_cat = model.temperature_cat.to(device=device)
-    model.temperature_prio = model.temperature_prio.to(device=device)
-    for opt_mod_name in ("gate_net", "attn", "res_proj"):
-        if hasattr(model, opt_mod_name):
-            setattr(model, opt_mod_name, getattr(model, opt_mod_name).to(device=device, dtype=torch.float32))
+    for mod_name, child in model.named_children():
+        if mod_name == "encoder":
+            if child is not None:
+                child.to(device)
+        elif child is not None:
+            child.to(device=device, dtype=torch.float32)
+    for buf_name, buf in model.named_buffers():
+        if not buf_name.startswith("encoder."):
+            buf.data = buf.data.to(device=device)
 
     ds_tr = MultilingualTicketDataset(train_rows, tok, max_len=max_len)
     ds_val = MultilingualTicketDataset(val_rows, tok, max_len=max_len)
@@ -589,12 +788,14 @@ def train_and_evaluate_neural(
         mdl.eval()
         cat_lgs = np.zeros((total_n, len(CATEGORIES)), dtype=np.float32)
         prio_lgs = np.zeros((total_n, len(PRIORITIES)), dtype=np.float32)
+        risk_lgs = np.zeros(total_n, dtype=np.float32)
         cat_ys = np.zeros(total_n, dtype=np.int64)
         prio_ys = np.zeros(total_n, dtype=np.int64)
+        risk_ys = np.zeros(total_n, dtype=np.float32)
         with torch.no_grad():
             for b in batches:
                 idxs = b["idx"].numpy()
-                with torch.amp.autocast("cuda", dtype=(torch.bfloat16 if use_bf16 else torch.float16), enabled=(infer_dev.type == "cuda")):
+                with torch.amp.autocast("cuda", dtype=amp_dtype, enabled=(infer_dev.type == "cuda")):
                     out = mdl(
                         b["input_ids"].to(infer_dev),
                         b["attention_mask"].to(infer_dev),
@@ -606,9 +807,11 @@ def train_and_evaluate_neural(
                     )
                 cat_lgs[idxs] = out["cat_logits"].float().cpu().numpy()
                 prio_lgs[idxs] = out["prio_logits"].float().cpu().numpy()
+                risk_lgs[idxs] = out["risk_logit"].float().cpu().numpy()
                 cat_ys[idxs] = b["cat_y"].numpy()
                 prio_ys[idxs] = b["prio_y"].numpy()
-        return cat_lgs, prio_lgs, cat_ys, prio_ys
+                risk_ys[idxs] = b["risk_y"].numpy()
+        return cat_lgs, prio_lgs, risk_lgs, cat_ys, prio_ys, risk_ys
 
     best_val_f1 = -1.0
     best_trainable_state: Optional[Dict[str, torch.Tensor]] = None
@@ -634,7 +837,7 @@ def train_and_evaluate_neural(
             ry = b["risk_y"].to(device)
             cids = b["char_ids"].to(device)
             cmask = b["char_mask"].to(device)
-            with torch.amp.autocast("cuda", dtype=(torch.bfloat16 if use_bf16 else torch.float16), enabled=(device.type == "cuda")):
+            with torch.amp.autocast("cuda", dtype=amp_dtype, enabled=use_amp):
                 out = model(ids, amask, bids, bmask, sf, char_ids=cids, char_mask=cmask)
                 cat_logits_fp = out["cat_logits"].float()
                 prio_logits_fp = out["prio_logits"].float()
@@ -647,12 +850,16 @@ def train_and_evaluate_neural(
                 exp_ord = (p_probs * ord_idx).sum(dim=-1)
                 loss_ord = F.mse_loss(exp_ord, py.to(torch.float32))
                 loss = loss_c + 0.65 * loss_p + 0.15 * loss_ord + 0.20 * loss_r
-            loss.backward()
+            scaler.scale(loss).backward()
+            scaler.unscale_(opt)
             torch.nn.utils.clip_grad_norm_([p for p in model.parameters() if p.requires_grad], 1.0)
-            opt.step()
-            sched.step()
+            old_scale = scaler.get_scale() if scaler.is_enabled() else 1.0
+            scaler.step(opt)
+            scaler.update()
+            if (not scaler.is_enabled()) or (scaler.get_scale() >= old_scale):
+                sched.step()
 
-        vc_lg, vp_lg, vc_y, vp_y = _infer_logits(model, val_batches, len(ds_val), device)
+        vc_lg, vp_lg, _, vc_y, vp_y, _ = _infer_logits(model, val_batches, len(ds_val), device)
         v_cat_f1 = float(f1_score(vc_y, vc_lg.argmax(axis=1), average="macro", zero_division=0))
         v_prio_f1 = float(f1_score(vp_y, vp_lg.argmax(axis=1), average="macro", zero_division=0))
         comb = 0.65 * v_cat_f1 + 0.35 * v_prio_f1
@@ -675,8 +882,10 @@ def train_and_evaluate_neural(
     temp_prio = 1.0
     uncal_cal_ece = None
     cal_cal_ece = None
+    uncal_prio_ece = None
+    cal_prio_ece = None
     if len(ds_cal) > 0:
-        cc_lg, cp_lg, cc_y, cp_y = _infer_logits(model, cal_batches, len(ds_cal), device)
+        cc_lg, cp_lg, _, cc_y, cp_y, _ = _infer_logits(model, cal_batches, len(ds_cal), device)
         temp_cat = fit_temperature_scaler(cc_lg, cc_y)
         temp_prio = fit_temperature_scaler(cp_lg, cp_y)
         model.get_buffer("temperature_cat").fill_(temp_cat)
@@ -685,10 +894,15 @@ def train_and_evaluate_neural(
         uncal_p = torch.softmax(torch.tensor(cc_lg), dim=-1).numpy().max(axis=1)
         cal_p = torch.softmax(torch.tensor(cc_lg) / temp_cat, dim=-1).numpy().max(axis=1)
         corr = (cc_lg.argmax(axis=1) == cc_y).astype(int)
+        uncal_pr_p = torch.softmax(torch.tensor(cp_lg), dim=-1).numpy().max(axis=1)
+        cal_pr_p = torch.softmax(torch.tensor(cp_lg) / temp_prio, dim=-1).numpy().max(axis=1)
+        corr_pr = (cp_lg.argmax(axis=1) == cp_y).astype(int)
         from nexus.statistical_validation import compute_calibration_and_abstention
 
         uncal_cal_ece = compute_calibration_and_abstention(corr, uncal_p)["ece"]
         cal_cal_ece = compute_calibration_and_abstention(corr, cal_p)["ece"]
+        uncal_prio_ece = compute_calibration_and_abstention(corr_pr, uncal_pr_p)["ece"]
+        cal_prio_ece = compute_calibration_and_abstention(corr_pr, cal_pr_p)["ece"]
 
     eval_out: Dict[str, Any] = {}
     for sp_name, rows in eval_splits.items():
@@ -696,9 +910,10 @@ def train_and_evaluate_neural(
             continue
         ds_sp = MultilingualTicketDataset(rows, tok, max_len=max_len)
         sp_batches = _build_bucketed_batches(ds_sp, batch_size=32, shuffle=False)
-        sc_lg, sp_lg, _, _ = _infer_logits(model, sp_batches, len(ds_sp), device)
+        sc_lg, sp_lg, sr_lg, _, _, sr_y = _infer_logits(model, sp_batches, len(ds_sp), device)
         sc_probs = torch.softmax(torch.tensor(sc_lg) / temp_cat, dim=-1).numpy()
         sp_probs = torch.softmax(torch.tensor(sp_lg) / temp_prio, dim=-1).numpy()
+        risk_probs = (1.0 / (1.0 + np.exp(-np.clip(sr_lg, -30.0, 30.0)))).tolist()
         pc = [CATEGORIES[i] for i in sc_probs.argmax(axis=1)]
         pp = [PRIORITIES[i] for i in sp_probs.argmax(axis=1)]
         confs = [float(np.max(p)) for p in sc_probs]
@@ -709,29 +924,72 @@ def train_and_evaluate_neural(
             )[0])
             for r, c, pr, cf in zip(rows, pc, pp, confs)
         ]
+        escs_risk_coupled = [
+            bool(HumanEscalationPolicy.evaluate_escalation(
+                r["text"], c, pr, r.get("language", detect_language(r["text"])),
+                raw_confidence=cf, inference_mode="neural",
+                model_requires_human=(rp >= 0.5),
+                enforce_devanagari_fallback=False,
+            )[0])
+            for r, c, pr, cf, rp in zip(rows, pc, pp, confs, risk_probs)
+        ]
+        bundle = evaluate_full_prediction_bundle(rows, pc, pp, confs, escs, seed=seed)
+        bundle["risk_head_metrics"] = _compute_binary_risk_metrics(sr_y, np.array(risk_probs))
+        rc_bundle = evaluate_full_prediction_bundle(rows, pc, pp, confs, escs_risk_coupled, seed=seed)
+        bundle["risk_coupled_escalation"] = rc_bundle["escalation"]
+        bundle["risk_coupled_high_risk_recall"] = rc_bundle["high_risk_recall"]
         eval_out[sp_name] = {
-            "metrics": evaluate_full_prediction_bundle(rows, pc, pp, confs, escs, seed=seed),
-            "predictions": [{"id": r["id"], "pred_cat": c, "pred_prio": p, "conf": round(cf, 4), "esc": e}
-                            for r, c, p, cf, e in zip(rows, pc, pp, confs, escs)],
+            "metrics": bundle,
+            "predictions": [
+                {
+                    "id": r["id"],
+                    "pred_cat": c,
+                    "pred_prio": p,
+                    "conf": round(cf, 4),
+                    "esc": e,
+                    "risk_prob": round(float(rp), 4),
+                }
+                for r, c, p, cf, e, rp in zip(rows, pc, pp, confs, escs, risk_probs)
+            ],
         }
 
     total_params = sum(p.numel() for p in model.parameters())
     trainable_params = sum(p.numel() for p in model.parameters() if p.requires_grad)
 
+    model_cpu = model.to(torch.device("cpu")).float()
+    if model_cpu.encoder is not None and hasattr(model_cpu.encoder, "merge_and_unload"):
+        merge_fn = getattr(model_cpu.encoder, "merge_and_unload")
+        model_cpu.encoder = merge_fn()
+    model_cpu.eval()
+    merged_fp32_mb = round(sum(p.numel() * 4 for p in model_cpu.parameters()) / (1024 ** 2), 1)
+    with tempfile.TemporaryDirectory() as td:
+        tmp_pt = Path(td) / "model_state.pt"
+        torch.save(model_cpu.state_dict(), tmp_pt)
+        model_disk_mb = round(tmp_pt.stat().st_size / (1024 ** 2), 2)
+        model_state_sha256 = sha256_raw(tmp_pt)
+
     cpu_bench = {}
     if measure_cpu_bench:
-        model_cpu = model.to(torch.device("cpu")).float()
-        if model_cpu.encoder is not None and hasattr(model_cpu.encoder, "merge_and_unload"):
-            merge_fn = getattr(model_cpu.encoder, "merge_and_unload")
-            model_cpu.encoder = merge_fn()
-        model_cpu.eval()
-        merged_fp32_mb = round(sum(p.numel() * 4 for p in model_cpu.parameters()) / (1024 ** 2), 1)
+        gc.collect()
         proc = psutil.Process()
         rss_before = proc.memory_info().rss / (1024 ** 2)
-        sample_texts = [r["text"] for r in val_rows[:51]] or [r["text"] for r in train_rows[:30]]
+        warmup_texts = [r["text"] for r in train_rows[:3]]
+        n_bench = 51 if len(val_rows) < 100 else 101
+        sample_texts = [r["text"] for r in val_rows[:n_bench]] or [r["text"] for r in train_rows[:30]]
         cold_ms = 0.0
         warm_lats: List[float] = []
         with torch.no_grad():
+            for w_txt in warmup_texts:
+                sf = torch.tensor(extract_script_linguistic_features([w_txt]), dtype=torch.float32)
+                bids, bmask = encode_utf8_bytes_batch([w_txt], max_bytes=512)
+                cids, cmask = encode_unicode_chars_batch([w_txt], max_chars=256)
+                if tok is not None:
+                    enc = tok([w_txt], padding=True, truncation=True, max_length=max_len, return_tensors="pt")
+                    ids, amask = enc["input_ids"], enc["attention_mask"]
+                else:
+                    ids = torch.zeros((1, 8), dtype=torch.long)
+                    amask = torch.ones((1, 8), dtype=torch.long)
+                _ = model_cpu(ids, amask, bids, bmask, sf, char_ids=cids, char_mask=cmask)
             for idx_s, txt in enumerate(sample_texts):
                 t0 = time.perf_counter()
                 sf = torch.tensor(extract_script_linguistic_features([txt]), dtype=torch.float32)
@@ -757,18 +1015,20 @@ def train_and_evaluate_neural(
         rss_after = proc.memory_info().rss / (1024 ** 2)
         cpu_bench = {
             "cold_ms": round(cold_ms, 2),
+            "warm_n": len(warm_lats),
             "warm_mean_ms": round(float(np.mean(warm_lats)), 2) if warm_lats else 0.0,
             "warm_p50_ms": round(float(np.percentile(warm_lats, 50)), 2) if warm_lats else 0.0,
             "warm_p95_ms": round(float(np.percentile(warm_lats, 95)), 2) if warm_lats else 0.0,
             "warm_p99_ms": round(float(np.percentile(warm_lats, 99)), 2) if warm_lats else 0.0,
             "peak_process_rss_mb": round(rss_after, 1),
             "model_fp32_weights_mb": merged_fp32_mb,
+            "model_disk_mb": model_disk_mb,
             "model_delta_rss_mb": round(max(0.0, rss_after - rss_before), 1),
         }
 
-    print(f"    [{model_key} seed={seed}] done in {train_secs}s | best_ep={best_epoch}/{epochs} | val_f1={best_val_f1:.4f} | vram={peak_vram_mb}MB", flush=True)
+    print(f"    [{model_key} seed={seed}] done in {train_secs}s | best_ep={best_epoch}/{epochs} | val_f1={best_val_f1:.4f} | vram={peak_vram_mb}MB | disk={model_disk_mb}MB", flush=True)
 
-    del model, encoder, opt
+    del model, model_cpu, encoder, opt
     gc.collect()
     if torch.cuda.is_available():
         torch.cuda.empty_cache()
@@ -777,13 +1037,20 @@ def train_and_evaluate_neural(
         "status": "COMPLETED",
         "model_key": model_key,
         "encoder_repo": encoder_repo,
+        "hf_resolved_revision": resolved_hf_rev,
+        "hf_local_cache_used": used_local_cache,
         "fusion_type": fusion_type,
         "ablation_mode": ablation_mode,
         "adaptation_mode": adaptation_mode,
         "max_len": max_len,
         "seed": seed,
+        "device_used": str(device),
+        "mixed_precision": ("bf16" if (use_amp and use_bf16) else ("fp16_gradscaler" if use_amp else "fp32")),
         "total_params": total_params,
         "trainable_params": trainable_params,
+        "model_fp32_weights_mb": merged_fp32_mb,
+        "model_disk_mb": model_disk_mb,
+        "model_state_sha256": model_state_sha256,
         "best_epoch": best_epoch,
         "val_combined_score": round(best_val_f1, 4),
         "train_seconds": train_secs,
@@ -793,6 +1060,8 @@ def train_and_evaluate_neural(
             "temperature_prio": round(temp_prio, 4),
             "cal_uncalibrated_ece": uncal_cal_ece,
             "cal_calibrated_ece": cal_cal_ece,
+            "cal_prio_uncalibrated_ece": uncal_prio_ece,
+            "cal_prio_calibrated_ece": cal_prio_ece,
         },
         "cpu_benchmark": cpu_bench,
         "splits": eval_out,
@@ -802,12 +1071,20 @@ def train_and_evaluate_neural(
 # ==============================================================================
 # 3. Tokenizer Fragmentation & Sequence Length Study
 # ==============================================================================
-def run_tokenizer_fertility_study(rows: Sequence[Dict[str, Any]]) -> Dict[str, Any]:
-    from transformers import AutoTokenizer
-
-    report: Dict[str, Any] = {}
+def run_tokenizer_fertility_study(
+    rows: Sequence[Dict[str, Any]],
+    *,
+    allow_hf_download: bool = False,
+) -> Dict[str, Any]:
     tokenizers_to_check = {k: v["repo"] for k, v in ENCODER_REGISTRY.items()}
     tokenizers_to_check["qwen25_05b"] = "Qwen/Qwen2.5-0.5B-Instruct"
+
+    try:
+        from transformers import AutoTokenizer
+    except ImportError:
+        return {k: {"status": "SKIPPED_MISSING_TRANSFORMERS"} for k in tokenizers_to_check}
+
+    report: Dict[str, Any] = {}
 
     by_script: Dict[str, List[str]] = {}
     for r in rows:
@@ -815,11 +1092,11 @@ def run_tokenizer_fertility_study(rows: Sequence[Dict[str, Any]]) -> Dict[str, A
         by_script.setdefault(sc, []).append(r["text"])
 
     for tkey, repo in tokenizers_to_check.items():
-        snap = resolve_cached_hf_snapshot(repo)
-        if not snap:
+        source, local_only, _ = _resolve_hf_source(repo, allow_download=allow_hf_download)
+        if not source:
             report[tkey] = {"status": "SKIPPED_NOT_CACHED"}
             continue
-        tok = AutoTokenizer.from_pretrained(snap, local_files_only=True)
+        tok = _from_pretrained_safe(AutoTokenizer, source, local_files_only=local_only)
         sc_stats: Dict[str, Any] = {}
         for sc, texts in sorted(by_script.items()):
             fertilities, tok_lens = [], []
@@ -856,6 +1133,9 @@ def run_all_research_experiments(
     out_dir: Path = ROOT / "experiments/artifacts/research_v5",
     resume: bool = True,
     stage: str = "all",
+    allow_hf_download: bool = False,
+    max_dual_backbones: int = 3,
+    best_backbone_override: Optional[str] = None,
 ) -> Dict[str, Any]:
     out_dir.mkdir(parents=True, exist_ok=True)
     valid_stages = {"all", "tokenizer", "classical", "neural", "ablations", "multiseed"}
@@ -901,7 +1181,7 @@ def run_all_research_experiments(
             print("[Research] 1/5 Reusing existing tokenizer_study.json", flush=True)
         else:
             print("[Research] 1/5 Running Tokenizer Fertility & Truncation Study...", flush=True)
-            _write_json(tok_p, run_tokenizer_fertility_study(ml_val + nat_val[:200]))
+            _write_json(tok_p, run_tokenizer_fertility_study(ml_val + nat_val[:200], allow_hf_download=allow_hf_download))
 
     cl_p = out_dir / "classical_baselines.json"
     if stage in ("all", "classical"):
@@ -911,7 +1191,7 @@ def run_all_research_experiments(
             print("[Research] 2/5 Running Classical & Heuristic Baselines...", flush=True)
             _write_json(cl_p, run_classical_and_heuristic_eval(comb_train, comb_val, comb_cal, eval_splits, seed=42))
 
-    # 3. Single-Stream Multilingual Backbones + Proposed Dual-Stream (BF16 base + FP32 LoRA r=16 controlled budget)
+    # 3. Single-Stream Multilingual Backbones + Proposed Dual-Stream
     nl_p = out_dir / "model_ladder_neural.json"
     neural_models_res: Dict[str, Any] = _load_existing_json(nl_p) if nl_p.exists() else {}
     best_enc_key = None
@@ -926,6 +1206,7 @@ def run_all_research_experiments(
                 "char_cnn_script_only", None, comb_train, comb_val, comb_cal, eval_splits,
                 fusion_type="concat", ablation_mode="char_script_only", adaptation_mode="full_ft",
                 epochs=12, batch_size=32, seed=42, measure_cpu_bench=True,
+                allow_hf_download=allow_hf_download,
             )
             _write_json(nl_p, neural_models_res)
 
@@ -937,6 +1218,7 @@ def run_all_research_experiments(
                     k_cls, meta["repo"], comb_train, comb_val, comb_cal, eval_splits,
                     fusion_type="concat", ablation_mode="encoder_only", adaptation_mode="lora_r16",
                     epochs=6, batch_size=16, seed=42, measure_cpu_bench=True,
+                    allow_hf_download=allow_hf_download,
                 )
                 _write_json(nl_p, neural_models_res)
             res = neural_models_res[k_cls]
@@ -951,13 +1233,15 @@ def run_all_research_experiments(
                 best_enc_key = mkey
 
     ds_candidates: List[str] = []
-    for k in (best_enc_key, "muril", "xlmr", "hing_roberta", "distil_mbert"):
-        if k and k in ENCODER_REGISTRY and resolve_cached_hf_snapshot(ENCODER_REGISTRY[k]["repo"]) and k not in ds_candidates:
-            ds_candidates.append(k)
-        if len(ds_candidates) >= 2:
+    for k in (best_enc_key, "xlmr", "muril", "indicbert_v2", "hing_roberta", "mbert", "distil_mbert"):
+        if k and k in ENCODER_REGISTRY and k not in ds_candidates:
+            src_k, _, _ = _resolve_hf_source(ENCODER_REGISTRY[k]["repo"], allow_download=allow_hf_download)
+            if src_k:
+                ds_candidates.append(k)
+        if len(ds_candidates) >= max(1, max_dual_backbones):
             break
 
-    best_ds_key = ds_candidates[0] if ds_candidates else "xlmr"
+    best_ds_key = best_backbone_override or (ds_candidates[0] if ds_candidates else "xlmr")
     best_ds_val = -1.0
     if stage in ("all", "neural"):
         for k in ds_candidates:
@@ -968,75 +1252,78 @@ def run_all_research_experiments(
                     dk, ENCODER_REGISTRY[k]["repo"], comb_train, comb_val, comb_cal, eval_splits,
                     fusion_type="gated", ablation_mode="full", adaptation_mode="lora_r16",
                     epochs=6, batch_size=16, seed=42, measure_cpu_bench=True,
+                    allow_hf_download=allow_hf_download,
                 )
                 _write_json(nl_p, neural_models_res)
-            if neural_models_res[dk].get("val_combined_score", -1.0) > best_ds_val:
+            if (not best_backbone_override) and neural_models_res[dk].get("val_combined_score", -1.0) > best_ds_val:
                 best_ds_val = neural_models_res[dk]["val_combined_score"]
                 best_ds_key = k
+    elif not best_backbone_override:
+        for k in ENCODER_REGISTRY:
+            res_ds = neural_models_res.get(f"dual_stream_gated_{k}", {})
+            if res_ds.get("status") == "COMPLETED" and res_ds.get("val_combined_score", -1.0) > best_ds_val:
+                best_ds_val = res_ds["val_combined_score"]
+                best_ds_key = k
+
+    best_repo = ENCODER_REGISTRY[best_ds_key]["repo"]
 
     if stage in ("all", "ablations"):
         # 4. Controlled Ablations on best_ds_key
         print(f"[Research] 4/5 Running Controlled Ablations & Learning Curves on {best_ds_key}...", flush=True)
         ab_p = out_dir / "ablations_and_curves.json"
         ablations: Dict[str, Any] = _load_existing_json(ab_p) if resume else {}
-    for sec in ("fusion", "component", "adaptation", "seq_len", "learning_curve"):
-        ablations.setdefault(sec, {})
+        for sec in ("fusion", "component", "adaptation", "seq_len", "learning_curve"):
+            ablations.setdefault(sec, {})
 
-    best_repo = ENCODER_REGISTRY[best_ds_key]["repo"]
-    ablation_eval_splits = {
-        "v5_natural_test": nat_test,
-        "v5_multilingual_test": ml_test,
-        "v5_unseen_org": nat_unseen_org,
-        "v5_future_time": nat_future,
-    }
+        ablation_eval_splits = {
+            "v5_natural_test": nat_test,
+            "v5_multilingual_test": ml_test,
+            "v5_unseen_org": nat_unseen_org,
+            "v5_future_time": nat_future,
+        }
 
-    # Fusion ablations (reuse gated 6ep result if completed cleanly, or run unified 5ep for direct epoch parity!)
-    for ftype in ("concat", "gated", "attention", "residual"):
-        if ablations["fusion"].get(ftype, {}).get("status") != "COMPLETED":
-            ablations["fusion"][ftype] = train_and_evaluate_neural(
-                f"ablate_fusion_{ftype}", best_repo, comb_train, comb_val, comb_cal, ablation_eval_splits,
-                fusion_type=ftype, ablation_mode="full", adaptation_mode="lora_r16",
-                epochs=5, batch_size=16, seed=42,
-            )
-            _write_json(ab_p, ablations)
-
-    # Component ablations (reuse gated from fusion if cmode == 'full')
-    for cmode in ("full", "encoder_only", "encoder_char", "encoder_script"):
-        if ablations["component"].get(cmode, {}).get("status") != "COMPLETED":
-            if cmode == "full" and ablations["fusion"].get("gated", {}).get("status") == "COMPLETED":
-                ablations["component"][cmode] = ablations["fusion"]["gated"]
-            else:
-                ablations["component"][cmode] = train_and_evaluate_neural(
-                    f"ablate_comp_{cmode}", best_repo, comb_train, comb_val, comb_cal, ablation_eval_splits,
-                    fusion_type="gated", ablation_mode=cmode, adaptation_mode="lora_r16",
-                    epochs=5, batch_size=16, seed=42,
+        # Fusion ablations
+        for ftype in ("concat", "gated", "attention", "residual"):
+            if ablations["fusion"].get(ftype, {}).get("status") != "COMPLETED":
+                ablations["fusion"][ftype] = train_and_evaluate_neural(
+                    f"ablate_fusion_{ftype}", best_repo, comb_train, comb_val, comb_cal, ablation_eval_splits,
+                    fusion_type=ftype, ablation_mode="full", adaptation_mode="lora_r16",
+                    epochs=5, batch_size=16, seed=42, allow_hf_download=allow_hf_download,
                 )
-            _write_json(ab_p, ablations)
+                _write_json(ab_p, ablations)
 
-    # Adaptation regime ablations (plus full_ft vs lora_r16 comparison on 135M Distil-mBERT within 4GB VRAM)
-    for amode in ("frozen", "lora_r8", "lora_r16", "class_balanced", "hard_neg", "dapt_lora"):
-        if ablations["adaptation"].get(amode, {}).get("status") != "COMPLETED":
-            if amode == "lora_r16" and ablations["fusion"].get("gated", {}).get("status") == "COMPLETED":
-                ablations["adaptation"][amode] = ablations["fusion"]["gated"]
-            else:
-                ablations["adaptation"][amode] = train_and_evaluate_neural(
-                    f"ablate_adapt_{amode}", best_repo, comb_train, comb_val, comb_cal, ablation_eval_splits,
-                    fusion_type="gated", ablation_mode="full", adaptation_mode=amode,
-                    epochs=5, batch_size=16, seed=42,
-                )
-            _write_json(ab_p, ablations)
+        # Component ablations (reuse gated from fusion if cmode == 'full')
+        for cmode in ("full", "encoder_only", "encoder_char", "encoder_script"):
+            if ablations["component"].get(cmode, {}).get("status") != "COMPLETED":
+                if cmode == "full" and ablations["fusion"].get("gated", {}).get("status") == "COMPLETED":
+                    ablations["component"][cmode] = ablations["fusion"]["gated"]
+                else:
+                    ablations["component"][cmode] = train_and_evaluate_neural(
+                        f"ablate_comp_{cmode}", best_repo, comb_train, comb_val, comb_cal, ablation_eval_splits,
+                        fusion_type="gated", ablation_mode=cmode, adaptation_mode="lora_r16",
+                        epochs=5, batch_size=16, seed=42, allow_hf_download=allow_hf_download,
+                    )
+                _write_json(ab_p, ablations)
 
-        for sc_sp in ("fusion", "component", "adaptation"):
-            pass
+        # Adaptation regime ablations
+        for amode in ("frozen", "lora_r8", "lora_r16", "class_balanced", "hard_neg", "dapt_lora"):
+            if ablations["adaptation"].get(amode, {}).get("status") != "COMPLETED":
+                if amode == "lora_r16" and ablations["fusion"].get("gated", {}).get("status") == "COMPLETED":
+                    ablations["adaptation"][amode] = ablations["fusion"]["gated"]
+                else:
+                    ablations["adaptation"][amode] = train_and_evaluate_neural(
+                        f"ablate_adapt_{amode}", best_repo, comb_train, comb_val, comb_cal, ablation_eval_splits,
+                        fusion_type="gated", ablation_mode="full", adaptation_mode=amode,
+                        epochs=5, batch_size=16, seed=42, allow_hf_download=allow_hf_download,
+                    )
+                _write_json(ab_p, ablations)
 
-    if stage in ("all", "ablations"):
-        # Wrap remaining ablations inside the ablations guard
         if ablations["adaptation"].get("distil_full_ft_fp32", {}).get("status") != "COMPLETED":
             ablations["adaptation"]["distil_full_ft_fp32"] = train_and_evaluate_neural(
                 "ablate_distil_full_ft_fp32", ENCODER_REGISTRY["distil_mbert"]["repo"],
                 comb_train, comb_val, comb_cal, ablation_eval_splits,
                 fusion_type="gated", ablation_mode="full", adaptation_mode="full_ft",
-                epochs=5, batch_size=16, seed=42,
+                epochs=5, batch_size=16, seed=42, allow_hf_download=allow_hf_download,
             )
             _write_json(ab_p, ablations)
 
@@ -1049,6 +1336,7 @@ def run_all_research_experiments(
                     {"v5_natural_test": nat_test, "v5_multilingual_test": ml_test},
                     fusion_type="gated", ablation_mode="full", adaptation_mode="lora_r16",
                     max_len=slen, epochs=4, batch_size=bs, seed=42, measure_cpu_bench=True,
+                    allow_hf_download=allow_hf_download,
                 )
                 _write_json(ab_p, ablations)
 
@@ -1060,7 +1348,11 @@ def run_all_research_experiments(
             if lc_key not in ablations["learning_curve"]:
                 sub_n = max(40, int(round(len(shuffled_tr) * frac)))
                 sub_tr = shuffled_tr[:sub_n]
-                cl_lc = run_classical_and_heuristic_eval(sub_tr, comb_val, comb_cal, {"v5_natural_test": nat_test, "v5_multilingual_test": ml_test}, seed=42)
+                cl_lc = run_classical_and_heuristic_eval(
+                    sub_tr, comb_val, comb_cal,
+                    {"v5_natural_test": nat_test, "v5_multilingual_test": ml_test},
+                    seed=42, only_models=("calibrated_linear_svm",),
+                )
                 if frac == 1.00 and ablations["fusion"].get("gated", {}).get("status") == "COMPLETED":
                     ds_lc = ablations["fusion"]["gated"]
                 else:
@@ -1068,7 +1360,7 @@ def run_all_research_experiments(
                         f"lc_dual_{int(frac * 100)}", best_repo, sub_tr, comb_val, comb_cal,
                         {"v5_natural_test": nat_test, "v5_multilingual_test": ml_test},
                         fusion_type="gated", ablation_mode="full", adaptation_mode="lora_r16",
-                        epochs=5, batch_size=16, seed=42,
+                        epochs=5, batch_size=16, seed=42, allow_hf_download=allow_hf_download,
                     )
                 ablations["learning_curve"][lc_key] = {
                     "n_train": sub_n,
@@ -1088,6 +1380,10 @@ def run_all_research_experiments(
             multiseed = {
                 "seeds": FIVE_SEEDS,
                 "best_backbone": best_ds_key,
+                "classical_determinism_disclosure": (
+                    "calibrated_linear_svm uses deterministic LinearSVC convex optimization; "
+                    "seed varies only internal 3-fold CalibratedClassifierCV splitting and is flagged non-stochastic."
+                ),
                 "models": {
                     "calibrated_linear_svm": [],
                     "char_cnn_script_only": [],
@@ -1103,8 +1399,15 @@ def run_all_research_experiments(
 
         for sd in FIVE_SEEDS:
             if sd not in done_svm_seeds:
-                cl_s = run_classical_and_heuristic_eval(comb_train, comb_val, comb_cal, eval_splits, seed=sd)
-                multiseed["models"]["calibrated_linear_svm"].append({"seed": sd, "splits": cl_s["calibrated_linear_svm"]["splits"]})
+                cl_s = run_classical_and_heuristic_eval(
+                    comb_train, comb_val, comb_cal, eval_splits, seed=sd,
+                    only_models=("calibrated_linear_svm",),
+                )
+                multiseed["models"]["calibrated_linear_svm"].append({
+                    "seed": sd,
+                    "is_stochastic_baseline": False,
+                    "splits": cl_s["calibrated_linear_svm"]["splits"],
+                })
                 _write_json(ms_p, multiseed)
             if sd not in done_cnn_seeds:
                 if sd == 42 and neural_models_res.get("char_cnn_script_only", {}).get("status") == "COMPLETED":
@@ -1114,7 +1417,7 @@ def run_all_research_experiments(
                         train_and_evaluate_neural(
                             "char_cnn_script_only", None, comb_train, comb_val, comb_cal, eval_splits,
                             fusion_type="concat", ablation_mode="char_script_only", adaptation_mode="full_ft",
-                            epochs=12, batch_size=32, seed=sd,
+                            epochs=12, batch_size=32, seed=sd, allow_hf_download=allow_hf_download,
                         )
                     )
                 _write_json(ms_p, multiseed)
@@ -1126,7 +1429,7 @@ def run_all_research_experiments(
                         train_and_evaluate_neural(
                             best_cls_key, best_repo, comb_train, comb_val, comb_cal, eval_splits,
                             fusion_type="concat", ablation_mode="encoder_only", adaptation_mode="lora_r16",
-                            epochs=6, batch_size=16, seed=sd,
+                            epochs=6, batch_size=16, seed=sd, allow_hf_download=allow_hf_download,
                         )
                     )
                 _write_json(ms_p, multiseed)
@@ -1138,14 +1441,17 @@ def run_all_research_experiments(
                         train_and_evaluate_neural(
                             best_dual_key, best_repo, comb_train, comb_val, comb_cal, eval_splits,
                             fusion_type="gated", ablation_mode="full", adaptation_mode="lora_r16",
-                            epochs=6, batch_size=16, seed=sd,
+                            epochs=6, batch_size=16, seed=sd, allow_hf_download=allow_hf_download,
                         )
                     )
                 _write_json(ms_p, multiseed)
 
     summary_index = {
         "best_backbone": best_ds_key,
+        "dual_stream_candidates": ds_candidates,
         "stage_executed": stage,
+        "allow_hf_download": allow_hf_download,
+        "run_metadata": collect_run_metadata(),
         "artifacts": [
             "tokenizer_study.json",
             "classical_baselines.json",
@@ -1163,8 +1469,18 @@ def main() -> None:
     ap.add_argument("--out-dir", type=Path, default=ROOT / "experiments/artifacts/research_v5")
     ap.add_argument("--stage", default="all", choices=["all", "tokenizer", "classical", "neural", "ablations", "multiseed"])
     ap.add_argument("--no-resume", action="store_true", help="Re-run all stages from scratch instead of resuming completed runs")
+    ap.add_argument("--allow-hf-download", action="store_true", help="Allow downloading public HuggingFace checkpoints when not cached locally")
+    ap.add_argument("--max-dual-backbones", type=int, default=3, help="Number of top multilingual backbones to pair with Dual-Stream")
+    ap.add_argument("--best-backbone", default=None, help="Explicitly fix backbone key for ablations/multiseed if desired")
     args = ap.parse_args()
-    res = run_all_research_experiments(out_dir=args.out_dir, resume=not args.no_resume, stage=args.stage)
+    res = run_all_research_experiments(
+        out_dir=args.out_dir,
+        resume=not args.no_resume,
+        stage=args.stage,
+        allow_hf_download=args.allow_hf_download,
+        max_dual_backbones=args.max_dual_backbones,
+        best_backbone_override=args.best_backbone,
+    )
     print(json.dumps(res, indent=2))
 
 

@@ -2,7 +2,7 @@
 
 ## 1. Dataset Summary
 
-Dataset V5 expands NEXUS-SLM evaluation from small V3 (`N=150`) and V4 (`N=144`) benchmarks to **`4,144` deduplicated, multi-source customer-support and consumer-complaint records** organized into three strictly separated populations (`natural`, `multilingual`, `challenge`) with full cryptographic SHA-256 provenance verification ([dataset_v5_manifest.json](file:///c:/Users/avira/Desktop/NEXUS-SLM/data/v5/dataset_v5_manifest.json)).
+Dataset V5 expands NEXUS-SLM evaluation from small V3 (`N=150`) and V4 (`N=144`) benchmarks to **`4,144` deduplicated, multi-source customer-support and consumer-complaint records** organized into three strictly separated populations (`natural`, `multilingual`, `challenge`) with full cryptographic SHA-256 provenance verification ([dataset_v5_manifest.json](../data/v5/dataset_v5_manifest.json)).
 
 ## 2. Intended Use & Separation Rules
 
@@ -26,15 +26,22 @@ Dataset V5 expands NEXUS-SLM evaluation from small V3 (`N=150`) and V4 (`N=144`)
 | **Challenge** | `challenge/enriched_safety_challenge_v5.jsonl` | 204 | 9 | EN 75, HG 62, Dev 41, Mix 26 | 0 | 204 |
 | **Total** | **All V5 Splits** | **4,144** | **—** | **EN, Devanagari HI, Hinglish, Mixed** | **3,617** | **527** |
 
-## 4. Upstream Licensing & Attribution
+## 4. Upstream Licensing, Exact Provenance Tags & Cross-Walk Attribution
 
-1. `PolyAI/banking77` — CC-BY-4.0 (Casanueva et al., ACL 2020 NLP4ConvAI).
-2. `hpe-ai/customer-complaints` — Apache-2.0 wrapper over US CFPB Public Consumer Complaint Database.
-3. `MohammadOthman/mo-customer-support-tweets-945k` — CC-BY-NC-SA-4.0 (Twitter Customer Support Corpus).
-4. `ml-hub/flipkart-reviews` — Public Flipkart Indian e-commerce consumer reviews archive.
-5. `ai4bharat/IndicSentiment` — AI4Bharat Indic consumer sentiment/complaint benchmark (`hi.json`).
+| Provenance Tag | Total Rows | Upstream Source & License / Origin | Label Cross-Walk |
+|---|---:|---|---|
+| `real_public_support_tweets` | 1,319 | `MohammadOthman/mo-customer-support-tweets-945k` (`CC-BY-NC-SA-4.0`) | Deterministic rubric v5 (`nexus/v5_source_mappings.py`) |
+| `real_public_polyai_banking77` | 1,173 | `PolyAI/banking77` (`CC-BY-4.0`, ACL 2020 ConvAI; `1,163` natural + `10` ML) | 77-intent deterministic map -> 14 categories |
+| `real_public_cfpb_complaints` | 683 | `hpe-ai/customer-complaints` (`Apache-2.0` / US CFPB Public Domain) | Product/Issue deterministic cross-walk + intake date (`>=2023-07-01` future holdout) |
+| `real_public_flipkart_complaints` | 198 | `ml-hub/flipkart-reviews` (Public Indian e-commerce corpus) | Negative complaint/defect keyword cross-walk |
+| `real_public_support_tweets_indic` | 157 | `MohammadOthman/mo-customer-support-tweets-945k` (`CC-BY-NC-SA-4.0`, Indian carriers/brands) | Deterministic rubric v5 (`hinglish`/`hindi`) |
+| `real_public_ai4bharat_indicsentiment_hi` | 47 | `ai4bharat/IndicSentiment` (`hi.json`, AI4Bharat release) | Native Devanagari consumer complaint cross-walk |
+| `real_public_flipkart_hinglish` | 40 | `ml-hub/flipkart-reviews` (Public Indian e-commerce corpus, Hinglish subset) | Hinglish defect/refund/delivery cross-walk |
+| `curated_multilingual_stress_v5` | 323 | Curated cross-script code-mixing & regional stress suite (repo Apache-2.0) | Author-tagged multi-script rubric v5 (`natural_distribution=false`) |
+| `curated_enriched_challenge_v5` | 204 | Isolated adversarial/safety/negative-control challenge suite (repo Apache-2.0) | 5-tier safety taxonomy + benign negative controls |
 
 ## 5. Known Limitations & Honest Gaps
 
-1. **Public Natural Multilingual Scarcity:** While `254` genuine real Indian Devanagari, Hinglish, and Flipkart e-commerce support/complaint entries were extracted from `mo-customer-support-tweets-945k`, `ai4bharat/IndicSentiment`, and `ml-hub/flipkart-reviews`, no single permissive public multi-thousand-row Hinglish enterprise ticket dump exists openly with 14-class triage labels. To evaluate all 14 categories across Romanized Hinglish, Devanagari, and Mixed-Script without faking real enterprise logs, `data/v5/multilingual/` augments those `254` real public records with `323` explicitly tagged curated stress examples (`natural_distribution = false`), keeping `data/v5/natural/` 100% pure public data.
-2. **Deterministic Priority Cross-Walk:** Operational priority (`low`/`medium`/`high`/`critical`) across Banking77/CFPB/Tweets is deterministically derived from source `Issue`/`Intent` fields and explicit safety indicators under Rubric `v5.0.0`; independent human blind adjudication awaits external Human Eval V2 completion.
+1. **Public Natural Multilingual Scarcity:** While `254` genuine real Indian Devanagari, Hinglish, and e-commerce/banking entries (`157` tweets + `47` IndicSentiment + `40` Flipkart Hinglish + `10` Banking77 EN in `multilingual/`) were extracted across public corpora (`244` Indic/Hinglish + `10` EN), no single permissive public multi-thousand-row Hinglish enterprise ticket dump exists openly with 14-class triage labels. To evaluate all 14 categories across Romanized Hinglish, Devanagari, and Mixed-Script without faking real enterprise logs, `data/v5/multilingual/` augments those `254` real public records with `323` explicitly tagged curated stress examples (`natural_distribution = false`), keeping `data/v5/natural/` (`3,363` rows) 100% pure public data.
+2. **Deterministic Priority Cross-Walk:** Operational priority (`low`/`medium`/`high`/`critical`) across Banking77/CFPB/Tweets is deterministically derived from source `Issue`/`Intent` fields and explicit safety indicators under Rubric `v5.0.0` (`annotation_status = "deterministic_mapped_source_rubric_v5"`); independent human blind adjudication awaits external Human Eval V2 completion.
+3. **Calibration & Validation Tail-Class Sparsity:** Because `data/v5/` (`V5.0.0`) hashes are locked prior to rarity-aware group stratification refinements, `natural/cal.jsonl` (`account_closure=1`, `order_cancel=2`, `subscription=3`), `multilingual/cal.jsonl` (`fraud_report=1`, `account_access=1`, `order_cancel=1`), and `multilingual/val.jsonl` (`password_reset=1`) contain single-digit rare classes. Per-split temperature scaling uses combined `cal` log-likelihood and reports per-class uncertainty honestly rather than smoothing over sparse counts.

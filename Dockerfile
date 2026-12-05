@@ -1,7 +1,7 @@
 # Production Multi-Stage Image for NEXUS-SLM FastAPI Service
-# Base image pinned to maintained python:3.11-slim-trixie (Debian 13) digest
+# Base image pinned to maintained python:3.15-slim-trixie (Debian 13) digest
 # containing patched sqlite3 (CVE-2025-7458) and zlib (CVE-2023-45853).
-# Refresh digest via `docker buildx imagetools inspect python:3.11-slim-trixie` / Dependabot.
+# Refresh digest via `docker buildx imagetools inspect python:3.15-slim-trixie` / Dependabot.
 
 FROM python:3.15-slim-trixie@sha256:08a4c22c92b79ec821a7ad49768480039ee5b7accac3955228e75366e30abc8e AS builder
 
@@ -48,8 +48,8 @@ LABEL org.opencontainers.image.title="NEXUS-SLM API" \
       org.opencontainers.image.description="Multilingual Support Ticket Triage SLM Production Inference API" \
       org.opencontainers.image.source="https://github.com/ASstyles/NEXUS-SLM" \
       org.opencontainers.image.licenses="Apache-2.0" \
-      org.opencontainers.image.base.name="python:3.11-slim-trixie" \
-      org.opencontainers.image.base.digest="sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34"
+      org.opencontainers.image.base.name="python:3.15-slim-trixie" \
+      org.opencontainers.image.base.digest="sha256:08a4c22c92b79ec821a7ad49768480039ee5b7accac3955228e75366e30abc8e"
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
