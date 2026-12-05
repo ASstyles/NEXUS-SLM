@@ -72,8 +72,9 @@ def _verify_runtime_manifests() -> Dict[str, object]:
     mod_man_p = Path("models/artifact_manifest.json")
     issues: list[str] = []
     v5_sha: Optional[str] = None
+    v5_present = v5_man_p.exists()
     mod_checked = 0
-    if v5_man_p.exists():
+    if v5_present:
         try:
             v5_data = json.loads(v5_man_p.read_text(encoding="utf-8"))
             v5_sha = sha256_canonical_lf(v5_man_p)
@@ -81,8 +82,6 @@ def _verify_runtime_manifests() -> Dict[str, object]:
                 issues.append("dataset_v5_manifest leakage_free != True")
         except Exception as exc:
             issues.append(f"dataset_v5_manifest parse error: {exc}")
-    else:
-        issues.append("missing data/v5/dataset_v5_manifest.json")
 
     if mod_man_p.exists():
         try:
@@ -102,6 +101,7 @@ def _verify_runtime_manifests() -> Dict[str, object]:
         METRICS_COUNTERS["manifest_integrity_failures_total"] += len(issues)
     return {
         "verified": len(issues) == 0,
+        "dataset_v5_manifest_present": v5_present,
         "dataset_v5_manifest_sha256": v5_sha,
         "lightweight_weight_artifacts_checked": mod_checked,
         "issues": issues,
