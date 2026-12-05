@@ -471,6 +471,7 @@ jobs:
           npm ci
           npm ls typescript @typescript/native @typescript/typescript6 typescript-eslint @typescript-eslint/typescript-estree eslint-config-next
           npm ls
+          node -e "const pkg=require('./package.json'), lock=require('./package-lock.json'), root=lock.packages[''], nativePkg=require('./node_modules/@typescript/native/package.json'); for (const s of ['dependencies','devDependencies']) { const a=pkg[s]||{}, b=root[s]||{}; const ak=Object.keys(a).sort(), bk=Object.keys(b).sort(); if (JSON.stringify(ak)!==JSON.stringify(bk) || ak.some((k)=>a[k]!==b[k])) { console.error('Lockfile root mismatch in', s); process.exit(1); } } const lockNative=lock.packages['node_modules/@typescript/native']; if (!lockNative || lockNative.version!==nativePkg.version) { console.error('Lockfile @typescript/native version mismatch'); process.exit(1); } console.log('Manifest and lockfile synced; @typescript/native@' + nativePkg.version);"
 
       - name: Verify Side-by-Side TypeScript 6 & TypeScript 7 Resolution
         working-directory: dashboard
@@ -482,7 +483,7 @@ jobs:
           echo "TypeScript 7 CLI (tsc): $TSC_VER"
           echo "TypeScript 6 CLI (tsc6): $TSC6_VER"
           case "$TS_API_VER" in 6.*) ;; *) echo "ERROR: Expected TypeScript 6.x API, got $TS_API_VER"; exit 1 ;; esac
-          case "$TSC_VER" in *7.0.*) ;; *) echo "ERROR: Expected tsc 7.0.x binary, got $TSC_VER"; exit 1 ;; esac
+          case "$TSC_VER" in *7.*) ;; *) echo "ERROR: Expected tsc 7.x binary, got $TSC_VER"; exit 1 ;; esac
           case "$TSC6_VER" in *6.*) ;; *) echo "ERROR: Expected tsc6 6.x binary, got $TSC6_VER"; exit 1 ;; esac
 
       - name: Security Audit (npm audit)
