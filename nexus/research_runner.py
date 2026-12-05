@@ -1074,11 +1074,15 @@ def run_tokenizer_fertility_study(
     *,
     allow_hf_download: bool = False,
 ) -> Dict[str, Any]:
-    from transformers import AutoTokenizer
-
-    report: Dict[str, Any] = {}
     tokenizers_to_check = {k: v["repo"] for k, v in ENCODER_REGISTRY.items()}
     tokenizers_to_check["qwen25_05b"] = "Qwen/Qwen2.5-0.5B-Instruct"
+
+    try:
+        from transformers import AutoTokenizer
+    except ImportError:
+        return {k: {"status": "SKIPPED_MISSING_TRANSFORMERS"} for k in tokenizers_to_check}
+
+    report: Dict[str, Any] = {}
 
     by_script: Dict[str, List[str]] = {}
     for r in rows:
