@@ -74,6 +74,9 @@ def main() -> None:
     ap.add_argument("--validate-only", action="store_true", help="Validate config/manifest without training.")
     ap.add_argument("--allow-cpu", action="store_true", help="Override CUDA safety guard for smoke runs.")
     ap.add_argument("--no-resume", action="store_true", help="Re-run completed checkpoints from scratch.")
+    ap.add_argument("--allow-hf-download", action="store_true", help="Allow fetching public HF weights if not cached.")
+    ap.add_argument("--max-dual-backbones", type=int, default=3, help="Number of backbones for Dual-Stream evaluation.")
+    ap.add_argument("--best-backbone", default=None, help="Optional backbone override for ablations/multiseed.")
     args = ap.parse_args()
 
     plan = validate_remote_plan(args.config, args.out_dir)
@@ -97,6 +100,9 @@ def main() -> None:
         out_dir=args.out_dir,
         resume=not args.no_resume,
         stage=args.stage,
+        allow_hf_download=args.allow_hf_download,
+        max_dual_backbones=args.max_dual_backbones,
+        best_backbone_override=args.best_backbone,
     )
     stat_res = None
     if (args.out_dir / "multiseed_runs.json").exists():
