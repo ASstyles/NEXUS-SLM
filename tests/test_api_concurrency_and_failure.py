@@ -45,6 +45,13 @@ def test_registry_honesty_and_manifest_integrity():
 
 def test_concurrent_predict_load_burst():
     """Submit 60 concurrent /predict requests across languages and adversarial inputs."""
+    from api import middleware as api_mw
+
+    def _clear_local_limiter_history() -> None:
+        lim = getattr(api_mw, "_active_rate_limiter_instance", None)
+        if lim is not None and hasattr(lim, "history"):
+            lim.history.clear()
+
     payloads = [
         "My payment failed twice on UPI checkout, amount debited.",
         "मेरा ऑर्डर तीन दिन से ट्रांजिट में अटका हुआ है।",
@@ -53,21 +60,25 @@ def test_concurrent_predict_load_burst():
         "Please send monthly GST tax invoice copy for accounting.",
     ] * 12
 
-    with TestClient(app) as client:
-        def _send(txt: str):
-            r = client.post("/predict", json={"ticket": txt})
-            return r.status_code, r.json()
+    _clear_local_limiter_history()
+    try:
+        with TestClient(app) as client:
+            def _send(txt: str):
+                r = client.post("/predict", json={"ticket": txt})
+                return r.status_code, r.json()
 
-        with ThreadPoolExecutor(max_workers=8) as pool:
-            results = list(pool.map(_send, payloads))
+            with ThreadPoolExecutor(max_workers=8) as pool:
+                results = list(pool.map(_send, payloads))
 
-        assert len(results) == 60
-        for code, body in results:
-            assert code == 200
-            assert body["category"] in CATEGORIES
-            assert body["priority"] in PRIORITIES
-            assert body["language"] in LANGUAGES
-            assert body["confidence_status"] == "unavailable"
+            assert len(results) == 60
+            for code, body in results:
+                assert code == 200
+                assert body["category"] in CATEGORIES
+                assert body["priority"] in PRIORITIES
+                assert body["language"] in LANGUAGES
+                assert body["confidence_status"] == "unavailable"
+    finally:
+        _clear_local_limiter_history()
 
 
 def test_failure_injection_rollback_and_strict_mode(monkeypatch):

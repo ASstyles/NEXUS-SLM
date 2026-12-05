@@ -192,8 +192,22 @@ def run_statistical_synthesis(research_dir: Path = ROOT / "experiments/artifacts
         cb = entry.get("cpu_benchmark") or {}
         nat_m = _safe_split_metric(entry, "v5_natural_test", "calibration", {})
         nat_esc = _safe_split_metric(entry, "v5_natural_test", "escalation", {})
-        ml_m = entry.get("splits", {}).get("v5_multilingual_test", {}).get("metrics", {})
+        ml_split = entry.get("splits", {}).get("v5_multilingual_test", {})
+        ml_m = ml_split.get("metrics", {})
         ml_prov = ml_m.get("provenance_breakdown", {})
+        if not ml_prov and ml_rows_all and ml_split.get("predictions"):
+            pred_map = _extract_preds_map(ml_split["predictions"])
+            prov_out: Dict[str, Any] = {}
+            for pname, ppred in (
+                ("real_public_only", lambda r: str(r.get("provenance", "")).startswith("real_public_")),
+                ("curated_stress", lambda r: "curated" in str(r.get("provenance", ""))),
+            ):
+                sub_rows = [r for r in ml_rows_all if ppred(r) and r["id"] in pred_map]
+                if sub_rows:
+                    y_sub = [r["category"] for r in sub_rows]
+                    p_sub = [pred_map[r["id"]]["pred_cat"] for r in sub_rows]
+                    prov_out[pname] = {"n": len(sub_rows), "category_macro_f1": round(float(f1_score(y_sub, p_sub, average="macro", zero_division=0)), 4)}
+            ml_prov = prov_out
         ml_lang = ml_m.get("per_language", {})
         ladder_summary[mkey] = {
             "status": entry.get("status", "COMPLETED"),
@@ -396,7 +410,6 @@ def run_statistical_synthesis(research_dir: Path = ROOT / "experiments/artifacts
                 both_wrong.append({"id": r["id"], "lang": r["language"], "script": r.get("script_type"), "true": t, "dual": pd_c, "svm": ps_c, "text": r["text"][:140]})
 
         _ = wilson_ci
-        _ = f1_score
         error_analysis[sp_name] = {
             "top_dual_stream_confusions": dict(confusion_pairs.most_common(12)),
             "dual_correct_svm_wrong_samples": dual_wins,

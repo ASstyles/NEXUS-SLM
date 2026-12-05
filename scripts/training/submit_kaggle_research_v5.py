@@ -27,7 +27,7 @@ import tarfile
 import tempfile
 import time
 from pathlib import Path
-from typing import List, Tuple
+from typing import List, Optional, Tuple
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 if str(PROJECT_ROOT) not in sys.path:
@@ -200,6 +200,8 @@ def prepare_research_v5_bundle(
     kernel_slug: str,
     stage: str,
     max_dual_backbones: int,
+    machine_shape: Optional[str] = "NvidiaTeslaT4",
+    title: Optional[str] = None,
     bundle_dir: Path = DEFAULT_BUNDLE_DIR,
 ) -> Tuple[Path, int, int]:
     """Create isolated Kaggle notebook + kernel-metadata.json bundle."""
@@ -231,9 +233,10 @@ def prepare_research_v5_bundle(
     nb_path = bundle_dir / "nexus_research_v5_runner.ipynb"
     nb_path.write_text(json.dumps(nb, indent=1), encoding="utf-8")
 
+    resolved_title = title or kernel_slug.replace("-", " ").title()
     meta = {
         "id": f"{username}/{kernel_slug}",
-        "title": "NEXUS SLM Research V5 Remote GPU",
+        "title": resolved_title,
         "code_file": nb_path.name,
         "language": "python",
         "kernel_type": "notebook",
@@ -241,12 +244,13 @@ def prepare_research_v5_bundle(
         "enable_gpu": True,
         "enable_tpu": False,
         "enable_internet": True,
-        "machine_shape": "NvidiaTeslaT4",
         "dataset_sources": [],
         "competition_sources": [],
         "kernel_sources": [],
         "model_sources": [],
     }
+    if machine_shape:
+        meta["machine_shape"] = machine_shape
     (bundle_dir / "kernel-metadata.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
     return bundle_dir, file_count, b64_len
 
@@ -316,6 +320,8 @@ def main() -> None:
     ap.add_argument("--stage", default="all", choices=["all", "tokenizer", "classical", "neural", "ablations", "multiseed"])
     ap.add_argument("--max-dual-backbones", type=int, default=3)
     ap.add_argument("--kernel-slug", default=DEFAULT_KERNEL_SLUG)
+    ap.add_argument("--machine-shape", default="NvidiaTeslaT4")
+    ap.add_argument("--title", default=None)
     ap.add_argument("--max-wait-sec", type=int, default=14400)
     ap.add_argument("--prepare-only", action="store_true")
     ap.add_argument("--status-only", action="store_true")
@@ -345,6 +351,8 @@ def main() -> None:
         kernel_slug=args.kernel_slug,
         stage=args.stage,
         max_dual_backbones=args.max_dual_backbones,
+        machine_shape=(None if args.machine_shape.lower() in ("none", "auto") else args.machine_shape),
+        title=args.title,
     )
     print(f"Prepared Kaggle bundle in {bdir}: {n_files} files archived ({b64_len} base64 bytes)")
     if args.prepare_only:

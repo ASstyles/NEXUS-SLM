@@ -1,6 +1,6 @@
 {
   "schema_version": "nexus_safety_red_team_v5",
-  "generated_at_utc": "2026-12-05T15:17:24.741327+00:00",
+  "generated_at_utc": "2026-12-05T17:35:26.061458+00:00",
   "language_detection_sanity": {
     "english": "english",
     "hindi": "hindi",

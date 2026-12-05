@@ -38,7 +38,19 @@
 
 ---
 
-## 4. Honest Experiment Status (Local Safety Compliance)
+## 4. Honest Experiment & External Dependency Status
 
-- **Completed Locally (`experiments/artifacts/research_v5/`):** `tokenizer_study.json`, `classical_baselines.json`, `qwen_hybrid_v5.json`, and 3 single-seed neural runs (`char_cnn_script_only`, `distil_mbert_cls`, `mbert_cls` in `model_ladder_neural.json`).
-- **Packaged `NOT_RUN` (Remote GPU Required):** `xlmr_cls`, `muril_cls`, `indicbert_v2_cls`, `hing_roberta_cls`, `ScriptAwareDualStreamClassifier` fusions (`concat`, `gated`, `attention`, `residual`), component/DAPT ablations, and 5-seed + McNemar/Holm-Bonferroni statistical validation (`configs/training/research_v5_remote_gpu.yaml`, `scripts/training/run_remote_research_v5.py`). Zero GPU metrics are claimed prior to remote execution.
+- **Completed Locally (`experiments/artifacts/research_v5/`):**
+  - `tokenizer_study.json`: `7/7` tokenizers audited (`Qwen2.5-0.5B` reaches `4.51` subwords/word on Devanagari and `3.912` on mixed-script vs. `IndicBERTv2` `1.084` / `1.377` and `MuRIL` `1.116` / `1.437`).
+  - `classical_baselines.json`: All 5 classical baselines completed on all V5 splits. Disaggregating `v5_multilingual_test` (`N=190`) into `real_public_only` (`n=73`) vs. `curated_stress` (`n=117`) reveals that adding character n-grams improves `real_public_only` Macro-F1 from `0.6099` (`tfidf_word_lr`) to `0.7353` (`tfidf_word_char_lr`) and `0.7619` (`calibrated_linear_svm`), whereas `production_heuristic_v3_1` (`0.2121` `real_public` vs `0.5039` `curated`) and `qwen25_05b_hybrid_v2` (`0.2926` `real_public` vs `0.7397` `curated`) degrade severely on genuine public multilingual traffic.
+  - `model_ladder_neural.json` (`PARTIAL`, 3 single-seed `seed=42` runs): `char_cnn_script_only`, `distil_mbert_cls`, and `mbert_cls` completed (`mbert_cls` achieves `0.8486` `v5_natural_test` Macro-F1 at `521.87 ms` CPU P95, but only `0.5339` on `real_public_only` vs. `calibrated_linear_svm` `0.7619` at `10.10 ms`).
+- **Packaged & Queued Externally (`NOT_RUN` / `PENDING_EXTERNAL_DEPENDENCY` on Kaggle GPU):**
+  - Remaining neural encoders (`xlmr_cls`, `muril_cls`, `indicbert_v2_cls`, `hing_roberta_cls`), `ScriptAwareDualStreamClassifier` fusions (`concat`, `gated`, `attention`, `residual`), component/adaptation/sequence-length/learning-curve ablations, 5-seed evaluation (`[42, 1337, 2026, 7, 99]`), and Holm-Bonferroni McNemar statistical synthesis (`nexus/statistical_postprocess.py`) remain `NOT_RUN` on local CPU hardware (`CUDA unavailable`).
+  - Both self-contained Kaggle GPU jobs (`aviralsangal12/nexus-slm-research-v5-remote-gpu` v2 and `aviralsangal12/nexus-slm-v5-gpu-p100` v1) are pushed and currently `KernelWorkerStatus.QUEUED` externally on Kaggle. Once a Kaggle job reaches `COMPLETE`, retrieve and synthesize immutably with:
+    ```bash
+    python scripts/training/submit_kaggle_research_v5.py --kernel-slug <completed-slug> --retrieve-only
+    python -m nexus.statistical_postprocess --research-dir experiments/artifacts/research_v5
+    python -m nexus generate-reports
+    python -m nexus validate-results
+    ```
+- **Model Promotion Governance:** Defined in [`docs/MODEL_PROMOTION_POLICY.md`](MODEL_PROMOTION_POLICY.md) (`policy_version = "v5.0.0"`). Research questions Q1–Q8 that depend on Indic/XLM-R encoders, dual-stream ablations, and 5-seed statistics remain explicitly `NOT_RUN` until remote GPU outputs arrive; `docs/RESEARCH_PAPER.md` is intentionally withheld until empirical multi-seed and independent human validation (`Human Eval V2`, currently `0/300`) are both complete.

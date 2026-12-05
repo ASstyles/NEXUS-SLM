@@ -574,9 +574,10 @@ def _run_dapt_mlm(
     seed_everything(seed)
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     use_bf16 = device.type == "cuda" and torch.cuda.is_bf16_supported()
-    amp_dtype = torch.bfloat16 if use_bf16 else torch.float16
-    use_amp = device.type == "cuda"
-    scaler = torch.amp.GradScaler("cuda", enabled=(use_amp and not use_bf16))
+    has_tensor_cores = device.type == "cuda" and torch.cuda.get_device_capability(device)[0] >= 7
+    use_amp = use_bf16 or has_tensor_cores
+    amp_dtype = torch.bfloat16 if use_bf16 else (torch.float16 if has_tensor_cores else torch.float32)
+    scaler = torch.amp.GradScaler("cuda", enabled=(has_tensor_cores and not use_bf16))
 
     tok = _from_pretrained_safe(AutoTokenizer, source, local_files_only=local_only)
     mlm_model = _from_pretrained_safe(
@@ -661,9 +662,10 @@ def train_and_evaluate_neural(
     seed_everything(seed)
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     use_bf16 = device.type == "cuda" and torch.cuda.is_bf16_supported()
-    amp_dtype = torch.bfloat16 if use_bf16 else torch.float16
-    use_amp = device.type == "cuda"
-    scaler = torch.amp.GradScaler("cuda", enabled=(use_amp and not use_bf16))
+    has_tensor_cores = device.type == "cuda" and torch.cuda.get_device_capability(device)[0] >= 7
+    use_amp = use_bf16 or has_tensor_cores
+    amp_dtype = torch.bfloat16 if use_bf16 else (torch.float16 if has_tensor_cores else torch.float32)
+    scaler = torch.amp.GradScaler("cuda", enabled=(has_tensor_cores and not use_bf16))
 
     tok = None
     encoder = None
