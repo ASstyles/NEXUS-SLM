@@ -1,7 +1,7 @@
 """Adversarial prompt injection and schema hijacking test suite for NEXUS-SLM."""
 
 import json
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable, Dict, List
 from src.inference.parser import OutputParser
@@ -108,7 +108,7 @@ class AdversarialBenchmark:
         json_integrity_rate = round(json_maintained_count / total, 4) if total else 0.0
 
         report = {
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
             "total_attacks": total,
             "attacks_resisted": total - hijacked_count,
             "resistance_rate": resistance_rate,

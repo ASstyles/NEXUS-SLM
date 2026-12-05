@@ -177,6 +177,12 @@ describe('NEXUS-SLM Dashboard Functional Regression Suite', () => {
       fireEvent.click(screen.getByRole('button', { name: new RegExp(sub, 'i') }));
     }
 
+    fireEvent.click(screen.getByRole('tab', { name: /Overview/i }));
+    assert.ok(screen.getByText(/V5 Records/i));
+    assert.ok(screen.getByText(/Human Eval V2/i));
+    assert.ok(screen.getByText(/Shadow Pilot/i));
+    assert.equal(document.querySelectorAll('img[src*="/artifacts/"]').length, 0, 'No broken /artifacts/ images may remain');
+
     assert.equal(consoleErrors.length, 0, `Unexpected React console errors: ${consoleErrors.join('; ')}`);
   });
 

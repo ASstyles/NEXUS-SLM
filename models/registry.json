@@ -1,7 +1,7 @@
 [
   {
     "version": "nexus-qlora-v1",
-    "status": "production",
+    "status": "legacy_fallback",
     "lifecycle_stage": "legacy_fallback",
     "deployment_status": "LEGACY_SUPERSEDED_FALLBACK_ACTIVE",
     "base_model": "HuggingFaceTB/SmolLM-135M-Instruct",

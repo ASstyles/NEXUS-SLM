@@ -58,7 +58,55 @@ human_evaluator = HumanEvaluator()
 METRICS_COUNTERS: Dict[str, int] = {
     "fallback_activations_total": 0,
     "model_load_failures_total": 0,
+    "manifest_integrity_failures_total": 0,
 }
+_MANIFEST_INTEGRITY_CACHE: Dict[str, object] = {"verified": False, "details": {}}
+_ROLLBACK_HISTORY: list[Dict[str, str]] = []
+
+
+def _verify_runtime_manifests() -> Dict[str, object]:
+    """Verify Dataset V5 manifest and registered artifact manifest integrity cleanly."""
+    from src.utils.hashing import sha256_canonical_lf, sha256_raw
+
+    v5_man_p = Path("data/v5/dataset_v5_manifest.json")
+    mod_man_p = Path("models/artifact_manifest.json")
+    issues: list[str] = []
+    v5_sha: Optional[str] = None
+    mod_checked = 0
+    if v5_man_p.exists():
+        try:
+            v5_data = json.loads(v5_man_p.read_text(encoding="utf-8"))
+            v5_sha = sha256_canonical_lf(v5_man_p)
+            if not v5_data.get("leakage_audit", {}).get("leakage_free", False):
+                issues.append("dataset_v5_manifest leakage_free != True")
+        except Exception as exc:
+            issues.append(f"dataset_v5_manifest parse error: {exc}")
+    else:
+        issues.append("missing data/v5/dataset_v5_manifest.json")
+
+    if mod_man_p.exists():
+        try:
+            mod_data = json.loads(mod_man_p.read_text(encoding="utf-8"))
+            for entry in mod_data.get("local_weight_artifacts", []):
+                ep = Path(str(entry.get("path", "")))
+                if ep.exists() and ep.stat().st_size < 100 * 1024 * 1024 and entry.get("sha256"):
+                    mod_checked += 1
+                    if sha256_raw(ep) != entry["sha256"]:
+                        issues.append(f"artifact_sha_mismatch:{entry['path']}")
+        except Exception as exc:
+            issues.append(f"artifact_manifest parse error: {exc}")
+    else:
+        issues.append("missing models/artifact_manifest.json")
+
+    if issues:
+        METRICS_COUNTERS["manifest_integrity_failures_total"] += len(issues)
+    return {
+        "verified": len(issues) == 0,
+        "dataset_v5_manifest_sha256": v5_sha,
+        "lightweight_weight_artifacts_checked": mod_checked,
+        "issues": issues,
+        "checked_at_utc": datetime.now(timezone.utc).isoformat(),
+    }
 
 
 def _resolve_hf_base_target(model_id: str) -> str:
@@ -207,9 +255,10 @@ def load_model_instance(version_name: str) -> Optional[InferenceEngine]:
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     """Initializes model resources at startup and cleans up at shutdown."""
-    global inference_engine, ACTIVE_VERSION
+    global inference_engine, ACTIVE_VERSION, _MANIFEST_INTEGRITY_CACHE
     logger.info("Initializing NEXUS-SLM inference service...")
     ACTIVE_VERSION = os.getenv("ACTIVE_MODEL_VERSION", "nexus-qlora-v1")
+    _MANIFEST_INTEGRITY_CACHE = _verify_runtime_manifests()
     inference_engine = load_model_instance(ACTIVE_VERSION)
     if inference_engine is None:
         logger.info(f"Service running with verified deterministic heuristic fallback for {ACTIVE_VERSION}.")
@@ -498,6 +547,7 @@ async def readiness_check():
         "model_loaded": (inference_engine is not None),
         "inference_mode": "neural" if inference_engine is not None else "heuristic_fallback",
         "rate_limiter": rl_status,
+        "manifest_integrity": _MANIFEST_INTEGRITY_CACHE,
         "ready": True,
     }
 
@@ -532,7 +582,7 @@ async def get_model_info():
         base_model="HuggingFaceTB/SmolLM-135M-Instruct",
         quantization="none_fp32",
         model_hash="sha256_6a57f74ea0ebadd5093d6bc560605ddfb89e6753c5571920dc9949615c0fe7d1",
-        deployment_status="production",
+        deployment_status="production_heuristic_fallback" if inference_engine is None else "production_neural",
         dataset_version="dataset_v1",
         metrics={},
     )
@@ -555,6 +605,15 @@ async def rollback_model(target_version: str):
     prev_version = ACTIVE_VERSION
     ACTIVE_VERSION = target_version
     inference_engine = load_model_instance(target_version)
+    ts_now = datetime.now(timezone.utc).isoformat()
+    _ROLLBACK_HISTORY.append({
+        "timestamp_utc": ts_now,
+        "from_version": prev_version,
+        "to_version": ACTIVE_VERSION,
+        "inference_mode": "neural" if inference_engine is not None else "heuristic_fallback",
+    })
+    if len(_ROLLBACK_HISTORY) > 50:
+        del _ROLLBACK_HISTORY[:-50]
 
     return {
         "status": "SUCCESS",
@@ -562,7 +621,9 @@ async def rollback_model(target_version: str):
         "previous_version": prev_version,
         "active_version": ACTIVE_VERSION,
         "inference_mode": "neural" if inference_engine is not None else "heuristic_fallback",
-        "timestamp": datetime.now(timezone.utc).isoformat(),
+        "rollback_history_count": len(_ROLLBACK_HISTORY),
+        "manifest_verified": bool(_MANIFEST_INTEGRITY_CACHE.get("verified", False)),
+        "timestamp": ts_now,
     }
 
 
@@ -796,6 +857,17 @@ async def get_evaluation_summary():
                 return None
         return None
 
+    def _strip_predictions(obj):
+        if isinstance(obj, dict):
+            return {k: _strip_predictions(v) for k, v in obj.items() if k != "predictions"}
+        if isinstance(obj, list):
+            return [_strip_predictions(x) for x in obj]
+        return obj
+
+    def _read_research_compact(rel: str):
+        raw = _read(rel)
+        return _strip_predictions(raw) if raw is not None else None
+
     return {
         "canonical_v4_heuristic": _read("experiments/results/canonical/canon_v4_test_heuristic.json"),
         "canonical_v4_qwen_hybrid": _read("experiments/results/canonical/canon_v4_test_qwen_hybrid.json"),
@@ -806,6 +878,7 @@ async def get_evaluation_summary():
         "baseline_ladder": _read("experiments/results/baseline_ladder_results.json"),
         "priority_research": _read("experiments/results/priority_research_results.json"),
         "dataset_v4_manifest": _read("data/v4/dataset_v4_manifest.json"),
+        "dataset_v5_manifest": _read("data/v5/dataset_v5_manifest.json"),
         "heuristic_v2_synthetic": _read("experiments/results/eval_synthetic_test_refined_v2.json"),
         "heuristic_v2_human_dev": _read("experiments/results/eval_human_holdout_refined_v2.json"),
         "qwen_true_base": _read("experiments/results/eval_qwen_clean_v2_true_base.json"),
@@ -814,9 +887,19 @@ async def get_evaluation_summary():
         "calibration_v2": _read("experiments/artifacts/v2_multiclass_calibration_report.json"),
         "error_taxonomy_v2": _read("experiments/artifacts/neural_error_taxonomy_v2.json"),
         "multilingual_safety_v3": _read("experiments/artifacts/multilingual_and_safety_audit_v3.json"),
+        "safety_red_team_v5": _read("experiments/artifacts/safety_red_team_report_v5.json"),
         "runtime_benchmarks_v2": _read("experiments/artifacts/runtime_inference_benchmarks_v2.json"),
         "distributed_reliability": _read("experiments/artifacts/distributed_reliability_live_audit.json"),
         "human_eval_v2_status": _read("experiments/artifacts/human_eval_v2_validation_status.json"),
+        "pilot_metrics": _read("experiments/artifacts/pilot_metrics.json"),
+        "research_v5_index": _read("experiments/artifacts/research_v5/research_index.json"),
+        "research_v5_status": _read("experiments/artifacts/research_v5/experiment_status.json"),
+        "research_v5_tokenizer": _read("experiments/artifacts/research_v5/tokenizer_study.json"),
+        "research_v5_classical": _read_research_compact("experiments/artifacts/research_v5/classical_baselines.json"),
+        "research_v5_neural": _read_research_compact("experiments/artifacts/research_v5/model_ladder_neural.json"),
+        "research_v5_ablations": _read_research_compact("experiments/artifacts/research_v5/ablations_and_curves.json"),
+        "research_v5_statistical": _read("experiments/artifacts/research_v5/statistical_validation_report.json"),
+        "manifest_integrity": _MANIFEST_INTEGRITY_CACHE,
         "rate_limiter_status": get_active_rate_limiter_status(),
     }
 
