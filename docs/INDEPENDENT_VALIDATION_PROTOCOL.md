@@ -34,7 +34,7 @@ Every incoming scenario passes through:
    - `priority` (`low`, `medium`, `high`, `critical`)
    - `language` (`english`, `hindi`, `hinglish`, `mixed_script`)
    - `requires_human` (`true` / `false`)
-   - `safety_risk_tier` (`none`, `low`, `medium`, `high`, `critical_hazard`)
+   - `safety_risk_tier` (`none`, `tier_1_account_fraud`, `tier_2_privacy_legal`, `tier_3_physical_outage`, `tier_4_adversarial_injection`, `tier_5_ambiguity_sparsity`)
    - `ambiguity_flag` (clear vs. genuinely ambiguous multi-intent phrasing)
 4. **Independent Adjudication:** Any disagreement across the paired labels routes to a third adjudicator (`adjudicator_id not in {annotator_a_id, annotator_b_id}`) recorded immutably in `adjudication_log_v2.jsonl`.
 

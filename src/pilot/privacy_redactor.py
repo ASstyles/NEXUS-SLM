@@ -13,11 +13,16 @@ API_KEY_REGEX = re.compile(
     r"\b(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{20,}\b|"
     r"\bgithub_pat_[A-Za-z0-9_]{20,}\b|"
     r"\bhf_[A-Za-z0-9]{20,}\b|"
-    r"\bAIza[0-9A-Za-z\-_]{20,}\b",
+    r"\bAIza[0-9A-Za-z\-_]{20,}\b|"
+    r"\bAKIA[0-9A-Z]{16}\b|"
+    r"\bsk-(?:proj-|live-|test-)?[A-Za-z0-9_\-]{16,}\b|"
+    r"\bxox[baprs]-[A-Za-z0-9\-]{10,}\b",
     re.IGNORECASE,
 )
-PASSWORD_REGEX = re.compile(r"\b(?:password|pwd|passcode)[:=\s]+([^\s,]{4,})\b", re.IGNORECASE)
+PRIVATE_KEY_REGEX = re.compile(r"-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----")
+PASSWORD_REGEX = re.compile(r"\b(?:password|pwd|passcode)\s*(?:[:=]|is\b)\s*([^\s,;]{4,})\b", re.IGNORECASE)
 PAN_REGEX = re.compile(r"\b[A-Z]{5}[0-9]{4}[A-Z]\b")
+IFSC_REGEX = re.compile(r"\b[A-Z]{4}0[A-Z0-9]{6}\b")
 AADHAAR_REGEX = re.compile(r"(?<!\d)(?:\d{4}[\s-]\d{4}[\s-]\d{4}|\d{12})(?!\d)")
 UPI_REGEX = re.compile(
     r"\b[a-zA-Z0-9._-]{2,}@(?:ok[a-z]+|ybl|ibl|axl|paytm|sbi|icici|hdfcbank|upi|apl)\b",
@@ -48,8 +53,10 @@ class PrivacyRedactor:
             "email": 0,
             "phone": 0,
             "api_key": 0,
+            "private_key": 0,
             "password": 0,
             "pan": 0,
+            "ifsc": 0,
             "aadhaar": 0,
             "upi_vpa": 0,
             "otp": 0,
@@ -83,6 +90,9 @@ class PrivacyRedactor:
             return "[REDACTED_TOKEN]"
         sanitized = BEARER_REGEX.sub(_bearer_sub, sanitized)
 
+        sanitized, n_pk = PRIVATE_KEY_REGEX.subn("[PRIVATE_KEY_REDACTED]", sanitized)
+        redactions["private_key"] = n_pk
+
         # 4. Redact Passwords & OTPs
         def _pwd_sub(match):
             redactions["password"] += 1
@@ -95,6 +105,9 @@ class PrivacyRedactor:
         # 5. Redact PAN, UPI VPAs, Emails, Aadhaar & Phones (UPI before generic email)
         sanitized, n_pan = PAN_REGEX.subn("[REDACTED_PAN]", sanitized)
         redactions["pan"] = n_pan
+
+        sanitized, n_ifsc = IFSC_REGEX.subn("[REDACTED_IFSC]", sanitized)
+        redactions["ifsc"] = n_ifsc
 
         sanitized, n_upi = UPI_REGEX.subn("[REDACTED_UPI]", sanitized)
         redactions["upi_vpa"] = n_upi

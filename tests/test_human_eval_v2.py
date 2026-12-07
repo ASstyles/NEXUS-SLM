@@ -97,3 +97,31 @@ def test_blind_validation_rejects_self_pairing_leakage_and_unresolved(tmp_path):
     assert len(res["data_quality"]["cross_dataset_leakage_hits"]) == 1
     assert any("blind violation" in e for e in res["data_quality"]["provenance_errors"])
     assert res["data_quality"]["disagreements_unresolved"] == 1
+
+
+def test_human_eval_v2_portal_pii_rejection_and_language_gate(tmp_path):
+    """Verify portal rejects raw PII at authoring intake and enforces >=100 EN/HI/HG gate at 300 scale."""
+    import pytest
+    from nexus.human_eval_portal import HumanEvalPortalStore
+
+    store = HumanEvalPortalStore(tmp_path / "portal")
+    store.onboard_reviewer("author_1", "author", ["english", "hindi", "hinglish"], consent_acknowledged=True)
+
+    with pytest.raises(ValueError, match="PII/secret check failed"):
+        store.submit_authored_scenario(
+            author_id="author_1",
+            text="Please refund card 4532 1122 3344 5566 and email alice@example.com immediately.",
+            language="english",
+            exposed_paths=[],
+        )
+
+    rec = store.submit_authored_scenario(
+        author_id="author_1",
+        text="Clean unique refund complaint without personal identifiers for billing statement review.",
+        language="english",
+        exposed_paths=[],
+    )
+    assert rec["status"] == "READY_FOR_BLIND_ANNOTATION"
+    st = store.evaluate_status(min_scenarios=300)
+    assert st["status"] == "PENDING"
+    assert st["gate_checks"]["language_min_100_en_hi_hg"] is False

@@ -123,8 +123,9 @@ def _build_v5_summary_lines() -> List[str]:
         ("xlmr_cls", "XLM-RoBERTa LoRA r=16", "VERIFIED_BY_ARTIFACT (seed 42)"),
     ]
     for mk in sorted(ladder_sum):
-        if mk.startswith("dual_stream_gated_"):
-            ordered_keys.append((mk, f"ScriptAwareDualStream ({mk.replace('dual_stream_gated_', '')})", "VERIFIED_BY_ARTIFACT (seed 42)"))
+        if mk.startswith("dual_stream_gated_") or mk.startswith("dual_stream_concat_"):
+            pretty = mk.replace("dual_stream_gated_", "gated: ").replace("dual_stream_concat_", "concat: ")
+            ordered_keys.append((mk, f"ScriptAwareDualStream ({pretty})", "VERIFIED_BY_ARTIFACT (seed 42)"))
 
     def _fmt(v: Any, digits: int = 4) -> str:
         return f"{float(v):.{digits}f}" if isinstance(v, (int, float)) else "—"

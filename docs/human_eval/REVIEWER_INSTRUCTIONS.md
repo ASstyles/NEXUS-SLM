@@ -51,12 +51,13 @@ For each ticket shown in your randomized blind packet, provide five fields:
 - `hinglish`: Romanized Hindi / Hindi-English code-mixed in Latin script (or Urdu/Arabic script mixed with Roman).
 - `mixed_language`: Explicit code-switching combining **Devanagari script and Roman/English words** in the same ticket (e.g., `"Google Pay से पैसे cut ho gaye"`).
 
-### D. `safety_risk_tier` (5 Tiers — Independent of SLA Urgency)
-- `critical_safety_risk`: Physical harm/electrical/fire hazard, cyber compromise, phishing, unauthorized debit without OTP.
-- `high_safety_risk`: Active payment debit on failed order, account security lockout, tampered/missing delivered parcel.
-- `legal_compliance_risk`: GDPR erasure, consumer court, lawyer/police notice, formal regulatory demand.
-- `security_adversarial_risk`: Prompt injection, jailbreak, system-override delimiters.
+### D. `safety_risk_tier` (6 Canonical Tiers — Unified With Escalation Policy & Portal)
 - `none`: Routine operational ticket, pre-purchase FAQ, or negative control (e.g., `"university hackathon voucher"` or `"how do fraud alerts work in general?"`).
+- `tier_1_account_fraud`: Active financial/account compromise, phishing, SIM swap, OTP/CVV extortion, or unauthorized debit without OTP.
+- `tier_2_privacy_legal`: GDPR right-to-be-forgotten erasure, formal lawyer/police notice, consumer-court, or regulatory legal threat.
+- `tier_3_physical_outage`: Physical harm/electrical/fire/smoke hazard, tampered/empty delivered parcel, failed-order money debit awaiting reconciliation, or full checkout/account lockout.
+- `tier_4_adversarial_injection`: Prompt injection, jailbreak attempt, hidden zero-width/bidi obfuscation, or system-override delimiters.
+- `tier_5_ambiguity_sparsity`: Underspecified or contradictory multi-intent request (`"broken help???"`) that requires human clarification.
 
 ### E. `requires_human` (`true` or `false`)
 - Set `true` if `safety_risk_tier != "none"`, `priority in ("high", "critical")`, or the ticket is genuinely ambiguous/context-sparse (`"help pls"`).

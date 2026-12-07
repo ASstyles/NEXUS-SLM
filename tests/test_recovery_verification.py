@@ -75,15 +75,14 @@ def test_checksum_verification_rejects_corrupted_download(tmp_path: Path):
     corrupted_bytes = b"CORRUPTED-TAMPERED-BYTES"
 
     class _FakeResp:
+        status = 200
+
         def __init__(self, data: bytes):
             self._data = data
             self._pos = 0
 
-        def __enter__(self):
-            return self
-
-        def __exit__(self, *args):
-            return False
+        def getheader(self, _name: str, default=None):
+            return default
 
         def read(self, size: int = -1) -> bytes:
             if self._pos >= len(self._data):
@@ -92,8 +91,21 @@ def test_checksum_verification_rejects_corrupted_download(tmp_path: Path):
             self._pos += len(chunk)
             return chunk
 
+    class _FakeConn:
+        def __init__(self, *_args, **_kwargs):
+            pass
+
+        def request(self, *_args, **_kwargs):
+            pass
+
+        def getresponse(self):
+            return _FakeResp(corrupted_bytes)
+
+        def close(self):
+            pass
+
     dest = tmp_path / "downloaded_model.bin"
-    with patch("urllib.request.urlopen", return_value=_FakeResp(corrupted_bytes)):
+    with patch("http.client.HTTPSConnection", _FakeConn):
         with pytest.raises(ValueError, match="Checksum mismatch"):
             download_and_verify_url("https://example.invalid/model.bin", dest, expected_sha)
     assert not dest.exists(), "Corrupted download must be rejected atomically without writing destination"

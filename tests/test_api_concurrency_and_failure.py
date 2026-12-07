@@ -118,7 +118,12 @@ def test_failure_injection_rollback_and_strict_mode(monkeypatch):
         assert r_ready.status_code == 503
         r_pred = client.post("/predict", json={"ticket": "Test strict neural gate"})
         assert r_pred.status_code == 503
+        r_rb_strict = client.post(
+            "/model/rollback?target_version=baseline-smollm-135m",
+            headers={"Authorization": f"Bearer {admin_key}"},
+        )
+        assert r_rb_strict.status_code == 503
 
     # Verify timestamp helpers no longer contain naive utcnow
-    for rel in ("src/models/registry.py", "src/evaluation/adversarial.py"):
+    for rel in ("src/models/registry.py", "src/evaluation/adversarial.py", "src/evaluation/human_eval.py", "src/pilot/shadow_pipeline.py"):
         assert "utcnow()" not in Path(rel).read_text(encoding="utf-8")

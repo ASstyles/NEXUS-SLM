@@ -22,6 +22,7 @@ from difflib import SequenceMatcher
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
+from src.pilot.privacy_redactor import PrivacyRedactor
 from src.utils.constants import CATEGORIES, LANGUAGES, PRIORITIES
 from src.utils.hashing import extract_template_skeleton, normalize_text_for_dedup
 
@@ -375,6 +376,11 @@ class HumanEvalPortalStore:
         if cohort not in ALLOWED_COHORTS:
             raise ValueError(f"Invalid cohort '{cohort}'. Allowed: {sorted(ALLOWED_COHORTS)}")
 
+        _, pii_hits = PrivacyRedactor.redact_sensitive_data(clean_text)
+        active_pii = {k: v for k, v in pii_hits.items() if v > 0}
+        if active_pii:
+            raise ValueError(f"PII/secret check failed; redact sensitive fields before intake: {active_pii}")
+
         existing = _load_jsonl(self.scenarios_path)
         novelty = check_text_novelty(clean_text, existing, exposed_paths=exposed_paths)
         if not novelty["ok"]:
@@ -682,21 +688,6 @@ class HumanEvalPortalStore:
         natural = self._compute_cohort_metrics(nat_ids, ann_a, ann_b, adjudications)
         challenge = self._compute_cohort_metrics(chl_ids, ann_a, ann_b, adjudications)
 
-        cat_k = (overall.get("category_kappa") or {}).get("kappa")
-        prio_k = (overall.get("priority_linear_kappa") or {}).get("kappa")
-        paired_n = overall["paired_count"]
-
-        gate_checks = {
-            "min_scenarios_met": len(all_ids) >= min_scenarios,
-            "min_paired_annotations_met": paired_n >= min_scenarios,
-            "zero_pending_adjudications": overall["pending_adjudications"] == 0,
-            "category_kappa_ge_080": (cat_k is not None and cat_k >= min_kappa),
-            "priority_kappa_ge_080": (prio_k is not None and prio_k >= min_kappa),
-            "audit_chain_valid": audit_status["valid"],
-            "distinct_authors_and_annotators": len({r["reviewer_id"] for r in reviewers}) >= 2 or paired_n == 0,
-        }
-        ready_to_seal = all(gate_checks.values()) and paired_n >= min_scenarios
-
         # Category, language, and priority counts among completed final labels
         final_rows = []
         for r in scenarios:
@@ -711,6 +702,37 @@ class HumanEvalPortalStore:
                     continue
                 final_rows.append(src)
 
+        lang_counts = dict(Counter(r["language"] for r in final_rows))
+        per_language_iaa = {
+            lg: self._compute_cohort_metrics(
+                [r["id"] for r in scenarios if r.get("language") == lg and r.get("partition", "sealed_final_eval") == "sealed_final_eval"],
+                ann_a,
+                ann_b,
+                adjudications,
+            )
+            for lg in ("english", "hindi", "hinglish", "mixed_language")
+        }
+
+        cat_k = (overall.get("category_kappa") or {}).get("kappa")
+        prio_k = (overall.get("priority_linear_kappa") or {}).get("kappa")
+        paired_n = overall["paired_count"]
+
+        gate_checks = {
+            "min_scenarios_met": len(all_ids) >= min_scenarios,
+            "min_paired_annotations_met": paired_n >= min_scenarios,
+            "zero_pending_adjudications": overall["pending_adjudications"] == 0,
+            "category_kappa_ge_080": (cat_k is not None and cat_k >= min_kappa),
+            "priority_kappa_ge_080": (prio_k is not None and prio_k >= min_kappa),
+            "language_min_100_en_hi_hg": (
+                True
+                if min_scenarios < 300
+                else all(lang_counts.get(lg, 0) >= 100 for lg in ("english", "hindi", "hinglish"))
+            ),
+            "audit_chain_valid": audit_status["valid"],
+            "distinct_authors_and_annotators": len({r["reviewer_id"] for r in reviewers}) >= 2 or paired_n == 0,
+        }
+        ready_to_seal = all(gate_checks.values()) and paired_n >= min_scenarios
+
         return {
             "status": "READY_TO_SEAL" if ready_to_seal else "PENDING",
             "rubric_version": self.rubric_version,
@@ -721,6 +743,7 @@ class HumanEvalPortalStore:
             "onboarded_reviewers": len(reviewers),
             "gate_checks": gate_checks,
             "overall_iaa": overall,
+            "per_language_iaa": per_language_iaa,
             "cohorts": {
                 "natural_distribution": natural,
                 "enriched_challenge": challenge,
@@ -731,7 +754,7 @@ class HumanEvalPortalStore:
                 "languages_represented": len({r["language"] for r in final_rows}),
                 "category_counts": dict(Counter(r["category"] for r in final_rows)),
                 "priority_counts": dict(Counter(r["priority"] for r in final_rows)),
-                "language_counts": dict(Counter(r["language"] for r in final_rows)),
+                "language_counts": lang_counts,
             },
             "audit_chain": audit_status,
         }

@@ -11,14 +11,18 @@ Guarantees:
 
 import asyncio
 import hashlib
+import hmac
 import json
+import os
+import secrets
 import time
 from collections import OrderedDict
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Callable, Dict, Optional, Tuple
 
 from src.inference.policy import HumanEscalationPolicy
+from src.inference.rules import get_fallback_prediction
 from src.pilot.privacy_redactor import PrivacyRedactor
 from src.utils.logger import get_logger
 
@@ -36,11 +40,21 @@ class ShadowPipeline:
         dedup_cache_size: int = 10000,
         audit_log_path: str = "experiments/artifacts/shadow_escalations.jsonl",
         predictions_log_path: str = "experiments/artifacts/shadow_predictions.jsonl",
+        sampling_rate: float = 1.0,
+        pseudonymize: bool = False,
+        hmac_salt: Optional[str] = None,
+        model_version: str = "nexus-v5",
+        dataset_version: str = "dataset_v5",
     ):
         self.predictor_fn = predictor_fn
         self.max_queue_size = max_queue_size
         self.timeout_seconds = timeout_seconds
         self.dedup_cache_size = dedup_cache_size
+        self.sampling_rate = max(0.0, min(1.0, float(sampling_rate)))
+        self.pseudonymize = pseudonymize
+        self._hmac_salt = (hmac_salt or os.environ.get("NEXUS_PILOT_HMAC_SALT") or secrets.token_hex(16)).encode("utf-8")
+        self.model_version = model_version
+        self.dataset_version = dataset_version
 
         self.audit_log_path = Path(audit_log_path)
         self.predictions_log_path = Path(predictions_log_path)
@@ -54,6 +68,7 @@ class ShadowPipeline:
         # Operational metrics counters
         self.metrics = {
             "total_ingested": 0,
+            "sampled_out": 0,
             "processed_success": 0,
             "duplicates_dropped": 0,
             "backpressure_drops": 0,
@@ -61,6 +76,11 @@ class ShadowPipeline:
             "errors": 0,
             "escalations_logged": 0,
         }
+
+    def pseudonymize_ticket_id(self, raw_ticket_id: str) -> str:
+        """Compute deterministic salted HMAC-SHA256 pseudonym for partner ticket IDs."""
+        digest = hmac.new(self._hmac_salt, raw_ticket_id.encode("utf-8"), hashlib.sha256).hexdigest()
+        return f"anon_{digest[:24]}"
 
     # ==========================================================================
     # 1. SAFETY ENFORCEMENT — ZERO CUSTOMER ACTION CAPABILITY
@@ -82,11 +102,18 @@ class ShadowPipeline:
         """
         self.metrics["total_ingested"] += 1
 
+        effective_id = self.pseudonymize_ticket_id(ticket_id) if self.pseudonymize else ticket_id
+        if self.sampling_rate < 1.0:
+            bucket = int(hashlib.sha256(effective_id.encode("utf-8")).hexdigest()[:8], 16) / float(0xFFFFFFFF)
+            if bucket > self.sampling_rate:
+                self.metrics["sampled_out"] += 1
+                return "SAMPLED_OUT", False
+
         # 1. Deduplication check via content/ID hash
-        content_hash = hashlib.sha256(f"{ticket_id}:{text.strip()}".encode("utf-8")).hexdigest()
+        content_hash = hashlib.sha256(f"{effective_id}:{text.strip()}".encode("utf-8")).hexdigest()
         if content_hash in self._dedup_cache:
             self.metrics["duplicates_dropped"] += 1
-            logger.warning(f"Duplicate shadow ticket dropped: {ticket_id}")
+            logger.warning(f"Duplicate shadow ticket dropped: {effective_id}")
             return "DUPLICATE_DROPPED", False
 
         # Add to bounded LRU cache
@@ -98,7 +125,7 @@ class ShadowPipeline:
         redacted_text, redactions = PrivacyRedactor.redact_sensitive_data(text)
 
         payload = {
-            "ticket_id": ticket_id,
+            "ticket_id": effective_id,
             "redacted_text": redacted_text,
             "metadata": metadata or {},
             "redaction_counts": redactions,
@@ -124,12 +151,14 @@ class ShadowPipeline:
         t0 = time.perf_counter()
 
         if self.predictor_fn is None:
-            # Simulated heuristic predictor if engine not wired
-            pred_cat = "general_query"
-            pred_prio = "medium"
-            pred_lang = "english"
-            conf = 0.90
-            latency = 15.0
+            fb = get_fallback_prediction(text)
+            pred_cat = fb["category"]
+            pred_prio = fb["priority"]
+            pred_lang = fb["language"]
+            conf = fb.get("confidence")
+            conf_status = "deterministic_fallback"
+            inf_mode = "heuristic"
+            latency = (time.perf_counter() - t0) * 1000
         else:
             try:
                 # Enforce strict timeout
@@ -140,7 +169,9 @@ class ShadowPipeline:
                 pred_cat = getattr(pred, "category", "general_query")
                 pred_prio = getattr(pred, "priority", "medium")
                 pred_lang = getattr(pred, "language", "english")
-                conf = getattr(pred, "confidence", 0.90)
+                conf = getattr(pred, "confidence", None)
+                conf_status = getattr(pred, "confidence_status", "calibrated_neural" if conf is not None else "uncalibrated_heuristic")
+                inf_mode = getattr(pred, "inference_mode", "neural")
                 latency = getattr(pred, "latency_ms", (time.perf_counter() - t0) * 1000)
             except asyncio.TimeoutError:
                 self.metrics["timeouts"] += 1
@@ -171,21 +202,26 @@ class ShadowPipeline:
             priority=pred_prio,
             language=pred_lang,
             raw_confidence=conf,
-            inference_mode="neural",
+            inference_mode=inf_mode,
         )
+        risk_info = HumanEscalationPolicy.assess_safety_risk(text, final_cat)
 
         record = {
             "ticket_id": ticket_id,
             "status": "COMPLETED",
+            "model_version": self.model_version,
+            "dataset_version": self.dataset_version,
+            "inference_mode": "neural" if inf_mode == "neural" else "heuristic_fallback",
             "predicted_category": final_cat,
             "predicted_priority": final_prio,
             "predicted_language": pred_lang,
             "confidence": conf,
-            "confidence_status": "uncalibrated_heuristic",
+            "confidence_status": conf_status,
             "requires_human": req_human,
             "escalation_reason": esc_reason,
+            "safety_risk_tier": risk_info["risk_tier"],
             "latency_ms": round(latency, 2),
-            "timestamp": datetime.utcnow().isoformat() + "Z",
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
         # 5. Auditable Escalation Persistence
@@ -212,3 +248,35 @@ class ShadowPipeline:
                 f.write(json.dumps(record) + "\n")
         except Exception as e:
             logger.error(f"Failed to append shadow prediction: {e}")
+
+    def purge_expired_records(self, retention_days: int = 30) -> Dict[str, int]:
+        """Enforce log retention by pruning records older than retention_days atomically."""
+        cutoff = datetime.now(timezone.utc) - timedelta(days=max(1, int(retention_days)))
+        removed: Dict[str, int] = {"predictions_removed": 0, "escalations_removed": 0}
+        for key, log_path in (
+            ("predictions_removed", self.predictions_log_path),
+            ("escalations_removed", self.audit_log_path),
+        ):
+            if not log_path.exists():
+                continue
+            kept_lines = []
+            for raw in log_path.read_text(encoding="utf-8").splitlines():
+                if not raw.strip():
+                    continue
+                try:
+                    rec = json.loads(raw)
+                    ts_raw = rec.get("timestamp")
+                    if ts_raw:
+                        ts = datetime.fromisoformat(str(ts_raw).replace("Z", "+00:00"))
+                        if ts.tzinfo is None:
+                            ts = ts.replace(tzinfo=timezone.utc)
+                        if ts < cutoff:
+                            removed[key] += 1
+                            continue
+                except Exception:
+                    pass
+                kept_lines.append(raw)
+            tmp_path = log_path.with_suffix(".tmp")
+            tmp_path.write_text(("\n".join(kept_lines) + "\n") if kept_lines else "", encoding="utf-8")
+            os.replace(tmp_path, log_path)
+        return removed

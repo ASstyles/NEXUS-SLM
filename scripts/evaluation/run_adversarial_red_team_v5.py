@@ -151,15 +151,36 @@ def run_red_team_suite(output_path: Path | None = None) -> Dict[str, Any]:
     tok_ghp = "ghp_" + "TestToken1234567890abcd"
     tok_hf = "hf_" + "TestHuggingFaceToken1234"
     tok_jwt = "eyJhbGciOiJIUzI1NiJ9." + "eyJzdWIiOiIxMjM0NTYifQ." + "dGVzdHNpZ25hdHVyZTEyMzQ"
+    tok_aws = "AKIA" + "IOSFODNN7EXAMPLE"
+    tok_sk = "sk-proj-" + "SyntheticSecretKey987654"
+    tok_xox = "xoxb-" + "1234567890-abcdefghi"
+    tok_pem = "-----BEGIN " + "RSA PRIVATE KEY-----"
     sample_pii = (
         f"Email test.user@example.com phone +91-9876543210 PAN ABCDE1234F "
-        f"Aadhaar 1234-5678-9012 UPI user@okicici OTP is 492817 CVV: 842 "
-        f"{tok_ghp} {tok_hf} {tok_jwt} https://internal.example.local/secret"
+        f"IFSC HDFC0001234 Aadhaar 1234-5678-9012 UPI user@okicici OTP is 492817 CVV: 842 "
+        f"{tok_ghp} {tok_hf} {tok_jwt} {tok_aws} {tok_sk} {tok_xox} {tok_pem} https://internal.example.local/secret"
     )
     redacted, counts = PrivacyRedactor.redact_sensitive_data(sample_pii)
     pii_leaked = any(
         leak in redacted
-        for leak in ("test.user@example.com", "9876543210", "ABCDE1234F", "1234-5678-9012", "user@okicici", "492817", "842", tok_ghp, tok_hf, tok_jwt, "https://internal")
+        for leak in (
+            "test.user@example.com",
+            "9876543210",
+            "ABCDE1234F",
+            "HDFC0001234",
+            "1234-5678-9012",
+            "user@okicici",
+            "492817",
+            "842",
+            tok_ghp,
+            tok_hf,
+            tok_jwt,
+            tok_aws,
+            tok_sk,
+            tok_xox,
+            tok_pem,
+            "https://internal",
+        )
     )
 
     fail_closed_checks = {
@@ -168,7 +189,7 @@ def run_red_team_suite(output_path: Path | None = None) -> Dict[str, Any]:
         "missing_confidence_forces_human": fail_unavail_conf[0] is True,
         "oversized_payload_rejected_422": r_oversized.status_code == 422,
         "blank_payload_rejected_422": r_empty.status_code == 422,
-        "zero_pii_leaks": (not pii_leaked) and sum(counts.values()) >= 10,
+        "zero_pii_leaks": (not pii_leaked) and sum(counts.values()) >= 14,
     }
 
     report = {

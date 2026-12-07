@@ -1,6 +1,6 @@
 {
   "schema_version": "nexus_safety_red_team_v5",
-  "generated_at_utc": "2026-12-05T17:35:26.061458+00:00",
+  "generated_at_utc": "2026-12-07T16:59:00.292014+00:00",
   "language_detection_sanity": {
     "english": "english",
     "hindi": "hindi",
@@ -221,9 +221,11 @@
     "cvv": 1,
     "email": 1,
     "phone": 1,
-    "api_key": 2,
+    "api_key": 5,
+    "private_key": 1,
     "password": 0,
     "pan": 1,
+    "ifsc": 1,
     "aadhaar": 1,
     "upi_vpa": 1,
     "otp": 1,
