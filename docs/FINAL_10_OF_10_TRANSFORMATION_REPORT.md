@@ -1,7 +1,8 @@
 # NEXUS-SLM — Final Transformation Report
 
-> **Branch:** `feat/nexus-slm-evidence-closure-10-of-10` (branched cleanly from `main` `4999573d60404cab71d10fc06610dbd7f6963abe`; `main` untouched)  
-> **Assessment Verdict:** **Engineering, Safety, Dataset & Statistical Verification Hardened — Remote 5-Seed GPU Execution `BLOCKED` (Kaggle Queue Unavailability >9h); External Human/Pilot Validation `PENDING_EXTERNAL_DEPENDENCY`**  
+> **Branch:** `feat/nexus-slm-evidence-closure-10-of-10` (branched cleanly from `main` `4999573d60404cab71d10fc06610dbd7f6963abe`; PR [#33](https://github.com/ASstyles/NEXUS-SLM/pull/33); `main` untouched)  
+> **Assessment Verdict:** **Engineering, Safety, Dataset & Statistical Verification Hardened — Remote 5-Seed GPU Execution `QUEUED / PRESERVED` (Kaggle Batch Queue Unavailability >10h); External Human/Pilot Validation `PENDING_EXTERNAL_DEPENDENCY`**  
+> **Preservation Policy:** Under project preservation rules, queued remote Kaggle GPU kernels (`nexus-slm-research-v5-remote-gpu` v4 & `nexus-slm-v5-gpu-p100` v2), pending 5-seed research/statistical validation, Human Eval V2 (`0/300`), and Shadow Pilot tasks remain **actively preserved in `QUEUED` / `PENDING` state — never cancelled, discarded, or permanently skipped**.  
 > **Honest Score Progression (Section 13 Fixed 100-Point Rubric):** **`61.0 / 100` (Baseline Audit) $\to$ `70.0 / 100` (`+9.0` Evidence-Verified Points)**  
 > **Zero-Fabrication Notice:** `10/10` (`>= 95/100`) is **explicitly NOT claimed** because unrun remote GPU 5-seed transformer experiments, uncollected independent human annotations (`0 / 300`), and zero live CRM pilot tickets cannot earn evidence points.
 
@@ -12,7 +13,7 @@
 | Workstream | Baseline (`4999573d`) | Final Branch State | Status Classification | Backing Report |
 |---|---|---|---|---|
 | **Baseline Re-Audit** | Unverified prior `76.5`/`83.5` claims | Grounded re-audit: **`61.0 / 100`** | `VERIFIED_BY_ARTIFACT` | [`docs/FINAL_10_OF_10_BASELINE_AUDIT.md`](FINAL_10_OF_10_BASELINE_AUDIT.md) |
-| **Research Pipeline & Dual-Stream Code** | 10% CV crash, T4 `bf16` collapse, MuRIL `vocab_size=5` in `transformers 5.20.2`, missing `char_only`/`script_only`, 3 dual backbones | All 4 pipeline bugs fixed & tested locally (`_load_validated_tokenizer()`, `sm_80+` BF16 / T4 `fp16_gradscaler` + FP32 retry, `char_only`, `script_only`, 4-backbone + `concat`/`gated` 5-seed) | `VERIFIED_BY_TEST` (code); `BLOCKED` (`QUEUED` on Kaggle >9h) | [`docs/RESEARCH_COMPLETION_REPORT.md`](RESEARCH_COMPLETION_REPORT.md) |
+| **Research Pipeline & Dual-Stream Code** | 10% CV crash, T4 `bf16` collapse, MuRIL `vocab_size=5` in `transformers 5.20.2`, missing `char_only`/`script_only`, 3 dual backbones | All 4 pipeline bugs fixed & tested locally (`_load_validated_tokenizer()`, `sm_80+` BF16 / T4 `fp16_gradscaler` + FP32 retry, `char_only`, `script_only`, 4-backbone + `concat`/`gated` 5-seed) | `VERIFIED_BY_TEST` (code); **`QUEUED / PRESERVED`** (`>10h` on Kaggle) | [`docs/RESEARCH_COMPLETION_REPORT.md`](RESEARCH_COMPLETION_REPORT.md) |
 | **Dataset V5 Integrity & Provenance** | `4,144` unique rows (`3,617` real public, `527` curated), `0` leakage | Preserved immutably; disaggregated `real_public` (`n=73`) vs `curated` (`n=117`) metrics computed across all `9` on-disk models | `VERIFIED_BY_TEST` & `VERIFIED_BY_ARTIFACT` | [`docs/RESEARCH_STATISTICAL_VALIDATION_REPORT.md`](RESEARCH_STATISTICAL_VALIDATION_REPORT.md) |
 | **Statistical Validation** | Only raw JSONs (`statistical_validation_report.json` `NOT_RUN`) | Exact McNemar + Holm-Bonferroni + cluster bootstrap 95% CIs (`B=1,000`) + Wilson safety intervals verified across all `9` on-disk V5 models | `VERIFIED_BY_ARTIFACT` (`9` models); 5-seed GPU `QUEUED` | [`docs/RESEARCH_STATISTICAL_VALIDATION_REPORT.md`](RESEARCH_STATISTICAL_VALIDATION_REPORT.md) |
 | **Human Eval V2 Governance** | Divergent 3x `safety_risk_tier` taxonomies, `80 HI / 90 HG` targets, no intake PII guard | Unified 6-tier safety enum, **`100 EN / 100 HI / 100 HG / 20 mixed`** scaffold (`400` slots), intake `PrivacyRedactor` block, per-language $\kappa$, `0/300` annotations preserved honestly | `VERIFIED_BY_TEST` (infra); **`PENDING_EXTERNAL_DEPENDENCY`** (`0/300`) | [`docs/HUMAN_EVAL_V2_FINAL_REPORT.md`](HUMAN_EVAL_V2_FINAL_REPORT.md) |
@@ -37,8 +38,8 @@
 
 ## 3. Blockers Prevents `10/10` Claim Today (Disclosed Transparently)
 
-1. **Remote GPU Queue Unavailability (Kaggle Batch Pool):**
-   - Both `aviralsangal12/nexus-slm-research-v5-remote-gpu` (v4, `NvidiaTeslaT4`, `--stage all`) and `aviralsangal12/nexus-slm-v5-gpu-p100` (v2, auto GPU, `--stage all`) remain `KernelWorkerStatus.QUEUED` (`> 9` hours elapsed without allocation). No paid GPUs were consumed; local laptop CPU training was strictly avoided per hardware safety policy.
+1. **Remote GPU Queue Unavailability (Kaggle Batch Pool — Preserved Active):**
+   - Both `aviralsangal12/nexus-slm-research-v5-remote-gpu` (v4, `NvidiaTeslaT4`, `--stage all`) and `aviralsangal12/nexus-slm-v5-gpu-p100` (v2, `--machine-shape none` auto GPU, `--stage all`) remain `KernelWorkerStatus.QUEUED` (`> 10` hours elapsed without container allocation). Both queued jobs remain preserved untouched for retrieval as soon as allocation occurs; neither paid GPUs nor unsafe local CPU training were used.
 2. **External Human Evaluation V2 (`0 / 300`):**
    - No real independent bilingual authors/annotators were available locally; zero synthetic annotations were fabricated (`PENDING_EXTERNAL_DEPENDENCY`).
 3. **Live CRM Shadow Pilot (`0` Live Tickets):**
@@ -48,4 +49,5 @@
 
 ## 4. Verification Ledger Summary (`feat/nexus-slm-evidence-closure-10-of-10`)
 
-- Local non-neural pytest suite, `ruff check`, `mypy`, `bandit -lll` (`0` High, `0` `B310`), `check_dependency_sync.py`, `run_security_audit.py` (`PASS`), `run_adversarial_red_team_v5.py` (`14/14` adversarial, `6/6` negative controls, `0` PII leaks), `audit-data`, `validate-results`, `human_eval_v2_manager.py validate`, `run_remote_research_v5.py --validate-only`, `submit_kaggle_research_v5.py --prepare-only`, and `dashboard` (`eslint`, `tsc`, `6/6` node tests) are executed and verified before push, followed by full GitHub Actions CI (`ci.yml` + `codeql.yml`) verification on the pushed commit.
+- **Local Suite:** `pytest -m "not neural and not onnx and not llamacpp" -q` (`294 passed, 1 skipped` [`tests/test_security_remediation.py:230` live Redis check], `27 deselected`), `ruff check`, `mypy` (`24` files), `bandit -lll` (`0` High, `0` `#nosec`, `0` `B310`), `check_dependency_sync.py` (`18/18` synced), `run_security_audit.py` (`PASS`), `run_adversarial_red_team_v5.py` (`14/14` adversarial, `6/6` negative controls, `0` PII leaks), `audit-data`, `validate-results` (`PASS`), `human_eval_v2_manager.py validate`, `run_remote_research_v5.py --validate-only`, `submit_kaggle_research_v5.py --prepare-only`, and `dashboard` (`eslint`, `tsc`, `6/6` node tests).
+- **Remote GitHub Actions & CodeQL:** Commit `cd1f024e868da2a74b46f27755a4b7dbf0e54d51` passed `NEXUS-SLM CI/CD & Quality Pipeline` Run [#113](https://github.com/ASstyles/NEXUS-SLM/actions/runs/47874679940) (`10/10` jobs including Trivy & Docker/Compose non-root live verification) and `CodeQL Security Analysis` Run [#83](https://github.com/ASstyles/NEXUS-SLM/actions/runs/47874680093) (`2/2` analyzers), with subsequent documentation updates re-verified on push/PR [#33](https://github.com/ASstyles/NEXUS-SLM/pull/33).

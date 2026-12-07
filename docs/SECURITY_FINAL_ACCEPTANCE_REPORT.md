@@ -1,7 +1,7 @@
 # NEXUS-SLM — Security & Privacy Final Acceptance Report
 
 > **Scope:** Security controls, authentication & authorization boundaries, PII/secret redaction, fail-closed serving & artifact verification, container supply chain, and static analysis across `api/`, `src/`, `nexus/`, `dashboard/`, and CI workflows.  
-> **Verification Status:** `VERIFIED_BY_TEST` (local pytest + `run_security_audit.py` + `run_adversarial_red_team_v5.py` + `bandit` + `ruff`); remote Linux Trivy & CodeQL re-verified upon branch push.
+> **Verification Status:** `VERIFIED_BY_TEST` (local pytest + `run_security_audit.py` + `run_adversarial_red_team_v5.py` + `bandit` + `ruff`); remote Linux Trivy (`Run #113`) and `CodeQL Security Analysis` (`Run #83` & `#84`) verified `success` on GitHub Actions.
 
 ---
 
@@ -9,12 +9,12 @@
 
 | Control Domain | Verification Method | Verified Outcome | Source / Evidence |
 |---|---|---|---|
-| **Static Security Analysis (High Severity)** | `bandit -lll -r api src nexus scripts/ci ...` | **`0` High findings** (`0` `#nosec` suppressions) | Direct CLI verification (`19,356` LOC scanned) |
+| **Static Security Analysis (High Severity)** | `bandit -lll -r api src nexus scripts/ci scripts/training/run_remote_research_v5.py` | **`0` High findings** (`0` `#nosec` suppressions) | Direct CLI verification (`18,729` LOC scanned) |
 | **Static Security Analysis (Medium Severity)** | `bandit -ll -r api src nexus` | **`22` Medium findings** (`20` `B615` HF `from_pretrained`, `2` `B104` bind `0.0.0.0`); **`0` `B310` URL-open** (`eliminated`) | [`nexus/models_fetch.py`](../nexus/models_fetch.py) rewritten to HTTPS-only `http.client.HTTPSConnection` |
 | **Secrets & Repo Hygiene Audit** | `scripts/deployment/run_security_audit.py` | **`PASS`** (`0` leaked secrets; `.env` absent and gitignored) | [`experiments/artifacts/security_audit_report.json`](../experiments/artifacts/security_audit_report.json) |
 | **Adversarial & Prompt-Injection Red Team** | `scripts/evaluation/run_adversarial_red_team_v5.py` | **`PASS`** (`14/14` adversarial probes, `6/6` negative controls, `0` PII leaks) | [`experiments/artifacts/safety_red_team_report_v5.json`](../experiments/artifacts/safety_red_team_report_v5.json) |
-| **Security & Concurrency Regression Suites** | `pytest tests/test_security_remediation.py tests/test_api_concurrency_and_failure.py` | **`PASS`** (`30` passed + Redis test skipped offline; `60`-request concurrent load burst clean) | [`tests/test_security_remediation.py`](../tests/test_security_remediation.py), [`tests/test_api_concurrency_and_failure.py`](../tests/test_api_concurrency_and_failure.py) |
-| **Container Image & SAST** | GitHub Actions (`docker-production-smoke` Trivy `0.77.0`, `codeql.yml`) | Enforced in remote CI (no local Docker build executed per host policy) | [`.github/workflows/ci.yml`](../.github/workflows/ci.yml), [`.github/workflows/codeql.yml`](../.github/workflows/codeql.yml) |
+| **Security & Concurrency Regression Suites** | `pytest tests/test_security_remediation.py tests/test_api_concurrency_and_failure.py` | **`PASS`** (`30` passed + Redis test skipped offline locally; `60`-request concurrent load burst clean) | [`tests/test_security_remediation.py`](../tests/test_security_remediation.py), [`tests/test_api_concurrency_and_failure.py`](../tests/test_api_concurrency_and_failure.py) |
+| **Container Image & SAST** | GitHub Actions (`docker-production-smoke` Trivy `0.77.0`, `codeql.yml`) | **`PASS`** (`Run #113` Trivy/Docker & `CodeQL Run #83` `2/2` analyzers `success`) | [`.github/workflows/ci.yml`](../.github/workflows/ci.yml), [`.github/workflows/codeql.yml`](../.github/workflows/codeql.yml) |
 
 ---
 

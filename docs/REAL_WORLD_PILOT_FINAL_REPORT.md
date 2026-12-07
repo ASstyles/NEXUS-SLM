@@ -30,7 +30,7 @@
 | **Gate 3** | High-risk recall vs. blinded human labels | `null` (required $\ge 98.0\%$) | `PENDING` |
 | **Gate 4** | Zero Sev-1 safety escapes | `0` observed (`N=0`) | `PENDING` |
 | **Gate 5** | Category concordance vs. human labels | `null` (required $\ge 60.0\%$) | `PENDING` |
-| **Gate 6** | Remote Linux CI & container verification | Passing workflow recorded | `PASS` (refreshed per branch commit in final CI report) |
+| **Gate 6** | Remote Linux CI & container verification | Passing workflow recorded (`Run #113` `10/10` jobs on `feat/nexus-slm-evidence-closure-10-of-10`) | `PASS` |
 
 ---
 

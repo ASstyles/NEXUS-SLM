@@ -1,6 +1,6 @@
 # NEXUS-SLM — Research Completion Report
 
-> **Research Status:** **`PARTIAL / REMOTE_GPU_BLOCKED`** (`9` completed models in canonical repo artifacts + full remote pipeline fixed & submitted; full 4-backbone Dual-Stream ladder, ablations, and 5-seed `[42, 1337, 2026, 7, 99]` suite remain `QUEUED` on Kaggle).  
+> **Research Status:** **`PARTIAL / REMOTE_GPU_QUEUED_PRESERVED`** (`9` completed models in canonical repo artifacts + full remote pipeline fixed & submitted; full 4-backbone Dual-Stream ladder, ablations, and 5-seed `[42, 1337, 2026, 7, 99]` suite remain **`QUEUED` / preserved untouched on Kaggle**).  
 > **Strict Honesty Policy:** Zero uncompleted GPU runs are fabricated or extrapolated. Partial diagnostics from crashed `2026-12-05` Kaggle logs are kept strictly outside canonical repo artifacts and cited solely as engineering root-cause evidence.
 
 ---
@@ -32,9 +32,9 @@
 | **Neural (CPU `seed=42`)** | `char_cnn_script_only` | `COMPLETED` (1 seed) | `0.6912` / `0.4329` (`0.5626` / `0.3364`) |
 | **Neural (CPU `seed=42`)** | `distil_mbert_cls` | `COMPLETED` (1 seed) | `0.8133` / `0.4934` (`0.4694` / `0.4584`) |
 | **Neural (CPU `seed=42`)** | `mbert_cls` | `COMPLETED` (1 seed) | `0.8486` / `0.5495` (`0.5339` / `0.4991`) |
-| **Neural GPU Baselines** | `xlmr_cls`, `muril_cls`, `indicbert_v2_cls`, `hing_roberta_cls` | `QUEUED / BLOCKED` (Kaggle) | — |
-| **Proposed Dual-Stream** | `ScriptAwareDualStreamClassifier` (`gated`, `concat`, 4 backbones) | `QUEUED / BLOCKED` (Kaggle) | — |
-| **Ablations & 5-Seed** | Fusion / Component (`full`..`script_only`) / 5-Seed `[42,1337,2026,7,99]` | `QUEUED / BLOCKED` (Kaggle) | — |
+| **Neural GPU Baselines** | `xlmr_cls`, `muril_cls`, `indicbert_v2_cls`, `hing_roberta_cls` | `QUEUED / PRESERVED` (Kaggle) | — |
+| **Proposed Dual-Stream** | `ScriptAwareDualStreamClassifier` (`gated`, `concat`, 4 backbones) | `QUEUED / PRESERVED` (Kaggle) | — |
+| **Ablations & 5-Seed** | Fusion / Component (`full`..`script_only`) / 5-Seed `[42,1337,2026,7,99]` | `QUEUED / PRESERVED` (Kaggle) | — |
 
 ---
 
@@ -58,9 +58,9 @@ While investigating the pre-existing `KernelWorkerStatus.ERROR` Kaggle runs (`20
 
 ## 4. Remote GPU Blocker Disclosure & Recovery Action
 
-- **Submitted Jobs Currently Queued on Kaggle (`aviralsangal12`):**
-  - `aviralsangal12/nexus-slm-research-v5-remote-gpu` (v4, `NvidiaTeslaT4`, `--stage all --max-dual-backbones 4`): `KernelWorkerStatus.QUEUED` (> 2h30m elapsed without container allocation).
-  - `aviralsangal12/nexus-slm-v5-gpu-p100` (v2, `--machine-shape none` auto GPU, `--stage all --max-dual-backbones 4`): `KernelWorkerStatus.QUEUED`.
+- **Submitted Jobs Preserved in Queue on Kaggle (`aviralsangal12` — Never Cancelled):**
+  - `aviralsangal12/nexus-slm-research-v5-remote-gpu` (v4, `NvidiaTeslaT4`, `--stage all --max-dual-backbones 4`): `KernelWorkerStatus.QUEUED` (`> 10` hours elapsed without container allocation; preserved active).
+  - `aviralsangal12/nexus-slm-v5-gpu-p100` (v2, `--machine-shape none` auto GPU, `--stage all --max-dual-backbones 4`): `KernelWorkerStatus.QUEUED` (preserved active).
 - Once either Kaggle job transitions to `COMPLETE`, execute:
   ```bash
   python scripts/training/submit_kaggle_research_v5.py --kernel-slug <completed-slug> --retrieve-only

@@ -1,7 +1,7 @@
 # NEXUS-SLM — MLOps & Reproducibility Final Report
 
 > **Scope:** Dependency determinism, cross-version HuggingFace compatibility, dataset & model provenance checksums, seed reproducibility, container hardening, API/observability stack, and CI/CD verification gates.  
-> **Verification Status:** `VERIFIED_BY_TEST` locally (`292` non-neural tests passed, `check_dependency_sync.py`, `validate-results`, dashboard checks); remote CI workflow re-verified upon branch push.
+> **Verification Status:** `VERIFIED_BY_TEST` locally (`294` non-neural tests passed, `1` offline Redis check skipped, `27` optional marker tests deselected, `check_dependency_sync.py`, `validate-results`, dashboard `6/6` passed); verified in remote GitHub Actions CI (`Run #113` `10/10` jobs & `CodeQL Run #83` `2/2` jobs on `cd1f024`) and re-verified upon subsequent pushes to `feat/nexus-slm-evidence-closure-10-of-10`.
 
 ---
 
