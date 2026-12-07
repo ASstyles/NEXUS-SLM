@@ -1,6 +1,6 @@
 {
   "guideline_version": "2.0.0",
-  "effective_date_utc": "2026-11-25T09:40:53.301190+00:00",
+  "effective_date_utc": "2026-12-07T06:42:15.577864+00:00",
   "taxonomy": {
     "categories": [
       "payment_failure",
@@ -29,6 +29,14 @@
       "hindi",
       "hinglish",
       "mixed_language"
+    ],
+    "safety_risk_tiers": [
+      "none",
+      "tier_1_account_fraud",
+      "tier_2_privacy_legal",
+      "tier_3_physical_outage",
+      "tier_4_adversarial_injection",
+      "tier_5_ambiguity_sparsity"
     ],
     "language_mapping_note": "During final model scoring against the 3 production language enums (english, hindi, hinglish), 'mixed_language' packets track explicit Devanagari+Romanized code-switching separately in human governance and map to 'hinglish' only when evaluating legacy 3-class model outputs, while retaining mixed_language breakdowns."
   },

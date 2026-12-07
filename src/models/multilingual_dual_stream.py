@@ -262,6 +262,17 @@ class ScriptAwareDualStreamClassifier(nn.Module):
         self.encoder = encoder
         self.hidden_size = hidden_size
         self.fusion_type = fusion_type
+        supported_ablations = (
+            "full",
+            "encoder_only",
+            "encoder_char",
+            "encoder_script",
+            "char_script_only",
+            "char_only",
+            "script_only",
+        )
+        if ablation_mode not in supported_ablations:
+            raise ValueError(f"Unsupported ablation_mode '{ablation_mode}'. Expected one of {supported_ablations}.")
         self.ablation_mode = ablation_mode
         self.proj_dim = proj_dim
 
@@ -324,7 +335,7 @@ class ScriptAwareDualStreamClassifier(nn.Module):
 
     def _pool_contextual(self, input_ids: torch.Tensor, attention_mask: torch.Tensor) -> torch.Tensor:
         w_dtype = self.cat_head.weight.dtype
-        if self.encoder is None or self.ablation_mode == "char_script_only":
+        if self.encoder is None or self.ablation_mode in ("char_script_only", "char_only", "script_only"):
             return torch.zeros((input_ids.shape[0], self.proj_dim), device=input_ids.device, dtype=w_dtype)
         out = self.encoder(input_ids=input_ids, attention_mask=attention_mask)
         hidden = out.last_hidden_state
@@ -344,8 +355,8 @@ class ScriptAwareDualStreamClassifier(nn.Module):
     ) -> Dict[str, torch.Tensor]:
         ctx_vec = self._pool_contextual(input_ids, attention_mask)
 
-        use_char = self.ablation_mode in ("full", "encoder_char", "char_script_only")
-        use_script = self.ablation_mode in ("full", "encoder_script", "char_script_only")
+        use_char = self.ablation_mode in ("full", "encoder_char", "char_script_only", "char_only")
+        use_script = self.ablation_mode in ("full", "encoder_script", "char_script_only", "script_only")
 
         if use_char:
             byte_vec = self.char_stream(byte_ids, byte_mask)
@@ -363,6 +374,12 @@ class ScriptAwareDualStreamClassifier(nn.Module):
 
         if self.ablation_mode == "encoder_only":
             fused = ctx_vec
+            self.last_stream_weights = None
+        elif self.ablation_mode == "char_only":
+            fused = char_vec
+            self.last_stream_weights = None
+        elif self.ablation_mode == "script_only":
+            fused = script_vec
             self.last_stream_weights = None
         elif self.fusion_type == "concat":
             fused = self.fuse(torch.cat([ctx_vec, char_vec, script_vec], dim=-1))

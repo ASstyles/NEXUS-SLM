@@ -122,6 +122,20 @@ def _from_pretrained_safe(factory: Any, source: str, *, local_files_only: bool, 
     return factory.from_pretrained(source, **kwargs)
 
 
+def _load_validated_tokenizer(factory: Any, source: str, *, local_files_only: bool) -> Any:
+    """Load tokenizer safely and guard against transformers 5.x degenerate vocab_size=5 bugs."""
+    tok = _from_pretrained_safe(factory, source, local_files_only=local_files_only)
+    if len(tok) < 1000:
+        tok_slow = _from_pretrained_safe(factory, source, local_files_only=local_files_only, use_fast=False)
+        if len(tok_slow) >= 1000:
+            return tok_slow
+        raise RuntimeError(
+            f"Degenerate tokenizer vocab_size={len(tok)} loaded for '{source}'; "
+            "expected >=1000 tokens (pin transformers==4.57.6 if using transformers 5.x)."
+        )
+    return tok
+
+
 def _compute_binary_risk_metrics(y_risk: np.ndarray, risk_probs: np.ndarray) -> Dict[str, Any]:
     """Compute risk-head separation & threshold@0.5 calibration metrics cleanly."""
     y_bin = (np.asarray(y_risk) >= 0.5).astype(int)
@@ -309,11 +323,23 @@ def run_classical_and_heuristic_eval(
             cat_clf = LogisticRegression(C=best_c, class_weight="balanced", max_iter=1500, random_state=seed)
             prio_clf = LogisticRegression(C=best_c, class_weight="balanced", max_iter=1500, random_state=seed)
         else:
-            cat_clf = CalibratedClassifierCV(
-                LinearSVC(C=best_c, class_weight="balanced", random_state=seed, max_iter=3000), cv=3
+            min_cat_cnt = min(Counter(y_cat_tr).values()) if y_cat_tr else 0
+            min_prio_cnt = min(Counter(y_prio_tr).values()) if y_prio_tr else 0
+            cat_clf = (
+                CalibratedClassifierCV(
+                    LinearSVC(C=best_c, class_weight="balanced", random_state=seed, max_iter=3000),
+                    cv=min(3, min_cat_cnt),
+                )
+                if min_cat_cnt >= 2
+                else LogisticRegression(C=best_c, class_weight="balanced", max_iter=1500, random_state=seed)
             )
-            prio_clf = CalibratedClassifierCV(
-                LinearSVC(C=best_c, class_weight="balanced", random_state=seed, max_iter=3000), cv=3
+            prio_clf = (
+                CalibratedClassifierCV(
+                    LinearSVC(C=best_c, class_weight="balanced", random_state=seed, max_iter=3000),
+                    cv=min(3, min_prio_cnt),
+                )
+                if min_prio_cnt >= 2
+                else LogisticRegression(C=best_c, class_weight="balanced", max_iter=1500, random_state=seed)
             )
         cat_pipe = Pipeline([("vec", cat_vec), ("clf", cat_clf)]).fit(x_tr, y_cat_tr)
         prio_pipe = Pipeline([("vec", prio_vec), ("clf", prio_clf)]).fit(x_tr, y_prio_tr)
@@ -573,13 +599,13 @@ def _run_dapt_mlm(
         return None
     seed_everything(seed)
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    use_bf16 = device.type == "cuda" and torch.cuda.is_bf16_supported()
+    use_bf16 = device.type == "cuda" and torch.cuda.get_device_capability(device)[0] >= 8 and torch.cuda.is_bf16_supported()
     has_tensor_cores = device.type == "cuda" and torch.cuda.get_device_capability(device)[0] >= 7
     use_amp = use_bf16 or has_tensor_cores
     amp_dtype = torch.bfloat16 if use_bf16 else (torch.float16 if has_tensor_cores else torch.float32)
     scaler = torch.amp.GradScaler("cuda", enabled=(has_tensor_cores and not use_bf16))
 
-    tok = _from_pretrained_safe(AutoTokenizer, source, local_files_only=local_only)
+    tok = _load_validated_tokenizer(AutoTokenizer, source, local_files_only=local_only)
     mlm_model = _from_pretrained_safe(
         AutoModelForMaskedLM,
         source,
@@ -658,11 +684,17 @@ def train_and_evaluate_neural(
     seed: int = 42,
     measure_cpu_bench: bool = False,
     allow_hf_download: bool = False,
+    _force_fp32: bool = False,
 ) -> Dict[str, Any]:
     seed_everything(seed)
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    use_bf16 = device.type == "cuda" and torch.cuda.is_bf16_supported()
-    has_tensor_cores = device.type == "cuda" and torch.cuda.get_device_capability(device)[0] >= 7
+    use_bf16 = (
+        device.type == "cuda"
+        and (not _force_fp32)
+        and torch.cuda.get_device_capability(device)[0] >= 8
+        and torch.cuda.is_bf16_supported()
+    )
+    has_tensor_cores = device.type == "cuda" and (not _force_fp32) and torch.cuda.get_device_capability(device)[0] >= 7
     use_amp = use_bf16 or has_tensor_cores
     amp_dtype = torch.bfloat16 if use_bf16 else (torch.float16 if has_tensor_cores else torch.float32)
     scaler = torch.amp.GradScaler("cuda", enabled=(has_tensor_cores and not use_bf16))
@@ -674,13 +706,13 @@ def train_and_evaluate_neural(
     used_local_cache = True
     is_lora_mode = adaptation_mode in ("lora_r16", "lora", "lora_r8", "class_balanced", "hard_neg", "dapt_lora", "dapt_full_ft")
 
-    if encoder_repo and ablation_mode != "char_script_only":
+    if encoder_repo and ablation_mode not in ("char_script_only", "char_only", "script_only"):
         source, used_local_cache, rev_hint = _resolve_hf_source(encoder_repo, allow_download=allow_hf_download)
         if not source:
             return {"status": "SKIPPED_MISSING_MODEL_CACHE", "repo": encoder_repo}
         from transformers import AutoConfig, AutoModel, AutoTokenizer
 
-        tok = _from_pretrained_safe(AutoTokenizer, source, local_files_only=used_local_cache)
+        tok = _load_validated_tokenizer(AutoTokenizer, source, local_files_only=used_local_cache)
         cfg = _from_pretrained_safe(AutoConfig, source, local_files_only=used_local_cache)
         resolved_hf_rev = rev_hint or getattr(cfg, "_commit_hash", None)
         hidden_size = int(getattr(cfg, "hidden_size", 768))
@@ -795,7 +827,7 @@ def train_and_evaluate_neural(
         with torch.no_grad():
             for b in batches:
                 idxs = b["idx"].numpy()
-                with torch.amp.autocast("cuda", dtype=amp_dtype, enabled=(infer_dev.type == "cuda")):
+                with torch.amp.autocast("cuda", dtype=amp_dtype, enabled=use_amp):
                     out = mdl(
                         b["input_ids"].to(infer_dev),
                         b["attention_mask"].to(infer_dev),
@@ -825,6 +857,9 @@ def train_and_evaluate_neural(
         tr_batches = _build_bucketed_batches(
             ds_tr, batch_size=batch_size, shuffle=True, sample_weights=hard_sample_weights
         )
+        ep_loss_sum = 0.0
+        skipped_steps = 0
+        nonfinite_losses = 0
         for b in tr_batches:
             opt.zero_grad(set_to_none=True)
             ids = b["input_ids"].to(device)
@@ -850,19 +885,43 @@ def train_and_evaluate_neural(
                 exp_ord = (p_probs * ord_idx).sum(dim=-1)
                 loss_ord = F.mse_loss(exp_ord, py.to(torch.float32))
                 loss = loss_c + 0.65 * loss_p + 0.15 * loss_ord + 0.20 * loss_r
+            if not torch.isfinite(loss):
+                nonfinite_losses += 1
+            else:
+                ep_loss_sum += float(loss.detach().item())
             scaler.scale(loss).backward()
             scaler.unscale_(opt)
             torch.nn.utils.clip_grad_norm_([p for p in model.parameters() if p.requires_grad], 1.0)
             old_scale = scaler.get_scale() if scaler.is_enabled() else 1.0
             scaler.step(opt)
             scaler.update()
-            if (not scaler.is_enabled()) or (scaler.get_scale() >= old_scale):
+            if scaler.is_enabled() and scaler.get_scale() < old_scale:
+                skipped_steps += 1
+            else:
                 sched.step()
 
+        avg_ep_loss = ep_loss_sum / max(1, len(tr_batches) - nonfinite_losses)
         vc_lg, vp_lg, _, vc_y, vp_y, _ = _infer_logits(model, val_batches, len(ds_val), device)
         v_cat_f1 = float(f1_score(vc_y, vc_lg.argmax(axis=1), average="macro", zero_division=0))
         v_prio_f1 = float(f1_score(vp_y, vp_lg.argmax(axis=1), average="macro", zero_division=0))
         comb = 0.65 * v_cat_f1 + 0.35 * v_prio_f1
+        print(
+            f"      [{model_key} s={seed}] ep={ep}/{epochs} loss={avg_ep_loss:.4f} val_cat={v_cat_f1:.4f} val_prio={v_prio_f1:.4f} skips={skipped_steps}",
+            flush=True,
+        )
+        if (not _force_fp32) and use_amp and ep == 1 and (nonfinite_losses > 0 or skipped_steps > max(4, len(tr_batches) // 3)):
+            print(f"    ! Precision instability detected for {model_key} ({amp_dtype}); retrying in FP32.", flush=True)
+            del model, encoder, opt, ds_tr, ds_val, ds_cal
+            gc.collect()
+            if torch.cuda.is_available():
+                torch.cuda.empty_cache()
+            return train_and_evaluate_neural(
+                model_key, encoder_repo, train_rows, val_rows, cal_rows, eval_splits,
+                fusion_type=fusion_type, ablation_mode=ablation_mode, adaptation_mode=adaptation_mode,
+                max_len=max_len, epochs=epochs, batch_size=batch_size, seed=seed,
+                measure_cpu_bench=measure_cpu_bench, allow_hf_download=allow_hf_download,
+                _force_fp32=True,
+            )
         if comb > best_val_f1:
             best_val_f1 = comb
             best_epoch = ep
@@ -1045,7 +1104,7 @@ def train_and_evaluate_neural(
         "max_len": max_len,
         "seed": seed,
         "device_used": str(device),
-        "mixed_precision": ("bf16" if (use_amp and use_bf16) else ("fp16_gradscaler" if use_amp else "fp32")),
+        "mixed_precision": ("bf16" if (use_amp and use_bf16) else ("fp16_gradscaler" if use_amp else ("fp32_overflow_fallback" if _force_fp32 else "fp32"))),
         "total_params": total_params,
         "trainable_params": trainable_params,
         "model_fp32_weights_mb": merged_fp32_mb,
@@ -1096,7 +1155,7 @@ def run_tokenizer_fertility_study(
         if not source:
             report[tkey] = {"status": "SKIPPED_NOT_CACHED"}
             continue
-        tok = _from_pretrained_safe(AutoTokenizer, source, local_files_only=local_only)
+        tok = _load_validated_tokenizer(AutoTokenizer, source, local_files_only=local_only)
         sc_stats: Dict[str, Any] = {}
         for sc, texts in sorted(by_script.items()):
             fertilities, tok_lens = [], []
@@ -1134,7 +1193,7 @@ def run_all_research_experiments(
     resume: bool = True,
     stage: str = "all",
     allow_hf_download: bool = False,
-    max_dual_backbones: int = 3,
+    max_dual_backbones: int = 4,
     best_backbone_override: Optional[str] = None,
 ) -> Dict[str, Any]:
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -1266,6 +1325,17 @@ def run_all_research_experiments(
                 best_ds_key = k
 
     best_repo = ENCODER_REGISTRY[best_ds_key]["repo"]
+    if stage in ("all", "neural"):
+        concat_best_key = f"dual_stream_concat_{best_ds_key}"
+        if neural_models_res.get(concat_best_key, {}).get("status") != "COMPLETED":
+            print(f"  -> Training Proposed Dual-Stream Concat on {best_ds_key}...", flush=True)
+            neural_models_res[concat_best_key] = train_and_evaluate_neural(
+                concat_best_key, best_repo, comb_train, comb_val, comb_cal, eval_splits,
+                fusion_type="concat", ablation_mode="full", adaptation_mode="lora_r16",
+                epochs=6, batch_size=16, seed=42, measure_cpu_bench=True,
+                allow_hf_download=allow_hf_download,
+            )
+            _write_json(nl_p, neural_models_res)
 
     if stage in ("all", "ablations"):
         # 4. Controlled Ablations on best_ds_key
@@ -1293,15 +1363,26 @@ def run_all_research_experiments(
                 _write_json(ab_p, ablations)
 
         # Component ablations (reuse gated from fusion if cmode == 'full')
-        for cmode in ("full", "encoder_only", "encoder_char", "encoder_script"):
+        for cmode in ("full", "encoder_only", "encoder_char", "encoder_script", "char_only", "script_only", "char_script_only"):
             if ablations["component"].get(cmode, {}).get("status") != "COMPLETED":
                 if cmode == "full" and ablations["fusion"].get("gated", {}).get("status") == "COMPLETED":
                     ablations["component"][cmode] = ablations["fusion"]["gated"]
                 else:
+                    is_no_enc = cmode in ("char_only", "script_only", "char_script_only")
                     ablations["component"][cmode] = train_and_evaluate_neural(
-                        f"ablate_comp_{cmode}", best_repo, comb_train, comb_val, comb_cal, ablation_eval_splits,
-                        fusion_type="gated", ablation_mode=cmode, adaptation_mode="lora_r16",
-                        epochs=5, batch_size=16, seed=42, allow_hf_download=allow_hf_download,
+                        f"ablate_comp_{cmode}",
+                        (None if is_no_enc else best_repo),
+                        comb_train,
+                        comb_val,
+                        comb_cal,
+                        ablation_eval_splits,
+                        fusion_type=("concat" if is_no_enc else "gated"),
+                        ablation_mode=cmode,
+                        adaptation_mode=("full_ft" if is_no_enc else "lora_r16"),
+                        epochs=(12 if is_no_enc else 5),
+                        batch_size=(32 if is_no_enc else 16),
+                        seed=42,
+                        allow_hf_download=allow_hf_download,
                     )
                 _write_json(ab_p, ablations)
 
@@ -1376,6 +1457,19 @@ def run_all_research_experiments(
         multiseed: Dict[str, Any] = _load_existing_json(ms_p) if resume else {}
         best_cls_key = f"{best_ds_key}_cls"
         best_dual_key = f"dual_stream_gated_{best_ds_key}"
+        best_concat_key = f"dual_stream_concat_{best_ds_key}"
+        runner_up_bb = "hing_roberta" if best_ds_key != "hing_roberta" else "indicbert_v2"
+        runner_up_cls_key = f"{runner_up_bb}_cls"
+
+        ms_specs = [
+            ("calibrated_linear_svm", "classical", None, "concat", "full", "classical", 0, 0),
+            ("char_cnn_script_only", "neural", None, "concat", "char_script_only", "full_ft", 12, 32),
+            (best_cls_key, "neural", best_repo, "concat", "encoder_only", "lora_r16", 6, 16),
+            (runner_up_cls_key, "neural", ENCODER_REGISTRY[runner_up_bb]["repo"], "concat", "encoder_only", "lora_r16", 6, 16),
+            (best_dual_key, "neural", best_repo, "gated", "full", "lora_r16", 6, 16),
+            (best_concat_key, "neural", best_repo, "concat", "full", "lora_r16", 6, 16),
+        ]
+
         if not multiseed or multiseed.get("best_backbone") != best_ds_key:
             multiseed = {
                 "seeds": FIVE_SEEDS,
@@ -1384,66 +1478,40 @@ def run_all_research_experiments(
                     "calibrated_linear_svm uses deterministic LinearSVC convex optimization; "
                     "seed varies only internal 3-fold CalibratedClassifierCV splitting and is flagged non-stochastic."
                 ),
-                "models": {
-                    "calibrated_linear_svm": [],
-                    "char_cnn_script_only": [],
-                    best_cls_key: [],
-                    best_dual_key: [],
-                },
+                "models": {spec[0]: [] for spec in ms_specs},
             }
-
-        done_svm_seeds = {r["seed"] for r in multiseed["models"]["calibrated_linear_svm"]}
-        done_cnn_seeds = {r["seed"] for r in multiseed["models"]["char_cnn_script_only"]}
-        done_cls_seeds = {r["seed"] for r in multiseed["models"][best_cls_key]}
-        done_dual_seeds = {r["seed"] for r in multiseed["models"][best_dual_key]}
+        else:
+            multiseed["seeds"] = FIVE_SEEDS
+            multiseed.setdefault("models", {})
+            for spec in ms_specs:
+                multiseed["models"].setdefault(spec[0], [])
 
         for sd in FIVE_SEEDS:
-            if sd not in done_svm_seeds:
-                cl_s = run_classical_and_heuristic_eval(
-                    comb_train, comb_val, comb_cal, eval_splits, seed=sd,
-                    only_models=("calibrated_linear_svm",),
-                )
-                multiseed["models"]["calibrated_linear_svm"].append({
-                    "seed": sd,
-                    "is_stochastic_baseline": False,
-                    "splits": cl_s["calibrated_linear_svm"]["splits"],
-                })
-                _write_json(ms_p, multiseed)
-            if sd not in done_cnn_seeds:
-                if sd == 42 and neural_models_res.get("char_cnn_script_only", {}).get("status") == "COMPLETED":
-                    multiseed["models"]["char_cnn_script_only"].append(neural_models_res["char_cnn_script_only"])
-                else:
-                    multiseed["models"]["char_cnn_script_only"].append(
-                        train_and_evaluate_neural(
-                            "char_cnn_script_only", None, comb_train, comb_val, comb_cal, eval_splits,
-                            fusion_type="concat", ablation_mode="char_script_only", adaptation_mode="full_ft",
-                            epochs=12, batch_size=32, seed=sd, allow_hf_download=allow_hf_download,
-                        )
+            for mk, kind, repo_id, f_type, a_mode, ad_mode, ep_n, bs_n in ms_specs:
+                done_seeds = {r.get("seed") for r in multiseed["models"][mk]}
+                if sd in done_seeds:
+                    continue
+                if kind == "classical":
+                    cl_s = run_classical_and_heuristic_eval(
+                        comb_train, comb_val, comb_cal, eval_splits, seed=sd,
+                        only_models=("calibrated_linear_svm",),
                     )
-                _write_json(ms_p, multiseed)
-            if sd not in done_cls_seeds:
-                if sd == 42 and neural_models_res.get(best_cls_key, {}).get("status") == "COMPLETED":
-                    multiseed["models"][best_cls_key].append(neural_models_res[best_cls_key])
+                    multiseed["models"][mk].append({
+                        "seed": sd,
+                        "is_stochastic_baseline": False,
+                        "splits": cl_s["calibrated_linear_svm"]["splits"],
+                    })
                 else:
-                    multiseed["models"][best_cls_key].append(
-                        train_and_evaluate_neural(
-                            best_cls_key, best_repo, comb_train, comb_val, comb_cal, eval_splits,
-                            fusion_type="concat", ablation_mode="encoder_only", adaptation_mode="lora_r16",
-                            epochs=6, batch_size=16, seed=sd, allow_hf_download=allow_hf_download,
+                    if sd == 42 and neural_models_res.get(mk, {}).get("status") == "COMPLETED":
+                        multiseed["models"][mk].append(neural_models_res[mk])
+                    else:
+                        multiseed["models"][mk].append(
+                            train_and_evaluate_neural(
+                                mk, repo_id, comb_train, comb_val, comb_cal, eval_splits,
+                                fusion_type=f_type, ablation_mode=a_mode, adaptation_mode=ad_mode,
+                                epochs=ep_n, batch_size=bs_n, seed=sd, allow_hf_download=allow_hf_download,
+                            )
                         )
-                    )
-                _write_json(ms_p, multiseed)
-            if sd not in done_dual_seeds:
-                if sd == 42 and neural_models_res.get(best_dual_key, {}).get("status") == "COMPLETED":
-                    multiseed["models"][best_dual_key].append(neural_models_res[best_dual_key])
-                else:
-                    multiseed["models"][best_dual_key].append(
-                        train_and_evaluate_neural(
-                            best_dual_key, best_repo, comb_train, comb_val, comb_cal, eval_splits,
-                            fusion_type="gated", ablation_mode="full", adaptation_mode="lora_r16",
-                            epochs=6, batch_size=16, seed=sd, allow_hf_download=allow_hf_download,
-                        )
-                    )
                 _write_json(ms_p, multiseed)
 
     summary_index = {

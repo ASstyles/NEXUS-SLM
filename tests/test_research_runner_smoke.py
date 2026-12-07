@@ -124,3 +124,39 @@ def test_remote_gpu_plan_validation_safe_local():
     assert meta["seeds"] == FIVE_SEEDS
     assert meta["torch_version"]
     assert meta["python_version"]
+
+
+def test_calibrated_linear_svm_small_class_fallback():
+    from nexus.research_runner import run_classical_and_heuristic_eval
+
+    # Simulated tiny 10% learning-curve slice where one class has < 3 examples
+    tr = [
+        {"id": f"t{i}", "text": f"payment failed invoice {i}", "category": "billing" if i < 6 else ("fraud_report" if i < 9 else "api_bug"), "priority": "high" if i < 4 else ("critical" if i < 7 else "medium"), "language": "english", "script_type": "latin", "requires_human": False, "safety_risk_tier": "none", "group_id": f"g{i}"}
+        for i in range(11)
+    ]
+    val = tr[:6]
+    cal = tr[:6]
+    res = run_classical_and_heuristic_eval(tr, val, cal, {"tiny": val}, seed=42, only_models=("calibrated_linear_svm",))
+    assert "calibrated_linear_svm" in res
+    assert res["calibrated_linear_svm"]["splits"]["tiny"]["metrics"]["n"] == 6
+
+
+def test_validated_tokenizer_guards_against_degenerate_vocab():
+    import pytest
+    from nexus.research_runner import _load_validated_tokenizer
+
+    class _DegenerateFastGoodSlowFactory:
+        @staticmethod
+        def from_pretrained(source, **kwargs):
+            return list(range(197285)) if kwargs.get("use_fast") is False else list(range(5))
+
+    tok = _load_validated_tokenizer(_DegenerateFastGoodSlowFactory, "dummy/muril", local_files_only=True)
+    assert len(tok) == 197285
+
+    class _AlwaysBrokenFactory:
+        @staticmethod
+        def from_pretrained(source, **kwargs):
+            return list(range(5))
+
+    with pytest.raises(RuntimeError, match="Degenerate tokenizer vocab_size=5"):
+        _load_validated_tokenizer(_AlwaysBrokenFactory, "dummy/muril", local_files_only=True)

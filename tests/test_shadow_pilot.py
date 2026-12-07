@@ -203,3 +203,65 @@ def test_wilson_confidence_interval_math():
     low_zero, high_zero = compute_wilson_ci(k=0, n=50)
     assert low_zero == 0.0
     assert high_zero > 0.0
+
+
+def test_redactor_blocks_cloud_keys_private_keys_and_ifsc():
+    """Verify AWS, OpenAI/Stripe sk-, Slack xoxb-, PEM keys, and Indian IFSC codes are redacted."""
+    aws_tok = "AKIA" + "IOSFODNN7EXAMPLE"
+    sk_tok = "sk-proj-" + "SyntheticSecretKey987654"
+    xox_tok = "xoxb-" + "1234567890-abcdefghi"
+    pem_tok = "-----BEGIN " + "RSA PRIVATE KEY-----"
+    text = f"Debug dump: {aws_tok} {sk_tok} {xox_tok} {pem_tok} IFSC SBIN0001234"
+    sanitized, counts = PrivacyRedactor.redact_sensitive_data(text)
+    for raw_tok in (aws_tok, sk_tok, xox_tok, pem_tok, "SBIN0001234"):
+        assert raw_tok not in sanitized
+    assert counts["api_key"] >= 3
+    assert counts["private_key"] == 1
+    assert counts["ifsc"] == 1
+
+    # Ordinary prose mentioning "password" must not false-positive trigger secret redaction
+    benign = "Someone reset my password from an unrecognized device and wired money out of my wallet."
+    san_b, counts_b = PrivacyRedactor.redact_sensitive_data(benign)
+    assert san_b == benign
+    assert sum(counts_b.values()) == 0
+    san_p, counts_p = PrivacyRedactor.redact_sensitive_data("Login failed with password: MySecret99!")
+    assert "MySecret99" not in san_p
+    assert counts_p["password"] == 1
+
+
+@pytest.mark.asyncio
+async def test_shadow_pipeline_e2e_fallback_pseudonymization_and_retention(tmp_path):
+    """Verify synthetic E2E ingest->fallback->redaction->HMAC pseudonymization->retention purge."""
+    from datetime import datetime, timedelta, timezone
+
+    audit_file = tmp_path / "shadow_esc.jsonl"
+    pred_file = tmp_path / "shadow_pred.jsonl"
+
+    pipe = ShadowPipeline(
+        predictor_fn=None,
+        pseudonymize=True,
+        hmac_salt="unit-test-salt",
+        audit_log_path=str(audit_file),
+        predictions_log_path=str(pred_file),
+    )
+    st, ok = pipe.ingest_ticket("RAW-CUST-77", "Mera order nahi aaya aur card 4532 1122 3344 5566 charged twice.")
+    assert ok is True and st == "ENQUEUED"
+    item = await pipe.queue.get()
+    assert item["ticket_id"].startswith("anon_")
+    assert item["ticket_id"] != "RAW-CUST-77"
+    assert "4532 1122 3344 5566" not in item["redacted_text"]
+
+    rec = await pipe.process_item(item)
+    assert rec["status"] == "COMPLETED"
+    assert rec["inference_mode"] == "heuristic_fallback"
+    assert rec["confidence_status"] == "deterministic_fallback"
+    assert rec["model_version"] == "nexus-v5"
+
+    # Inject an expired record older than 30 days and verify purge
+    old_rec = dict(rec, timestamp=(datetime.now(timezone.utc) - timedelta(days=45)).isoformat())
+    with open(pred_file, "a", encoding="utf-8") as f:
+        f.write(json.dumps(old_rec) + "\n")
+    purged = pipe.purge_expired_records(retention_days=30)
+    assert purged["predictions_removed"] == 1
+    remaining = [json.loads(ln) for ln in pred_file.read_text(encoding="utf-8").splitlines() if ln.strip()]
+    assert len(remaining) == 1

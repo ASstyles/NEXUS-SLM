@@ -2,12 +2,13 @@
 
 from __future__ import annotations
 
+import http.client
 import json
 import os
 import tempfile
-import urllib.request
 from pathlib import Path
 from typing import Any, Dict, Optional
+from urllib.parse import urljoin, urlparse
 
 from src.utils.hashing import sha256_raw
 
@@ -29,15 +30,43 @@ def verify_file_sha256(path: Path, expected_sha256: str) -> bool:
 
 
 def download_and_verify_url(url: str, dest_path: Path, expected_sha256: str, timeout: int = 120) -> Path:
-    """Download an artifact atomically to a temp file, verify SHA-256 before moving, and reject corrupted bytes."""
+    """Download an artifact atomically over HTTPS to a temp file, verify SHA-256, and reject corrupted bytes."""
+    parsed = urlparse(url)
+    if parsed.scheme.lower() != "https" or not parsed.netloc:
+        raise ValueError(f"Blocked non-HTTPS or invalid artifact URL scheme: '{parsed.scheme}'")
     dest_path.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.NamedTemporaryFile(dir=str(dest_path.parent), delete=False, suffix=".download") as tmp:
         tmp_path = Path(tmp.name)
     try:
-        req = urllib.request.Request(url, headers={"User-Agent": "NEXUS-SLM-Artifact-Fetcher/2.0"})
-        with urllib.request.urlopen(req, timeout=timeout) as resp, open(tmp_path, "wb") as out_f:
-            while chunk := resp.read(65536):
-                out_f.write(chunk)
+        current_url = url
+        for _ in range(4):
+            cur = urlparse(current_url)
+            if cur.scheme.lower() != "https" or not cur.netloc:
+                raise ValueError(f"Blocked non-HTTPS redirect target scheme: '{cur.scheme}'")
+            req_path = (cur.path or "/") + (f"?{cur.query}" if cur.query else "")
+            conn = http.client.HTTPSConnection(cur.netloc, timeout=timeout)
+            try:
+                conn.request("GET", req_path, headers={"User-Agent": "NEXUS-SLM-Artifact-Fetcher/2.0"})
+                resp = conn.getresponse()
+                if resp.status in (301, 302, 303, 307, 308):
+                    loc = resp.getheader("Location")
+                    if not loc:
+                        raise RuntimeError(f"Redirect ({resp.status}) missing Location header")
+                    current_url = urljoin(current_url, loc)
+                    continue
+                if resp.status != 200:
+                    raise RuntimeError(f"Artifact download failed with HTTP {resp.status} from {cur.netloc}")
+                with open(tmp_path, "wb") as out_f:
+                    while True:
+                        chunk = resp.read(65536)
+                        if not chunk:
+                            break
+                        out_f.write(chunk)
+                break
+            finally:
+                conn.close()
+        else:
+            raise RuntimeError("Exceeded maximum HTTPS redirects (3) during artifact download.")
         verify_file_sha256(tmp_path, expected_sha256)
         os.replace(tmp_path, dest_path)
         return dest_path

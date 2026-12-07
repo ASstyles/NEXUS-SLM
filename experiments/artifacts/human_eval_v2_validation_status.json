@@ -1,5 +1,5 @@
 {
-  "audit_timestamp_utc": "2026-12-04T06:45:27.158367+00:00",
+  "audit_timestamp_utc": "2026-12-07T16:59:25.471474+00:00",
   "guideline_version": "2.0.0",
   "status": "PENDING",
   "counts": {
@@ -73,6 +73,7 @@
       "status": "INSUFFICIENT_DATA"
     }
   },
+  "per_language_kappa": {},
   "disagreement_matrices": {
     "category": {},
     "priority": {},

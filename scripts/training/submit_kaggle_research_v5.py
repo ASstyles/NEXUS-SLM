@@ -138,16 +138,23 @@ except Exception as exc:
     else:
         raise
 
-# Pre-flight verify HF .bin compatibility for Muril/IndicBERTv2/HingRoBERTa
+# Pre-flight verify HF .bin + MuRIL tokenizer compatibility (transformers 5.20.2 breaks MuRIL fast vocab_size=5)
 try:
-    from transformers import AutoModel
+    from transformers import AutoModel, AutoTokenizer
+    _muril_tok = AutoTokenizer.from_pretrained("google/muril-base-cased", trust_remote_code=False)
+    if len(_muril_tok) < 100000:
+        print(f"Detected degenerate MuRIL tokenizer vocab_size={{len(_muril_tok)}} on transformers=={{transformers.__version__}}; installing transformers==4.57.6...", flush=True)
+        subprocess.check_call([sys.executable, "-m", "pip", "install", "-q", "transformers==4.57.6"])
+        import importlib
+        import transformers as _tf_mod
+        importlib.reload(_tf_mod)
     _m = AutoModel.from_pretrained("google/muril-base-cased", trust_remote_code=False)
     del _m
-    print("HF pytorch_model.bin compatibility check: PASS")
+    print("HF pytorch_model.bin + MuRIL tokenizer compatibility check: PASS (muril vocab:", len(AutoTokenizer.from_pretrained("google/muril-base-cased", trust_remote_code=False)), ")")
 except ValueError as exc:
     if "torch" in str(exc).lower() and "2.6" in str(exc):
-        print("Installing compatible transformers==4.48.3 for container PyTorch < 2.6...")
-        subprocess.check_call([sys.executable, "-m", "pip", "install", "-q", "transformers==4.48.3"])
+        print("Installing compatible transformers==4.57.6 for container PyTorch...")
+        subprocess.check_call([sys.executable, "-m", "pip", "install", "-q", "transformers==4.57.6"])
     else:
         raise
 '''
@@ -318,7 +325,7 @@ def retrieve_v5_outputs(kernel_id: str, out_dir: Path = DEFAULT_OUT_DIR) -> List
 def main() -> None:
     ap = argparse.ArgumentParser(description="Submit and retrieve Dataset V5 experiments on Kaggle T4 GPU")
     ap.add_argument("--stage", default="all", choices=["all", "tokenizer", "classical", "neural", "ablations", "multiseed"])
-    ap.add_argument("--max-dual-backbones", type=int, default=3)
+    ap.add_argument("--max-dual-backbones", type=int, default=4)
     ap.add_argument("--kernel-slug", default=DEFAULT_KERNEL_SLUG)
     ap.add_argument("--machine-shape", default="NvidiaTeslaT4")
     ap.add_argument("--title", default=None)

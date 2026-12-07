@@ -12,27 +12,56 @@ NEXUS-SLM is a multilingual (English, Devanagari Hindi, and Romanized Hinglish) 
 
 ```mermaid
 flowchart LR
-    A["Incoming Ticket\n(EN / HI / HG)"] --> B["Security & Injection Filter\n(src/utils/security.py)"]
-    B --> C{"Inference Runtime\n(api/main.py)"}
-    C -->|"Default CPU Path"| D["Heuristic Engine V3.1\n0.27–0.38 ms P95 / 0 MB"]
-    C -->|"ML Supervised Baseline"| E["Calibrated Linear SVM\n7.36–10.10 ms P95 / 4.29 MB"]
-    C -->|"Experimental SLM"| F["Hybrid Qwen2.5-0.5B + Lexical\n288.8 ms P95 / Unpromoted"]
-    D --> G["HumanEscalationPolicy V3.1\n5-Tier Safety Risk vs Operational Priority"]
-    E --> G
-    F --> G
-    G --> H["PredictResponse + Prometheus /metrics\n+ Redis Sliding-Window Rate Limiter"]
+    A["Ticket Input\n(EN / Devanagari HI / Hinglish)"] --> B["Security & PII/Injection Filter\n(NFKC + Cf Strip + Redactor)"]
+    B --> C["Language & Script Detection\n(Latin / Devanagari / Mixed)"]
+    C --> D{"Inference Runtime\n(api/main.py)"}
+    D -->|"Default CPU Path"| E["Heuristic Engine V3.1\n1.30 ms P95 (V5)"]
+    D -->|"Classical ML Baseline"| F["Calibrated Linear SVM / Word+Char LR\n7.79–10.10 ms P95 / 4.29 MB"]
+    D -->|"Neural Research"| G["Multilingual Transformer / Dual-Stream\n90–522 ms P95 / Low ECE"]
+    E --> H["HumanEscalationPolicy V3.1\n6-Tier Safety Risk vs. Priority"]
+    F --> H
+    G --> H
+    H --> I{"Confidence & Abstention Gate"}
+    I -->|"High Risk / Low Conf / Parse Err"| J["Human Escalation + Audit Queue"]
+    I -->|"Verified Safe Routine"| K["API + Prometheus /metrics\n+ Redis Rate Limiter + Dashboard"]
 ```
 
 ---
 
-## Key Recovery Findings & Current Reality
+## Five Questions for Reviewers (< 5 Minutes)
 
-Following an independent external audit ([`docs/CLAUDE_AUDIT_REPRODUCTION.md`](docs/CLAUDE_AUDIT_REPRODUCTION.md)), a complete engineering and data-integrity recovery established:
+1. **What problem does this solve and why does it matter?**
+   Enterprise support streams mix English, Devanagari Hindi, and Romanized Hinglish alongside high-consequence financial fraud, physical safety hazards, legal demands, and Unicode/prompt-injection attacks. Naive keyword heuristics fail out-of-domain (`0.4010` Macro-F1 on real public V5 tickets), while unguarded generative SLMs misclassify or under-escalate risk at high CPU latency (`477–1,385 ms`).
+2. **What distinguishes the research from standard fine-tuning or heuristic baselines?**
+   NEXUS-SLM benchmarks deterministic heuristics, word/character linear models (`tfidf_char_lr`, `calibrated_linear_svm`), pretrained multilingual encoders (`Distil-mBERT`, `mBERT`, `XLM-RoBERTa`, `MuRIL`, `IndicBERTv2`, `HingRoBERTa`), and `ScriptAwareDualStreamClassifier` (fusing subword context with parallel UTF-8 byte & Unicode character CNN morphology and `16` explicit script-switching features plus an auxiliary safety-risk head), disaggregated strictly on `real_public_only` vs. `curated_stress` slices.
+3. **Why was the dataset benchmark rebuilt across versions (`V1 -> V5`)?**
+   A forensic audit uncovered massive duplication and stochastic priority noise in early synthetic splits (`test_clean`: `746` rows = `291` unique texts, `41` contradictory groups). We preserved immutable `V1–V4` archives, built leak-free adjudicated `V3`/`V4`, and constructed **Dataset V5** (`4,144` unique rows: `3,617` real public complaints/tweets across unseen-organization and post-`2023-07-01` temporal splits + `527` curated cross-script & safety challenge cases, `0` cross-split duplicates).
+4. **How do the production safety policy and fallback architecture prevent high-risk failures?**
+   Safety escalation (`HumanEscalationPolicy`) operates independently of neural confidence, normalizes text via Unicode `NFKC` + invisible `Cf` character stripping, separates 6-tier `safety_risk_tier` from SLA urgency, fails closed on low confidence, missing confidence, corrupt manifests (`/ready -> 503`), or strict rollback failures (`/model/rollback -> 503`), and never executes customer-facing actions automatically.
+5. **What metrics are actually proven versus what validation stages remain pending?**
+   - **Proven (`VERIFIED_BY_ARTIFACT` / `VERIFIED_BY_TEST`):** Dataset V5 integrity (`0` collisions), classical & heuristic V5 benchmarks (`calibrated_linear_svm` `0.8332` Nat F1 / `0.7619` genuine public multilingual F1 at `10.10 ms` P95 vs. Heuristic `0.4010` Nat F1), local single-seed neural checkpoints (`mbert_cls` `0.8486` Nat F1 / `0.0278` ECE at `521.87 ms` P95), statistical significance (`calibrated_linear_svm > heuristic` $p = 4.04 \times 10^{-86}$; `tfidf_word_char_lr > tfidf_word_lr` $p = 0.0045$), red-team safety (`14/14` adversarial probes, `6/6` negative controls, `0` PII leaks), `292+` unit/security/API/concurrency tests, and containerized CI.
+   - **Pending / Blocked:** Full 4-backbone Dual-Stream comparisons, ablations, and 5-seed `[42, 1337, 2026, 7, 99]` Kaggle GPU runs (`QUEUED` in remote Kaggle GPU queue — root causes fixed & submitted); **Human Eval V2 (`0/300` external annotations)** and **Shadow Pilot (`0` live production tickets)** remain `PENDING_EXTERNAL_DEPENDENCY` with zero fabricated data.
 
-1. **Historical V2 Clean Test Redundancy & Label Noise:** `data/v2_clean_template_grouped/test_clean.jsonl` (`N=746` rows) contains only `291` unique raw texts and `66` template skeletons, with `41 / 291` contradictory priority ground truths caused by stochastic label sampling in `generate_dataset_v2.py` (making an always-medium baseline score `50.54%`).
-2. **Dataset Version 3 (`data/v3/`):** Built from deduplicated, rubric-adjudicated clusters (`1,289` total rows -> `train=829`, `val=242`, `cal=68`, `test=150`), enforcing `0` duplicates, `0` priority/escalation label conflicts, and `0` cross-split template skeleton leakage.
-3. **Baseline vs. SLM Cost-Benefit Verdict:** Across 3 seeds on `v3/test`, **Calibrated Linear SVM (`4.29 MB`, `7.98 ms P95`)** achieves `86.67%` category accuracy (`0.0460` Cat ECE, `0.0506` Prio ECE) and `88.87%` on historical `test_clean` — outperforming standalone generative **Qwen2.5-0.5B LoRA (`53.89%` category accuracy, `1,385 ms P95`)** by `+34.98 pp`. Hybrid frozen Qwen+Lexical V2 achieves `88.89% ± 1.13%` (`+2.22 pp` over Linear SVM) at `~36x` higher CPU latency (`288.78 ms` full backbone P95) and `5.8x` higher peak RSS (`2,429.9 MB` vs `421.2 MB`), so all Qwen candidates remain **`EXPERIMENTAL_NOT_PROMOTED`**.
-4. **Dataset V5 Out-of-Distribution Reality & Research Status:** On real public tickets (`data/v5/natural/test.jsonl`, `N=750`), **Production Heuristic V3.1** drops to `0.4010` Category Macro-F1 while **Calibrated Linear SVM** sustains `0.8332` (`10.10 ms` P95). Script-aware dual-stream transformer encoders (`XLM-R`, `MuRIL`, `IndicBERTv2`, `HingRoBERTa`, `ScriptAwareDualStreamClassifier`) are implemented and packaged for remote GPU execution (`NOT_RUN` locally on CPU safety constraints), while independent external **Human Eval V2 (`N>=300`)** and real-world pilot metrics remain **`PENDING`** human annotator intake.
+---
+
+## What I Built, What I Measured, and What I Learned
+
+- **What I Built:** A clean-room multilingual triage platform spanning leakage-audited Dataset V5 (`4,144` rows), Dual-Stream morphology+script neural architecture, statistically rigorous McNemar/Holm-Bonferroni/cluster-bootstrap validation, fail-closed FastAPI microservice (`Redis` rate limiting, Prometheus metrics, Next.js dashboard), and RBAC double-blind Human Eval V2 + HMAC-pseudonymized Shadow Pilot pipelines.
+- **What I Measured:** On real public V5 tickets (`N=750`), calibrated linear TF-IDF models achieve `0.8332–0.8413` Macro-F1 at `7.79–10.10 ms` P95 CPU latency — matching `seed=42` `mbert_cls` (`0.8486` F1, McNemar $p=0.3620$ n.s.) at **`51x` lower CPU latency**, while `qwen25_05b_hybrid_v2` exposes severe overfit to curated/template data (`0.7397` curated vs. `0.2926` real public multilingual). Meanwhile, `mbert_cls` slashes calibration error (`ECE = 0.0278` vs `0.1423`).
+- **What I Learned:** Disaggregating public vs. curated data prevents misleading benchmark averages; container dependency drift (`transformers 5.20.2` breaking MuRIL to `vocab_size=5`) can silently corrupt encoders unless caught by invariant checks; and probabilistic classifiers still under-recall rare adversarial hazards without a deterministic policy & fail-closed escalation layer.
+
+### 15-Minute Technical Reviewer Demo Walkthrough
+```bash
+# 1. Verify dataset integrity, zero leakage, and canonical benchmark sync (<15s)
+python -m nexus audit-data && python -m nexus validate-results
+
+# 2. Execute safety red-team probes & fail-closed security audit (<10s)
+python scripts/evaluation/run_adversarial_red_team_v5.py && python scripts/deployment/run_security_audit.py
+
+# 3. Verify Human Eval V2 honest PENDING state & Shadow Pilot test suite (<10s)
+python scripts/data/human_eval_v2_manager.py validate
+pytest tests/test_shadow_pilot.py tests/test_api_concurrency_and_failure.py -q
+```
 
 ---
 
@@ -40,12 +69,12 @@ Following an independent external audit ([`docs/CLAUDE_AUDIT_REPRODUCTION.md`](d
 
 | Area | Primary Artifact / Entry Point | Current Verified Status |
 |---|---|---|
-| **Full Audit & Evidence Scorecard** | [`docs/FINAL_RECRUITER_AUDIT.md`](docs/FINAL_RECRUITER_AUDIT.md) & [`docs/FLAGSHIP_TRANSFORMATION_AUDIT.md`](docs/FLAGSHIP_TRANSFORMATION_AUDIT.md) | `VERIFIED` — explicit evidence labels (`NOT_RUN` / `PENDING` separated) |
+| **Transformation & Readiness Summary** | [`docs/FINAL_10_OF_10_BASELINE_AUDIT.md`](docs/FINAL_10_OF_10_BASELINE_AUDIT.md), [`docs/FINAL_RECRUITER_READINESS_REPORT.md`](docs/FINAL_RECRUITER_READINESS_REPORT.md), & [`docs/FINAL_10_OF_10_TRANSFORMATION_REPORT.md`](docs/FINAL_10_OF_10_TRANSFORMATION_REPORT.md) | `VERIFIED` — evidence-first scorecard; `NOT_RUN`/`PENDING` separated honestly |
 | **Canonical Benchmarks (`V2–V5`)** | `python -m nexus validate-results` & [`docs/RESULTS.md`](docs/RESULTS.md) | `VERIFIED_BY_ARTIFACT` across `7` auto-synced documents |
 | **Data Governance & Leakage (`N=4,144`)** | [`docs/DATASET_GOVERNANCE.md`](docs/DATASET_GOVERNANCE.md) & [`data/v5/dataset_v5_manifest.json`](data/v5/dataset_v5_manifest.json) | `VERIFIED_BY_TEST` (`0` cross-split duplicates / org / temporal leakage) |
-| **Dual-Stream Research & Remote GPU** | [`docs/RESEARCH_GAP_AND_NOVELTY.md`](docs/RESEARCH_GAP_AND_NOVELTY.md) & [`scripts/training/run_remote_research_v5.py`](scripts/training/run_remote_research_v5.py) | `3/11+` local CPU-safe checkpoints completed; GPU ladder **`NOT_RUN`** |
-| **Security & Reproducibility** | [`docs/SECURITY_ACCEPTANCE_REPORT.md`](docs/SECURITY_ACCEPTANCE_REPORT.md) & [`docs/REPRODUCIBILITY_REPORT.md`](docs/REPRODUCIBILITY_REPORT.md) | `PASS` (`0` High Bandit findings, fail-closed prod CORS/keys/salt) |
-| **External Human Eval V2 & Pilot** | [`docs/INDEPENDENT_VALIDATION_PROTOCOL.md`](docs/INDEPENDENT_VALIDATION_PROTOCOL.md) & [`docs/REAL_WORLD_PILOT_PROTOCOL.md`](docs/REAL_WORLD_PILOT_PROTOCOL.md) | **`PENDING_EXTERNAL_DEPENDENCY`** (`0 / 300` human annotations, `0` pilot tickets) |
+| **Research & Statistical Validation** | [`docs/RESEARCH_COMPLETION_REPORT.md`](docs/RESEARCH_COMPLETION_REPORT.md) & [`docs/RESEARCH_STATISTICAL_VALIDATION_REPORT.md`](docs/RESEARCH_STATISTICAL_VALIDATION_REPORT.md) | `9` canonical V5 models + McNemar/Wilson CIs verified; remote 5-seed GPU `QUEUED` |
+| **Security & Reproducibility** | [`docs/SECURITY_FINAL_ACCEPTANCE_REPORT.md`](docs/SECURITY_FINAL_ACCEPTANCE_REPORT.md) & [`docs/REPRODUCIBILITY_FINAL_REPORT.md`](docs/REPRODUCIBILITY_FINAL_REPORT.md) | `PASS` (`0` High Bandit findings, `0` `B310`, `trust_remote_code=False`, fail-closed `/ready` & `/model/rollback`) |
+| **External Human Eval V2 & Pilot** | [`docs/HUMAN_EVAL_V2_FINAL_REPORT.md`](docs/HUMAN_EVAL_V2_FINAL_REPORT.md) & [`docs/REAL_WORLD_PILOT_FINAL_REPORT.md`](docs/REAL_WORLD_PILOT_FINAL_REPORT.md) | **`PENDING_EXTERNAL_DEPENDENCY`** (`0 / 300` human annotations, `0` pilot tickets) |
 
 ---
 
@@ -206,7 +235,7 @@ docker compose up --build
 
 Browse [`docs/README.md`](docs/README.md) for the full documentation map, including:
 
-- **Flagship Audits & Evidence:** [`FINAL_RECRUITER_AUDIT.md`](docs/FINAL_RECRUITER_AUDIT.md), [`FLAGSHIP_TRANSFORMATION_AUDIT.md`](docs/FLAGSHIP_TRANSFORMATION_AUDIT.md), [`FINAL_ENGINEERING_RECOVERY_REPORT.md`](docs/FINAL_ENGINEERING_RECOVERY_REPORT.md), [`CLAUDE_AUDIT_REPRODUCTION.md`](docs/CLAUDE_AUDIT_REPRODUCTION.md)
+- **Flagship Transformation & Recruiter Reports:** [`FINAL_10_OF_10_BASELINE_AUDIT.md`](docs/FINAL_10_OF_10_BASELINE_AUDIT.md), [`FINAL_10_OF_10_TRANSFORMATION_REPORT.md`](docs/FINAL_10_OF_10_TRANSFORMATION_REPORT.md), [`FINAL_RECRUITER_READINESS_REPORT.md`](docs/FINAL_RECRUITER_READINESS_REPORT.md), [`RESEARCH_COMPLETION_REPORT.md`](docs/RESEARCH_COMPLETION_REPORT.md), [`RESEARCH_STATISTICAL_VALIDATION_REPORT.md`](docs/RESEARCH_STATISTICAL_VALIDATION_REPORT.md), [`HUMAN_EVAL_V2_FINAL_REPORT.md`](docs/HUMAN_EVAL_V2_FINAL_REPORT.md), [`REAL_WORLD_PILOT_FINAL_REPORT.md`](docs/REAL_WORLD_PILOT_FINAL_REPORT.md), [`SECURITY_FINAL_ACCEPTANCE_REPORT.md`](docs/SECURITY_FINAL_ACCEPTANCE_REPORT.md), [`REPRODUCIBILITY_FINAL_REPORT.md`](docs/REPRODUCIBILITY_FINAL_REPORT.md), [`FINAL_RECRUITER_AUDIT.md`](docs/FINAL_RECRUITER_AUDIT.md), [`FLAGSHIP_TRANSFORMATION_AUDIT.md`](docs/FLAGSHIP_TRANSFORMATION_AUDIT.md)
 - **Data Integrity & Governance:** [`DATASET_GOVERNANCE.md`](docs/DATASET_GOVERNANCE.md), [`DATASET_V5_DATA_CARD.md`](docs/DATASET_V5_DATA_CARD.md), [`DATASET_V5_STATISTICAL_POWER_ANALYSIS.md`](docs/DATASET_V5_STATISTICAL_POWER_ANALYSIS.md), [`DATASET_FORENSIC_AUDIT.md`](docs/DATASET_FORENSIC_AUDIT.md), [`DATASET_V3_SPECIFICATION.md`](docs/DATASET_V3_SPECIFICATION.md), [`DATASET_V3_RESULTS.md`](docs/DATASET_V3_RESULTS.md), [`dataset_card.md`](docs/dataset_card.md)
 - **Research, Models & Safety:** [`RESEARCH_GAP_AND_NOVELTY.md`](docs/RESEARCH_GAP_AND_NOVELTY.md), [`EXPERIMENTAL_PROTOCOL.md`](docs/EXPERIMENTAL_PROTOCOL.md), [`BASELINE_MODEL_COMPARISON.md`](docs/BASELINE_MODEL_COMPARISON.md), [`PRIORITY_MODEL_RESEARCH.md`](docs/PRIORITY_MODEL_RESEARCH.md), [`MODEL_ARTIFACT_REPRODUCIBILITY.md`](docs/MODEL_ARTIFACT_REPRODUCIBILITY.md), [`CONFIDENCE_AND_ABSTENTION_REPORT.md`](docs/CONFIDENCE_AND_ABSTENTION_REPORT.md), [`SAFETY_POLICY_REVALIDATION.md`](docs/SAFETY_POLICY_REVALIDATION.md), [`INDEPENDENT_VALIDATION_PROTOCOL.md`](docs/INDEPENDENT_VALIDATION_PROTOCOL.md), [`INDEPENDENT_HUMAN_VALIDATION.md`](docs/INDEPENDENT_HUMAN_VALIDATION.md), [`REAL_WORLD_PILOT_PROTOCOL.md`](docs/REAL_WORLD_PILOT_PROTOCOL.md), [`model_card.md`](docs/model_card.md)
 - **Security, Engineering & Ops:** [`SECURITY_ACCEPTANCE_REPORT.md`](docs/SECURITY_ACCEPTANCE_REPORT.md), [`REPRODUCIBILITY_REPORT.md`](docs/REPRODUCIBILITY_REPORT.md), [`CROSS_PLATFORM_REPRODUCIBILITY.md`](docs/CROSS_PLATFORM_REPRODUCIBILITY.md), [`CI_QUALITY_AND_COMPATIBILITY.md`](docs/CI_QUALITY_AND_COMPATIBILITY.md), [`DOCKER_PRODUCTION_HARDENING.md`](docs/DOCKER_PRODUCTION_HARDENING.md), [`OBSERVABILITY_ACCEPTANCE.md`](docs/OBSERVABILITY_ACCEPTANCE.md), [`REPOSITORY_HYGIENE_AUDIT.md`](docs/REPOSITORY_HYGIENE_AUDIT.md)

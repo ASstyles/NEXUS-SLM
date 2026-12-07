@@ -12,7 +12,7 @@ seeds: [42, 1337, 2026, 7, 99]
 hardware_policy:
   require_cuda_for_neural_stages: true
   min_recommended_vram_gb: 15.0
-  mixed_precision: "bf16_if_supported_else_fp16"
+  mixed_precision: "bf16_if_sm80_else_fp16_gradscaler"
 
 encoders:
   distil_mbert: "distilbert/distilbert-base-multilingual-cased"
@@ -40,7 +40,7 @@ dual_stream_architecture:
 
 ablations:
   fusion_variants: ["concat", "gated", "attention", "residual"]
-  component_modes: ["full", "encoder_only", "encoder_char", "encoder_script"]
+  component_modes: ["full", "encoder_only", "encoder_char", "encoder_script", "char_only", "script_only", "char_script_only"]
   adaptation_regimes: ["frozen", "lora_r8", "lora_r16", "class_balanced", "hard_neg", "dapt_lora", "distil_full_ft_fp32"]
   sequence_lengths: [64, 128, 256, 512]
   learning_curve_fractions: [0.10, 0.25, 0.50, 0.75, 1.00]

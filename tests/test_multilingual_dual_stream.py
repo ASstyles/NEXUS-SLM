@@ -64,9 +64,10 @@ def test_dual_stream_all_fusions_and_ablations_forward():
         assert out["cat_logits"].shape == (3, 14)
         assert out["prio_logits"].shape == (3, 4)
 
-    for abl in ("encoder_only", "encoder_char", "encoder_script", "char_script_only"):
+    for abl in ("encoder_only", "encoder_char", "encoder_script", "char_script_only", "char_only", "script_only"):
+        no_enc = abl in ("char_script_only", "char_only", "script_only")
         model = ScriptAwareDualStreamClassifier(
-            encoder=_TinyDummyEncoder(32) if abl != "char_script_only" else None,
+            encoder=_TinyDummyEncoder(32) if not no_enc else None,
             hidden_size=32,
             fusion_type="gated",
             ablation_mode=abl,

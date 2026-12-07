@@ -54,7 +54,7 @@ class HumanEvaluator:
             "human_judgment": human_judgment,
             "reviewer_id": reviewer_id,
             "notes": notes,
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
         reviews.append(record)

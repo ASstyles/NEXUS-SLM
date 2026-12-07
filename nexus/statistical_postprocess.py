@@ -58,6 +58,7 @@ def run_statistical_synthesis(research_dir: Path = ROOT / "experiments/artifacts
     best_bb = multiseed["best_backbone"]
     best_single_key = f"{best_bb}_cls"
     best_dual_key = f"dual_stream_gated_{best_bb}"
+    best_concat_key = f"dual_stream_concat_{best_bb}"
 
     # 1. Multi-seed mean +/- std aggregation
     multiseed_summary: Dict[str, Any] = {}
@@ -73,11 +74,24 @@ def run_statistical_synthesis(research_dir: Path = ROOT / "experiments/artifacts
             pf1s = [r["splits"][sp_name]["metrics"]["priority_macro_f1"] for r in runs if sp_name in r.get("splits", {})]
             eces = [r["splits"][sp_name]["metrics"]["calibration"]["ece"] for r in runs if sp_name in r.get("splits", {})]
             aurcs = [r["splits"][sp_name]["metrics"]["calibration"]["aurc"] for r in runs if sp_name in r.get("splits", {})]
-            hr_recs = [
-                r["splits"][sp_name]["metrics"].get("high_risk_recall")
+            def _collect_nested(section: str, subkey: str) -> List[float]:
+                vals: List[float] = []
+                for r in runs:
+                    m = (r.get("splits") or {}).get(sp_name, {}).get("metrics", {})
+                    v = ((m.get(section) or {}).get(subkey) or {}).get("category_macro_f1")
+                    if isinstance(v, (int, float)):
+                        vals.append(float(v))
+                return vals
+
+            hr_recs: List[float] = [
+                float(r["splits"][sp_name]["metrics"]["high_risk_recall"])
                 for r in runs
-                if sp_name in r.get("splits", {}) and r["splits"][sp_name]["metrics"].get("high_risk_recall") is not None
+                if sp_name in r.get("splits", {}) and isinstance(r["splits"][sp_name]["metrics"].get("high_risk_recall"), (int, float))
             ]
+            rp_f1s = _collect_nested("provenance_breakdown", "real_public_only")
+            cs_f1s = _collect_nested("provenance_breakdown", "curated_stress")
+            hi_f1s = _collect_nested("per_language", "hindi")
+            hg_f1s = _collect_nested("per_language", "hinglish")
             sp_stats[sp_name] = {
                 "n_seeds": len(accs),
                 "acc_mean": round(float(np.mean(accs)), 4),
@@ -89,8 +103,17 @@ def run_statistical_synthesis(research_dir: Path = ROOT / "experiments/artifacts
                 "prio_f1_mean": round(float(np.mean(pf1s)), 4),
                 "prio_f1_std": round(float(np.std(pf1s, ddof=1)) if len(pf1s) > 1 else 0.0, 4),
                 "ece_mean": round(float(np.mean(eces)), 4),
+                "ece_std": round(float(np.std(eces, ddof=1)) if len(eces) > 1 else 0.0, 4),
                 "aurc_mean": round(float(np.mean(aurcs)), 4),
+                "aurc_std": round(float(np.std(aurcs, ddof=1)) if len(aurcs) > 1 else 0.0, 4),
                 "high_risk_recall_mean": round(float(np.mean(hr_recs)), 4) if hr_recs else None,
+                "high_risk_recall_std": round(float(np.std(hr_recs, ddof=1)) if len(hr_recs) > 1 else 0.0, 4) if hr_recs else None,
+                "real_public_cat_f1_mean": round(float(np.mean(rp_f1s)), 4) if rp_f1s else None,
+                "real_public_cat_f1_std": round(float(np.std(rp_f1s, ddof=1)) if len(rp_f1s) > 1 else 0.0, 4) if rp_f1s else None,
+                "curated_stress_cat_f1_mean": round(float(np.mean(cs_f1s)), 4) if cs_f1s else None,
+                "curated_stress_cat_f1_std": round(float(np.std(cs_f1s, ddof=1)) if len(cs_f1s) > 1 else 0.0, 4) if cs_f1s else None,
+                "hindi_cat_f1_mean": round(float(np.mean(hi_f1s)), 4) if hi_f1s else None,
+                "hinglish_cat_f1_mean": round(float(np.mean(hg_f1s)), 4) if hg_f1s else None,
             }
         multiseed_summary[mkey] = sp_stats
 
@@ -116,6 +139,13 @@ def run_statistical_synthesis(research_dir: Path = ROOT / "experiments/artifacts
         (best_single_key, "calibrated_linear_svm"),
         (best_dual_key, "mbert_cls"),
         (best_dual_key, "xlmr_cls"),
+        (best_dual_key, "hing_roberta_cls"),
+        (best_dual_key, "indicbert_v2_cls"),
+        (best_concat_key, best_dual_key),
+        (best_concat_key, best_single_key),
+        (best_concat_key, "hing_roberta_cls"),
+        (best_concat_key, "calibrated_linear_svm"),
+        ("hing_roberta_cls", "calibrated_linear_svm"),
         ("char_cnn_script_only", "tfidf_word_char_lr"),
     ]
     if "qwen25_05b_hybrid_v2" in all_models_s42:
@@ -293,6 +323,8 @@ def run_statistical_synthesis(research_dir: Path = ROOT / "experiments/artifacts
             "evidence": {
                 "encoder_char_ml_f1": (comp_ab.get("encoder_char") or {}).get("v5_multilingual_macro_f1"),
                 "encoder_only_ml_f1": (comp_ab.get("encoder_only") or {}).get("v5_multilingual_macro_f1"),
+                "char_only_ml_f1": (comp_ab.get("char_only") or {}).get("v5_multilingual_macro_f1"),
+                "char_only_nat_f1": (comp_ab.get("char_only") or {}).get("v5_natural_macro_f1"),
                 "delta_ml_f1_char_minus_enc_only": _delta(
                     (comp_ab.get("encoder_char") or {}).get("v5_multilingual_macro_f1"),
                     (comp_ab.get("encoder_only") or {}).get("v5_multilingual_macro_f1"),
@@ -306,6 +338,9 @@ def run_statistical_synthesis(research_dir: Path = ROOT / "experiments/artifacts
         "q2_explicit_script_value": {
             "evidence": {
                 "encoder_script_ml_f1": (comp_ab.get("encoder_script") or {}).get("v5_multilingual_macro_f1"),
+                "script_only_ml_f1": (comp_ab.get("script_only") or {}).get("v5_multilingual_macro_f1"),
+                "script_only_nat_f1": (comp_ab.get("script_only") or {}).get("v5_natural_macro_f1"),
+                "char_script_only_ml_f1": (comp_ab.get("char_script_only") or {}).get("v5_multilingual_macro_f1"),
                 "full_ml_f1": (comp_ab.get("full") or {}).get("v5_multilingual_macro_f1"),
                 "delta_ml_f1_script_minus_enc_only": _delta(
                     (comp_ab.get("encoder_script") or {}).get("v5_multilingual_macro_f1"),
@@ -325,6 +360,9 @@ def run_statistical_synthesis(research_dir: Path = ROOT / "experiments/artifacts
                 "concat_ml_f1": (fus_ab.get("concat") or {}).get("v5_multilingual_macro_f1"),
                 "attention_ml_f1": (fus_ab.get("attention") or {}).get("v5_multilingual_macro_f1"),
                 "residual_ml_f1": (fus_ab.get("residual") or {}).get("v5_multilingual_macro_f1"),
+                "concat_6ep_nat_f1": (ladder_summary.get(best_concat_key) or {}).get("v5_natural_macro_f1"),
+                "concat_6ep_ml_f1": (ladder_summary.get(best_concat_key) or {}).get("v5_multilingual_macro_f1"),
+                "concat_6ep_real_public_f1": (ladder_summary.get(best_concat_key) or {}).get("v5_ml_real_public_macro_f1"),
             }
         },
         "q4_vs_mbert_and_xlmr": {

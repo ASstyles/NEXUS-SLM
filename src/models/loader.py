@@ -14,7 +14,7 @@ class ModelLoader:
     @staticmethod
     def load_tokenizer(
         model_name_or_path: str = "Qwen/Qwen2.5-1.5B-Instruct",
-        trust_remote_code: bool = True,
+        trust_remote_code: bool = False,
     ) -> Any:
         """Loads and configures the Hugging Face tokenizer."""
         from transformers import AutoTokenizer
@@ -46,7 +46,7 @@ class ModelLoader:
         adapter_path: Optional[str] = None,
         quantization: str = "4bit",  # "4bit", "8bit", "fp16", "fp32"
         device: str = "auto",
-        trust_remote_code: bool = True,
+        trust_remote_code: bool = False,
     ) -> Tuple[Any, Any]:
         """
         Loads base model with optional quantization and LoRA adapter.

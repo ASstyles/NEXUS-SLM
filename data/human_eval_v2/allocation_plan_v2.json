@@ -1,7 +1,7 @@
 {
   "schema_version": "human_eval_v2.0",
   "guideline_version": "2.0.0",
-  "created_at_utc": "2026-11-25T09:40:53.300186+00:00",
+  "created_at_utc": "2026-12-07T06:42:15.577864+00:00",
   "status": "PENDING",
   "governance_rules": {
     "independent_human_authoring_required": true,
@@ -35,26 +35,26 @@
         "general_query": 22
       },
       "priority_distribution_target": {
-        "low": 68,
-        "critical": 65,
+        "low": 66,
+        "critical": 70,
         "medium": 99,
-        "high": 88
+        "high": 85
       },
       "language_stratum_target": {
         "english": 100,
-        "hindi": 80,
-        "hinglish": 90,
-        "mixed_language": 50
+        "hindi": 100,
+        "hinglish": 100,
+        "mixed_language": 20
       },
       "challenge_stratum_target": {
-        "financial_security_risk": 47,
-        "standard": 52,
-        "mixed_language": 78,
-        "ambiguous": 25,
-        "negative_control": 31,
-        "multi_intent": 31,
-        "physical_safety_hazard": 28,
-        "typo_unusual_phrasing": 28
+        "financial_security_risk": 50,
+        "standard": 57,
+        "mixed_language": 51,
+        "ambiguous": 26,
+        "negative_control": 34,
+        "multi_intent": 35,
+        "physical_safety_hazard": 34,
+        "typo_unusual_phrasing": 33
       }
     },
     "dev_calibration_reserved": {

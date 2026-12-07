@@ -159,7 +159,7 @@ def load_model_instance(version_name: str) -> Optional[InferenceEngine]:
                     if (cand_dir / "tokenizer.json").exists()
                     else _resolve_hf_base_target("Qwen/Qwen2.5-0.5B-Instruct")
                 )
-                tokenizer = AutoTokenizer.from_pretrained(tok_target)
+                tokenizer = AutoTokenizer.from_pretrained(tok_target, trust_remote_code=False)
                 if tokenizer.pad_token is None:
                     tokenizer.pad_token = tokenizer.eos_token
                 model = llama_cpp.Llama(
@@ -190,10 +190,10 @@ def load_model_instance(version_name: str) -> Optional[InferenceEngine]:
                 from transformers import AutoTokenizer
                 logger.info(f"Loading ONNX weights from {cand} for version {version_name}...")
                 tok_target = str(cand) if (cand / "tokenizer.json").exists() else str(cand.parent / "qwen25_05b_lora_seed42")
-                tokenizer = AutoTokenizer.from_pretrained(tok_target)
+                tokenizer = AutoTokenizer.from_pretrained(tok_target, trust_remote_code=False)
                 if tokenizer.pad_token is None:
                     tokenizer.pad_token = tokenizer.eos_token
-                model = ORTModelForCausalLM.from_pretrained(str(cand), file_name="model_quantized.onnx")
+                model = ORTModelForCausalLM.from_pretrained(str(cand), file_name="model_quantized.onnx", trust_remote_code=False)
                 eng = InferenceEngine(model=model, tokenizer=tokenizer, model_version=version_name)
                 logger.info(f"NEXUS-SLM ONNX weights loaded successfully for {version_name}.")
                 return eng
@@ -239,6 +239,7 @@ def load_model_instance(version_name: str) -> Optional[InferenceEngine]:
                 base_load_target,
                 torch_dtype=torch.float32,
                 low_cpu_mem_usage=True,
+                trust_remote_code=False,
             )
             model = PeftModel.from_pretrained(base_model, str(adapter_path))
             model.eval()
@@ -523,11 +524,15 @@ async def health_check():
 @app.get("/ready", summary="System readiness probe")
 async def readiness_check():
     """Readiness probe certifying service is initialized and accepting inference traffic."""
+    global _MANIFEST_INTEGRITY_CACHE
+    if "checked_at_utc" not in _MANIFEST_INTEGRITY_CACHE:
+        _MANIFEST_INTEGRITY_CACHE = _verify_runtime_manifests()
     active_cfg = get_config()
     rl_status = get_active_rate_limiter_status()
     strict_rl_down = rl_status.get("mode") == "strict_reject" and not rl_status.get("healthy", True)
     strict_neural_down = active_cfg.strict_neural_mode and (inference_engine is None)
-    if strict_rl_down or strict_neural_down:
+    manifest_bad = not bool(_MANIFEST_INTEGRITY_CACHE.get("verified", True))
+    if strict_rl_down or strict_neural_down or manifest_bad:
         return JSONResponse(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             content={
@@ -537,6 +542,7 @@ async def readiness_check():
                 "model_loaded": (inference_engine is not None),
                 "inference_mode": "neural" if inference_engine is not None else "heuristic_fallback",
                 "rate_limiter": rl_status,
+                "manifest_integrity": _MANIFEST_INTEGRITY_CACHE,
                 "ready": False,
             },
         )
@@ -603,8 +609,17 @@ async def rollback_model(target_version: str):
         )
 
     prev_version = ACTIVE_VERSION
+    new_engine = load_model_instance(target_version)
+    if get_config().strict_neural_mode and new_engine is None:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail=(
+                f"Cannot switch to '{target_version}' under strict_neural_mode: "
+                f"neural weights unavailable (kept active version '{prev_version}')."
+            ),
+        )
     ACTIVE_VERSION = target_version
-    inference_engine = load_model_instance(target_version)
+    inference_engine = new_engine
     ts_now = datetime.now(timezone.utc).isoformat()
     _ROLLBACK_HISTORY.append({
         "timestamp_utc": ts_now,

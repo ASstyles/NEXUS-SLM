@@ -171,7 +171,7 @@ def build_allocation_slots() -> Tuple[Dict[str, Any], List[Dict[str, Any]]]:
     """Create balanced intake slot allocation: 320 sealed_final_eval + 80 dev_calibration_reserved."""
     # Ensure at least 22 scenarios per category in sealed_final_eval (14 * 22 = 308 -> +12 safety/edge = 320)
     slots: List[Dict[str, Any]] = []
-    langs_sealed = (["english"] * 100) + (["hindi"] * 80) + (["hinglish"] * 90) + (["mixed_language"] * 50)
+    langs_sealed = (["english"] * 100) + (["hindi"] * 100) + (["hinglish"] * 100) + (["mixed_language"] * 20)
     prios_sealed = (["low"] * 70) + (["medium"] * 110) + (["high"] * 95) + (["critical"] * 45)
     challenge_cycle = [
         "standard",
@@ -289,6 +289,14 @@ def build_guidelines_doc() -> Dict[str, Any]:
             "categories": CATEGORIES,
             "priorities": PRIORITIES,
             "languages": LANGUAGES + ["mixed_language"],
+            "safety_risk_tiers": [
+                "none",
+                "tier_1_account_fraud",
+                "tier_2_privacy_legal",
+                "tier_3_physical_outage",
+                "tier_4_adversarial_injection",
+                "tier_5_ambiguity_sparsity",
+            ],
             "language_mapping_note": (
                 "During final model scoring against the 3 production language enums (english, hindi, hinglish), "
                 "'mixed_language' packets track explicit Devanagari+Romanized code-switching separately in human governance "
@@ -594,6 +602,16 @@ def validate_and_adjudicate(
     prio_support = dict(Counter(r["priority"] for r in sealed_final))
     lang_support = dict(Counter(r["language"] for r in sealed_final))
 
+    per_language_kappa: Dict[str, Any] = {}
+    for lg in sorted(valid_langs):
+        idx_lg = [i for i, lg_val in enumerate(lang_a) if lg_val == lg]
+        if idx_lg:
+            per_language_kappa[lg] = {
+                "paired_n": len(idx_lg),
+                "category_kappa": compute_cohens_kappa([cat_a[i] for i in idx_lg], [cat_b[i] for i in idx_lg], possible_labels=CATEGORIES),
+                "priority_linear_kappa": compute_cohens_kappa([prio_a[i] for i in idx_lg], [prio_b[i] for i in idx_lg], possible_labels=PRIORITIES, linear_weights=PRIORITY_ORDINAL),
+            }
+
     cat_kappa_val = kappa_metrics["category"].get("kappa")
     prio_kappa_val = kappa_metrics["priority_linear_weighted"].get("kappa")
     kappa_gate_ok = (
@@ -603,9 +621,11 @@ def validate_and_adjudicate(
         and prio_kappa_val >= 0.80
     )
 
+    sealed_lang_quota_ok = all(lang_support.get(lg, 0) >= 100 for lg in ("english", "hindi", "hinglish"))
     unresolved_count = sum(1 for d in disagreements if not d["resolved"])
     gates_passed = (
         len(sealed_final) >= 300
+        and sealed_lang_quota_ok
         and len(exact_dups) == 0
         and len(near_dups) == 0
         and len(leakage_hits) == 0
@@ -621,6 +641,10 @@ def validate_and_adjudicate(
     if len(paired_ids) > 0 and not kappa_gate_ok:
         kappa_blocks.append(
             f"Inter-annotator Kappa below 0.80 threshold (category={cat_kappa_val}, priority_linear={prio_kappa_val})"
+        )
+    if len(sealed_final) > 0 and not sealed_lang_quota_ok:
+        kappa_blocks.append(
+            f"Sealed language quota <100 for english/hindi/hinglish: { {k: lang_support.get(k, 0) for k in ('english', 'hindi', 'hinglish')} }"
         )
 
     return {
@@ -647,6 +671,7 @@ def validate_and_adjudicate(
             "adjudication_rate": adjudication_rate,
         },
         "inter_annotator_agreement": kappa_metrics,
+        "per_language_kappa": per_language_kappa,
         "disagreement_matrices": disagreement_matrices,
         "support_counts_sealed_final": {
             "category": cat_support,

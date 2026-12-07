@@ -256,3 +256,12 @@ class TestTrustedProxyAndRateLimiting:
         await client.delete(f"test_concurrent_rl:{test_client_id}")
         await client.aclose()
         await limiter.redis.aclose()
+
+
+def test_models_fetch_rejects_non_https_urls(tmp_path):
+    """Verify artifact fetcher strictly blocks file:// and plaintext http:// URLs."""
+    from nexus.models_fetch import download_and_verify_url
+
+    for bad_url in ("file:///etc/passwd", "http://example.com/weights.bin"):
+        with pytest.raises(ValueError, match="Blocked non-HTTPS"):
+            download_and_verify_url(bad_url, tmp_path / "out.bin", "0" * 64)

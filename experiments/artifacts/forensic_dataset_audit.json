@@ -1,6 +1,6 @@
 {
   "audit_schema_version": "nexus_forensic_data_audit_v2",
-  "generated_at_utc": "2026-12-05T17:36:42.938725+00:00",
+  "generated_at_utc": "2026-12-07T17:03:34.010098+00:00",
   "datasets": {
     "data/evaluation/high_risk_challenge_set.jsonl": {
       "file": "data/evaluation/high_risk_challenge_set.jsonl",
@@ -300,9 +300,9 @@
     "data/human_eval_v2/intake_collection_template.jsonl": {
       "file": "data/human_eval_v2/intake_collection_template.jsonl",
       "hashes": {
-        "raw_sha256": "73526aa7d29f7101a0ca9ee7e19e0ecbff7370b39cb902c4920876d487d55f9e",
-        "canonical_lf_sha256": "b5598f23ae17663a953531429ca1b2c854d3c4d0b27188819c89c4ea16ee54a2",
-        "canonical_logical_sha256": "6711301b47b350dca218603a1f9bb01a1971c0da590a73f3af8358b2041bc471"
+        "raw_sha256": "d01e16bd488936f8328c07400fe16f6f37163fd92a66c102c779dda333a9006e",
+        "canonical_lf_sha256": "9b9ad9083a3b73fee30fcab6d167716819e6177f7ed9d220b4278dd680881e7d",
+        "canonical_logical_sha256": "1851fb5aaeee1eae1de6dd4d80b6ea2e45d1534e8f5f7ae9e4f61a24f39f3341"
       },
       "total_lines": 400,
       "total_records_audited": 0,
