@@ -144,8 +144,23 @@ def get_gpu_quota_info() -> Dict[str, Any]:
         return {}
 
 
-def build_code_and_data_tar_b64(resume_artifacts_dir: Optional[Path] = None) -> Tuple[str, int, int]:
-    """Pack minimal V5 codebase + datasets (+ optional validated remote resume outputs) into tar.gz b64."""
+_RESUME_FILES_BY_STAGE: Dict[str, Tuple[str, ...]] = {
+    "tokenizer": (),
+    "classical": ("tokenizer_study.json", "classical_baselines.json"),
+    "neural": ("tokenizer_study.json", "model_ladder_neural.json"),
+    "classical_neural": ("tokenizer_study.json", "classical_baselines.json", "model_ladder_neural.json"),
+    "ablations": ("tokenizer_study.json", "model_ladder_neural.json", "ablations_and_curves.json"),
+    "multiseed": ("tokenizer_study.json", "classical_baselines.json", "model_ladder_neural.json", "multiseed_runs.json"),
+    "multiseed_full": ("tokenizer_study.json", "classical_baselines.json", "model_ladder_neural.json", "multiseed_runs.json"),
+    "all": ("tokenizer_study.json", "classical_baselines.json", "model_ladder_neural.json", "ablations_and_curves.json", "multiseed_runs.json", "research_index.json"),
+}
+
+
+def build_code_and_data_tar_b64(
+    resume_artifacts_dir: Optional[Path] = None,
+    stage: Optional[str] = None,
+) -> Tuple[str, int, int]:
+    """Pack minimal V5 codebase + datasets (+ stage-relevant resume JSONs) into tar.xz b64."""
     patterns = [
         "nexus/*.py",
         "src/**/*.py",
@@ -163,19 +178,13 @@ def build_code_and_data_tar_b64(resume_artifacts_dir: Optional[Path] = None) -> 
             if p.is_file() and "__pycache__" not in p.parts:
                 files.add(p)
 
+    allowed_resume = _RESUME_FILES_BY_STAGE.get(stage or "all", _RESUME_FILES_BY_STAGE["all"])
     buf = io.BytesIO()
-    with tarfile.open(fileobj=buf, mode="w:gz") as tf:
+    with tarfile.open(fileobj=buf, mode="w:xz", preset=9) as tf:
         for p in sorted(files):
             tf.add(p, arcname=p.relative_to(PROJECT_ROOT).as_posix())
         if resume_artifacts_dir and resume_artifacts_dir.exists():
-            for fname in (
-                "tokenizer_study.json",
-                "classical_baselines.json",
-                "model_ladder_neural.json",
-                "ablations_and_curves.json",
-                "multiseed_runs.json",
-                "research_index.json",
-            ):
+            for fname in allowed_resume:
                 rp = resume_artifacts_dir / fname
                 if rp.is_file():
                     tf.add(rp, arcname=f"resume_research_v5/{fname}")
@@ -211,7 +220,7 @@ WORK_ROOT.mkdir(parents=True, exist_ok=True)
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 
 PAYLOAD_B64 = "__PAYLOAD_B64__"
-with tarfile.open(fileobj=io.BytesIO(base64.b64decode(PAYLOAD_B64)), mode="r:gz") as tf:
+with tarfile.open(fileobj=io.BytesIO(base64.b64decode(PAYLOAD_B64)), mode="r:xz") as tf:
     tf.extractall(WORK_ROOT, **({"filter": "data"} if sys.version_info >= (3, 12) else {}))
 
 resume_src = WORK_ROOT / "resume_research_v5"
@@ -372,7 +381,10 @@ def prepare_research_v5_bundle(
     docker_pinning: Optional[str] = None,
 ) -> Tuple[Path, int, int]:
     """Create isolated Kaggle notebook + kernel-metadata.json bundle."""
-    b64_payload, file_count, b64_len = build_code_and_data_tar_b64(resume_artifacts_dir=resume_artifacts_dir)
+    b64_payload, file_count, b64_len = build_code_and_data_tar_b64(
+        resume_artifacts_dir=resume_artifacts_dir,
+        stage=stage,
+    )
     cells_src = generate_kaggle_runner_source(
         stage=stage,
         max_dual_backbones=max_dual_backbones,
