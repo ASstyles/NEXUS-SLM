@@ -1460,12 +1460,16 @@ def run_all_research_experiments(
     allow_hf_download: bool = False,
     max_dual_backbones: int = 4,
     best_backbone_override: Optional[str] = None,
+    seed_subset: Optional[Sequence[int]] = None,
 ) -> Dict[str, Any]:
     out_dir.mkdir(parents=True, exist_ok=True)
     checkpoint_dir = out_dir / "checkpoints"
     valid_stages = {"all", "tokenizer", "classical", "neural", "classical_neural", "ablations", "multiseed", "multiseed_full"}
     if stage not in valid_stages:
         raise ValueError(f"Unsupported stage '{stage}'. Choose from {sorted(valid_stages)}")
+    target_seeds = [int(s) for s in seed_subset] if seed_subset else list(FIVE_SEEDS)
+    if not target_seeds or any(s not in FIVE_SEEDS for s in target_seeds):
+        raise ValueError(f"Invalid seed_subset {target_seeds}; allowed seeds are {FIVE_SEEDS}")
     v5_nat = ROOT / "data/v5/natural"
     v5_ml = ROOT / "data/v5/multilingual"
     v5_chl = ROOT / "data/v5/challenge/enriched_safety_challenge_v5.jsonl"
@@ -1765,7 +1769,7 @@ def run_all_research_experiments(
 
         if not multiseed or multiseed.get("best_backbone") != best_ds_key:
             multiseed = {
-                "seeds": FIVE_SEEDS,
+                "seeds": list(target_seeds),
                 "best_backbone": best_ds_key,
                 "classical_determinism_disclosure": (
                     "calibrated_linear_svm uses deterministic LinearSVC convex optimization; "
@@ -1774,12 +1778,14 @@ def run_all_research_experiments(
                 "models": {spec[0]: [] for spec in ms_specs},
             }
         else:
-            multiseed["seeds"] = FIVE_SEEDS
+            existing_seeds = set(multiseed.get("seeds", []))
+            combined_seeds = existing_seeds | set(target_seeds)
+            multiseed["seeds"] = [s for s in FIVE_SEEDS if s in combined_seeds]
             multiseed.setdefault("models", {})
             for spec in ms_specs:
                 multiseed["models"].setdefault(spec[0], [])
 
-        for sd in FIVE_SEEDS:
+        for sd in target_seeds:
             for mk, kind, repo_id, f_type, a_mode, ad_mode, ep_n, bs_n in ms_specs:
                 done_seeds = {
                     r.get("seed")
@@ -1840,7 +1846,9 @@ def main() -> None:
     ap.add_argument("--allow-hf-download", action="store_true", help="Allow downloading public HuggingFace checkpoints when not cached locally")
     ap.add_argument("--max-dual-backbones", type=int, default=4, help="Number of top multilingual backbones to pair with Dual-Stream")
     ap.add_argument("--best-backbone", default=None, help="Explicitly fix backbone key for ablations/multiseed if desired")
+    ap.add_argument("--seed-subset", default=None, help="Comma-separated seed subset from [42,1337,2026,7,99] for resumable multiseed batches")
     args = ap.parse_args()
+    parsed_seeds = [int(x.strip()) for x in args.seed_subset.split(",") if x.strip()] if args.seed_subset else None
     res = run_all_research_experiments(
         out_dir=args.out_dir,
         resume=not args.no_resume,
@@ -1848,6 +1856,7 @@ def main() -> None:
         allow_hf_download=args.allow_hf_download,
         max_dual_backbones=args.max_dual_backbones,
         best_backbone_override=args.best_backbone,
+        seed_subset=parsed_seeds,
     )
     print(json.dumps(res, indent=2))
 

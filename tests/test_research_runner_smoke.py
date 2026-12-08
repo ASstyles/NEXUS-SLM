@@ -306,6 +306,7 @@ def test_generated_kaggle_notebook_syntax_and_monitoring_safety(tmp_path):
 
 
 def test_multilingual_dataset_stream_cache_and_bundle_docker_pinning(tmp_path):
+    import ast
     import json
     import scripts.training.submit_kaggle_research_v5 as sub5
     from nexus.research_runner import MultilingualTicketDataset, _collate_bucket
@@ -348,3 +349,11 @@ def test_multilingual_dataset_stream_cache_and_bundle_docker_pinning(tmp_path):
     from nexus import research_runner as rr
     with pytest.raises(ValueError, match="classical_neural"):
         rr.run_all_research_experiments(out_dir=tmp_path / "bad_st", stage="invalid_stage")
+    with pytest.raises(ValueError, match="seed_subset"):
+        rr.run_all_research_experiments(out_dir=tmp_path / "bad_sd", stage="multiseed", seed_subset=[12345])
+
+    cells_sd = sub5.generate_kaggle_runner_source(
+        stage="multiseed", max_dual_backbones=4, b64_payload="e30=", resume_remote=True, seed_subset="42,1337,2026"
+    )
+    assert "--seed-subset" in cells_sd[1] and "42,1337,2026" in cells_sd[1]
+    ast.parse(cells_sd[1])

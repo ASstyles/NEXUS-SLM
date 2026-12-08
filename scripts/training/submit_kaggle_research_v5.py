@@ -159,6 +159,18 @@ _RESUME_FILES_BY_STAGE: Dict[str, Tuple[str, ...]] = {
 def _compact_resume_json_bytes(rp: Path, fname: str, stage: Optional[str]) -> bytes:
     """Keep upstream resume JSONs compact (<1 MB Kaggle SaveKernel cap) while preserving needed fields."""
     raw = rp.read_bytes()
+    if fname == "multiseed_runs.json":
+        ms = json.loads(raw.decode("utf-8"))
+        for runs in ms.get("models", {}).values():
+            if not isinstance(runs, list):
+                continue
+            for run in runs:
+                if not isinstance(run, dict):
+                    continue
+                for sp in run.get("splits", {}).values():
+                    if isinstance(sp, dict):
+                        sp.pop("predictions", None)
+        return json.dumps(ms, separators=(",", ":")).encode("utf-8")
     if fname != "model_ladder_neural.json" or stage not in ("ablations", "multiseed", "multiseed_full"):
         return raw
     data = json.loads(raw.decode("utf-8"))
@@ -246,9 +258,11 @@ def generate_kaggle_runner_source(
     b64_payload: str,
     *,
     resume_remote: bool = False,
+    seed_subset: Optional[str] = None,
 ) -> List[str]:
     """Generate clean self-contained Python cells for Kaggle GPU execution with fresh-subprocess verification."""
     resume_flag_str = "" if resume_remote else '    "--no-resume",\n'
+    seed_flag_str = f'    "--seed-subset",\n    "{seed_subset}",\n' if seed_subset else ""
     cell1_tmpl = '''import base64
 import importlib.util
 import io
@@ -387,7 +401,7 @@ cmd = [
     "--allow-hf-download",
     "--max-dual-backbones",
     "{max_dual_backbones}",
-{resume_flag_str}]
+{seed_flag_str}{resume_flag_str}]
 print("Executing:", " ".join(cmd), flush=True)
 rc = 1
 try:
@@ -426,6 +440,7 @@ def prepare_research_v5_bundle(
     bundle_dir: Path = DEFAULT_BUNDLE_DIR,
     resume_artifacts_dir: Optional[Path] = None,
     docker_pinning: Optional[str] = None,
+    seed_subset: Optional[str] = None,
 ) -> Tuple[Path, int, int]:
     """Create isolated Kaggle notebook + kernel-metadata.json bundle."""
     b64_payload, file_count, b64_len = build_code_and_data_tar_b64(
@@ -437,6 +452,7 @@ def prepare_research_v5_bundle(
         max_dual_backbones=max_dual_backbones,
         b64_payload=b64_payload,
         resume_remote=bool(resume_artifacts_dir),
+        seed_subset=seed_subset,
     )
 
     nb = {
@@ -669,6 +685,7 @@ def main() -> None:
     ap.add_argument("--resume-artifacts-dir", type=Path, default=None, help="Optional dir with validated remote JSONs to resume from")
     ap.add_argument("--timeout-sec", type=int, default=None, help="Optional Kaggle batch timeout seconds (omitted unless > 0)")
     ap.add_argument("--docker-pinning", default=None, choices=["original", "latest"], help="Optional Kaggle docker_image_pinning_type")
+    ap.add_argument("--seed-subset", default=None, help="Optional comma-separated subset of [42,1337,2026,7,99] for multiseed batches")
     ap.add_argument("--max-wait-sec", type=int, default=14400)
     ap.add_argument("--prepare-only", action="store_true")
     ap.add_argument("--status-only", action="store_true")
@@ -705,6 +722,7 @@ def main() -> None:
         title=args.title,
         resume_artifacts_dir=args.resume_artifacts_dir,
         docker_pinning=args.docker_pinning,
+        seed_subset=args.seed_subset,
     )
     print(f"Prepared Kaggle bundle in {bdir}: {n_files} files archived ({b64_len} base64 bytes)")
     if args.prepare_only:
@@ -749,6 +767,7 @@ def main() -> None:
         "previous_version": prev_ver,
         "version": submitted_ver,
         "stage": args.stage,
+        "seed_subset": args.seed_subset,
         "accelerator": args.machine_shape,
         "docker_pinning": args.docker_pinning,
         "timeout_sec": args.timeout_sec,

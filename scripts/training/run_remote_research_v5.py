@@ -152,6 +152,7 @@ def main() -> None:
     ap.add_argument("--allow-hf-download", action="store_true", help="Allow fetching public HF weights if not cached.")
     ap.add_argument("--max-dual-backbones", type=int, default=4, help="Number of backbones for Dual-Stream evaluation.")
     ap.add_argument("--best-backbone", default=None, help="Optional backbone override for ablations/multiseed.")
+    ap.add_argument("--seed-subset", default=None, help="Optional comma-separated subset of [42,1337,2026,7,99].")
     args = ap.parse_args()
 
     plan = validate_remote_plan(args.config, args.out_dir)
@@ -171,6 +172,7 @@ def main() -> None:
     from nexus.research_runner import run_all_research_experiments
     from nexus.statistical_postprocess import run_statistical_synthesis
 
+    parsed_seeds = [int(x.strip()) for x in args.seed_subset.split(",") if x.strip()] if args.seed_subset else None
     run_res = run_all_research_experiments(
         out_dir=args.out_dir,
         resume=not args.no_resume,
@@ -178,6 +180,7 @@ def main() -> None:
         allow_hf_download=args.allow_hf_download,
         max_dual_backbones=args.max_dual_backbones,
         best_backbone_override=args.best_backbone,
+        seed_subset=parsed_seeds,
     )
     stat_res = None
     if (args.out_dir / "multiseed_runs.json").exists() and (args.out_dir / "classical_baselines.json").exists() and (args.out_dir / "model_ladder_neural.json").exists():
