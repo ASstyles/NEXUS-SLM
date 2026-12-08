@@ -48,5 +48,14 @@ def test_bootstrap_and_calibration_bundle():
         rows, pred_a, [r["priority"] for r in rows], [0.95] * 20, [r["requires_human"] for r in rows], n_boot=100
     )
     assert rep["category_accuracy"] == 1.0
+    assert rep["category_weighted_f1"] == 1.0
+    assert rep["per_category_f1"]["billing"]["precision"] == 1.0
+    assert rep["per_category_f1"]["billing"]["recall"] == 1.0
     assert "hinglish" in rep["per_language"]
     assert "romanized_hinglish" in rep["per_script"]
+
+    rep_fast = evaluate_full_prediction_bundle(
+        rows, pred_b, [r["priority"] for r in rows], [0.55] * 20, [False] * 20, n_boot=0
+    )
+    assert rep_fast["category_accuracy_ci95"] is None
+    assert 0.0 <= rep_fast["category_weighted_f1"] <= 1.0

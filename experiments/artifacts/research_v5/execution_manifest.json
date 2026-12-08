@@ -1,0 +1,28 @@
+{
+  "submissions": [
+    {
+      "kernel_id": "aviralsangal12/nexus-slm-research-v5-remote-gpu",
+      "kernel_numeric_id": 149817585,
+      "previous_version": 4,
+      "version": 5,
+      "stage": "all",
+      "accelerator": "NvidiaTeslaT4",
+      "timeout_sec": 32400,
+      "submission_utc": "2026-12-08T07:14:12.335684+00:00",
+      "push_output": "Kernel version 5 successfully pushed.  Please check progress at https://www.kaggle.com/code/aviralsangal12/nexus-slm-research-v5-remote-gpu",
+      "terminal_state": "SUBMITTED"
+    }
+  ],
+  "latest": {
+    "kernel_id": "aviralsangal12/nexus-slm-research-v5-remote-gpu",
+    "kernel_numeric_id": 149817585,
+    "previous_version": 4,
+    "version": 5,
+    "stage": "all",
+    "accelerator": "NvidiaTeslaT4",
+    "timeout_sec": 32400,
+    "submission_utc": "2026-12-08T07:14:12.335684+00:00",
+    "push_output": "Kernel version 5 successfully pushed.  Please check progress at https://www.kaggle.com/code/aviralsangal12/nexus-slm-research-v5-remote-gpu",
+    "terminal_state": "SUBMITTED"
+  }
+}

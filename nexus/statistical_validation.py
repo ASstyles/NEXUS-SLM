@@ -18,7 +18,7 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 import numpy as np
 from scipy.stats import binomtest
-from sklearn.metrics import accuracy_score, brier_score_loss, f1_score
+from sklearn.metrics import accuracy_score, brier_score_loss, f1_score, precision_recall_fscore_support
 
 from src.utils.constants import PRIORITIES
 
@@ -113,6 +113,24 @@ def group_aware_paired_bootstrap(
         cluster_indices = list(buckets.values())
 
     n_clusters = len(cluster_indices)
+    k_lbls = len(lbls)
+    stride = k_lbls + 1
+    lbl_map = {lbl: idx for idx, lbl in enumerate(lbls)}
+    yt_i = np.array([lbl_map.get(v, k_lbls) for v in yt], dtype=np.int64)
+    pa_i = np.array([lbl_map.get(v, k_lbls) for v in pa], dtype=np.int64)
+    pb_i = np.array([lbl_map.get(v, k_lbls) for v in pb], dtype=np.int64)
+
+    def _fast_macro_f1(y_sub: np.ndarray, p_sub: np.ndarray) -> float:
+        if k_lbls == 0:
+            return 0.0
+        cm = np.bincount(y_sub * stride + p_sub, minlength=stride * stride).reshape(stride, stride)
+        tp = np.diag(cm)[:k_lbls]
+        fp = cm[:, :k_lbls].sum(axis=0) - tp
+        fn = cm[:k_lbls, :].sum(axis=1) - tp
+        denom = 2 * tp + fp + fn
+        f1s = np.divide(2.0 * tp, denom, out=np.zeros(k_lbls, dtype=np.float64), where=denom > 0)
+        return float(f1s.mean())
+
     acc_a_s, acc_b_s, f1_a_s, f1_b_s, d_acc_s, d_f1_s = [], [], [], [], [], []
     for _ in range(n_boot):
         picked = rng.integers(0, n_clusters, size=n_clusters)
@@ -122,8 +140,9 @@ def group_aware_paired_bootstrap(
         b_s = pb[idx]
         acc_a = float(np.mean(y_s == a_s))
         acc_b = float(np.mean(y_s == b_s))
-        f1_a = float(f1_score(y_s, a_s, labels=lbls, average="macro", zero_division=0))
-        f1_b = float(f1_score(y_s, b_s, labels=lbls, average="macro", zero_division=0))
+        y_is = yt_i[idx]
+        f1_a = _fast_macro_f1(y_is, pa_i[idx])
+        f1_b = _fast_macro_f1(y_is, pb_i[idx])
         acc_a_s.append(acc_a)
         acc_b_s.append(acc_b)
         f1_a_s.append(f1_a)
@@ -278,13 +297,19 @@ def evaluate_full_prediction_bundle(
             "category_macro_f1": round(float(f1_score(yt_s, yp_s, labels=sorted(set(yt_s)), average="macro", zero_division=0)), 4),
         }
 
-    # Per-category F1
+    # Per-category Precision, Recall, and F1
     per_cat_f1: Dict[str, Any] = {}
     present_cats = sorted(set(y_cat))
-    f1s = f1_score(y_cat, pred_cats, labels=present_cats, average=None, zero_division=0)
-    for c, fval in zip(present_cats, f1s):
-        support = sum(1 for y in y_cat if y == c)
-        per_cat_f1[c] = {"support": support, "f1": round(float(fval), 4)}
+    precs, recs, f1s, supports = precision_recall_fscore_support(
+        y_cat, pred_cats, labels=present_cats, average=None, zero_division=0
+    )
+    for c, pval, rval, fval, sup in zip(present_cats, precs, recs, f1s, supports):
+        per_cat_f1[c] = {
+            "support": int(sup),
+            "precision": round(float(pval), 4),
+            "recall": round(float(rval), 4),
+            "f1": round(float(fval), 4),
+        }
 
     # Safety / Priority High-Risk Recall with Wilson 95% CIs and exact numerators
     hr_idx = [i for i, p in enumerate(y_prio) if p in ("high", "critical")]
@@ -340,22 +365,25 @@ def evaluate_full_prediction_bundle(
             "priority_macro_f1": round(float(f1_score(pt_p, pp_p, labels=sorted(set(pt_p)), average="macro", zero_division=0)), 4),
         }
 
-    # Bootstrap CI of own accuracy & Macro-F1
-    boot = group_aware_paired_bootstrap(
-        y_cat,
-        pred_cats,
-        pred_cats,
-        groups=groups,
-        labels=present_cats,
-        n_boot=min(n_boot, 1000),
-        seed=seed,
-    )
+    # Bootstrap CI of own accuracy & Macro-F1 (skipped when n_boot <= 0 for fast secondary sweeps)
+    boot: Dict[str, Any] = {}
+    if n_boot > 0:
+        boot = group_aware_paired_bootstrap(
+            y_cat,
+            pred_cats,
+            pred_cats,
+            groups=groups,
+            labels=present_cats,
+            n_boot=min(n_boot, 1000),
+            seed=seed,
+        )
 
     return {
         "n": len(rows),
         "category_accuracy": round(float(accuracy_score(y_cat, pred_cats)), 4),
         "category_accuracy_ci95": boot.get("a_acc_ci95"),
         "category_macro_f1": round(float(f1_score(y_cat, pred_cats, labels=present_cats, average="macro", zero_division=0)), 4),
+        "category_weighted_f1": round(float(f1_score(y_cat, pred_cats, labels=present_cats, average="weighted", zero_division=0)), 4),
         "category_macro_f1_ci95": boot.get("a_macro_f1_ci95"),
         "priority_accuracy": round(float(accuracy_score(y_prio, pred_prios)), 4),
         "priority_macro_f1": round(float(f1_score(y_prio, pred_prios, labels=sorted(set(y_prio)), average="macro", zero_division=0)), 4),
