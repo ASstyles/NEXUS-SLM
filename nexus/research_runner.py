@@ -1463,7 +1463,7 @@ def run_all_research_experiments(
 ) -> Dict[str, Any]:
     out_dir.mkdir(parents=True, exist_ok=True)
     checkpoint_dir = out_dir / "checkpoints"
-    valid_stages = {"all", "tokenizer", "classical", "neural", "ablations", "multiseed", "multiseed_full"}
+    valid_stages = {"all", "tokenizer", "classical", "neural", "classical_neural", "ablations", "multiseed", "multiseed_full"}
     if stage not in valid_stages:
         raise ValueError(f"Unsupported stage '{stage}'. Choose from {sorted(valid_stages)}")
     v5_nat = ROOT / "data/v5/natural"

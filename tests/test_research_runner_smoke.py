@@ -344,3 +344,7 @@ def test_multilingual_dataset_stream_cache_and_bundle_docker_pinning(tmp_path):
     assert validate_research_outputs(v_dir, "classical_neural")["valid"] is False
     (v_dir / "model_ladder_neural.json").write_text('{"ok": 2}', encoding="utf-8")
     assert validate_research_outputs(v_dir, "classical_neural")["valid"] is True
+
+    from nexus import research_runner as rr
+    with pytest.raises(ValueError, match="classical_neural"):
+        rr.run_all_research_experiments(out_dir=tmp_path / "bad_st", stage="invalid_stage")
