@@ -562,6 +562,7 @@ def _attach_fp32_lora(encoder: torch.nn.Module, repo_id: str, r: int = 16, all_p
 
 
 _TEXT_STREAM_CACHE: Dict[Tuple[Tuple[str, ...], int, int], Tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor]] = {}
+_TOKEN_ID_CACHE: Dict[Tuple[Tuple[str, str, int, int], Tuple[str, ...]], Tuple[List[torch.Tensor], List[int], int]] = {}
 
 
 class MultilingualTicketDataset(Dataset):
@@ -570,15 +571,25 @@ class MultilingualTicketDataset(Dataset):
         self.texts = [r["text"] for r in self.rows]
         self.max_len = max_len
         if tokenizer is not None:
-            enc = tokenizer(
-                self.texts,
-                padding=False,
-                truncation=True,
-                max_length=max_len,
-            )
-            self.token_ids = [torch.tensor(ids, dtype=torch.long) for ids in enc["input_ids"]]
-            self.token_lens = [len(ids) for ids in enc["input_ids"]]
-            self.pad_id = int(tokenizer.pad_token_id if tokenizer.pad_token_id is not None else 0)
+            tok_name = str(getattr(tokenizer, "name_or_path", "") or id(tokenizer))
+            tok_sig = (type(tokenizer).__name__, tok_name, int(getattr(tokenizer, "vocab_size", 0) or 0), int(max_len))
+            tok_key = (tok_sig, tuple(self.texts))
+            cached_tok = _TOKEN_ID_CACHE.get(tok_key)
+            if cached_tok is None:
+                if len(_TOKEN_ID_CACHE) >= 48:
+                    _TOKEN_ID_CACHE.pop(next(iter(_TOKEN_ID_CACHE)))
+                enc = tokenizer(
+                    self.texts,
+                    padding=False,
+                    truncation=True,
+                    max_length=max_len,
+                )
+                token_ids = [torch.tensor(ids, dtype=torch.long) for ids in enc["input_ids"]]
+                token_lens = [len(ids) for ids in enc["input_ids"]]
+                pad_id = int(tokenizer.pad_token_id if tokenizer.pad_token_id is not None else 0)
+                cached_tok = (token_ids, token_lens, pad_id)
+                _TOKEN_ID_CACHE[tok_key] = cached_tok
+            self.token_ids, self.token_lens, self.pad_id = list(cached_tok[0]), list(cached_tok[1]), cached_tok[2]
         else:
             self.token_ids = [torch.zeros(8, dtype=torch.long) for _ in self.rows]
             self.token_lens = [8 for _ in self.rows]
@@ -889,8 +900,8 @@ def train_and_evaluate_neural(
         ]
 
     # Pre-build fixed bucketed eval batches for val & cal
-    val_batches = _build_bucketed_batches(ds_val, batch_size=64, shuffle=False)
-    cal_batches = _build_bucketed_batches(ds_cal, batch_size=64, shuffle=False)
+    val_batches = _build_bucketed_batches(ds_val, batch_size=128, shuffle=False)
+    cal_batches = _build_bucketed_batches(ds_cal, batch_size=128, shuffle=False)
 
     enc_params = [p for n, p in model.named_parameters() if p.requires_grad and n.startswith("encoder.")]
     head_params = [p for n, p in model.named_parameters() if p.requires_grad and not n.startswith("encoder.")]
@@ -1080,7 +1091,7 @@ def train_and_evaluate_neural(
         if not rows:
             continue
         ds_sp = MultilingualTicketDataset(rows, tok, max_len=max_len)
-        sp_batches = _build_bucketed_batches(ds_sp, batch_size=64, shuffle=False)
+        sp_batches = _build_bucketed_batches(ds_sp, batch_size=128, shuffle=False)
         sc_lg, sp_lg, sr_lg, _, _, sr_y = _infer_logits(model, sp_batches, len(ds_sp), device)
         sc_probs = torch.softmax(torch.tensor(sc_lg) / temp_cat, dim=-1).numpy()
         sp_probs = torch.softmax(torch.tensor(sp_lg) / temp_prio, dim=-1).numpy()
@@ -1498,7 +1509,7 @@ def run_all_research_experiments(
             _write_json(tok_p, run_tokenizer_fertility_study(ml_val + nat_val[:200], allow_hf_download=allow_hf_download))
 
     cl_p = out_dir / "classical_baselines.json"
-    if stage in ("all", "classical"):
+    if stage in ("all", "classical", "classical_neural"):
         if resume and cl_p.exists():
             print("[Research] 2/5 Reusing existing classical_baselines.json", flush=True)
         else:
@@ -1510,7 +1521,7 @@ def run_all_research_experiments(
     neural_models_res: Dict[str, Any] = _load_existing_json(nl_p) if nl_p.exists() else {}
     best_enc_key = None
     best_enc_val = -1.0
-    if stage in ("all", "neural"):
+    if stage in ("all", "neural", "classical_neural"):
         print("[Research] 3/5 Training & Evaluating Multilingual Backbones + Dual-Stream...", flush=True)
         if not resume:
             neural_models_res = {}
@@ -1557,7 +1568,7 @@ def run_all_research_experiments(
 
     best_ds_key = best_backbone_override or (ds_candidates[0] if ds_candidates else "xlmr")
     best_ds_val = -1.0
-    if stage in ("all", "neural"):
+    if stage in ("all", "neural", "classical_neural"):
         for k in ds_candidates:
             dk = f"dual_stream_gated_{k}"
             if neural_models_res.get(dk, {}).get("status") != "COMPLETED":
@@ -1580,7 +1591,7 @@ def run_all_research_experiments(
                 best_ds_key = k
 
     best_repo = ENCODER_REGISTRY[best_ds_key]["repo"]
-    if stage in ("all", "neural"):
+    if stage in ("all", "neural", "classical_neural"):
         concat_best_key = f"dual_stream_concat_{best_ds_key}"
         if neural_models_res.get(concat_best_key, {}).get("status") != "COMPLETED":
             print(f"  -> Training Proposed Dual-Stream Concat on {best_ds_key}...", flush=True)
@@ -1824,7 +1835,7 @@ def run_all_research_experiments(
 def main() -> None:
     ap = argparse.ArgumentParser(description="Run controlled multilingual neural research experiments on V5 & V4")
     ap.add_argument("--out-dir", type=Path, default=ROOT / "experiments/artifacts/research_v5")
-    ap.add_argument("--stage", default="all", choices=["all", "tokenizer", "classical", "neural", "ablations", "multiseed", "multiseed_full"])
+    ap.add_argument("--stage", default="all", choices=["all", "tokenizer", "classical", "neural", "classical_neural", "ablations", "multiseed", "multiseed_full"])
     ap.add_argument("--no-resume", action="store_true", help="Re-run all stages from scratch instead of resuming completed runs")
     ap.add_argument("--allow-hf-download", action="store_true", help="Allow downloading public HuggingFace checkpoints when not cached locally")
     ap.add_argument("--max-dual-backbones", type=int, default=4, help="Number of top multilingual backbones to pair with Dual-Stream")

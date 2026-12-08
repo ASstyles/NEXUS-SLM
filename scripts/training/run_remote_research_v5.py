@@ -87,6 +87,7 @@ def validate_research_outputs(out_dir: Path, stage: str) -> Dict[str, Any]:
         "tokenizer": ["tokenizer_study.json"],
         "classical": ["classical_baselines.json"],
         "neural": ["model_ladder_neural.json"],
+        "classical_neural": ["classical_baselines.json", "model_ladder_neural.json"],
         "ablations": ["ablations_and_curves.json"],
         "multiseed": ["multiseed_runs.json"],
         "multiseed_full": ["multiseed_runs.json"],
@@ -143,7 +144,7 @@ def main() -> None:
     ap.add_argument(
         "--stage",
         default="all",
-        choices=["all", "tokenizer", "classical", "neural", "ablations", "multiseed", "multiseed_full"],
+        choices=["all", "tokenizer", "classical", "neural", "classical_neural", "ablations", "multiseed", "multiseed_full"],
     )
     ap.add_argument("--validate-only", action="store_true", help="Validate config/manifest without training.")
     ap.add_argument("--allow-cpu", action="store_true", help="Override CUDA safety guard for smoke runs.")
@@ -160,7 +161,7 @@ def main() -> None:
 
     cfg = yaml.safe_load(args.config.read_text(encoding="utf-8"))
     require_cuda = bool(cfg.get("hardware_policy", {}).get("require_cuda_for_neural_stages", True))
-    heavy_stage = args.stage in ("all", "neural", "ablations", "multiseed", "multiseed_full")
+    heavy_stage = args.stage in ("all", "neural", "classical_neural", "ablations", "multiseed", "multiseed_full")
     if heavy_stage and require_cuda and not plan["cuda_available"] and not args.allow_cpu:
         raise RuntimeError(
             "CUDA GPU is required for heavy transformer stages (`require_cuda_for_neural_stages: true`). "

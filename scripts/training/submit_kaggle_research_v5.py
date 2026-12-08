@@ -600,7 +600,7 @@ def main() -> None:
     ap.add_argument(
         "--stage",
         default="all",
-        choices=["all", "tokenizer", "classical", "neural", "ablations", "multiseed", "multiseed_full"],
+        choices=["all", "tokenizer", "classical", "neural", "classical_neural", "ablations", "multiseed", "multiseed_full"],
     )
     ap.add_argument("--max-dual-backbones", type=int, default=4)
     ap.add_argument("--kernel-slug", default=DEFAULT_KERNEL_SLUG)

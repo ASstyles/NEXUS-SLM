@@ -336,3 +336,11 @@ def test_multilingual_dataset_stream_cache_and_bundle_docker_pinning(tmp_path):
     meta = json.loads((bdir / "kernel-metadata.json").read_text(encoding="utf-8"))
     assert meta["docker_image_pinning_type"] == "latest"
     assert meta["machine_shape"] == "NvidiaTeslaT4"
+
+    from scripts.training.run_remote_research_v5 import validate_research_outputs
+    v_dir = tmp_path / "val_cn"
+    v_dir.mkdir()
+    (v_dir / "classical_baselines.json").write_text('{"ok": 1}', encoding="utf-8")
+    assert validate_research_outputs(v_dir, "classical_neural")["valid"] is False
+    (v_dir / "model_ladder_neural.json").write_text('{"ok": 2}', encoding="utf-8")
+    assert validate_research_outputs(v_dir, "classical_neural")["valid"] is True
