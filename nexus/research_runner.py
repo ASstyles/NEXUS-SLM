@@ -561,6 +561,9 @@ def _attach_fp32_lora(encoder: torch.nn.Module, repo_id: str, r: int = 16, all_p
     return peft_enc
 
 
+_TEXT_STREAM_CACHE: Dict[Tuple[Tuple[str, ...], int, int], Tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor]] = {}
+
+
 class MultilingualTicketDataset(Dataset):
     def __init__(self, rows: Sequence[Dict[str, Any]], tokenizer, max_len: int = 128, max_bytes: int = 512, max_chars: int = 256):
         self.rows = list(rows)
@@ -580,9 +583,17 @@ class MultilingualTicketDataset(Dataset):
             self.token_ids = [torch.zeros(8, dtype=torch.long) for _ in self.rows]
             self.token_lens = [8 for _ in self.rows]
             self.pad_id = 0
-        self.byte_ids, self.byte_mask = encode_utf8_bytes_batch(self.texts, max_bytes=max_bytes)
-        self.char_ids, self.char_mask = encode_unicode_chars_batch(self.texts, max_chars=max_chars)
-        self.script_feats = torch.tensor(extract_script_linguistic_features(self.texts), dtype=torch.float32)
+        cache_key = (tuple(self.texts), int(max_bytes), int(max_chars))
+        cached = _TEXT_STREAM_CACHE.get(cache_key)
+        if cached is None:
+            if len(_TEXT_STREAM_CACHE) >= 24:
+                _TEXT_STREAM_CACHE.pop(next(iter(_TEXT_STREAM_CACHE)))
+            byte_ids, byte_mask = encode_utf8_bytes_batch(self.texts, max_bytes=max_bytes)
+            char_ids, char_mask = encode_unicode_chars_batch(self.texts, max_chars=max_chars)
+            script_feats = torch.tensor(extract_script_linguistic_features(self.texts), dtype=torch.float32)
+            cached = (byte_ids, byte_mask, char_ids, char_mask, script_feats)
+            _TEXT_STREAM_CACHE[cache_key] = cached
+        self.byte_ids, self.byte_mask, self.char_ids, self.char_mask, self.script_feats = cached
         self.cat_y = torch.tensor([CAT_TO_IDX.get(r["category"], 13) for r in self.rows], dtype=torch.long)
         self.prio_y = torch.tensor([PRIO_TO_IDX.get(r["priority"], 1) for r in self.rows], dtype=torch.long)
         self.risk_y = torch.tensor(
@@ -878,8 +889,8 @@ def train_and_evaluate_neural(
         ]
 
     # Pre-build fixed bucketed eval batches for val & cal
-    val_batches = _build_bucketed_batches(ds_val, batch_size=32, shuffle=False)
-    cal_batches = _build_bucketed_batches(ds_cal, batch_size=32, shuffle=False)
+    val_batches = _build_bucketed_batches(ds_val, batch_size=64, shuffle=False)
+    cal_batches = _build_bucketed_batches(ds_cal, batch_size=64, shuffle=False)
 
     enc_params = [p for n, p in model.named_parameters() if p.requires_grad and n.startswith("encoder.")]
     head_params = [p for n, p in model.named_parameters() if p.requires_grad and not n.startswith("encoder.")]
@@ -1069,7 +1080,7 @@ def train_and_evaluate_neural(
         if not rows:
             continue
         ds_sp = MultilingualTicketDataset(rows, tok, max_len=max_len)
-        sp_batches = _build_bucketed_batches(ds_sp, batch_size=32, shuffle=False)
+        sp_batches = _build_bucketed_batches(ds_sp, batch_size=64, shuffle=False)
         sc_lg, sp_lg, sr_lg, _, _, sr_y = _infer_logits(model, sp_batches, len(ds_sp), device)
         sc_probs = torch.softmax(torch.tensor(sc_lg) / temp_cat, dim=-1).numpy()
         sp_probs = torch.softmax(torch.tensor(sp_lg) / temp_prio, dim=-1).numpy()
@@ -1166,7 +1177,7 @@ def train_and_evaluate_neural(
         proc = psutil.Process()
         rss_before = proc.memory_info().rss / (1024 ** 2)
         warmup_texts = [r["text"] for r in train_rows[:3]]
-        n_bench = 51
+        n_bench = 31
         sample_texts = [r["text"] for r in val_rows[:n_bench]] or [r["text"] for r in train_rows[:30]]
         cold_ms = 0.0
         warm_lats: List[float] = []

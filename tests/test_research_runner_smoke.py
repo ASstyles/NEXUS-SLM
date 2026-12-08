@@ -303,3 +303,36 @@ def test_generated_kaggle_notebook_syntax_and_monitoring_safety(tmp_path):
                 )
     assert mon["terminal_state"] == "COMPLETE"
     assert any("/5" in " ".join(c) for c in calls)
+
+
+def test_multilingual_dataset_stream_cache_and_bundle_docker_pinning(tmp_path):
+    import json
+    import scripts.training.submit_kaggle_research_v5 as sub5
+    from nexus.research_runner import MultilingualTicketDataset, _collate_bucket
+
+    rows = [
+        {"text": "Mera refund pending hai order 123", "category": "refund_request", "priority": "high"},
+        {"text": "Payment deducted twice from UPI", "category": "payment_failure", "priority": "critical"},
+    ]
+    ds1 = MultilingualTicketDataset(rows, tokenizer=None, max_len=32, max_bytes=64, max_chars=48)
+    ds2 = MultilingualTicketDataset(rows, tokenizer=None, max_len=64, max_bytes=64, max_chars=48)
+    assert ds1.byte_ids is ds2.byte_ids
+    assert ds1.char_ids is ds2.char_ids
+    assert ds1.script_feats is ds2.script_feats
+    batch = _collate_bucket(ds1, [0, 1])
+    batch["byte_ids"].zero_()
+    assert ds1.byte_ids.sum().item() > 0
+
+    bdir, n_files, _ = sub5.prepare_research_v5_bundle(
+        username="tester",
+        kernel_slug="nexus-test",
+        stage="tokenizer",
+        max_dual_backbones=4,
+        machine_shape="NvidiaTeslaT4",
+        bundle_dir=tmp_path / "bundle",
+        docker_pinning="latest",
+    )
+    assert n_files > 10
+    meta = json.loads((bdir / "kernel-metadata.json").read_text(encoding="utf-8"))
+    assert meta["docker_image_pinning_type"] == "latest"
+    assert meta["machine_shape"] == "NvidiaTeslaT4"

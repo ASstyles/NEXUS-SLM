@@ -369,6 +369,7 @@ def prepare_research_v5_bundle(
     title: Optional[str] = None,
     bundle_dir: Path = DEFAULT_BUNDLE_DIR,
     resume_artifacts_dir: Optional[Path] = None,
+    docker_pinning: Optional[str] = None,
 ) -> Tuple[Path, int, int]:
     """Create isolated Kaggle notebook + kernel-metadata.json bundle."""
     b64_payload, file_count, b64_len = build_code_and_data_tar_b64(resume_artifacts_dir=resume_artifacts_dir)
@@ -422,6 +423,8 @@ def prepare_research_v5_bundle(
     }
     if machine_shape:
         meta["machine_shape"] = machine_shape
+    if docker_pinning:
+        meta["docker_image_pinning_type"] = docker_pinning
     (bundle_dir / "kernel-metadata.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
     return bundle_dir, file_count, b64_len
 
@@ -605,7 +608,8 @@ def main() -> None:
     ap.add_argument("--title", default=None)
     ap.add_argument("--version", type=int, default=None, help="Explicit Kaggle kernel version for --status-only / --retrieve-only")
     ap.add_argument("--resume-artifacts-dir", type=Path, default=None, help="Optional dir with validated remote JSONs to resume from")
-    ap.add_argument("--timeout-sec", type=int, default=32400, help="Kaggle batch timeout seconds (default 9h = 32400)")
+    ap.add_argument("--timeout-sec", type=int, default=None, help="Optional Kaggle batch timeout seconds (omitted unless > 0)")
+    ap.add_argument("--docker-pinning", default=None, choices=["original", "latest"], help="Optional Kaggle docker_image_pinning_type")
     ap.add_argument("--max-wait-sec", type=int, default=14400)
     ap.add_argument("--prepare-only", action="store_true")
     ap.add_argument("--status-only", action="store_true")
@@ -641,6 +645,7 @@ def main() -> None:
         machine_shape=(None if args.machine_shape.lower() in ("none", "auto") else args.machine_shape),
         title=args.title,
         resume_artifacts_dir=args.resume_artifacts_dir,
+        docker_pinning=args.docker_pinning,
     )
     print(f"Prepared Kaggle bundle in {bdir}: {n_files} files archived ({b64_len} base64 bytes)")
     if args.prepare_only:
@@ -652,8 +657,11 @@ def main() -> None:
         raise RuntimeError(f"Active execution already exists on {kernel_id}: {cur_status}. Refusing duplicate push.")
 
     pre_meta = get_kernel_metadata_info(kernel_id)
+    pre_quota = get_gpu_quota_info()
     prev_ver = pre_meta.get("current_version_number")
-    push_cmd = ["kernels", "push", "-p", str(bdir), "-t", str(args.timeout_sec)]
+    push_cmd = ["kernels", "push", "-p", str(bdir)]
+    if args.timeout_sec is not None and args.timeout_sec > 0:
+        push_cmd.extend(["-t", str(args.timeout_sec)])
     if args.machine_shape and args.machine_shape.lower() not in ("none", "auto"):
         _, help_out = run_kaggle_cli(["kernels", "push", "--help"])
         if "--accelerator" in help_out:
@@ -683,7 +691,9 @@ def main() -> None:
         "version": submitted_ver,
         "stage": args.stage,
         "accelerator": args.machine_shape,
+        "docker_pinning": args.docker_pinning,
         "timeout_sec": args.timeout_sec,
+        "pre_gpu_quota": pre_quota,
         "submission_utc": datetime.now(timezone.utc).isoformat(),
         "push_output": push_out,
         "terminal_state": "SUBMITTED",
