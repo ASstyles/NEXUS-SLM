@@ -150,10 +150,54 @@ _RESUME_FILES_BY_STAGE: Dict[str, Tuple[str, ...]] = {
     "neural": ("tokenizer_study.json", "model_ladder_neural.json"),
     "classical_neural": ("tokenizer_study.json", "classical_baselines.json", "model_ladder_neural.json"),
     "ablations": ("tokenizer_study.json", "model_ladder_neural.json", "ablations_and_curves.json"),
-    "multiseed": ("tokenizer_study.json", "classical_baselines.json", "model_ladder_neural.json", "multiseed_runs.json"),
-    "multiseed_full": ("tokenizer_study.json", "classical_baselines.json", "model_ladder_neural.json", "multiseed_runs.json"),
+    "multiseed": ("tokenizer_study.json", "model_ladder_neural.json", "multiseed_runs.json"),
+    "multiseed_full": ("tokenizer_study.json", "model_ladder_neural.json", "multiseed_runs.json"),
     "all": ("tokenizer_study.json", "classical_baselines.json", "model_ladder_neural.json", "ablations_and_curves.json", "multiseed_runs.json", "research_index.json"),
 }
+
+
+def _compact_resume_json_bytes(rp: Path, fname: str, stage: Optional[str]) -> bytes:
+    """Keep upstream resume JSONs compact (<1 MB Kaggle SaveKernel cap) while preserving needed fields."""
+    raw = rp.read_bytes()
+    if fname != "model_ladder_neural.json" or stage not in ("ablations", "multiseed", "multiseed_full"):
+        return raw
+    data = json.loads(raw.decode("utf-8"))
+    if stage == "ablations":
+        slim = {
+            mk: {
+                k: mv.get(k)
+                for k in ("status", "val_combined_score", "best_epoch", "encoder_repo")
+                if k in mv
+            }
+            for mk, mv in data.items()
+            if isinstance(mv, dict)
+        }
+        return json.dumps(slim, separators=(",", ":")).encode("utf-8")
+
+    # multiseed: preserve full entries (incl. predictions) for top dual/single seed-42 candidates; slim others
+    best_ds = max(
+        (
+            (mv.get("val_combined_score", -1.0), mk.replace("dual_stream_gated_", ""))
+            for mk, mv in data.items()
+            if isinstance(mv, dict) and mk.startswith("dual_stream_gated_") and mv.get("status") == "COMPLETED"
+        ),
+        default=(-1.0, "xlmr"),
+    )[1]
+    runner_up = "hing_roberta" if best_ds != "hing_roberta" else "indicbert_v2"
+    keep_full = {f"{best_ds}_cls", f"{runner_up}_cls", f"dual_stream_gated_{best_ds}", f"dual_stream_concat_{best_ds}"}
+    slim_ms: Dict[str, Any] = {}
+    for mk, mv in data.items():
+        if not isinstance(mv, dict):
+            continue
+        if stage == "multiseed_full" or mk in keep_full:
+            slim_ms[mk] = mv
+        else:
+            slim_ms[mk] = {
+                k: mv.get(k)
+                for k in ("status", "val_combined_score", "best_epoch", "encoder_repo")
+                if k in mv
+            }
+    return json.dumps(slim_ms, separators=(",", ":")).encode("utf-8")
 
 
 def build_code_and_data_tar_b64(
@@ -187,7 +231,10 @@ def build_code_and_data_tar_b64(
             for fname in allowed_resume:
                 rp = resume_artifacts_dir / fname
                 if rp.is_file():
-                    tf.add(rp, arcname=f"resume_research_v5/{fname}")
+                    payload = _compact_resume_json_bytes(rp, fname, stage)
+                    ti = tarfile.TarInfo(name=f"resume_research_v5/{fname}")
+                    ti.size = len(payload)
+                    tf.addfile(ti, io.BytesIO(payload))
     raw_bytes = buf.getvalue()
     b64_str = base64.b64encode(raw_bytes).decode("ascii")
     return b64_str, len(files), len(b64_str)
