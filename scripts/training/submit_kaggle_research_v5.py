@@ -596,6 +596,65 @@ def monitor_v5_kernel(
     return timeout_res
 
 
+def _merge_multiseed_payload(existing: Dict[str, Any], incoming: Dict[str, Any]) -> Dict[str, Any]:
+    """Merge multi-seed batch outputs by (model_key, seed) while preserving full split predictions arrays."""
+    canonical_order = [42, 1337, 2026, 7, 99]
+    merged = dict(existing)
+    for k, v in incoming.items():
+        if k not in ("seeds", "models"):
+            merged[k] = v
+
+    all_seeds = set(existing.get("seeds") or []) | set(incoming.get("seeds") or [])
+    ordered_seeds = [s for s in canonical_order if s in all_seeds]
+    for s in sorted(all_seeds):
+        if s not in ordered_seeds:
+            ordered_seeds.append(s)
+    merged["seeds"] = ordered_seeds
+
+    existing_models = existing.get("models") or {}
+    incoming_models = incoming.get("models") or {}
+    all_keys = list(existing_models.keys()) + [k for k in incoming_models.keys() if k not in existing_models]
+    merged_models: Dict[str, List[Dict[str, Any]]] = {}
+
+    for mkey in all_keys:
+        by_seed: Dict[int, Dict[str, Any]] = {}
+        for run in existing_models.get(mkey, []) or []:
+            if isinstance(run, dict) and "seed" in run:
+                by_seed[int(run["seed"])] = run
+        for inc_run in incoming_models.get(mkey, []) or []:
+            if not isinstance(inc_run, dict) or "seed" not in inc_run:
+                continue
+            sd = int(inc_run["seed"])
+            prev_run = by_seed.get(sd)
+            if prev_run is None:
+                by_seed[sd] = inc_run
+                continue
+            if prev_run.get("status") == "COMPLETED" and inc_run.get("status") != "COMPLETED":
+                continue
+            merged_run = dict(inc_run)
+            prev_splits = prev_run.get("splits") or {}
+            inc_splits = merged_run.get("splits") or {}
+            reconciled_splits = {}
+            for sp_name in list(prev_splits.keys()) + [k for k in inc_splits.keys() if k not in prev_splits]:
+                p_sp = prev_splits.get(sp_name)
+                i_sp = inc_splits.get(sp_name)
+                if isinstance(i_sp, dict):
+                    new_sp = dict(i_sp)
+                    if not new_sp.get("predictions") and isinstance(p_sp, dict) and p_sp.get("predictions"):
+                        new_sp["predictions"] = p_sp["predictions"]
+                    reconciled_splits[sp_name] = new_sp
+                elif p_sp is not None:
+                    reconciled_splits[sp_name] = p_sp
+            merged_run["splits"] = reconciled_splits
+            by_seed[sd] = merged_run
+
+        seed_order = ordered_seeds + [s for s in sorted(by_seed.keys()) if s not in ordered_seeds]
+        merged_models[mkey] = [by_seed[s] for s in seed_order if s in by_seed]
+
+    merged["models"] = merged_models
+    return merged
+
+
 def retrieve_v5_outputs(
     kernel_id: str,
     out_dir: Path = DEFAULT_OUT_DIR,
@@ -627,7 +686,13 @@ def retrieve_v5_outputs(
                 v_dest.write_bytes(src_bytes)
             c_dest = out_dir / clean_rel
             c_dest.parent.mkdir(parents=True, exist_ok=True)
-            c_dest.write_bytes(src_bytes)
+            if clean_rel.as_posix() == "multiseed_runs.json" and c_dest.exists():
+                existing_obj = json.loads(c_dest.read_text(encoding="utf-8"))
+                incoming_obj = json.loads(src_bytes.decode("utf-8"))
+                merged_obj = _merge_multiseed_payload(existing_obj, incoming_obj)
+                c_dest.write_text(json.dumps(merged_obj, indent=2) + "\n", encoding="utf-8")
+            else:
+                c_dest.write_bytes(src_bytes)
             extracted.append(clean_rel.as_posix())
 
         tar_p = td_p / "research_v5_outputs.tar.gz"
