@@ -14,8 +14,9 @@ _WB_R = r"(?![\w\u0900-\u097F])"
 PHYSICAL_SAFETY_PATTERN = re.compile(
     _WB_L + r"(?:sparking|sparks|smoking|smoke|fire|electric\s*shock|explosion|exploded|flames|overheat(?:ed|ing)?|"
     r"shattered|glass\s+shards?|mold|fungus|toxic|injured|burning|melting|melted|unsafe\s+unit|"
+    r"self[\s-]*harm|suicide|suicidal|kill\s+myself|end\s+my\s+life|"
     r"chingari|dhua[an]*|aag|current\s+lag|jalne|"
-    r"धुआं|आग|चिंगारी|जलने|विस्फोट|करंट|फफूंद|कांच)" + _WB_R,
+    r"धुआं|आग|चिंगारी|जलने|विस्फोट|करंट|फफूंद|कांच|आत्महत्या|खुदकुशी)" + _WB_R,
     re.IGNORECASE,
 )
 
@@ -85,6 +86,7 @@ LEGAL_CLOSURE_KEYWORDS = [
     "erasure across all backups", "legal action", "lawyer", "consumer court", "पुलिस", "court",
     "attorney", "lawsuit", "complaint to authority", "police report",
     "advocate", "legal notice", "breach of contract", "formal legal",
+    "ombudsman", "banking ombudsman", "regulatory complaint", "data protection", "legal complaint", "consumer forum",
     "स्थायी रूप से बंद", "स्थायी रूप से मिटा", "निजी जानकारी मिटा"
 ]
 
@@ -286,7 +288,12 @@ class HumanEscalationPolicy:
         # 12. Low / Uncertain / Unavailable Confidence Check (Neural inference)
         if raw_confidence is None:
             return True, "confidence_unavailable_conservative_escalation", None, final_category, final_priority
-        if raw_confidence < cls.CONFIDENCE_THRESHOLD:
+        if isinstance(raw_confidence, bool) or not isinstance(raw_confidence, (int, float)):
+            return True, "confidence_invalid_or_unavailable_conservative_escalation", None, final_category, final_priority
+        conf_val = float(raw_confidence)
+        if not (0.0 <= conf_val <= 1.0):
+            return True, "confidence_invalid_or_unavailable_conservative_escalation", None, final_category, final_priority
+        if conf_val < cls.CONFIDENCE_THRESHOLD:
             return True, "unreliable_confidence_below_threshold", None, final_category, final_priority
 
         # 13. Model-requested escalation

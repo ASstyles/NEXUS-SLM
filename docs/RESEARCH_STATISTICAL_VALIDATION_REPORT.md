@@ -1,5 +1,7 @@
 # NEXUS-SLM — Statistical Validation Report (Dataset V5 Verified Evidence)
 
+> **[HISTORICAL / SUPERSEDED — PRE-MULTI-SEED]** Preserved for historical lineage prior to 3/5 multi-seed remote GPU execution (`v11`). For authoritative multi-seed and pairwise statistical significance, see [`FIVE_SEED_STATISTICAL_VALIDATION_REPORT.md`](FIVE_SEED_STATISTICAL_VALIDATION_REPORT.md).
+
 > **Scope & Honesty Guarantee:** Every table and p-value below is computed directly over verified prediction artifacts present on disk in [`experiments/artifacts/research_v5/`](../experiments/artifacts/research_v5/) (`classical_baselines.json`, `model_ladder_neural.json`, `qwen_hybrid_v5.json`) using [`nexus/statistical_validation.py`](../nexus/statistical_validation.py).  
 > **Pending Multi-Seed / Dual-Stream Status:** Full 5-seed `[42, 1337, 2026, 7, 99]` transformer variance (`multiseed_runs.json`) and dual-stream ablations (`ablations_and_curves.json`) are **`NOT_RUN / BLOCKED_REMOTE_GPU_QUEUE`** (`nexus-slm-research-v5-remote-gpu` v4 & `nexus-slm-v5-gpu-p100` v2 remain `QUEUED` on Kaggle). Single-seed (`seed=42`) neural results are labeled explicitly as single-seed observations.
 

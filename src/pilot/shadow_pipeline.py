@@ -13,6 +13,7 @@ import asyncio
 import hashlib
 import hmac
 import json
+import math
 import os
 import secrets
 import time
@@ -205,6 +206,17 @@ class ShadowPipeline:
             inference_mode=inf_mode,
         )
         risk_info = HumanEscalationPolicy.assess_safety_risk(text, final_cat)
+        safe_conf = None
+        conf_invalid = False
+        if conf is not None:
+            if isinstance(conf, (int, float)) and not isinstance(conf, bool):
+                fconf = float(conf)
+                if math.isfinite(fconf) and 0.0 <= fconf <= 1.0:
+                    safe_conf = round(fconf, 4)
+                else:
+                    conf_invalid = True
+            else:
+                conf_invalid = True
 
         record = {
             "ticket_id": ticket_id,
@@ -215,8 +227,8 @@ class ShadowPipeline:
             "predicted_category": final_cat,
             "predicted_priority": final_prio,
             "predicted_language": pred_lang,
-            "confidence": conf,
-            "confidence_status": conf_status,
+            "confidence": safe_conf,
+            "confidence_status": "unavailable_or_invalid" if conf_invalid else conf_status,
             "requires_human": req_human,
             "escalation_reason": esc_reason,
             "safety_risk_tier": risk_info["risk_tier"],
@@ -227,27 +239,40 @@ class ShadowPipeline:
         # 5. Auditable Escalation Persistence
         if req_human:
             self.metrics["escalations_logged"] += 1
-            self._write_escalation_audit(record)
+            if not self._write_escalation_audit(record):
+                record["audit_persisted"] = False
 
         self._write_prediction(record)
         self.metrics["processed_success"] += 1
         return record
 
-    def _write_escalation_audit(self, record: Dict[str, Any]):
-        """Persists immutable escalation audit event."""
+    def _rotate_log_if_needed(self, log_path: Path, max_bytes: int = 10 * 1024 * 1024) -> None:
+        if log_path.exists() and log_path.stat().st_size >= max_bytes:
+            backup = log_path.with_name(f"{log_path.name}.1")
+            os.replace(log_path, backup)
+
+    def _write_escalation_audit(self, record: Dict[str, Any]) -> bool:
+        """Persists immutable escalation audit event and tracks write failures."""
         try:
             with open(self.audit_log_path, "a", encoding="utf-8") as f:
                 f.write(json.dumps(record) + "\n")
+            return True
         except Exception as e:
+            self.metrics["audit_write_failures"] = self.metrics.get("audit_write_failures", 0) + 1
             logger.error(f"Failed to append shadow escalation record: {e}")
+            return False
 
-    def _write_prediction(self, record: Dict[str, Any]):
-        """Persists shadow prediction record."""
+    def _write_prediction(self, record: Dict[str, Any]) -> bool:
+        """Persists bounded shadow prediction record."""
         try:
+            self._rotate_log_if_needed(self.predictions_log_path)
             with open(self.predictions_log_path, "a", encoding="utf-8") as f:
                 f.write(json.dumps(record) + "\n")
+            return True
         except Exception as e:
+            self.metrics["prediction_write_failures"] = self.metrics.get("prediction_write_failures", 0) + 1
             logger.error(f"Failed to append shadow prediction: {e}")
+            return False
 
     def purge_expired_records(self, retention_days: int = 30) -> Dict[str, int]:
         """Enforce log retention by pruning records older than retention_days atomically."""

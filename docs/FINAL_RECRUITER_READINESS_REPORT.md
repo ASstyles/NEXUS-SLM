@@ -1,5 +1,7 @@
 # NEXUS-SLM — Final Recruiter & Principal Reviewer Readiness Report
 
+> **[HISTORICAL / SUPERSEDED — PR #33 SNAPSHOT]** Preserved for audit lineage prior to remote Kaggle GPU completion (Stages 1–4 + 3/5 seeds) and final closure hardening. For current authoritative scores and evidence, see [`FINAL_10_OF_10_EVIDENCE_AUDIT.md`](FINAL_10_OF_10_EVIDENCE_AUDIT.md).
+
 > **Assessment Verdict:** **Engineering & Security Production-Hardened; Research Execution Queue-Blocked; External Validation `PENDING`**  
 > **Honest Evidence-Earned Score (Section 13 Fixed 100-Point Rubric):** **`70.0 / 100`** (up **`+9.0`** from **`61.0 / 100`** at baseline re-audit on `main` commit `4999573d`). Do **not** declare `10/10`: `15.0` points remain gated behind queued Kaggle 5-seed remote GPU completion (`Research`, `ML`, `5-Seed Stats`), `13.0` points remain strictly gated on `PENDING_EXTERNAL_DEPENDENCY` (`Human Eval V2` `0/300` and `Shadow Pilot` `0` tickets), and `2.0` points reflect immutable V5 calibration tail sparsity / offline `npm audit` proxy limits.
 

@@ -51,7 +51,9 @@
   - `gpuQuota.timeReserved`: `0s`
   - **Remaining Free GPU Quota:** **`0.0s` (Exhausted)**
   - **Next Quota Refresh (`quotaRefreshTime`):** **`2026-12-12T00:00:00.000Z`**
-- **Fix Applied for Batch-2 Resumption:** Updated [`_compact_resume_json_bytes`](../scripts/training/submit_kaggle_research_v5.py) to include `char_cnn_script_only` in `keep_full` and guarded [`nexus/research_runner.py`](../nexus/research_runner.py) seed-42 reuse (`seed == 42 and "splits" in entry`).
+- **Fixes Applied for Batch-2 Resumption:**
+  - Updated [`_compact_resume_json_bytes`](../scripts/training/submit_kaggle_research_v5.py) to include `char_cnn_script_only` in `keep_full` and guarded [`nexus/research_runner.py`](../nexus/research_runner.py) seed-42 reuse (`seed == 42 and "splits" in entry`).
+  - Added [`_merge_multiseed_payload`](../scripts/training/submit_kaggle_research_v5.py) inside `retrieve_v5_outputs()` (`tests/test_kaggle_merge_and_stats.py`) so retrieving seeds `[7, 99]` preserves full split `"predictions"` arrays for existing `[42, 1337, 2026]` runs in canonical `multiseed_runs.json` while archiving the unmodified remote file under `versions/v<n>/`.
 - **Remaining Work (`~13–14 minutes` single T4 job once quota resets `2026-12-12`):**
   1. Execute seeds `[7, 99]` across `calibrated_linear_svm`, `char_cnn_script_only`, `muril_cls`, `hing_roberta_cls`, `dual_stream_gated_muril`, and `dual_stream_concat_muril`:
      ```bash

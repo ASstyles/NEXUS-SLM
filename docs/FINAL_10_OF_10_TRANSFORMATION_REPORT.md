@@ -1,5 +1,7 @@
 # NEXUS-SLM — Final Transformation Report
 
+> **[HISTORICAL / SUPERSEDED — PR #33 SNAPSHOT]** Preserved for historical audit lineage prior to remote Kaggle GPU completion (Stages 1–4 + 3/5 seeds) and final closure hardening. For the authoritative current state and scorecard, see [`FINAL_10_OF_10_EVIDENCE_AUDIT.md`](FINAL_10_OF_10_EVIDENCE_AUDIT.md) and [`KAGGLE_GPU_RECOVERY_REPORT.md`](KAGGLE_GPU_RECOVERY_REPORT.md).
+
 > **Branch:** `feat/nexus-slm-evidence-closure-10-of-10` (branched cleanly from `main` `4999573d60404cab71d10fc06610dbd7f6963abe`; PR [#33](https://github.com/ASstyles/NEXUS-SLM/pull/33); `main` untouched)  
 > **Assessment Verdict:** **Engineering, Safety, Dataset & Statistical Verification Hardened — Remote 5-Seed GPU Execution `QUEUED / PRESERVED` (Kaggle Batch Queue Unavailability >10h); External Human/Pilot Validation `PENDING_EXTERNAL_DEPENDENCY`**  
 > **Preservation Policy:** Under project preservation rules, queued remote Kaggle GPU kernels (`nexus-slm-research-v5-remote-gpu` v4 & `nexus-slm-v5-gpu-p100` v2), pending 5-seed research/statistical validation, Human Eval V2 (`0/300`), and Shadow Pilot tasks remain **actively preserved in `QUEUED` / `PENDING` state — never cancelled, discarded, or permanently skipped**.  

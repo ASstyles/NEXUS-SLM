@@ -40,6 +40,12 @@ Dataset V5 expands NEXUS-SLM evaluation from small V3 (`N=150`) and V4 (`N=144`)
 | `curated_multilingual_stress_v5` | 323 | Curated cross-script code-mixing & regional stress suite (repo Apache-2.0) | Author-tagged multi-script rubric v5 (`natural_distribution=false`) |
 | `curated_enriched_challenge_v5` | 204 | Isolated adversarial/safety/negative-control challenge suite (repo Apache-2.0) | 5-tier safety taxonomy + benign negative controls |
 
+### 4.1 Permissible-Use & Commercial Licensing Constraints
+
+- **Academic / Non-Commercial Research & Benchmarking (`Permitted`):** All `4,144` records may be used for non-commercial academic evaluation, reproducibility verification, and research benchmarking with source attribution.
+- **ShareAlike & Non-Commercial Upstream Scope (`1,476` rows):** Records tagged `real_public_support_tweets` (`1,319`) and `real_public_support_tweets_indic` (`157`) originate from `MohammadOthman/mo-customer-support-tweets-945k` under **`CC-BY-NC-SA-4.0`**. Any derivative datasets or models trained/distributed strictly under commercial terms must **exclude or replace** those `1,476` NC-licensed rows (keeping permissive `CC-BY-4.0` / `Apache-2.0` subsets such as `banking77` and `cfpb_complaints`, or newly licensed enterprise data).
+- **Zero Unauthorized Production Data:** Zero internal company CRM logs or unredacted customer PII exist in V5.
+
 ## 5. Known Limitations & Honest Gaps
 
 1. **Public Natural Multilingual Scarcity:** While `254` genuine real Indian Devanagari, Hinglish, and e-commerce/banking entries (`157` tweets + `47` IndicSentiment + `40` Flipkart Hinglish + `10` Banking77 EN in `multilingual/`) were extracted across public corpora (`244` Indic/Hinglish + `10` EN), no single permissive public multi-thousand-row Hinglish enterprise ticket dump exists openly with 14-class triage labels. To evaluate all 14 categories across Romanized Hinglish, Devanagari, and Mixed-Script without faking real enterprise logs, `data/v5/multilingual/` augments those `254` real public records with `323` explicitly tagged curated stress examples (`natural_distribution = false`), keeping `data/v5/natural/` (`3,363` rows) 100% pure public data.

@@ -41,6 +41,21 @@ def main(argv: list[str] | None = None) -> int:
     p_fetch.add_argument("--download-hf-base", action="store_true", help="Download public Qwen/Qwen2.5-0.5B-Instruct base snapshot if missing")
     p_fetch.add_argument("--no-smoke", action="store_true", help="Skip real neural smoke inference")
 
+    p_rep = sub.add_parser("reproduce", help="Reproduce a complete benchmark run with full provenance, checksums, and predictions.")
+    p_rep.add_argument("--suite", default="v5", choices=["v5"], help="Benchmark suite identifier")
+    p_rep.add_argument("--model", default="tfidf_word_char_lr", help="Model key to reproduce (use --list-models to view options)")
+    p_rep.add_argument("--seed", type=int, default=42, help="Random seed")
+    p_rep.add_argument("--output-dir", default=None, help="Optional directory to store the reproduction bundle")
+    p_rep.add_argument("--epochs", type=int, default=None, help="Optional epoch override for neural runs")
+    p_rep.add_argument("--max-len", type=int, default=128, help="Tokenizer max sequence length")
+    p_rep.add_argument("--allow-hf-download", action="store_true", help="Allow fetching HF weights if not cached locally")
+    p_rep.add_argument("--allow-cpu", action="store_true", help="Explicitly allow CPU execution for heavy transformer models")
+    p_rep.add_argument("--list-models", action="store_true", help="Print supported models with pinned HF revisions and exit")
+    p_rep.add_argument("--verify", action="store_true", help="Run bundle verification immediately after reproduction")
+
+    p_rep_v = sub.add_parser("reproduce-verify", help="Verify checksums and recompute metrics from a reproduction bundle's predictions.jsonl.")
+    p_rep_v.add_argument("bundle_dir", help="Path to reproduction output bundle directory")
+
     args = parser.parse_args(argv)
 
     if args.command == "evaluate":
@@ -161,6 +176,40 @@ def main(argv: list[str] | None = None) -> int:
         res = fetch_and_smoke_test(download_hf_base=args.download_hf_base, run_smoke=(not args.no_smoke))
         print(json.dumps(res, indent=2))
         return 0
+
+    if args.command == "reproduce":
+        from pathlib import Path
+        from nexus.reproduce import list_supported_models, reproduce_benchmark, verify_reproduction_bundle
+        if args.list_models:
+            print(json.dumps({"models": list_supported_models()}, indent=2))
+            return 0
+        try:
+            rep = reproduce_benchmark(
+                suite=args.suite,
+                model=args.model,
+                seed=args.seed,
+                output_dir=Path(args.output_dir) if args.output_dir else None,
+                epochs=args.epochs,
+                max_len=args.max_len,
+                allow_hf_download=args.allow_hf_download,
+                allow_cpu=args.allow_cpu,
+            )
+            if args.verify:
+                rep["verification"] = verify_reproduction_bundle(Path(rep["bundle_dir"]))
+            print(json.dumps(rep, indent=2))
+            if args.verify and not rep["verification"]["verified"]:
+                return 1
+            return 0
+        except Exception as exc:
+            print(json.dumps({"status": "ERROR", "detail": str(exc)}, indent=2))
+            return 1
+
+    if args.command == "reproduce-verify":
+        from pathlib import Path
+        from nexus.reproduce import verify_reproduction_bundle
+        ver = verify_reproduction_bundle(Path(args.bundle_dir))
+        print(json.dumps(ver, indent=2))
+        return 0 if ver["verified"] else 1
 
     return 1
 

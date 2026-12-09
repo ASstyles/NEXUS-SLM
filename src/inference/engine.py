@@ -1,11 +1,16 @@
 """Inference engine for NEXUS-SLM with latency tracking and confidence scoring."""
 
+import json
+import math
 import time
+from pathlib import Path
 from typing import Any, Optional, Tuple
 import torch
 from src.data.schemas import TriagePrediction
 from src.inference.parser import OutputParser
+from src.inference.rules import detect_language
 from src.models.prompt_formatter import PromptFormatter
+from src.utils.constants import CATEGORIES, PRIORITIES
 from src.utils.logger import get_logger
 
 logger = get_logger(__name__)
@@ -32,21 +37,32 @@ class InferenceEngine:
     def _compute_confidence(self, scores: Tuple[torch.Tensor, ...]) -> Optional[float]:
         """
         Computes mean token confidence across generated tokens using softmax probabilities.
-        Returns None when scores are missing or cannot be computed.
+        Returns None when scores are missing, non-finite, or cannot be computed.
         """
         if not scores:
             return None
         try:
             probs = []
             for step_logits in scores:
+                if not torch.isfinite(step_logits).all():
+                    return None
                 step_prob = torch.softmax(step_logits[0], dim=-1)
-                max_prob = torch.max(step_prob).item()
+                max_prob = float(torch.max(step_prob).item())
+                if not math.isfinite(max_prob) or not (0.0 <= max_prob <= 1.0):
+                    return None
                 probs.append(max_prob)
             if probs:
-                return round(sum(probs) / len(probs), 4)
+                mean_prob = sum(probs) / len(probs)
+                if math.isfinite(mean_prob) and 0.0 <= mean_prob <= 1.0:
+                    return round(mean_prob, 4)
         except Exception as e:
             logger.warning(f"Confidence computation fallback: {e}")
         return None
+
+    def close(self) -> None:
+        """Release model and tokenizer references deterministically during shutdown."""
+        self.model = None
+        self.tokenizer = None
 
     def predict(self, text: str) -> TriagePrediction:
         """
@@ -54,20 +70,21 @@ class InferenceEngine:
         Measures exact wall-clock latency.
         """
         start_time = time.perf_counter()
+        model = self.model
+        tokenizer = self.tokenizer
 
         # Handle case where model is not initialized (e.g. unit test or pre-load test)
-        if self.model is None or self.tokenizer is None:
+        if model is None or tokenizer is None:
             raise RuntimeError(
                 "InferenceEngine model is not loaded. Load a model before executing inference."
             )
 
         # 1. Format ChatML prompt
-        prompt = PromptFormatter.format_prompt(text, tokenizer=self.tokenizer)
+        prompt = PromptFormatter.format_prompt(text, tokenizer=tokenizer)
 
-        if hasattr(self.model, "create_completion"):
-            import math
-            can_logprobs = getattr(self.model, "logits_all", getattr(self.model, "_logits_all", False))
-            res = self.model(
+        if hasattr(model, "create_completion"):
+            can_logprobs = getattr(model, "logits_all", getattr(model, "_logits_all", False))
+            res = model(
                 prompt,
                 max_tokens=self.max_new_tokens,
                 stop=["<|im_end|>", "<|endoftext|>"],
@@ -79,39 +96,44 @@ class InferenceEngine:
             latency_ms = round((time.perf_counter() - start_time) * 1000, 2)
             if can_logprobs and choice.get("logprobs"):
                 token_logprobs = choice.get("logprobs", {}).get("token_logprobs", [])
-                probs = [math.exp(lp) for lp in token_logprobs if lp is not None]
-                confidence = round(sum(probs) / len(probs), 4) if probs else None
+                probs = [math.exp(lp) for lp in token_logprobs if lp is not None and math.isfinite(float(lp))]
+                mean_lp = (sum(probs) / len(probs)) if probs else None
+                confidence = (
+                    round(mean_lp, 4)
+                    if (mean_lp is not None and math.isfinite(mean_lp) and 0.0 <= mean_lp <= 1.0)
+                    else None
+                )
             else:
                 confidence = None
         else:
             # 2. Tokenize
-            inputs = self.tokenizer(prompt, return_tensors="pt")
-            if hasattr(self.model, "parameters"):
+            inputs = tokenizer(prompt, return_tensors="pt")
+            if hasattr(model, "parameters"):
                 try:
-                    device = next(self.model.parameters()).device
+                    device = next(model.parameters()).device
                 except (StopIteration, TypeError):
-                    device = getattr(self.model, "device", torch.device("cpu"))
+                    device = getattr(model, "device", torch.device("cpu"))
             else:
-                device = getattr(self.model, "device", torch.device("cpu"))
+                device = getattr(model, "device", torch.device("cpu"))
             inputs = {k: v.to(device) for k, v in inputs.items()}
             prompt_length = inputs["input_ids"].shape[1]
 
             # 3. Model Generation
             with torch.no_grad():
-                output = self.model.generate(
+                output = model.generate(
                     **inputs,
                     max_new_tokens=self.max_new_tokens,
                     do_sample=(self.temperature > 0),
                     temperature=self.temperature if self.temperature > 0 else None,
-                    pad_token_id=self.tokenizer.pad_token_id,
-                    eos_token_id=self.tokenizer.eos_token_id,
+                    pad_token_id=tokenizer.pad_token_id,
+                    eos_token_id=tokenizer.eos_token_id,
                     return_dict_in_generate=True,
                     output_scores=True,
                 )
 
             # 4. Extract generated tokens
             generated_tokens = output.sequences[0][prompt_length:]
-            raw_text = self.tokenizer.decode(generated_tokens, skip_special_tokens=True).strip()
+            raw_text = tokenizer.decode(generated_tokens, skip_special_tokens=True).strip()
 
             latency_ms = round((time.perf_counter() - start_time) * 1000, 2)
             confidence = self._compute_confidence(output.scores)
@@ -147,3 +169,235 @@ class InferenceEngine:
             is_valid=True,
             raw_parsed=parsed_data,
         )
+
+
+class ClassifierInferenceEngine:
+    """Real PyTorch inference engine for ScriptAwareDualStreamClassifier checkpoints."""
+
+    def __init__(
+        self,
+        model: Optional[Any] = None,
+        tokenizer: Optional[Any] = None,
+        model_version: str = "nexus-dual-stream-v1",
+        max_len: int = 128,
+        abstain_threshold: float = 0.55,
+        device: Optional[torch.device] = None,
+    ):
+        self.model = model
+        self.tokenizer = tokenizer
+        self.model_version = model_version
+        self.max_len = max_len
+        self.abstain_threshold = abstain_threshold
+        self.device = device or torch.device("cpu")
+        if self.model is not None:
+            self.model.to(self.device)
+            self.model.eval()
+
+    @classmethod
+    def from_checkpoint(
+        cls,
+        checkpoint_dir: Path | str,
+        version_name: str,
+        max_model_bytes: int = 2 * 1024 * 1024 * 1024,
+        device: Optional[torch.device] = None,
+    ) -> "ClassifierInferenceEngine":
+        """Load ScriptAwareDualStreamClassifier weights + config + optional local encoder/tokenizer."""
+        from src.models.multilingual_dual_stream import ScriptAwareDualStreamClassifier
+
+        ckpt_dir = Path(checkpoint_dir)
+        cfg_path = ckpt_dir / "classifier_config.json"
+        weights_path = ckpt_dir / "classifier_checkpoint.pt"
+        if not cfg_path.exists() or not weights_path.exists():
+            raise FileNotFoundError(
+                f"Missing classifier_config.json or classifier_checkpoint.pt in {ckpt_dir}"
+            )
+        weight_size = weights_path.stat().st_size
+        if weight_size <= 0 or weight_size > max_model_bytes:
+            raise ValueError(
+                f"Classifier checkpoint size {weight_size} bytes outside allowed (1, {max_model_bytes}] bounds"
+            )
+
+        cfg = json.loads(cfg_path.read_text(encoding="utf-8"))
+        encoder = None
+        tokenizer = None
+        ablation_mode = str(cfg.get("ablation_mode", "full"))
+        fusion_type = str(cfg.get("fusion_type", "gated"))
+        hidden_size = int(cfg.get("hidden_size", 256))
+        proj_dim = int(cfg.get("proj_dim", 256))
+        max_len = int(cfg.get("max_len", 128))
+        abstain_threshold = float(cfg.get("abstain_threshold", 0.55))
+
+        enc_subdir = ckpt_dir / "encoder"
+        tok_subdir = ckpt_dir / "tokenizer"
+        if ablation_mode not in ("char_script_only", "char_only", "script_only"):
+            from transformers import AutoConfig, AutoModel, AutoTokenizer
+
+            enc_source = str(enc_subdir) if enc_subdir.exists() else str(cfg["encoder_repo"])
+            local_only = enc_subdir.exists() or bool(cfg.get("local_files_only", True))
+            tok_source = str(tok_subdir) if tok_subdir.exists() else enc_source
+            tokenizer = AutoTokenizer.from_pretrained(
+                tok_source, local_files_only=local_only, trust_remote_code=False
+            )
+            enc_cfg = AutoConfig.from_pretrained(
+                enc_source, local_files_only=local_only, trust_remote_code=False
+            )
+            hidden_size = int(getattr(enc_cfg, "hidden_size", hidden_size))
+            if cfg.get("init_encoder_from_config_only"):
+                encoder = AutoModel.from_config(enc_cfg)
+            else:
+                encoder = AutoModel.from_pretrained(
+                    enc_source,
+                    local_files_only=local_only,
+                    torch_dtype=torch.float32,
+                    trust_remote_code=False,
+                )
+
+        model = ScriptAwareDualStreamClassifier(
+            encoder=encoder,
+            hidden_size=hidden_size,
+            num_categories=int(cfg.get("num_categories", len(CATEGORIES))),
+            num_priorities=int(cfg.get("num_priorities", len(PRIORITIES))),
+            fusion_type=fusion_type,
+            ablation_mode=ablation_mode,
+            proj_dim=proj_dim,
+            dropout=float(cfg.get("dropout", 0.0)),
+        )
+        state = torch.load(weights_path, map_location="cpu", weights_only=True)
+        model_state = state.get("model_state_dict", state) if isinstance(state, dict) else state
+        if not isinstance(model_state, dict):
+            raise ValueError("Invalid classifier state_dict format")
+        model.load_state_dict(model_state, strict=True)
+        return cls(
+            model=model,
+            tokenizer=tokenizer,
+            model_version=version_name,
+            max_len=max_len,
+            abstain_threshold=abstain_threshold,
+            device=device,
+        )
+
+    def predict(self, text: str) -> TriagePrediction:
+        """Execute deterministic neural classifier forward pass with finite-output validation."""
+        from src.models.multilingual_dual_stream import (
+            encode_unicode_chars_batch,
+            encode_utf8_bytes_batch,
+            extract_script_linguistic_features,
+        )
+
+        model = self.model
+        tokenizer = self.tokenizer
+        if model is None:
+            raise RuntimeError("ClassifierInferenceEngine model is not loaded.")
+
+        t0 = time.perf_counter()
+        if tokenizer is not None:
+            enc = tokenizer(
+                [text],
+                padding=True,
+                truncation=True,
+                max_length=self.max_len,
+                return_tensors="pt",
+            )
+            input_ids = enc["input_ids"].to(self.device)
+            attention_mask = enc["attention_mask"].to(self.device)
+        else:
+            input_ids = torch.zeros((1, 1), dtype=torch.long, device=self.device)
+            attention_mask = torch.ones((1, 1), dtype=torch.long, device=self.device)
+
+        byte_ids, byte_mask = encode_utf8_bytes_batch([text], max_bytes=max(64, self.max_len * 2))
+        char_ids, char_mask = encode_unicode_chars_batch([text], max_chars=self.max_len)
+        script_feats = torch.tensor(
+            extract_script_linguistic_features([text]), dtype=torch.float32, device=self.device
+        )
+
+        with torch.no_grad():
+            outputs = model(
+                input_ids=input_ids,
+                attention_mask=attention_mask,
+                byte_ids=byte_ids.to(self.device),
+                byte_mask=byte_mask.to(self.device),
+                script_feats=script_feats,
+                char_ids=char_ids.to(self.device),
+                char_mask=char_mask.to(self.device),
+            )
+
+        cat_logits = outputs["cat_logits"]
+        prio_logits = outputs["prio_logits"]
+        risk_logit = outputs["risk_logit"]
+        if not (
+            torch.isfinite(cat_logits).all()
+            and torch.isfinite(prio_logits).all()
+            and torch.isfinite(risk_logit).all()
+        ):
+            latency_ms = round((time.perf_counter() - t0) * 1000, 2)
+            return TriagePrediction(
+                category="general_query",
+                priority="medium",
+                language=detect_language(text),
+                requires_human=True,
+                confidence=None,
+                latency_ms=latency_ms,
+                model_version=self.model_version,
+                raw_output="NON_FINITE_LOGITS",
+                is_valid=False,
+                error_message="Non-finite neural logits detected during inference.",
+            )
+
+        cal = model.calibrated_outputs(outputs, abstain_threshold=self.abstain_threshold)
+        cat_idx = int(torch.argmax(cal["cat_probs"][0]).item())
+        prio_idx = int(torch.argmax(cal["prio_probs"][0]).item())
+        conf_val = float(cal["confidence"][0].item())
+        risk_prob = float(cal["risk_prob"][0].item())
+        abstain = bool(cal["abstain"][0].item())
+
+        if not (math.isfinite(conf_val) and 0.0 <= conf_val <= 1.0 and math.isfinite(risk_prob)):
+            latency_ms = round((time.perf_counter() - t0) * 1000, 2)
+            return TriagePrediction(
+                category="general_query",
+                priority="medium",
+                language=detect_language(text),
+                requires_human=True,
+                confidence=None,
+                latency_ms=latency_ms,
+                model_version=self.model_version,
+                raw_output="INVALID_CALIBRATED_CONFIDENCE",
+                is_valid=False,
+                error_message="Non-finite calibrated probability produced.",
+            )
+
+        category = CATEGORIES[cat_idx] if 0 <= cat_idx < len(CATEGORIES) else "general_query"
+        priority = PRIORITIES[prio_idx] if 0 <= prio_idx < len(PRIORITIES) else "medium"
+        language = detect_language(text)
+        latency_ms = round((time.perf_counter() - t0) * 1000, 2)
+        rounded_conf = round(conf_val, 4)
+
+        raw_parsed = {
+            "category": category,
+            "priority": priority,
+            "language": language,
+            "requires_human": abstain,
+            "_raw_category": category,
+            "_raw_priority": priority,
+            "_raw_language": language,
+            "_calibrated_confidence": rounded_conf,
+            "_risk_prob": round(risk_prob, 4),
+        }
+        return TriagePrediction(
+            category=category,
+            priority=priority,
+            language=language,
+            requires_human=abstain,
+            confidence=rounded_conf,
+            latency_ms=latency_ms,
+            model_version=self.model_version,
+            raw_output=json.dumps(
+                {"category": category, "priority": priority, "language": language, "confidence": rounded_conf}
+            ),
+            is_valid=True,
+            raw_parsed=raw_parsed,
+        )
+
+    def close(self) -> None:
+        """Release model and tokenizer references deterministically during shutdown."""
+        self.model = None
+        self.tokenizer = None

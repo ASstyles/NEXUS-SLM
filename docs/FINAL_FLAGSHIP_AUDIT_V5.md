@@ -1,5 +1,7 @@
 # NEXUS-SLM — Hostile Independent Technical Audit & V5 Readiness Report
 
+> **[HISTORICAL / SUPERSEDED — PR #32 SNAPSHOT]** Preserved for audit lineage from `2026-12-05`. For current evidence and verified closure status, see [`FINAL_10_OF_10_EVIDENCE_AUDIT.md`](FINAL_10_OF_10_EVIDENCE_AUDIT.md).
+
 > **Branch:** `feat/nexus-slm-10-of-10-transformation` (branched from `origin/main` at `3caab0b`; `main` preserved untouched)  
 > **Audit Date:** `2026-12-05T17:32Z`  
 > **Evidence Standard:** Zero inflated scores, zero simulated metrics, zero fabricated human annotations or live pilot traffic. Every check below reflects direct tool execution in this repository or explicit `NOT_RUN` / `PENDING_EXTERNAL_DEPENDENCY` labeling where external resources are required.

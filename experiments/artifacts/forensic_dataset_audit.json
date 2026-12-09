@@ -1,6 +1,6 @@
 {
   "audit_schema_version": "nexus_forensic_data_audit_v2",
-  "generated_at_utc": "2026-12-07T17:03:34.010098+00:00",
+  "generated_at_utc": "2026-12-09T07:27:24.693819+00:00",
   "datasets": {
     "data/evaluation/high_risk_challenge_set.jsonl": {
       "file": "data/evaluation/high_risk_challenge_set.jsonl",

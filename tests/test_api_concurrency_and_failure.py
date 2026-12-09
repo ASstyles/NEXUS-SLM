@@ -48,9 +48,7 @@ def test_concurrent_predict_load_burst():
     from api import middleware as api_mw
 
     def _clear_local_limiter_history() -> None:
-        lim = getattr(api_mw, "_active_rate_limiter_instance", None)
-        if lim is not None and hasattr(lim, "history"):
-            lim.history.clear()
+        api_mw.reset_active_rate_limiter()
 
     payloads = [
         "My payment failed twice on UPI checkout, amount debited.",
