@@ -1,0 +1,345 @@
+[{"stream_name":"stderr","time":6.975527226,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":6.975564545,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":6.975568646,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":6.975571245,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stderr","time":7.57229202,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":7.572339237,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":7.572343799,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":7.572347288,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stdout","time":8.940025522,"data":"Seeded resume artifacts into OUT_DIR: ['model_ladder_neural.json', 'tokenizer_study.json']\n"}
+,{"stream_name":"stdout","time":14.838332047,"data":"========================================================================\n"}
+,{"stream_name":"stdout","time":14.838363361,"data":"NEXUS-SLM DATASET V5 REMOTE GPU ENVIRONMENT\n"}
+,{"stream_name":"stdout","time":14.838368244,"data":"Python: 3.13.16 | Platform: Linux-6.18.55+-x86_64-with-glibc2.39\n"}
+,{"stream_name":"stdout","time":14.83837279,"data":"Torch: 2.11.0+cu130 | CUDA runtime: 13.0 | CUDA available: True\n"}
+,{"stream_name":"stdout","time":15.059931147,"data":"GPU[0]: Tesla T4 | sm_75 | total=14.56GB | free=14.46GB | native_bf16=False\n"}
+,{"stream_name":"stdout","time":15.059962999,"data":"GPU[1]: Tesla T4 | sm_75 | total=14.56GB | free=14.46GB | native_bf16=False\n"}
+,{"stream_name":"stdout","time":15.059967839,"data":"Removing container torchao (not required by V5 LoRA FP16 experiments)...\n"}
+,{"stream_name":"stdout","time":26.433224524,"data":"Pinning transformers==4.57.6 (was 5.20.2) for MuRIL tokenizer \u0026 HF compatibility...\n"}
+,{"stream_name":"stderr","time":39.148914249,"data":"ERROR: pip's dependency resolver does not currently take into account all the packages that are installed. This behaviour is the source of the following dependency conflicts.\n"}
+,{"stream_name":"stderr","time":39.148947917,"data":"gradio-client 2.7.2 requires huggingface-hub\u003c3.0,\u003e=1.16.0, but you have huggingface-hub 0.36.2 which is incompatible.\n"}
+,{"stream_name":"stderr","time":39.148954677,"data":"gradio 6.30.0 requires huggingface-hub\u003c3.0,\u003e=1.16.0, but you have huggingface-hub 0.36.2 which is incompatible.\n"}
+,{"stream_name":"stderr","time":39.148959787,"data":"gradio 6.30.0 requires pillow\u003c13.0,\u003e=8.0, but you have pillow 13.0.0 which is incompatible.\n"}
+,{"stream_name":"stderr","time":39.148964607,"data":"diffusers 0.42.0 requires huggingface-hub\u003c3.0,\u003e=1.32.0, but you have huggingface-hub 0.36.2 which is incompatible.\n"}
+,{"stream_name":"stderr","time":39.356787092,"data":"ERROR: pip's dependency resolver does not currently take into account all the packages that are installed. This behaviour is the source of the following dependency conflicts.\n"}
+,{"stream_name":"stderr","time":39.356812662,"data":"gradio-client 2.7.2 requires huggingface-hub\u003c3.0,\u003e=1.16.0, but you have huggingface-hub 0.36.2 which is incompatible.\n"}
+,{"stream_name":"stderr","time":39.356819115,"data":"gradio 6.30.0 requires huggingface-hub\u003c3.0,\u003e=1.16.0, but you have huggingface-hub 0.36.2 which is incompatible.\n"}
+,{"stream_name":"stderr","time":39.356824677,"data":"gradio 6.30.0 requires pillow\u003c13.0,\u003e=8.0, but you have pillow 13.0.0 which is incompatible.\n"}
+,{"stream_name":"stderr","time":39.356841851,"data":"diffusers 0.42.0 requires huggingface-hub\u003c3.0,\u003e=1.32.0, but you have huggingface-hub 0.36.2 which is incompatible.\n"}
+,{"stream_name":"stderr","time":39.356845974,"data":"\n"}
+,{"stream_name":"stderr","time":39.356849219,"data":"ERROR: pip's dependency resolver does not currently take into account all the packages that are installed. This behaviour is the source of the following dependency conflicts.\n"}
+,{"stream_name":"stderr","time":39.356854762,"data":"gradio-client 2.7.2 requires huggingface-hub\u003c3.0,\u003e=1.16.0, but you have huggingface-hub 0.36.2 which is incompatible.\n"}
+,{"stream_name":"stderr","time":39.356863137,"data":"gradio 6.30.0 requires huggingface-hub\u003c3.0,\u003e=1.16.0, but you have huggingface-hub 0.36.2 which is incompatible.\n"}
+,{"stream_name":"stderr","time":39.356865745,"data":"gradio 6.30.0 requires pillow\u003c13.0,\u003e=8.0, but you have pillow 13.0.0 which is incompatible.\n"}
+,{"stream_name":"stderr","time":39.356868657,"data":"diffusers 0.42.0 requires huggingface-hub\u003c3.0,\u003e=1.32.0, but you have huggingface-hub 0.36.2 which is incompatible.\n"}
+,{"stream_name":"stderr","time":64.046409038,"data":"WARNING: All log messages before absl::InitializeLog() is called are written to STDERR\n"}
+,{"stream_name":"stderr","time":64.046443307,"data":"I0000 00:00:1796739265.699564      86 cudart_stub.cc:31] Could not find cuda drivers on your machine, GPU will not be used.\n"}
+,{"stream_name":"stderr","time":64.249001495,"data":"WARNING: All log messages before absl::InitializeLog() is called are written to STDERR\n"}
+,{"stream_name":"stderr","time":64.249027996,"data":"I0000 00:00:1796739265.699564      86 cudart_stub.cc:31] Could not find cuda drivers on your machine, GPU will not be used.\n"}
+,{"stream_name":"stderr","time":64.249033278,"data":"\n"}
+,{"stream_name":"stderr","time":64.24903737,"data":"WARNING: All log messages before absl::InitializeLog() is called are written to STDERR\n"}
+,{"stream_name":"stderr","time":64.249041732,"data":"I0000 00:00:1796739265.699564      86 cudart_stub.cc:31] Could not find cuda drivers on your machine, GPU will not be used.\n"}
+,{"stream_name":"stdout","time":94.501150274,"data":"Subprocess versions: {'torch': '2.11.0+cu130', 'torchvision_installed': True, 'transformers': '4.57.6', 'tokenizers': '0.22.2', 'peft': '0.21.2', 'accelerate': '1.15.0', 'sentencepiece': '0.2.2', 'sklearn': '1.6.1', 'numpy': '2.1.3', 'scipy': '1.16.3'}\n"}
+,{"stream_name":"stdout","time":94.501192318,"data":"GPU inspection: {\"cuda_available\": true, \"cuda_version\": \"13.0\", \"torch_version\": \"2.11.0+cu130\", \"gpu_count\": 2, \"gpus\": [{\"device_index\": 0, \"name\": \"Tesla T4\", \"compute_capability\": \"7.5\", \"compute_major\": 7, \"compute_minor\": 5, \"total_vram_gb\": 14.56, \"free_vram_gb\": 14.36, \"native_bf16_supported\": false}, {\"device_index\": 1, \"name\": \"Tesla T4\", \"compute_capability\": \"7.5\", \"compute_major\": 7, \"compute_minor\": 5, \"total_vram_gb\": 14.56, \"free_vram_gb\": 14.36, \"native_bf16_supported\": false}], \"default_device\": \"cuda:0\", \"primary_device_name\": \"Tesla T4\", \"primary_compute_capability\": \"7.5\", \"primary_native_bf16_supported\": false}\n"}
+,{"stream_name":"stdout","time":94.501200809,"data":"AMP + GradScaler probe PASS on cuda:0 using torch.float16 (scaler_enabled=True)\n"}
+,{"stream_name":"stdout","time":94.501383787,"data":"Validated distil_mbert (distilbert/distilbert-base-multilingual-cased): vocab=119547 hidden=768\n"}
+,{"stream_name":"stdout","time":94.501397951,"data":"Validated mbert (google-bert/bert-base-multilingual-cased): vocab=119547 hidden=768\n"}
+,{"stream_name":"stdout","time":94.501418014,"data":"Validated hing_roberta (l3cube-pune/hing-roberta): vocab=250002 hidden=768\n"}
+,{"stream_name":"stdout","time":94.501420873,"data":"Validated muril (google/muril-base-cased): vocab=197285 hidden=768\n"}
+,{"stream_name":"stdout","time":94.501423177,"data":"Validated indicbert_v2 (ai4bharat/IndicBERTv2-MLM-only): vocab=250000 hidden=768\n"}
+,{"stream_name":"stdout","time":94.501425466,"data":"Validated xlmr (FacebookAI/xlm-roberta-base): vocab=250002 hidden=768\n"}
+,{"stream_name":"stdout","time":94.501427714,"data":"ALL SUBPROCESS DEPENDENCY \u0026 MODEL PREFLIGHT CHECKS PASSED\n"}
+,{"stream_name":"stdout","time":94.708440209,"data":"Subprocess versions: {'torch': '2.11.0+cu130', 'torchvision_installed': True, 'transformers': '4.57.6', 'tokenizers': '0.22.2', 'peft': '0.21.2', 'accelerate': '1.15.0', 'sentencepiece': '0.2.2', 'sklearn': '1.6.1', 'numpy': '2.1.3', 'scipy': '1.16.3'}\n"}
+,{"stream_name":"stdout","time":94.708471064,"data":"GPU inspection: {\"cuda_available\": true, \"cuda_version\": \"13.0\", \"torch_version\": \"2.11.0+cu130\", \"gpu_count\": 2, \"gpus\": [{\"device_index\": 0, \"name\": \"Tesla T4\", \"compute_capability\": \"7.5\", \"compute_major\": 7, \"compute_minor\": 5, \"total_vram_gb\": 14.56, \"free_vram_gb\": 14.36, \"native_bf16_supported\": false}, {\"device_index\": 1, \"name\": \"Tesla T4\", \"compute_capability\": \"7.5\", \"compute_major\": 7, \"compute_minor\": 5, \"total_vram_gb\": 14.56, \"free_vram_gb\": 14.36, \"native_bf16_supported\": false}], \"default_device\": \"cuda:0\", \"primary_device_name\": \"Tesla T4\", \"primary_compute_capability\": \"7.5\", \"primary_native_bf16_supported\": false}\n"}
+,{"stream_name":"stdout","time":94.708481399,"data":"AMP + GradScaler probe PASS on cuda:0 using torch.float16 (scaler_enabled=True)\n"}
+,{"stream_name":"stdout","time":94.708485419,"data":"Validated distil_mbert (distilbert/distilbert-base-multilingual-cased): vocab=119547 hidden=768\n"}
+,{"stream_name":"stdout","time":94.708490527,"data":"Validated mbert (google-bert/bert-base-multilingual-cased): vocab=119547 hidden=768\n"}
+,{"stream_name":"stdout","time":94.708498546,"data":"Validated hing_roberta (l3cube-pune/hing-roberta): vocab=250002 hidden=768\n"}
+,{"stream_name":"stdout","time":94.708502412,"data":"Validated muril (google/muril-base-cased): vocab=197285 hidden=768\n"}
+,{"stream_name":"stdout","time":94.708504819,"data":"Validated indicbert_v2 (ai4bharat/IndicBERTv2-MLM-only): vocab=250000 hidden=768\n"}
+,{"stream_name":"stdout","time":94.708507302,"data":"Validated xlmr (FacebookAI/xlm-roberta-base): vocab=250002 hidden=768\n"}
+,{"stream_name":"stdout","time":94.708509764,"data":"ALL SUBPROCESS DEPENDENCY \u0026 MODEL PREFLIGHT CHECKS PASSED\n"}
+,{"stream_name":"stdout","time":103.160780604,"data":"Executing: /usr/bin/python3 scripts/training/run_remote_research_v5.py --out-dir /kaggle/working/research_v5 --stage ablations --allow-hf-download --max-dual-backbones 4\n"}
+,{"stream_name":"stdout","time":106.324464273,"data":"[Research] 4/5 Running Controlled Ablations \u0026 Learning Curves on muril...\n"}
+,{"stream_name":"stdout","time":109.503481352,"data":"The tokenizer you are loading from '/root/.cache/huggingface/hub/models--google--muril-base-cased/snapshots/afd9f36c7923d54e97903922ff1b260d091d202f' with an incorrect regex pattern: https://huggingface.co/mistralai/Mistral-Small-3.1-24B-Instruct-2503/discussions/84#69121093e8b480e709447d5e. This will lead to incorrect tokenization. You should set the `fix_mistral_regex=True` flag when loading this tokenizer to fix this issue.\n"}
+,{"stream_name":"stdout","time":112.760697272,"data":"WARNING: All log messages before absl::InitializeLog() is called are written to STDERR\n"}
+,{"stream_name":"stdout","time":112.761785474,"data":"I0000 00:00:1796739314.411508     156 cudart_stub.cc:31] Could not find cuda drivers on your machine, GPU will not be used.\n"}
+,{"stream_name":"stdout","time":132.15577285,"data":"      [ablate_fusion_concat s=42] ep=1/5 loss=3.0576 val_cat=0.4534 val_prio=0.5638 skips=0\n"}
+,{"stream_name":"stdout","time":143.878871299,"data":"      [ablate_fusion_concat s=42] ep=2/5 loss=1.4320 val_cat=0.6581 val_prio=0.6794 skips=0\n"}
+,{"stream_name":"stdout","time":155.55645528,"data":"      [ablate_fusion_concat s=42] ep=3/5 loss=0.9026 val_cat=0.6885 val_prio=0.6751 skips=0\n"}
+,{"stream_name":"stdout","time":167.111382515,"data":"      [ablate_fusion_concat s=42] ep=4/5 loss=0.6761 val_cat=0.7275 val_prio=0.7281 skips=0\n"}
+,{"stream_name":"stdout","time":178.621436156,"data":"      [ablate_fusion_concat s=42] ep=5/5 loss=0.5505 val_cat=0.7263 val_prio=0.7038 skips=0\n"}
+,{"stream_name":"stdout","time":187.85837098,"data":"    [ablate_fusion_concat seed=42] done in 62.36s | best_ep=4/5 | val_f1=0.7277 | vram=1572.2MB | disk=909.81MB\n"}
+,{"stream_name":"stdout","time":188.955264146,"data":"The tokenizer you are loading from '/root/.cache/huggingface/hub/models--google--muril-base-cased/snapshots/afd9f36c7923d54e97903922ff1b260d091d202f' with an incorrect regex pattern: https://huggingface.co/mistralai/Mistral-Small-3.1-24B-Instruct-2503/discussions/84#69121093e8b480e709447d5e. This will lead to incorrect tokenization. You should set the `fix_mistral_regex=True` flag when loading this tokenizer to fix this issue.\n"}
+,{"stream_name":"stdout","time":201.263493208,"data":"      [ablate_fusion_gated s=42] ep=1/5 loss=3.0742 val_cat=0.5040 val_prio=0.5487 skips=0\n"}
+,{"stream_name":"stdout","time":212.84741375,"data":"      [ablate_fusion_gated s=42] ep=2/5 loss=1.3633 val_cat=0.6563 val_prio=0.6545 skips=0\n"}
+,{"stream_name":"stdout","time":224.388441625,"data":"      [ablate_fusion_gated s=42] ep=3/5 loss=0.8825 val_cat=0.7258 val_prio=0.6857 skips=0\n"}
+,{"stream_name":"stdout","time":235.917404376,"data":"      [ablate_fusion_gated s=42] ep=4/5 loss=0.6379 val_cat=0.7478 val_prio=0.7142 skips=0\n"}
+,{"stream_name":"stdout","time":247.442182722,"data":"      [ablate_fusion_gated s=42] ep=5/5 loss=0.5175 val_cat=0.7543 val_prio=0.7084 skips=1\n"}
+,{"stream_name":"stdout","time":255.743246987,"data":"    [ablate_fusion_gated seed=42] done in 57.79s | best_ep=5/5 | val_f1=0.7382 | vram=1571.7MB | disk=909.57MB\n"}
+,{"stream_name":"stdout","time":256.85041874,"data":"The tokenizer you are loading from '/root/.cache/huggingface/hub/models--google--muril-base-cased/snapshots/afd9f36c7923d54e97903922ff1b260d091d202f' with an incorrect regex pattern: https://huggingface.co/mistralai/Mistral-Small-3.1-24B-Instruct-2503/discussions/84#69121093e8b480e709447d5e. This will lead to incorrect tokenization. You should set the `fix_mistral_regex=True` flag when loading this tokenizer to fix this issue.\n"}
+,{"stream_name":"stdout","time":269.187412949,"data":"      [ablate_fusion_attention s=42] ep=1/5 loss=3.2999 val_cat=0.3345 val_prio=0.3484 skips=0\n"}
+,{"stream_name":"stdout","time":280.860558604,"data":"      [ablate_fusion_attention s=42] ep=2/5 loss=1.6513 val_cat=0.5909 val_prio=0.6154 skips=0\n"}
+,{"stream_name":"stdout","time":292.584179551,"data":"      [ablate_fusion_attention s=42] ep=3/5 loss=1.0369 val_cat=0.6937 val_prio=0.6551 skips=0\n"}
+,{"stream_name":"stdout","time":304.256473606,"data":"      [ablate_fusion_attention s=42] ep=4/5 loss=0.7325 val_cat=0.7257 val_prio=0.7182 skips=0\n"}
+,{"stream_name":"stdout","time":315.962331478,"data":"      [ablate_fusion_attention s=42] ep=5/5 loss=0.6028 val_cat=0.7386 val_prio=0.7175 skips=0\n"}
+,{"stream_name":"stdout","time":324.372908318,"data":"    [ablate_fusion_attention seed=42] done in 58.41s | best_ep=5/5 | val_f1=0.7312 | vram=1573.9MB | disk=910.32MB\n"}
+,{"stream_name":"stdout","time":325.459736189,"data":"The tokenizer you are loading from '/root/.cache/huggingface/hub/models--google--muril-base-cased/snapshots/afd9f36c7923d54e97903922ff1b260d091d202f' with an incorrect regex pattern: https://huggingface.co/mistralai/Mistral-Small-3.1-24B-Instruct-2503/discussions/84#69121093e8b480e709447d5e. This will lead to incorrect tokenization. You should set the `fix_mistral_regex=True` flag when loading this tokenizer to fix this issue.\n"}
+,{"stream_name":"stdout","time":337.575365973,"data":"      [ablate_fusion_residual s=42] ep=1/5 loss=3.0273 val_cat=0.5054 val_prio=0.5346 skips=0\n"}
+,{"stream_name":"stdout","time":348.998211546,"data":"      [ablate_fusion_residual s=42] ep=2/5 loss=1.3319 val_cat=0.6720 val_prio=0.7101 skips=0\n"}
+,{"stream_name":"stdout","time":360.442733345,"data":"      [ablate_fusion_residual s=42] ep=3/5 loss=0.8653 val_cat=0.7145 val_prio=0.6694 skips=0\n"}
+,{"stream_name":"stdout","time":371.895376037,"data":"      [ablate_fusion_residual s=42] ep=4/5 loss=0.6188 val_cat=0.7318 val_prio=0.7768 skips=0\n"}
+,{"stream_name":"stdout","time":383.301669287,"data":"      [ablate_fusion_residual s=42] ep=5/5 loss=0.5089 val_cat=0.7264 val_prio=0.7666 skips=0\n"}
+,{"stream_name":"stdout","time":391.616976141,"data":"    [ablate_fusion_residual seed=42] done in 57.16s | best_ep=4/5 | val_f1=0.7475 | vram=1571.7MB | disk=909.56MB\n"}
+,{"stream_name":"stdout","time":392.770279319,"data":"The tokenizer you are loading from '/root/.cache/huggingface/hub/models--google--muril-base-cased/snapshots/afd9f36c7923d54e97903922ff1b260d091d202f' with an incorrect regex pattern: https://huggingface.co/mistralai/Mistral-Small-3.1-24B-Instruct-2503/discussions/84#69121093e8b480e709447d5e. This will lead to incorrect tokenization. You should set the `fix_mistral_regex=True` flag when loading this tokenizer to fix this issue.\n"}
+,{"stream_name":"stdout","time":403.023203276,"data":"      [ablate_comp_encoder_only s=42] ep=1/5 loss=2.8713 val_cat=0.5333 val_prio=0.5652 skips=0\n"}
+,{"stream_name":"stdout","time":412.667581816,"data":"      [ablate_comp_encoder_only s=42] ep=2/5 loss=1.2032 val_cat=0.6962 val_prio=0.6619 skips=0\n"}
+,{"stream_name":"stdout","time":422.344563884,"data":"      [ablate_comp_encoder_only s=42] ep=3/5 loss=0.8056 val_cat=0.7367 val_prio=0.6744 skips=0\n"}
+,{"stream_name":"stdout","time":431.935398048,"data":"      [ablate_comp_encoder_only s=42] ep=4/5 loss=0.5730 val_cat=0.7359 val_prio=0.7291 skips=0\n"}
+,{"stream_name":"stdout","time":441.55508955,"data":"      [ablate_comp_encoder_only s=42] ep=5/5 loss=0.4715 val_cat=0.7397 val_prio=0.7254 skips=0\n"}
+,{"stream_name":"stdout","time":449.643564385,"data":"    [ablate_comp_encoder_only seed=42] done in 48.12s | best_ep=5/5 | val_f1=0.7347 | vram=1567.0MB | disk=909.57MB\n"}
+,{"stream_name":"stdout","time":450.775098839,"data":"The tokenizer you are loading from '/root/.cache/huggingface/hub/models--google--muril-base-cased/snapshots/afd9f36c7923d54e97903922ff1b260d091d202f' with an incorrect regex pattern: https://huggingface.co/mistralai/Mistral-Small-3.1-24B-Instruct-2503/discussions/84#69121093e8b480e709447d5e. This will lead to incorrect tokenization. You should set the `fix_mistral_regex=True` flag when loading this tokenizer to fix this issue.\n"}
+,{"stream_name":"stdout","time":463.039871701,"data":"      [ablate_comp_encoder_char s=42] ep=1/5 loss=3.0739 val_cat=0.4953 val_prio=0.5713 skips=1\n"}
+,{"stream_name":"stdout","time":474.468337133,"data":"      [ablate_comp_encoder_char s=42] ep=2/5 loss=1.3727 val_cat=0.6567 val_prio=0.6613 skips=0\n"}
+,{"stream_name":"stdout","time":485.896696053,"data":"      [ablate_comp_encoder_char s=42] ep=3/5 loss=0.8924 val_cat=0.7216 val_prio=0.6692 skips=0\n"}
+,{"stream_name":"stdout","time":497.322396454,"data":"      [ablate_comp_encoder_char s=42] ep=4/5 loss=0.6422 val_cat=0.7417 val_prio=0.7288 skips=0\n"}
+,{"stream_name":"stdout","time":508.823834887,"data":"      [ablate_comp_encoder_char s=42] ep=5/5 loss=0.5295 val_cat=0.7423 val_prio=0.7084 skips=0\n"}
+,{"stream_name":"stdout","time":517.041497551,"data":"    [ablate_comp_encoder_char seed=42] done in 57.32s | best_ep=4/5 | val_f1=0.7372 | vram=1571.5MB | disk=909.57MB\n"}
+,{"stream_name":"stdout","time":518.185253969,"data":"The tokenizer you are loading from '/root/.cache/huggingface/hub/models--google--muril-base-cased/snapshots/afd9f36c7923d54e97903922ff1b260d091d202f' with an incorrect regex pattern: https://huggingface.co/mistralai/Mistral-Small-3.1-24B-Instruct-2503/discussions/84#69121093e8b480e709447d5e. This will lead to incorrect tokenization. You should set the `fix_mistral_regex=True` flag when loading this tokenizer to fix this issue.\n"}
+,{"stream_name":"stdout","time":528.899279735,"data":"      [ablate_comp_encoder_script s=42] ep=1/5 loss=3.1028 val_cat=0.4974 val_prio=0.5764 skips=0\n"}
+,{"stream_name":"stdout","time":538.866533583,"data":"      [ablate_comp_encoder_script s=42] ep=2/5 loss=1.3297 val_cat=0.6806 val_prio=0.6528 skips=0\n"}
+,{"stream_name":"stdout","time":548.83901242,"data":"      [ablate_comp_encoder_script s=42] ep=3/5 loss=0.9006 val_cat=0.6786 val_prio=0.6424 skips=0\n"}
+,{"stream_name":"stdout","time":558.823884025,"data":"      [ablate_comp_encoder_script s=42] ep=4/5 loss=0.6364 val_cat=0.7219 val_prio=0.7165 skips=0\n"}
+,{"stream_name":"stdout","time":568.886103359,"data":"      [ablate_comp_encoder_script s=42] ep=5/5 loss=0.5294 val_cat=0.7089 val_prio=0.7062 skips=0\n"}
+,{"stream_name":"stdout","time":576.98012019,"data":"    [ablate_comp_encoder_script seed=42] done in 49.99s | best_ep=4/5 | val_f1=0.7200 | vram=1568.1MB | disk=909.57MB\n"}
+,{"stream_name":"stdout","time":578.877633723,"data":"      [ablate_comp_char_only s=42] ep=1/12 loss=3.6273 val_cat=0.0227 val_prio=0.1453 skips=0\n"}
+,{"stream_name":"stdout","time":580.012724203,"data":"      [ablate_comp_char_only s=42] ep=2/12 loss=3.3604 val_cat=0.0896 val_prio=0.2659 skips=0\n"}
+,{"stream_name":"stdout","time":581.18051856,"data":"      [ablate_comp_char_only s=42] ep=3/12 loss=2.6295 val_cat=0.3504 val_prio=0.4122 skips=0\n"}
+,{"stream_name":"stdout","time":582.267728214,"data":"      [ablate_comp_char_only s=42] ep=4/12 loss=1.9404 val_cat=0.4027 val_prio=0.4448 skips=0\n"}
+,{"stream_name":"stdout","time":583.361041105,"data":"      [ablate_comp_char_only s=42] ep=5/12 loss=1.4863 val_cat=0.4674 val_prio=0.5260 skips=0\n"}
+,{"stream_name":"stdout","time":584.485574769,"data":"      [ablate_comp_char_only s=42] ep=6/12 loss=1.1493 val_cat=0.5021 val_prio=0.4882 skips=0\n"}
+,{"stream_name":"stdout","time":585.57850112,"data":"      [ablate_comp_char_only s=42] ep=7/12 loss=0.9125 val_cat=0.5182 val_prio=0.5396 skips=0\n"}
+,{"stream_name":"stdout","time":586.722196684,"data":"      [ablate_comp_char_only s=42] ep=8/12 loss=0.7567 val_cat=0.5346 val_prio=0.5614 skips=0\n"}
+,{"stream_name":"stdout","time":587.852671455,"data":"      [ablate_comp_char_only s=42] ep=9/12 loss=0.6425 val_cat=0.5384 val_prio=0.5650 skips=0\n"}
+,{"stream_name":"stdout","time":588.958279705,"data":"      [ablate_comp_char_only s=42] ep=10/12 loss=0.5622 val_cat=0.5575 val_prio=0.5657 skips=0\n"}
+,{"stream_name":"stdout","time":590.04740701,"data":"      [ablate_comp_char_only s=42] ep=11/12 loss=0.5203 val_cat=0.5491 val_prio=0.5695 skips=0\n"}
+,{"stream_name":"stdout","time":591.144884144,"data":"      [ablate_comp_char_only s=42] ep=12/12 loss=0.5004 val_cat=0.5558 val_prio=0.5682 skips=0\n"}
+,{"stream_name":"stdout","time":593.952831004,"data":"    [ablate_comp_char_only seed=42] done in 13.52s | best_ep=10/12 | val_f1=0.5603 | vram=194.9MB | disk=3.11MB\n"}
+,{"stream_name":"stdout","time":594.732853492,"data":"      [ablate_comp_script_only s=42] ep=1/12 loss=3.7212 val_cat=0.0634 val_prio=0.2018 skips=0\n"}
+,{"stream_name":"stdout","time":595.116043535,"data":"      [ablate_comp_script_only s=42] ep=2/12 loss=3.4383 val_cat=0.0752 val_prio=0.2446 skips=0\n"}
+,{"stream_name":"stdout","time":595.475605741,"data":"      [ablate_comp_script_only s=42] ep=3/12 loss=3.2439 val_cat=0.1182 val_prio=0.3545 skips=0\n"}
+,{"stream_name":"stdout","time":595.830410253,"data":"      [ablate_comp_script_only s=42] ep=4/12 loss=3.1421 val_cat=0.1148 val_prio=0.3840 skips=0\n"}
+,{"stream_name":"stdout","time":596.186134902,"data":"      [ablate_comp_script_only s=42] ep=5/12 loss=3.0716 val_cat=0.1403 val_prio=0.3699 skips=0\n"}
+,{"stream_name":"stdout","time":596.560123654,"data":"      [ablate_comp_script_only s=42] ep=6/12 loss=3.0219 val_cat=0.1335 val_prio=0.3757 skips=0\n"}
+,{"stream_name":"stdout","time":596.92895854,"data":"      [ablate_comp_script_only s=42] ep=7/12 loss=3.0046 val_cat=0.1476 val_prio=0.3547 skips=0\n"}
+,{"stream_name":"stdout","time":597.284698392,"data":"      [ablate_comp_script_only s=42] ep=8/12 loss=2.9777 val_cat=0.1530 val_prio=0.3645 skips=0\n"}
+,{"stream_name":"stdout","time":597.639679324,"data":"      [ablate_comp_script_only s=42] ep=9/12 loss=2.9501 val_cat=0.1739 val_prio=0.3911 skips=0\n"}
+,{"stream_name":"stdout","time":598.014750345,"data":"      [ablate_comp_script_only s=42] ep=10/12 loss=2.9383 val_cat=0.1631 val_prio=0.3778 skips=0\n"}
+,{"stream_name":"stdout","time":598.384865757,"data":"      [ablate_comp_script_only s=42] ep=11/12 loss=2.9282 val_cat=0.1592 val_prio=0.3689 skips=0\n"}
+,{"stream_name":"stdout","time":598.745044452,"data":"      [ablate_comp_script_only s=42] ep=12/12 loss=2.9166 val_cat=0.1592 val_prio=0.3706 skips=0\n"}
+,{"stream_name":"stdout","time":601.414227016,"data":"    [ablate_comp_script_only seed=42] done in 4.37s | best_ep=9/12 | val_f1=0.2499 | vram=22.9MB | disk=3.11MB\n"}
+,{"stream_name":"stdout","time":603.093432301,"data":"      [ablate_comp_char_script_only s=42] ep=1/12 loss=3.6165 val_cat=0.0478 val_prio=0.1498 skips=0\n"}
+,{"stream_name":"stdout","time":604.279423432,"data":"      [ablate_comp_char_script_only s=42] ep=2/12 loss=3.3540 val_cat=0.0894 val_prio=0.3510 skips=0\n"}
+,{"stream_name":"stdout","time":605.513538053,"data":"      [ablate_comp_char_script_only s=42] ep=3/12 loss=2.7905 val_cat=0.2589 val_prio=0.3682 skips=0\n"}
+,{"stream_name":"stdout","time":606.742012758,"data":"      [ablate_comp_char_script_only s=42] ep=4/12 loss=2.1682 val_cat=0.3475 val_prio=0.4274 skips=0\n"}
+,{"stream_name":"stdout","time":607.927591339,"data":"      [ablate_comp_char_script_only s=42] ep=5/12 loss=1.7177 val_cat=0.4104 val_prio=0.4429 skips=0\n"}
+,{"stream_name":"stdout","time":609.175019015,"data":"      [ablate_comp_char_script_only s=42] ep=6/12 loss=1.3032 val_cat=0.4297 val_prio=0.4581 skips=0\n"}
+,{"stream_name":"stdout","time":610.439005601,"data":"      [ablate_comp_char_script_only s=42] ep=7/12 loss=1.0412 val_cat=0.5285 val_prio=0.5354 skips=0\n"}
+,{"stream_name":"stdout","time":611.71517557,"data":"      [ablate_comp_char_script_only s=42] ep=8/12 loss=0.8044 val_cat=0.4865 val_prio=0.5516 skips=0\n"}
+,{"stream_name":"stdout","time":612.944058252,"data":"      [ablate_comp_char_script_only s=42] ep=9/12 loss=0.6828 val_cat=0.5238 val_prio=0.5383 skips=0\n"}
+,{"stream_name":"stdout","time":614.192251507,"data":"      [ablate_comp_char_script_only s=42] ep=10/12 loss=0.5662 val_cat=0.5467 val_prio=0.5591 skips=0\n"}
+,{"stream_name":"stdout","time":615.464418051,"data":"      [ablate_comp_char_script_only s=42] ep=11/12 loss=0.5043 val_cat=0.5483 val_prio=0.5819 skips=0\n"}
+,{"stream_name":"stdout","time":616.682958908,"data":"      [ablate_comp_char_script_only s=42] ep=12/12 loss=0.4764 val_cat=0.5513 val_prio=0.5860 skips=0\n"}
+,{"stream_name":"stdout","time":619.551936513,"data":"    [ablate_comp_char_script_only seed=42] done in 14.85s | best_ep=12/12 | val_f1=0.5634 | vram=197.4MB | disk=3.11MB\n"}
+,{"stream_name":"stdout","time":620.509401487,"data":"The tokenizer you are loading from '/root/.cache/huggingface/hub/models--google--muril-base-cased/snapshots/afd9f36c7923d54e97903922ff1b260d091d202f' with an incorrect regex pattern: https://huggingface.co/mistralai/Mistral-Small-3.1-24B-Instruct-2503/discussions/84#69121093e8b480e709447d5e. This will lead to incorrect tokenization. You should set the `fix_mistral_regex=True` flag when loading this tokenizer to fix this issue.\n"}
+,{"stream_name":"stdout","time":625.211622155,"data":"      [ablate_adapt_frozen s=42] ep=1/5 loss=3.5836 val_cat=0.0833 val_prio=0.2722 skips=0\n"}
+,{"stream_name":"stdout","time":629.226384768,"data":"      [ablate_adapt_frozen s=42] ep=2/5 loss=2.9858 val_cat=0.2696 val_prio=0.4436 skips=1\n"}
+,{"stream_name":"stdout","time":633.338609845,"data":"      [ablate_adapt_frozen s=42] ep=3/5 loss=2.2864 val_cat=0.3682 val_prio=0.4398 skips=0\n"}
+,{"stream_name":"stdout","time":637.367131272,"data":"      [ablate_adapt_frozen s=42] ep=4/5 loss=1.9573 val_cat=0.4226 val_prio=0.4937 skips=1\n"}
+,{"stream_name":"stdout","time":641.465464483,"data":"      [ablate_adapt_frozen s=42] ep=5/5 loss=1.8309 val_cat=0.4394 val_prio=0.4898 skips=0\n"}
+,{"stream_name":"stdout","time":648.79859612,"data":"    [ablate_adapt_frozen seed=42] done in 20.39s | best_ep=5/5 | val_f1=0.4571 | vram=774.4MB | disk=909.57MB\n"}
+,{"stream_name":"stdout","time":649.841987436,"data":"The tokenizer you are loading from '/root/.cache/huggingface/hub/models--google--muril-base-cased/snapshots/afd9f36c7923d54e97903922ff1b260d091d202f' with an incorrect regex pattern: https://huggingface.co/mistralai/Mistral-Small-3.1-24B-Instruct-2503/discussions/84#69121093e8b480e709447d5e. This will lead to incorrect tokenization. You should set the `fix_mistral_regex=True` flag when loading this tokenizer to fix this issue.\n"}
+,{"stream_name":"stdout","time":658.004624943,"data":"      [ablate_adapt_lora_r8 s=42] ep=1/5 loss=3.3631 val_cat=0.3062 val_prio=0.4582 skips=0\n"}
+,{"stream_name":"stdout","time":665.439250726,"data":"      [ablate_adapt_lora_r8 s=42] ep=2/5 loss=1.7850 val_cat=0.5966 val_prio=0.5882 skips=1\n"}
+,{"stream_name":"stdout","time":672.915455069,"data":"      [ablate_adapt_lora_r8 s=42] ep=3/5 loss=1.1775 val_cat=0.6316 val_prio=0.6093 skips=0\n"}
+,{"stream_name":"stdout","time":680.380414337,"data":"      [ablate_adapt_lora_r8 s=42] ep=4/5 loss=0.9398 val_cat=0.6971 val_prio=0.6621 skips=0\n"}
+,{"stream_name":"stdout","time":687.894198015,"data":"      [ablate_adapt_lora_r8 s=42] ep=5/5 loss=0.8372 val_cat=0.7157 val_prio=0.6761 skips=0\n"}
+,{"stream_name":"stdout","time":695.505034465,"data":"    [ablate_adapt_lora_r8 seed=42] done in 37.46s | best_ep=5/5 | val_f1=0.7019 | vram=1144.6MB | disk=909.57MB\n"}
+,{"stream_name":"stdout","time":696.657625916,"data":"The tokenizer you are loading from '/root/.cache/huggingface/hub/models--google--muril-base-cased/snapshots/afd9f36c7923d54e97903922ff1b260d091d202f' with an incorrect regex pattern: https://huggingface.co/mistralai/Mistral-Small-3.1-24B-Instruct-2503/discussions/84#69121093e8b480e709447d5e. This will lead to incorrect tokenization. You should set the `fix_mistral_regex=True` flag when loading this tokenizer to fix this issue.\n"}
+,{"stream_name":"stdout","time":709.009518488,"data":"      [ablate_adapt_class_balanced s=42] ep=1/5 loss=3.1432 val_cat=0.4758 val_prio=0.5145 skips=0\n"}
+,{"stream_name":"stdout","time":720.728358666,"data":"      [ablate_adapt_class_balanced s=42] ep=2/5 loss=1.4048 val_cat=0.7046 val_prio=0.6349 skips=0\n"}
+,{"stream_name":"stdout","time":732.438567483,"data":"      [ablate_adapt_class_balanced s=42] ep=3/5 loss=0.8957 val_cat=0.7260 val_prio=0.6503 skips=0\n"}
+,{"stream_name":"stdout","time":744.201989692,"data":"      [ablate_adapt_class_balanced s=42] ep=4/5 loss=0.6422 val_cat=0.7367 val_prio=0.6975 skips=0\n"}
+,{"stream_name":"stdout","time":755.978160039,"data":"      [ablate_adapt_class_balanced s=42] ep=5/5 loss=0.5366 val_cat=0.7399 val_prio=0.6952 skips=0\n"}
+,{"stream_name":"stdout","time":764.434892175,"data":"    [ablate_adapt_class_balanced seed=42] done in 58.64s | best_ep=5/5 | val_f1=0.7242 | vram=1571.7MB | disk=909.57MB\n"}
+,{"stream_name":"stdout","time":765.496407776,"data":"The tokenizer you are loading from '/root/.cache/huggingface/hub/models--google--muril-base-cased/snapshots/afd9f36c7923d54e97903922ff1b260d091d202f' with an incorrect regex pattern: https://huggingface.co/mistralai/Mistral-Small-3.1-24B-Instruct-2503/discussions/84#69121093e8b480e709447d5e. This will lead to incorrect tokenization. You should set the `fix_mistral_regex=True` flag when loading this tokenizer to fix this issue.\n"}
+,{"stream_name":"stdout","time":777.811553239,"data":"      [ablate_adapt_hard_neg s=42] ep=1/5 loss=3.3096 val_cat=0.4434 val_prio=0.5609 skips=0\n"}
+,{"stream_name":"stdout","time":789.439798692,"data":"      [ablate_adapt_hard_neg s=42] ep=2/5 loss=1.6285 val_cat=0.6200 val_prio=0.6203 skips=0\n"}
+,{"stream_name":"stdout","time":801.140242535,"data":"      [ablate_adapt_hard_neg s=42] ep=3/5 loss=1.0772 val_cat=0.7076 val_prio=0.6251 skips=0\n"}
+,{"stream_name":"stdout","time":812.805085063,"data":"      [ablate_adapt_hard_neg s=42] ep=4/5 loss=0.7569 val_cat=0.7216 val_prio=0.6956 skips=1\n"}
+,{"stream_name":"stdout","time":824.492705263,"data":"      [ablate_adapt_hard_neg s=42] ep=5/5 loss=0.6826 val_cat=0.7260 val_prio=0.6949 skips=0\n"}
+,{"stream_name":"stdout","time":832.775218323,"data":"    [ablate_adapt_hard_neg seed=42] done in 58.32s | best_ep=5/5 | val_f1=0.7151 | vram=1579.2MB | disk=909.57MB\n"}
+,{"stream_name":"stdout","time":833.930850029,"data":"The tokenizer you are loading from '/root/.cache/huggingface/hub/models--google--muril-base-cased/snapshots/afd9f36c7923d54e97903922ff1b260d091d202f' with an incorrect regex pattern: https://huggingface.co/mistralai/Mistral-Small-3.1-24B-Instruct-2503/discussions/84#69121093e8b480e709447d5e. This will lead to incorrect tokenization. You should set the `fix_mistral_regex=True` flag when loading this tokenizer to fix this issue.\n"}
+,{"stream_name":"stdout","time":834.520398825,"data":"The tokenizer you are loading from '/root/.cache/huggingface/hub/models--google--muril-base-cased/snapshots/afd9f36c7923d54e97903922ff1b260d091d202f' with an incorrect regex pattern: https://huggingface.co/mistralai/Mistral-Small-3.1-24B-Instruct-2503/discussions/84#69121093e8b480e709447d5e. This will lead to incorrect tokenization. You should set the `fix_mistral_regex=True` flag when loading this tokenizer to fix this issue.\n"}
+,{"stream_name":"stdout","time":835.062372926,"data":"Some weights of the model checkpoint at /root/.cache/huggingface/hub/models--google--muril-base-cased/snapshots/afd9f36c7923d54e97903922ff1b260d091d202f were not used when initializing BertForMaskedLM: ['bert.pooler.dense.bias', 'bert.pooler.dense.weight', 'cls.seq_relationship.bias', 'cls.seq_relationship.weight']\n"}
+,{"stream_name":"stdout","time":835.063433653,"data":"- This IS expected if you are initializing BertForMaskedLM from the checkpoint of a model trained on another task or with another architecture (e.g. initializing a BertForSequenceClassification model from a BertForPreTraining model).\n"}
+,{"stream_name":"stdout","time":835.064288523,"data":"- This IS NOT expected if you are initializing BertForMaskedLM from the checkpoint of a model that you expect to be exactly identical (initializing a BertForSequenceClassification model from a BertForSequenceClassification model).\n"}
+,{"stream_name":"stdout","time":932.92414443,"data":"      [ablate_adapt_dapt_lora s=42] ep=1/5 loss=3.0557 val_cat=0.4621 val_prio=0.5472 skips=0\n"}
+,{"stream_name":"stdout","time":944.627107377,"data":"      [ablate_adapt_dapt_lora s=42] ep=2/5 loss=1.3763 val_cat=0.6576 val_prio=0.6917 skips=0\n"}
+,{"stream_name":"stdout","time":956.342824659,"data":"      [ablate_adapt_dapt_lora s=42] ep=3/5 loss=0.9004 val_cat=0.7038 val_prio=0.7003 skips=0\n"}
+,{"stream_name":"stdout","time":968.107581264,"data":"      [ablate_adapt_dapt_lora s=42] ep=4/5 loss=0.6471 val_cat=0.7323 val_prio=0.7382 skips=1\n"}
+,{"stream_name":"stdout","time":979.870115582,"data":"      [ablate_adapt_dapt_lora s=42] ep=5/5 loss=0.5505 val_cat=0.7388 val_prio=0.7458 skips=1\n"}
+,{"stream_name":"stdout","time":988.436833234,"data":"    [ablate_adapt_dapt_lora seed=42] done in 58.63s | best_ep=5/5 | val_f1=0.7413 | vram=1572.9MB | disk=909.57MB\n"}
+,{"stream_name":"stdout","time":1008.657980602,"data":"      [ablate_distil_full_ft_fp32 s=42] ep=1/5 loss=3.0111 val_cat=0.4153 val_prio=0.5012 skips=0\n"}
+,{"stream_name":"stdout","time":1020.807133748,"data":"      [ablate_distil_full_ft_fp32 s=42] ep=2/5 loss=1.4041 val_cat=0.5996 val_prio=0.6054 skips=0\n"}
+,{"stream_name":"stdout","time":1033.060269874,"data":"      [ablate_distil_full_ft_fp32 s=42] ep=3/5 loss=0.7602 val_cat=0.6969 val_prio=0.6727 skips=0\n"}
+,{"stream_name":"stdout","time":1045.306371933,"data":"      [ablate_distil_full_ft_fp32 s=42] ep=4/5 loss=0.5019 val_cat=0.7098 val_prio=0.6540 skips=0\n"}
+,{"stream_name":"stdout","time":1057.532379438,"data":"      [ablate_distil_full_ft_fp32 s=42] ep=5/5 loss=0.3941 val_cat=0.7083 val_prio=0.6884 skips=0\n"}
+,{"stream_name":"stdout","time":1065.793082145,"data":"    [ablate_distil_full_ft_fp32 seed=42] done in 63.15s | best_ep=5/5 | val_f1=0.7013 | vram=2622.1MB | disk=517.34MB\n"}
+,{"stream_name":"stdout","time":1066.979842,"data":"The tokenizer you are loading from '/root/.cache/huggingface/hub/models--google--muril-base-cased/snapshots/afd9f36c7923d54e97903922ff1b260d091d202f' with an incorrect regex pattern: https://huggingface.co/mistralai/Mistral-Small-3.1-24B-Instruct-2503/discussions/84#69121093e8b480e709447d5e. This will lead to incorrect tokenization. You should set the `fix_mistral_regex=True` flag when loading this tokenizer to fix this issue.\n"}
+,{"stream_name":"stdout","time":1079.396110286,"data":"      [ablate_risk_head_off s=42] ep=1/5 loss=2.9670 val_cat=0.5176 val_prio=0.5434 skips=0\n"}
+,{"stream_name":"stdout","time":1091.151242951,"data":"      [ablate_risk_head_off s=42] ep=2/5 loss=1.3171 val_cat=0.6573 val_prio=0.6447 skips=1\n"}
+,{"stream_name":"stdout","time":1102.85356568,"data":"      [ablate_risk_head_off s=42] ep=3/5 loss=0.8365 val_cat=0.7179 val_prio=0.6456 skips=0\n"}
+,{"stream_name":"stdout","time":1114.683458682,"data":"      [ablate_risk_head_off s=42] ep=4/5 loss=0.5954 val_cat=0.7321 val_prio=0.7034 skips=0\n"}
+,{"stream_name":"stdout","time":1126.353072634,"data":"      [ablate_risk_head_off s=42] ep=5/5 loss=0.4955 val_cat=0.7188 val_prio=0.6760 skips=0\n"}
+,{"stream_name":"stdout","time":1134.68417469,"data":"    [ablate_risk_head_off seed=42] done in 58.59s | best_ep=4/5 | val_f1=0.7220 | vram=1569.9MB | disk=909.57MB\n"}
+,{"stream_name":"stdout","time":1135.825247622,"data":"The tokenizer you are loading from '/root/.cache/huggingface/hub/models--google--muril-base-cased/snapshots/afd9f36c7923d54e97903922ff1b260d091d202f' with an incorrect regex pattern: https://huggingface.co/mistralai/Mistral-Small-3.1-24B-Instruct-2503/discussions/84#69121093e8b480e709447d5e. This will lead to incorrect tokenization. You should set the `fix_mistral_regex=True` flag when loading this tokenizer to fix this issue.\n"}
+,{"stream_name":"stdout","time":1148.01213905,"data":"      [ablate_len_64 s=42] ep=1/4 loss=3.0312 val_cat=0.4951 val_prio=0.5263 skips=0\n"}
+,{"stream_name":"stdout","time":1159.375064448,"data":"      [ablate_len_64 s=42] ep=2/4 loss=1.3592 val_cat=0.6758 val_prio=0.6770 skips=0\n"}
+,{"stream_name":"stdout","time":1170.724805968,"data":"      [ablate_len_64 s=42] ep=3/4 loss=0.8784 val_cat=0.7169 val_prio=0.7025 skips=0\n"}
+,{"stream_name":"stdout","time":1182.176361674,"data":"      [ablate_len_64 s=42] ep=4/4 loss=0.6771 val_cat=0.7157 val_prio=0.7178 skips=0\n"}
+,{"stream_name":"stdout","time":1193.34258739,"data":"    [ablate_len_64 seed=42] done in 45.48s | best_ep=4/4 | val_f1=0.7164 | vram=1068.7MB | disk=909.57MB\n"}
+,{"stream_name":"stdout","time":1194.449345782,"data":"The tokenizer you are loading from '/root/.cache/huggingface/hub/models--google--muril-base-cased/snapshots/afd9f36c7923d54e97903922ff1b260d091d202f' with an incorrect regex pattern: https://huggingface.co/mistralai/Mistral-Small-3.1-24B-Instruct-2503/discussions/84#69121093e8b480e709447d5e. This will lead to incorrect tokenization. You should set the `fix_mistral_regex=True` flag when loading this tokenizer to fix this issue.\n"}
+,{"stream_name":"stdout","time":1206.881091332,"data":"      [ablate_len_128 s=42] ep=1/4 loss=3.0065 val_cat=0.5021 val_prio=0.5380 skips=1\n"}
+,{"stream_name":"stdout","time":1218.655401273,"data":"      [ablate_len_128 s=42] ep=2/4 loss=1.3412 val_cat=0.6504 val_prio=0.6709 skips=0\n"}
+,{"stream_name":"stdout","time":1230.263407604,"data":"      [ablate_len_128 s=42] ep=3/4 loss=0.8734 val_cat=0.7133 val_prio=0.6853 skips=0\n"}
+,{"stream_name":"stdout","time":1241.97504681,"data":"      [ablate_len_128 s=42] ep=4/4 loss=0.6715 val_cat=0.7261 val_prio=0.6814 skips=0\n"}
+,{"stream_name":"stdout","time":1253.415834013,"data":"    [ablate_len_128 seed=42] done in 46.76s | best_ep=4/4 | val_f1=0.7104 | vram=1571.7MB | disk=909.57MB\n"}
+,{"stream_name":"stdout","time":1254.571162671,"data":"The tokenizer you are loading from '/root/.cache/huggingface/hub/models--google--muril-base-cased/snapshots/afd9f36c7923d54e97903922ff1b260d091d202f' with an incorrect regex pattern: https://huggingface.co/mistralai/Mistral-Small-3.1-24B-Instruct-2503/discussions/84#69121093e8b480e709447d5e. This will lead to incorrect tokenization. You should set the `fix_mistral_regex=True` flag when loading this tokenizer to fix this issue.\n"}
+,{"stream_name":"stdout","time":1267.13021144,"data":"      [ablate_len_256 s=42] ep=1/4 loss=2.9978 val_cat=0.5253 val_prio=0.5507 skips=0\n"}
+,{"stream_name":"stdout","time":1278.997692477,"data":"      [ablate_len_256 s=42] ep=2/4 loss=1.3254 val_cat=0.6566 val_prio=0.6647 skips=0\n"}
+,{"stream_name":"stdout","time":1290.886288753,"data":"      [ablate_len_256 s=42] ep=3/4 loss=0.8525 val_cat=0.6970 val_prio=0.6906 skips=0\n"}
+,{"stream_name":"stdout","time":1302.661421458,"data":"      [ablate_len_256 s=42] ep=4/4 loss=0.6654 val_cat=0.7149 val_prio=0.6841 skips=0\n"}
+,{"stream_name":"stdout","time":1314.230087539,"data":"    [ablate_len_256 seed=42] done in 47.21s | best_ep=4/4 | val_f1=0.7041 | vram=2342.9MB | disk=909.57MB\n"}
+,{"stream_name":"stdout","time":1315.511950574,"data":"The tokenizer you are loading from '/root/.cache/huggingface/hub/models--google--muril-base-cased/snapshots/afd9f36c7923d54e97903922ff1b260d091d202f' with an incorrect regex pattern: https://huggingface.co/mistralai/Mistral-Small-3.1-24B-Instruct-2503/discussions/84#69121093e8b480e709447d5e. This will lead to incorrect tokenization. You should set the `fix_mistral_regex=True` flag when loading this tokenizer to fix this issue.\n"}
+,{"stream_name":"stdout","time":1339.116238272,"data":"      [ablate_len_512 s=42] ep=1/4 loss=2.7470 val_cat=0.5210 val_prio=0.4916 skips=0\n"}
+,{"stream_name":"stdout","time":1361.934912996,"data":"      [ablate_len_512 s=42] ep=2/4 loss=1.1880 val_cat=0.6595 val_prio=0.6343 skips=2\n"}
+,{"stream_name":"stdout","time":1384.734244336,"data":"      [ablate_len_512 s=42] ep=3/4 loss=0.7651 val_cat=0.7208 val_prio=0.7009 skips=0\n"}
+,{"stream_name":"stdout","time":1407.754339678,"data":"      [ablate_len_512 s=42] ep=4/4 loss=0.5626 val_cat=0.7234 val_prio=0.6997 skips=0\n"}
+,{"stream_name":"stdout","time":1419.327807601,"data":"    [ablate_len_512 seed=42] done in 91.35s | best_ep=4/4 | val_f1=0.7151 | vram=1446.4MB | disk=909.57MB\n"}
+,{"stream_name":"stdout","time":1424.158552609,"data":"The tokenizer you are loading from '/root/.cache/huggingface/hub/models--google--muril-base-cased/snapshots/afd9f36c7923d54e97903922ff1b260d091d202f' with an incorrect regex pattern: https://huggingface.co/mistralai/Mistral-Small-3.1-24B-Instruct-2503/discussions/84#69121093e8b480e709447d5e. This will lead to incorrect tokenization. You should set the `fix_mistral_regex=True` flag when loading this tokenizer to fix this issue.\n"}
+,{"stream_name":"stdout","time":1426.646736785,"data":"      [lc_dual_10 s=42] ep=1/5 loss=3.6923 val_cat=0.0210 val_prio=0.1453 skips=0\n"}
+,{"stream_name":"stdout","time":1428.237291876,"data":"      [lc_dual_10 s=42] ep=2/5 loss=3.5603 val_cat=0.0613 val_prio=0.1453 skips=0\n"}
+,{"stream_name":"stdout","time":1429.840403623,"data":"      [lc_dual_10 s=42] ep=3/5 loss=3.4604 val_cat=0.0210 val_prio=0.1620 skips=0\n"}
+,{"stream_name":"stdout","time":1431.470827611,"data":"      [lc_dual_10 s=42] ep=4/5 loss=3.2768 val_cat=0.1078 val_prio=0.1542 skips=0\n"}
+,{"stream_name":"stdout","time":1433.077458545,"data":"      [lc_dual_10 s=42] ep=5/5 loss=3.1397 val_cat=0.1118 val_prio=0.1713 skips=0\n"}
+,{"stream_name":"stdout","time":1439.536880991,"data":"    [lc_dual_10 seed=42] done in 8.11s | best_ep=5/5 | val_f1=0.1326 | vram=1567.7MB | disk=909.57MB\n"}
+,{"stream_name":"stdout","time":1445.328137599,"data":"The tokenizer you are loading from '/root/.cache/huggingface/hub/models--google--muril-base-cased/snapshots/afd9f36c7923d54e97903922ff1b260d091d202f' with an incorrect regex pattern: https://huggingface.co/mistralai/Mistral-Small-3.1-24B-Instruct-2503/discussions/84#69121093e8b480e709447d5e. This will lead to incorrect tokenization. You should set the `fix_mistral_regex=True` flag when loading this tokenizer to fix this issue.\n"}
+,{"stream_name":"stdout","time":1449.582452087,"data":"      [lc_dual_25 s=42] ep=1/5 loss=3.6812 val_cat=0.0298 val_prio=0.1453 skips=0\n"}
+,{"stream_name":"stdout","time":1452.880714377,"data":"      [lc_dual_25 s=42] ep=2/5 loss=3.2888 val_cat=0.1884 val_prio=0.3132 skips=0\n"}
+,{"stream_name":"stdout","time":1456.173324729,"data":"      [lc_dual_25 s=42] ep=3/5 loss=2.3562 val_cat=0.3396 val_prio=0.4158 skips=0\n"}
+,{"stream_name":"stdout","time":1459.506966633,"data":"      [lc_dual_25 s=42] ep=4/5 loss=1.8110 val_cat=0.4202 val_prio=0.4942 skips=0\n"}
+,{"stream_name":"stdout","time":1462.880539888,"data":"      [lc_dual_25 s=42] ep=5/5 loss=1.5813 val_cat=0.4253 val_prio=0.5088 skips=0\n"}
+,{"stream_name":"stdout","time":1469.405667474,"data":"    [lc_dual_25 seed=42] done in 16.67s | best_ep=5/5 | val_f1=0.4545 | vram=1569.7MB | disk=909.57MB\n"}
+,{"stream_name":"stdout","time":1476.537354166,"data":"The tokenizer you are loading from '/root/.cache/huggingface/hub/models--google--muril-base-cased/snapshots/afd9f36c7923d54e97903922ff1b260d091d202f' with an incorrect regex pattern: https://huggingface.co/mistralai/Mistral-Small-3.1-24B-Instruct-2503/discussions/84#69121093e8b480e709447d5e. This will lead to incorrect tokenization. You should set the `fix_mistral_regex=True` flag when loading this tokenizer to fix this issue.\n"}
+,{"stream_name":"stdout","time":1483.80974074,"data":"      [lc_dual_50 s=42] ep=1/5 loss=3.5603 val_cat=0.2052 val_prio=0.2753 skips=0\n"}
+,{"stream_name":"stdout","time":1489.868742459,"data":"      [lc_dual_50 s=42] ep=2/5 loss=2.2185 val_cat=0.5713 val_prio=0.6053 skips=0\n"}
+,{"stream_name":"stdout","time":1496.055739413,"data":"      [lc_dual_50 s=42] ep=3/5 loss=1.3377 val_cat=0.6361 val_prio=0.6139 skips=0\n"}
+,{"stream_name":"stdout","time":1502.328238462,"data":"      [lc_dual_50 s=42] ep=4/5 loss=0.9403 val_cat=0.6660 val_prio=0.6180 skips=0\n"}
+,{"stream_name":"stdout","time":1508.510920264,"data":"      [lc_dual_50 s=42] ep=5/5 loss=0.7877 val_cat=0.6624 val_prio=0.6305 skips=0\n"}
+,{"stream_name":"stdout","time":1515.041576472,"data":"    [lc_dual_50 seed=42] done in 31.0s | best_ep=5/5 | val_f1=0.6512 | vram=1569.2MB | disk=909.57MB\n"}
+,{"stream_name":"stdout","time":1523.401979194,"data":"The tokenizer you are loading from '/root/.cache/huggingface/hub/models--google--muril-base-cased/snapshots/afd9f36c7923d54e97903922ff1b260d091d202f' with an incorrect regex pattern: https://huggingface.co/mistralai/Mistral-Small-3.1-24B-Instruct-2503/discussions/84#69121093e8b480e709447d5e. This will lead to incorrect tokenization. You should set the `fix_mistral_regex=True` flag when loading this tokenizer to fix this issue.\n"}
+,{"stream_name":"stdout","time":1533.59997176,"data":"      [lc_dual_75 s=42] ep=1/5 loss=3.3379 val_cat=0.3561 val_prio=0.5010 skips=0\n"}
+,{"stream_name":"stdout","time":1542.626457882,"data":"      [lc_dual_75 s=42] ep=2/5 loss=1.7036 val_cat=0.5573 val_prio=0.5623 skips=0\n"}
+,{"stream_name":"stdout","time":1551.580603106,"data":"      [lc_dual_75 s=42] ep=3/5 loss=1.0563 val_cat=0.6348 val_prio=0.6188 skips=0\n"}
+,{"stream_name":"stdout","time":1560.534591017,"data":"      [lc_dual_75 s=42] ep=4/5 loss=0.7477 val_cat=0.7082 val_prio=0.6809 skips=0\n"}
+,{"stream_name":"stdout","time":1569.585852017,"data":"      [lc_dual_75 s=42] ep=5/5 loss=0.6359 val_cat=0.7097 val_prio=0.6683 skips=0\n"}
+,{"stream_name":"stdout","time":1576.105313938,"data":"    [lc_dual_75 seed=42] done in 45.08s | best_ep=4/5 | val_f1=0.6987 | vram=1581.7MB | disk=909.57MB\n"}
+,{"stream_name":"stdout","time":1585.579683106,"data":"{\n"}
+,{"stream_name":"stdout","time":1585.57996065,"data":"  \"research_index\": {\n"}
+,{"stream_name":"stdout","time":1585.5808296,"data":"    \"best_backbone\": \"muril\",\n"}
+,{"stream_name":"stdout","time":1585.581673129,"data":"    \"dual_stream_candidates\": [\n"}
+,{"stream_name":"stdout","time":1585.582633139,"data":"      \"indicbert_v2\",\n"}
+,{"stream_name":"stdout","time":1585.583496848,"data":"      \"xlmr\",\n"}
+,{"stream_name":"stdout","time":1585.584537881,"data":"      \"muril\",\n"}
+,{"stream_name":"stdout","time":1585.585369954,"data":"      \"hing_roberta\"\n"}
+,{"stream_name":"stdout","time":1585.586328393,"data":"    ],\n"}
+,{"stream_name":"stdout","time":1585.587289555,"data":"    \"stage_executed\": \"ablations\",\n"}
+,{"stream_name":"stdout","time":1585.588164727,"data":"    \"allow_hf_download\": true,\n"}
+,{"stream_name":"stdout","time":1585.589163006,"data":"    \"run_metadata\": {\n"}
+,{"stream_name":"stdout","time":1585.590046606,"data":"      \"timestamp_utc\": \"2026-12-08T14:39:47.025300+00:00\",\n"}
+,{"stream_name":"stdout","time":1585.591009791,"data":"      \"git_commit_sha\": null,\n"}
+,{"stream_name":"stdout","time":1585.59196155,"data":"      \"git_dirty\": null,\n"}
+,{"stream_name":"stdout","time":1585.592979835,"data":"      \"dataset_manifest_path\": \"data/v5/dataset_v5_manifest.json\",\n"}
+,{"stream_name":"stdout","time":1585.593879464,"data":"      \"dataset_manifest_sha256\": \"0f7848b76522249c981b79d07d17ab033d310332286f6bafa4174e4ba9447120\",\n"}
+,{"stream_name":"stdout","time":1585.594950607,"data":"      \"config_path\": \"configs/training/research_v5_remote_gpu.yaml\",\n"}
+,{"stream_name":"stdout","time":1585.596025604,"data":"      \"config_sha256\": \"1e7ed678ae5ce6b6a440dd223fcc257df16c45dbeda0a2be8a543d3aa9dac5cc\",\n"}
+,{"stream_name":"stdout","time":1585.596987207,"data":"      \"seeds\": [\n"}
+,{"stream_name":"stdout","time":1585.598041383,"data":"        42,\n"}
+,{"stream_name":"stdout","time":1585.598973117,"data":"        1337,\n"}
+,{"stream_name":"stdout","time":1585.599986967,"data":"        2026,\n"}
+,{"stream_name":"stdout","time":1585.600917017,"data":"        7,\n"}
+,{"stream_name":"stdout","time":1585.601956898,"data":"        99\n"}
+,{"stream_name":"stdout","time":1585.602825919,"data":"      ],\n"}
+,{"stream_name":"stdout","time":1585.603839511,"data":"      \"python_version\": \"3.13.16\",\n"}
+,{"stream_name":"stdout","time":1585.604783495,"data":"      \"platform\": \"Linux-6.18.55+-x86_64-with-glibc2.39\",\n"}
+,{"stream_name":"stdout","time":1585.605753765,"data":"      \"torch_version\": \"2.11.0+cu130\",\n"}
+,{"stream_name":"stdout","time":1585.606677306,"data":"      \"cuda_version\": \"13.0\",\n"}
+,{"stream_name":"stdout","time":1585.60764585,"data":"      \"transformers_version\": \"4.57.6\",\n"}
+,{"stream_name":"stdout","time":1585.608371001,"data":"      \"sklearn_version\": \"1.6.1\",\n"}
+,{"stream_name":"stdout","time":1585.609069483,"data":"      \"cuda_available\": true,\n"}
+,{"stream_name":"stdout","time":1585.609812678,"data":"      \"device_name\": \"Tesla T4\",\n"}
+,{"stream_name":"stdout","time":1585.610559217,"data":"      \"default_device\": \"cuda:0\",\n"}
+,{"stream_name":"stdout","time":1585.611243013,"data":"      \"gpu_count\": 2,\n"}
+,{"stream_name":"stdout","time":1585.611959682,"data":"      \"gpus\": [\n"}
+,{"stream_name":"stdout","time":1585.612678881,"data":"        {\n"}
+,{"stream_name":"stdout","time":1585.613363629,"data":"          \"device_index\": 0,\n"}
+,{"stream_name":"stdout","time":1585.614061573,"data":"          \"name\": \"Tesla T4\",\n"}
+,{"stream_name":"stdout","time":1585.614773516,"data":"          \"compute_capability\": \"7.5\",\n"}
+,{"stream_name":"stdout","time":1585.615509681,"data":"          \"compute_major\": 7,\n"}
+,{"stream_name":"stdout","time":1585.616181927,"data":"          \"compute_minor\": 5,\n"}
+,{"stream_name":"stdout","time":1585.616928059,"data":"          \"total_vram_gb\": 14.56,\n"}
+,{"stream_name":"stdout","time":1585.617646143,"data":"          \"free_vram_gb\": 14.19,\n"}
+,{"stream_name":"stdout","time":1585.618309941,"data":"          \"native_bf16_supported\": false\n"}
+,{"stream_name":"stdout","time":1585.61897728,"data":"        },\n"}
+,{"stream_name":"stdout","time":1585.619688726,"data":"        {\n"}
+,{"stream_name":"stdout","time":1585.620375175,"data":"          \"device_index\": 1,\n"}
+,{"stream_name":"stdout","time":1585.621072836,"data":"          \"name\": \"Tesla T4\",\n"}
+,{"stream_name":"stdout","time":1585.62181066,"data":"          \"compute_capability\": \"7.5\",\n"}
+,{"stream_name":"stdout","time":1585.622544814,"data":"          \"compute_major\": 7,\n"}
+,{"stream_name":"stdout","time":1585.623228226,"data":"          \"compute_minor\": 5,\n"}
+,{"stream_name":"stdout","time":1585.623930909,"data":"          \"total_vram_gb\": 14.56,\n"}
+,{"stream_name":"stdout","time":1585.624660902,"data":"          \"free_vram_gb\": 14.36,\n"}
+,{"stream_name":"stdout","time":1585.625359149,"data":"          \"native_bf16_supported\": false\n"}
+,{"stream_name":"stdout","time":1585.626051129,"data":"        }\n"}
+,{"stream_name":"stdout","time":1585.626792636,"data":"      ],\n"}
+,{"stream_name":"stdout","time":1585.627517405,"data":"      \"cpu_count\": 4\n"}
+,{"stream_name":"stdout","time":1585.628187454,"data":"    },\n"}
+,{"stream_name":"stdout","time":1585.62892926,"data":"    \"checkpoints_saved\": 25,\n"}
+,{"stream_name":"stdout","time":1585.629658572,"data":"    \"artifacts\": [\n"}
+,{"stream_name":"stdout","time":1585.630332901,"data":"      \"tokenizer_study.json\",\n"}
+,{"stream_name":"stdout","time":1585.631009826,"data":"      \"classical_baselines.json\",\n"}
+,{"stream_name":"stdout","time":1585.631722953,"data":"      \"model_ladder_neural.json\",\n"}
+,{"stream_name":"stdout","time":1585.632404265,"data":"      \"ablations_and_curves.json\",\n"}
+,{"stream_name":"stdout","time":1585.633095069,"data":"      \"multiseed_runs.json\"\n"}
+,{"stream_name":"stdout","time":1585.633823449,"data":"    ]\n"}
+,{"stream_name":"stdout","time":1585.63452654,"data":"  },\n"}
+,{"stream_name":"stdout","time":1585.635244454,"data":"  \"statistical_validation_generated\": false,\n"}
+,{"stream_name":"stdout","time":1585.635997394,"data":"  \"completeness\": {\n"}
+,{"stream_name":"stdout","time":1585.636747518,"data":"    \"out_dir\": \"/kaggle/working/research_v5\",\n"}
+,{"stream_name":"stdout","time":1585.637477636,"data":"    \"stage\": \"ablations\",\n"}
+,{"stream_name":"stdout","time":1585.638186777,"data":"    \"missing\": [],\n"}
+,{"stream_name":"stdout","time":1585.638933082,"data":"    \"incomplete\": [],\n"}
+,{"stream_name":"stdout","time":1585.639661143,"data":"    \"valid\": true\n"}
+,{"stream_name":"stdout","time":1585.640360025,"data":"  }\n"}
+,{"stream_name":"stdout","time":1585.641025581,"data":"}\n"}
+,{"stream_name":"stdout","time":1626.474487093,"data":"Archived outputs into /kaggle/working/research_v5_outputs.tar.gz files: ['ablations_and_curves.json', 'model_ladder_neural.json', 'research_index.json', 'tokenizer_study.json']\n"}
+,{"stream_name":"stdout","time":1626.475644135,"data":"COMPLETED KAGGLE V5 RESEARCH PIPELINE; outputs: ['ablations_and_curves.json', 'model_ladder_neural.json', 'research_index.json', 'tokenizer_study.json']\n"}
+,{"stream_name":"stderr","time":1629.937353662,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":1629.937388382,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":1630.076650819,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":1630.076676094,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":1630.821094145,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to notebook\n"}
+,{"stream_name":"stderr","time":1630.931427604,"data":"[NbConvertApp] Writing 641215 bytes to __notebook__.ipynb\n"}
+,{"stream_name":"stderr","time":1633.460252087,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to html\n"}
+,{"stream_name":"stderr","time":1633.962994025,"data":"[NbConvertApp] Writing 929502 bytes to __results__.html\n"}
+]

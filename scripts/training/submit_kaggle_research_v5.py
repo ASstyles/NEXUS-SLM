@@ -196,7 +196,7 @@ def _compact_resume_json_bytes(rp: Path, fname: str, stage: Optional[str]) -> by
         default=(-1.0, "xlmr"),
     )[1]
     runner_up = "hing_roberta" if best_ds != "hing_roberta" else "indicbert_v2"
-    keep_full = {f"{best_ds}_cls", f"{runner_up}_cls", f"dual_stream_gated_{best_ds}", f"dual_stream_concat_{best_ds}"}
+    keep_full = {"char_cnn_script_only", f"{best_ds}_cls", f"{runner_up}_cls", f"dual_stream_gated_{best_ds}", f"dual_stream_concat_{best_ds}"}
     slim_ms: Dict[str, Any] = {}
     for mk, mv in data.items():
         if not isinstance(mv, dict):

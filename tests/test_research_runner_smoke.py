@@ -357,3 +357,20 @@ def test_multilingual_dataset_stream_cache_and_bundle_docker_pinning(tmp_path):
     )
     assert "--seed-subset" in cells_sd[1] and "42,1337,2026" in cells_sd[1]
     ast.parse(cells_sd[1])
+
+    nl_mock = tmp_path / "model_ladder_neural.json"
+    nl_mock.write_text(
+        json.dumps({
+            "char_cnn_script_only": {"status": "COMPLETED", "seed": 42, "splits": {"x": 1}, "val_combined_score": 0.56},
+            "muril_cls": {"status": "COMPLETED", "seed": 42, "splits": {"x": 1}, "val_combined_score": 0.75},
+            "hing_roberta_cls": {"status": "COMPLETED", "seed": 42, "splits": {"x": 1}, "val_combined_score": 0.73},
+            "dual_stream_gated_muril": {"status": "COMPLETED", "seed": 42, "splits": {"x": 1}, "val_combined_score": 0.74},
+            "dual_stream_concat_muril": {"status": "COMPLETED", "seed": 42, "splits": {"x": 1}, "val_combined_score": 0.72},
+            "xlmr_cls": {"status": "COMPLETED", "seed": 42, "splits": {"x": 1}, "val_combined_score": 0.71},
+        }),
+        encoding="utf-8",
+    )
+    compact_ms = json.loads(sub5._compact_resume_json_bytes(nl_mock, "model_ladder_neural.json", "multiseed").decode("utf-8"))
+    assert "splits" in compact_ms["char_cnn_script_only"]
+    assert "splits" in compact_ms["dual_stream_gated_muril"]
+    assert "splits" not in compact_ms["xlmr_cls"]

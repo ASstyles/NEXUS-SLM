@@ -1806,8 +1806,14 @@ def run_all_research_experiments(
                         "splits": cl_s["calibrated_linear_svm"]["splits"],
                     })
                 else:
-                    if sd == 42 and neural_models_res.get(mk, {}).get("status") == "COMPLETED":
-                        multiseed["models"][mk].append(neural_models_res[mk])
+                    seed42_entry = neural_models_res.get(mk, {})
+                    if (
+                        sd == 42
+                        and seed42_entry.get("status") == "COMPLETED"
+                        and seed42_entry.get("seed") == 42
+                        and "splits" in seed42_entry
+                    ):
+                        multiseed["models"][mk].append(seed42_entry)
                     else:
                         multiseed["models"][mk].append(
                             train_and_evaluate_neural(

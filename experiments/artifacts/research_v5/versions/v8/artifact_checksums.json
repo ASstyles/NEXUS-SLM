@@ -1,0 +1,19 @@
+{
+  "checkpoints/char_cnn_script_only_concat_char_script_only_full_ft_len128_rw20_s42.pt": "08d1d274ff89b740521a74dc2fa573b807ae193beb8be90b03d26f9972178d74",
+  "checkpoints/distil_mbert_cls_concat_encoder_only_lora_r16_len128_rw20_s42.pt": "6ab77360bcb648d849d59ba03aed36f77458d71d234c9e8f0a32e583a70e967e",
+  "checkpoints/dual_stream_concat_muril_concat_full_lora_r16_len128_rw20_s42.pt": "d865638f049155e683ce589bee892dc0fa674085585a9419124fae4fea66b3ac",
+  "checkpoints/dual_stream_gated_hing_roberta_gated_full_lora_r16_len128_rw20_s42.pt": "d63e32e96ebc2a882e19c1e4fee3009fc7912950d6da00b0fc10af41cfcbcfc8",
+  "checkpoints/dual_stream_gated_indicbert_v2_gated_full_lora_r16_len128_rw20_s42.pt": "3cb5b17a7f398d4921462e7cd144c00040a202ee2d74254041ef99c9cc7d29d7",
+  "checkpoints/dual_stream_gated_muril_gated_full_lora_r16_len128_rw20_s42.pt": "40b5888cca5952f5d1b38cb3dfcc03d7c2486d6c7483a272857f52da4e0663fc",
+  "checkpoints/dual_stream_gated_xlmr_gated_full_lora_r16_len128_rw20_s42.pt": "b21d7d05c42786fe964eae951ab9453c73f59363d8a9d70dc0d0ae5837f01a90",
+  "checkpoints/hing_roberta_cls_concat_encoder_only_lora_r16_len128_rw20_s42.pt": "3b594a0a6935b482f74600876f77ac535cfd02914c6e70360e876c35b122f4c1",
+  "checkpoints/indicbert_v2_cls_concat_encoder_only_lora_r16_len128_rw20_s42.pt": "57f08c04daaf9a4d46ebebb1d549c1c38fb99bcee71b74cfc3c5cecff168b3e3",
+  "checkpoints/mbert_cls_concat_encoder_only_lora_r16_len128_rw20_s42.pt": "10ee9a2ff3dfba274c2d3dd8de56496262c7b1eba3f8ddf79dbe316a6c83e205",
+  "checkpoints/muril_cls_concat_encoder_only_lora_r16_len128_rw20_s42.pt": "ba01a48305f08a7e2b8d10afe0dcc5d02f3a85599c840f1bb988850c8b0061f6",
+  "checkpoints/xlmr_cls_concat_encoder_only_lora_r16_len128_rw20_s42.pt": "e3aacec9c7b752e86b567f14efa4af79363d2e673dbf60cc9a3938ec89ffc270",
+  "classical_baselines.json": "aaa300e937a552bf3a1f84c316811eede69838d0b0a910d34395e760c8b9f22e",
+  "kaggle_execution.log": "3f97c37975aa0e3fe4502672c9f1f56af53ea0e86d9500eccb585164fbc21e67",
+  "model_ladder_neural.json": "b4a91f463da4ea35c48bdb21f7145353de0775fb02ecb56aaf1984584706dacd",
+  "research_index.json": "3e351fcb9761ca5c09e592e43b7421b7fa1ffb71da40cfc8b412bbdf2cd30f48",
+  "tokenizer_study.json": "768c2bf33f8954cb0275eb1b863413df3480dca2d149f0c75f9b7343c2a959ca"
+}
