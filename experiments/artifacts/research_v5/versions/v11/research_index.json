@@ -1,0 +1,68 @@
+{
+  "best_backbone": "muril",
+  "dual_stream_candidates": [
+    "indicbert_v2",
+    "xlmr",
+    "muril",
+    "hing_roberta"
+  ],
+  "stage_executed": "multiseed",
+  "allow_hf_download": true,
+  "run_metadata": {
+    "timestamp_utc": "2026-12-08T18:50:15.150958+00:00",
+    "git_commit_sha": null,
+    "git_dirty": null,
+    "dataset_manifest_path": "data/v5/dataset_v5_manifest.json",
+    "dataset_manifest_sha256": "0f7848b76522249c981b79d07d17ab033d310332286f6bafa4174e4ba9447120",
+    "config_path": "configs/training/research_v5_remote_gpu.yaml",
+    "config_sha256": "1e7ed678ae5ce6b6a440dd223fcc257df16c45dbeda0a2be8a543d3aa9dac5cc",
+    "seeds": [
+      42,
+      1337,
+      2026,
+      7,
+      99
+    ],
+    "python_version": "3.13.16",
+    "platform": "Linux-6.18.55+-x86_64-with-glibc2.39",
+    "torch_version": "2.11.0+cu130",
+    "cuda_version": "13.0",
+    "transformers_version": "4.57.6",
+    "sklearn_version": "1.6.1",
+    "cuda_available": true,
+    "device_name": "Tesla T4",
+    "default_device": "cuda:0",
+    "gpu_count": 2,
+    "gpus": [
+      {
+        "device_index": 0,
+        "name": "Tesla T4",
+        "compute_capability": "7.5",
+        "compute_major": 7,
+        "compute_minor": 5,
+        "total_vram_gb": 14.56,
+        "free_vram_gb": 14.18,
+        "native_bf16_supported": false
+      },
+      {
+        "device_index": 1,
+        "name": "Tesla T4",
+        "compute_capability": "7.5",
+        "compute_major": 7,
+        "compute_minor": 5,
+        "total_vram_gb": 14.56,
+        "free_vram_gb": 14.36,
+        "native_bf16_supported": false
+      }
+    ],
+    "cpu_count": 4
+  },
+  "checkpoints_saved": 10,
+  "artifacts": [
+    "tokenizer_study.json",
+    "classical_baselines.json",
+    "model_ladder_neural.json",
+    "ablations_and_curves.json",
+    "multiseed_runs.json"
+  ]
+}

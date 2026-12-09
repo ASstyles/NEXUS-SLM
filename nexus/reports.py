@@ -97,11 +97,26 @@ def _build_v5_summary_lines() -> List[str]:
 
     # Complete Dataset V5 + Remote GPU + Statistical Synthesis tables
     best_bb = stat_rep.get("best_backbone", "—")
+    ms_p = v5_res_dir / "multiseed_runs.json"
+    ms_raw = _load(ms_p) if ms_p.exists() else {}
+    target_five = [42, 1337, 2026, 7, 99]
+    exec_seeds = [int(s) for s in ms_raw.get("seeds", [])] if isinstance(ms_raw.get("seeds"), list) else []
+    ms_sum = stat_rep.get("multiseed_summary", {})
+    all_5_done = bool(ms_sum) and all(
+        (mstats.get("v5_natural_test") or {}).get("n_seeds", 0) >= 5
+        for mstats in ms_sum.values()
+    ) and set(target_five).issubset(set(exec_seeds))
+    pending_seeds = [s for s in target_five if s not in exec_seeds]
+    scope_header = (
+        f"> **Complete Remote GPU Evaluation (`best_backbone={best_bb}`):** Natural (`N=3,363`) is 100% public human data (`real_public_*`); `multilingual/test.jsonl` (`N=190`) is explicitly reported both overall and disaggregated (`real_public_only` $n=73$ vs. `curated_stress` $n=117$). Classical linear solvers are deterministic references; neural finalists span 5 independent training seeds (`[42, 1337, 2026, 7, 99]`)."
+        if all_5_done
+        else f"> **Remote GPU Evaluation (`best_backbone={best_bb}` — Stages 1–4 Complete; Multi-Seed {len(exec_seeds)}/5 Completed):** Natural (`N=3,363`) is 100% public human data (`real_public_*`); `multilingual/test.jsonl` (`N=190`) is explicitly reported both overall and disaggregated (`real_public_only` $n=73$ vs. `curated_stress` $n=117$). Completed Kaggle T4 seeds: `{exec_seeds}`; remaining seeds `{pending_seeds}` are **PENDING** Kaggle GPU quota refresh (`2026-12-12T00:00:00Z`)."
+    )
     lines = [
         "",
         f"### Dataset V5 Benchmark Summary (`data/v5/`, $N={pops['grand_total_unique']}$ Unique: Natural {pops['natural_total']} + Multilingual {pops['multilingual_total']} + Challenge {pops['challenge_total']})",
         "",
-        f"> **Complete Remote GPU Evaluation (`best_backbone={best_bb}`):** Natural (`N=3,363`) is 100% public human data (`real_public_*`); `multilingual/test.jsonl` (`N=190`) is explicitly reported both overall and disaggregated (`real_public_only` $n=73$ vs. `curated_stress` $n=117$). Classical linear solvers are deterministic references; neural finalists span 5 independent training seeds (`[42, 1337, 2026, 7, 99]`).",
+        scope_header,
         "",
         "| Model / Engine | Status | Nat F1 | Unseen Org F1 | Future Time Acc / F1* | ML Overall F1 (Real / Curated) | Nat ECE / AURC | CPU P95 (ms) |",
         "|---|---|---:|---:|---:|---:|---:|---:|",
@@ -146,11 +161,15 @@ def _build_v5_summary_lines() -> List[str]:
             f"{_fmt(row.get('v5_unseen_org_macro_f1'))} | {ft_acc} | {ml_cell} | {cal_cell} | {p95_s} |"
         )
 
-    ms_sum = stat_rep.get("multiseed_summary", {})
     if ms_sum:
+        ms_heading = (
+            "### Dataset V5 Five-Seed Stability (`[42, 1337, 2026, 7, 99]`)"
+            if all_5_done
+            else f"### Dataset V5 Multi-Seed Stability ({len(exec_seeds)}/5 Executed: `{exec_seeds}`; Pending: `{pending_seeds}`)"
+        )
         lines.extend([
             "",
-            "### Dataset V5 Five-Seed Stability (`[42, 1337, 2026, 7, 99]`)",
+            ms_heading,
             "",
             "| Model | Stochastic Init? | `N` Seeds | Nat Test Macro-F1 (Mean ± Std) | Unseen-Org Macro-F1 (Mean ± Std) | ML Test Macro-F1 (Mean ± Std) | Nat ECE / AURC |",
             "|---|:---:|---:|---:|---:|---:|---:|",

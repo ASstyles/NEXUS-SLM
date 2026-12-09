@@ -71,6 +71,11 @@ def run_statistical_synthesis(research_dir: Path = ROOT / "experiments/artifacts
         for sp_name in first_splits:
             accs = [r["splits"][sp_name]["metrics"]["category_accuracy"] for r in runs if sp_name in r.get("splits", {})]
             cf1s = [r["splits"][sp_name]["metrics"]["category_macro_f1"] for r in runs if sp_name in r.get("splits", {})]
+            wf1s = [
+                float(r["splits"][sp_name]["metrics"]["category_weighted_f1"])
+                for r in runs
+                if sp_name in r.get("splits", {}) and isinstance(r["splits"][sp_name]["metrics"].get("category_weighted_f1"), (int, float))
+            ]
             pf1s = [r["splits"][sp_name]["metrics"]["priority_macro_f1"] for r in runs if sp_name in r.get("splits", {})]
             eces = [r["splits"][sp_name]["metrics"]["calibration"]["ece"] for r in runs if sp_name in r.get("splits", {})]
             aurcs = [r["splits"][sp_name]["metrics"]["calibration"]["aurc"] for r in runs if sp_name in r.get("splits", {})]
@@ -100,6 +105,8 @@ def run_statistical_synthesis(research_dir: Path = ROOT / "experiments/artifacts
                 "cat_f1_std": round(float(np.std(cf1s, ddof=1)) if len(cf1s) > 1 else 0.0, 4),
                 "cat_f1_min": round(float(np.min(cf1s)), 4),
                 "cat_f1_max": round(float(np.max(cf1s)), 4),
+                "cat_wf1_mean": round(float(np.mean(wf1s)), 4) if wf1s else None,
+                "cat_wf1_std": round(float(np.std(wf1s, ddof=1)) if len(wf1s) > 1 else 0.0, 4) if wf1s else None,
                 "prio_f1_mean": round(float(np.mean(pf1s)), 4),
                 "prio_f1_std": round(float(np.std(pf1s, ddof=1)) if len(pf1s) > 1 else 0.0, 4),
                 "ece_mean": round(float(np.mean(eces)), 4),
@@ -135,16 +142,19 @@ def run_statistical_synthesis(research_dir: Path = ROOT / "experiments/artifacts
     cand_pairs: List[Tuple[str, str]] = [
         (best_dual_key, "calibrated_linear_svm"),
         (best_dual_key, "tfidf_word_char_lr"),
+        (best_dual_key, "tfidf_char_lr"),
         (best_dual_key, best_single_key),
         (best_single_key, "calibrated_linear_svm"),
         (best_dual_key, "mbert_cls"),
         (best_dual_key, "xlmr_cls"),
+        (best_dual_key, "muril_cls"),
         (best_dual_key, "hing_roberta_cls"),
         (best_dual_key, "indicbert_v2_cls"),
         (best_concat_key, best_dual_key),
         (best_concat_key, best_single_key),
         (best_concat_key, "hing_roberta_cls"),
         (best_concat_key, "calibrated_linear_svm"),
+        (best_concat_key, "tfidf_char_lr"),
         ("hing_roberta_cls", "calibrated_linear_svm"),
         ("char_cnn_script_only", "tfidf_word_char_lr"),
     ]
@@ -279,19 +289,25 @@ def run_statistical_synthesis(research_dir: Path = ROOT / "experiments/artifacts
 
     # 4. Ablation Matrix Summary
     ablation_summary: Dict[str, Any] = {}
-    for sec in ("fusion", "component", "adaptation", "seq_len", "learning_curve"):
+    for sec in ("fusion", "component", "adaptation", "risk_head", "seq_len", "learning_curve"):
         sec_data = ablations.get(sec, {})
         if not sec_data:
             continue
         ablation_summary[sec] = {}
         for variant, ventry in sec_data.items():
             if sec == "learning_curve":
+                svm_sp = ventry.get("calibrated_linear_svm") or {}
+                dual_sp = ventry.get("dual_stream_gated") or {}
                 ablation_summary[sec][variant] = {
+                    "status": ventry.get("status", "COMPLETED" if svm_sp else "UNKNOWN"),
+                    "skip_reason": ventry.get("skip_reason"),
+                    "cv_folds_cat": ventry.get("cv_folds_cat"),
+                    "cv_folds_prio": ventry.get("cv_folds_prio"),
                     "n_train": ventry.get("n_train"),
-                    "svm_nat_f1": (ventry.get("calibrated_linear_svm", {}).get("v5_natural_test", {}).get("metrics", {})).get("category_macro_f1"),
-                    "svm_ml_f1": (ventry.get("calibrated_linear_svm", {}).get("v5_multilingual_test", {}).get("metrics", {})).get("category_macro_f1"),
-                    "dual_nat_f1": (ventry.get("dual_stream_gated", {}).get("v5_natural_test", {}).get("metrics", {})).get("category_macro_f1"),
-                    "dual_ml_f1": (ventry.get("dual_stream_gated", {}).get("v5_multilingual_test", {}).get("metrics", {})).get("category_macro_f1"),
+                    "svm_nat_f1": ((svm_sp.get("v5_natural_test") or {}).get("metrics") or {}).get("category_macro_f1"),
+                    "svm_ml_f1": ((svm_sp.get("v5_multilingual_test") or {}).get("metrics") or {}).get("category_macro_f1"),
+                    "dual_nat_f1": ((dual_sp.get("v5_natural_test") or {}).get("metrics") or {}).get("category_macro_f1"),
+                    "dual_ml_f1": ((dual_sp.get("v5_multilingual_test") or {}).get("metrics") or {}).get("category_macro_f1"),
                 }
             elif isinstance(ventry, dict):
                 ablation_summary[sec][variant] = {

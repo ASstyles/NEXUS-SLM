@@ -159,23 +159,41 @@ Formal evaluation was executed under identical environment conditions:
 
 ### Dataset V5 Benchmark Summary (`data/v5/`, $N=4144$ Unique: Natural 3363 + Multilingual 577 + Challenge 204)
 
-> **Scope & Status Disclosure:** Natural (`N=3,363`) is 100% public human data (`real_public_*`); `multilingual/test.jsonl` (`N=190`) blends `73` `real_public_*` rows with `117` curated cross-script stress rows (`curated_multilingual_stress_v5`). `Char-CNN+Script`, `Distil-mBERT`, and `mBERT` are single-seed (`seed=42`) local checkpoints; `XLM-RoBERTa`, `MuRIL`, `IndicBERTv2`, `HingRoBERTa`, `ScriptAwareDualStreamClassifier` fusions, ablations, and 5-seed runs remain **`NOT_RUN`** (packaged for remote GPU execution).
+> **Remote GPU Evaluation (`best_backbone=muril` — Stages 1–4 Complete; Multi-Seed 3/5 Completed):** Natural (`N=3,363`) is 100% public human data (`real_public_*`); `multilingual/test.jsonl` (`N=190`) is explicitly reported both overall and disaggregated (`real_public_only` $n=73$ vs. `curated_stress` $n=117$). Completed Kaggle T4 seeds: `[42, 1337, 2026]`; remaining seeds `[7, 99]` are **PENDING** Kaggle GPU quota refresh (`2026-12-12T00:00:00Z`).
 
-| Model / Engine | Status | Nat Test (`N=750`) Cat F1 | Unseen Org (`N=270`) Cat F1 | Future Time (`N=197`) Acc / F1* | ML Test (`N=190`) Cat F1 | Challenge (`N=204`) Prio F1 | CPU P95 (ms) |
+| Model / Engine | Status | Nat F1 | Unseen Org F1 | Future Time Acc / F1* | ML Overall F1 (Real / Curated) | Nat ECE / AURC | CPU P95 (ms) |
 |---|---|---:|---:|---:|---:|---:|---:|
-| **Production Heuristic V3.1** | VERIFIED_BY_ARTIFACT | 0.4010 | 0.4646 | 22.84% / 0.2058 | 0.4554 | 0.2341 | 1.29 |
-| **TF-IDF Word (1-2) + LogReg** | VERIFIED_BY_ARTIFACT | 0.8126 | 0.8124 | 75.13% / 0.2847 | 0.5524 | 0.3044 | 2.46 |
-| **TF-IDF CharWB (3-5) + LogReg** | VERIFIED_BY_ARTIFACT | 0.8243 | 0.7052 | 74.11% / 0.4079 | 0.6423 | 0.3622 | 4.60 |
-| **TF-IDF Word+Char + LogReg** | VERIFIED_BY_ARTIFACT | 0.8413 | 0.7543 | 73.60% / 0.2833 | 0.6310 | 0.3124 | 7.79 |
-| **Calibrated Linear SVM** | VERIFIED_BY_ARTIFACT | 0.8332 | 0.7977 | 75.13% / 0.2943 | 0.6023 | 0.3308 | 10.10 |
-| **Qwen2.5-0.5B Hybrid V2 (Legacy Head)** | VERIFIED_BY_ARTIFACT | 0.4298 | 0.4070 | 20.30% / 0.1618 | 0.6024 | 0.3517 | 476.95 |
-| **Char-CNN + Script Stream (No Encoder)** | VERIFIED_BY_ARTIFACT (seed 42) | 0.6912 | 0.6771 | 77.66% / 0.3602 | 0.4329 | 0.2247 | 22.83 |
-| **Distil-mBERT LoRA r=16** | VERIFIED_BY_ARTIFACT (seed 42) | 0.8133 | 0.7745 | 78.68% / 0.4230 | 0.4934 | 0.2892 | 90.23 |
-| **mBERT LoRA r=16** | VERIFIED_BY_ARTIFACT (seed 42) | 0.8486 | 0.7330 | 82.74% / 0.3399 | 0.5495 | 0.3778 | 521.87 |
-| **XLM-RoBERTa / MuRIL / IndicBERTv2 / HingRoBERTa (Single-Stream)** | `NOT_RUN` (Remote GPU Ready) | — | — | — | — | — | — |
-| **ScriptAwareDualStreamClassifier (Gated / Residual / Attention) + 5-Seed + Ablations** | `NOT_RUN` (Remote GPU Ready) | — | — | — | — | — | — |
+| **Production Heuristic V3.1** | COMPLETED | 0.4010 | 0.4646 | 22.84% / 0.2058 | 0.4554 (0.212 / 0.504) | 0.305 / 0.536 | 2.27 |
+| **TF-IDF Word (1-2) + LogReg** | COMPLETED | 0.8126 | 0.8124 | 75.13% / 0.2847 | 0.5524 (0.610 / 0.473) | 0.028 / 0.049 | 3.63 |
+| **TF-IDF CharWB (3-5) + LogReg** | COMPLETED | 0.8243 | 0.7052 | 74.11% / 0.4079 | 0.6423 (0.763 / 0.564) | 0.054 / 0.050 | 5.38 |
+| **TF-IDF Word+Char + LogReg** | COMPLETED | 0.8413 | 0.7543 | 73.60% / 0.2833 | 0.6310 (0.735 / 0.576) | 0.038 / 0.041 | 9.13 |
+| **Calibrated Linear SVM** | COMPLETED | 0.8332 | 0.7977 | 75.13% / 0.2943 | 0.6023 (0.762 / 0.527) | 0.033 / 0.042 | 14.68 |
+| **Qwen2.5-0.5B Hybrid V2 (Legacy)** | COMPLETED | 0.4298 | 0.4070 | 20.30% / 0.1618 | 0.6024 (0.293 / 0.740) | 0.344 / 0.334 | 476.95 |
+| **Char-CNN + Script Stream** | COMPLETED | 0.7412 | 0.6452 | 74.62% / 0.3420 | 0.4616 (0.593 / 0.368) | 0.040 / 0.086 | 58.84 |
+| **Distil-mBERT LoRA r=16** | COMPLETED | 0.7914 | 0.7883 | 78.17% / 0.3242 | 0.5060 (0.552 / 0.463) | 0.025 / 0.053 | 57.93 |
+| **mBERT LoRA r=16** | COMPLETED | 0.8307 | 0.7401 | 76.65% / 0.3728 | 0.5316 (0.541 / 0.493) | 0.040 / 0.040 | 112.45 |
+| **HingRoBERTa LoRA r=16** | COMPLETED | 0.8680 | 0.8397 | 77.66% / 0.3580 | 0.7242 (0.690 / 0.726) | 0.035 / 0.036 | 117.84 |
+| **MuRIL LoRA r=16** | COMPLETED | 0.8443 | 0.7307 | 80.71% / 0.3899 | 0.7028 (0.675 / 0.707) | 0.030 / 0.041 | 113.86 |
+| **IndicBERTv2 LoRA r=16** | COMPLETED | 0.8647 | 0.7364 | 79.70% / 0.4243 | 0.6889 (0.681 / 0.685) | 0.033 / 0.034 | 115.20 |
+| **XLM-RoBERTa LoRA r=16** | COMPLETED | 0.8642 | 0.8308 | 80.20% / 0.4388 | 0.6805 (0.608 / 0.695) | 0.037 / 0.034 | 116.72 |
+| **ScriptAwareDualStream (concat: muril)** | COMPLETED | 0.8403 | 0.7411 | 75.63% / 0.3214 | 0.7059 (0.770 / 0.680) | 0.049 / 0.041 | 178.69 |
+| **ScriptAwareDualStream (gated: hing_roberta)** | COMPLETED | 0.8547 | 0.8070 | 78.17% / 0.4298 | 0.6986 (0.568 / 0.719) | 0.025 / 0.041 | 198.90 |
+| **ScriptAwareDualStream (gated: indicbert_v2)** | COMPLETED | 0.8627 | 0.8091 | 77.66% / 0.4119 | 0.7386 (0.670 / 0.748) | 0.031 / 0.038 | 181.44 |
+| **ScriptAwareDualStream (gated: muril)** | COMPLETED | 0.8438 | 0.7401 | 78.17% / 0.3704 | 0.7162 (0.742 / 0.699) | 0.036 / 0.040 | 176.73 |
+| **ScriptAwareDualStream (gated: xlmr)** | COMPLETED | 0.8561 | 0.8074 | 81.73% / 0.4325 | 0.6543 (0.590 / 0.685) | 0.037 / 0.043 | 187.56 |
 
-*Note on `v5_future_time` (`N=197`):* Composed 100% of post-2023-07-01 CFPB complaints covering 5 of 14 categories (`billing=129`, `fraud_report=52`, `account_access=9`, `payment_failure=4`, `account_closure=3`), so unweighted Macro-F1 penalizes sparse 3–4 row tail classes even when accuracy is ~82.7%.
+### Dataset V5 Multi-Seed Stability (3/5 Executed: `[42, 1337, 2026]`; Pending: `[7, 99]`)
+
+| Model | Stochastic Init? | `N` Seeds | Nat Test Macro-F1 (Mean ± Std) | Unseen-Org Macro-F1 (Mean ± Std) | ML Test Macro-F1 (Mean ± Std) | Nat ECE / AURC |
+|---|:---:|---:|---:|---:|---:|---:|
+| **calibrated_linear_svm** | No (Convex Solver CV) | 3 | 0.8332 ± 0.0000 | 0.7977 ± 0.0000 | 0.6023 ± 0.0000 | 0.033 / 0.042 |
+| **char_cnn_script_only** | Yes (Neural) | 3 | 0.7345 ± 0.0104 | 0.6979 ± 0.0475 | 0.4908 ± 0.0392 | 0.048 / 0.084 |
+| **muril_cls** | Yes (Neural) | 3 | 0.8407 ± 0.0086 | 0.7389 ± 0.0416 | 0.7256 ± 0.0217 | 0.033 / 0.041 |
+| **hing_roberta_cls** | Yes (Neural) | 3 | 0.8635 ± 0.0043 | 0.8067 ± 0.0324 | 0.7232 ± 0.0041 | 0.031 / 0.036 |
+| **dual_stream_gated_muril** | Yes (Neural) | 3 | 0.8345 ± 0.0117 | 0.7390 ± 0.0191 | 0.7187 ± 0.0284 | 0.037 / 0.045 |
+| **dual_stream_concat_muril** | Yes (Neural) | 3 | 0.8396 ± 0.0034 | 0.7715 ± 0.0331 | 0.7239 ± 0.0226 | 0.043 / 0.044 |
+
+*Note on `v5_future_time` (`N=197`):* Composed 100% of post-2023-07-01 CFPB complaints covering 5 of 14 categories (`billing=129`, `fraud_report=52`, `account_access=9`, `payment_failure=4`, `account_closure=3`), so unweighted Macro-F1 penalizes sparse 3–4 row tail classes regardless of binary/top accuracy.
 <!-- SYNC:RESULTS_SUMMARY:END -->
 
 ---

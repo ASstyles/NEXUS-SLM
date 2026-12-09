@@ -1,0 +1,196 @@
+[{"stream_name":"stderr","time":8.083046638,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":8.083114555,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":8.083120885,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":8.083126832,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stderr","time":8.724212062,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":8.724243254,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":8.724250039,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":8.724254349,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stdout","time":10.192221526,"data":"Seeded resume artifacts into OUT_DIR: ['model_ladder_neural.json', 'tokenizer_study.json']\n"}
+,{"stream_name":"stdout","time":16.548076154,"data":"========================================================================\n"}
+,{"stream_name":"stdout","time":16.548119229,"data":"NEXUS-SLM DATASET V5 REMOTE GPU ENVIRONMENT\n"}
+,{"stream_name":"stdout","time":16.548123633,"data":"Python: 3.13.16 | Platform: Linux-6.18.55+-x86_64-with-glibc2.39\n"}
+,{"stream_name":"stdout","time":16.548126635,"data":"Torch: 2.11.0+cu130 | CUDA runtime: 13.0 | CUDA available: True\n"}
+,{"stream_name":"stdout","time":16.778661889,"data":"GPU[0]: Tesla T4 | sm_75 | total=14.56GB | free=14.46GB | native_bf16=False\n"}
+,{"stream_name":"stdout","time":16.778694397,"data":"GPU[1]: Tesla T4 | sm_75 | total=14.56GB | free=14.46GB | native_bf16=False\n"}
+,{"stream_name":"stdout","time":16.778700377,"data":"Removing container torchao (not required by V5 LoRA FP16 experiments)...\n"}
+,{"stream_name":"stdout","time":30.635937921,"data":"Pinning transformers==4.57.6 (was 5.20.2) for MuRIL tokenizer \u0026 HF compatibility...\n"}
+,{"stream_name":"stderr","time":44.952131345,"data":"ERROR: pip's dependency resolver does not currently take into account all the packages that are installed. This behaviour is the source of the following dependency conflicts.\n"}
+,{"stream_name":"stderr","time":44.952172502,"data":"gradio-client 2.7.2 requires huggingface-hub\u003c3.0,\u003e=1.16.0, but you have huggingface-hub 0.36.2 which is incompatible.\n"}
+,{"stream_name":"stderr","time":44.952190648,"data":"gradio 6.30.0 requires huggingface-hub\u003c3.0,\u003e=1.16.0, but you have huggingface-hub 0.36.2 which is incompatible.\n"}
+,{"stream_name":"stderr","time":44.952197051,"data":"gradio 6.30.0 requires pillow\u003c13.0,\u003e=8.0, but you have pillow 13.0.0 which is incompatible.\n"}
+,{"stream_name":"stderr","time":44.952202878,"data":"diffusers 0.42.0 requires huggingface-hub\u003c3.0,\u003e=1.32.0, but you have huggingface-hub 0.36.2 which is incompatible.\n"}
+,{"stream_name":"stderr","time":45.160138054,"data":"ERROR: pip's dependency resolver does not currently take into account all the packages that are installed. This behaviour is the source of the following dependency conflicts.\n"}
+,{"stream_name":"stderr","time":45.160176981,"data":"gradio-client 2.7.2 requires huggingface-hub\u003c3.0,\u003e=1.16.0, but you have huggingface-hub 0.36.2 which is incompatible.\n"}
+,{"stream_name":"stderr","time":45.160184325,"data":"gradio 6.30.0 requires huggingface-hub\u003c3.0,\u003e=1.16.0, but you have huggingface-hub 0.36.2 which is incompatible.\n"}
+,{"stream_name":"stderr","time":45.160189236,"data":"gradio 6.30.0 requires pillow\u003c13.0,\u003e=8.0, but you have pillow 13.0.0 which is incompatible.\n"}
+,{"stream_name":"stderr","time":45.160205457,"data":"diffusers 0.42.0 requires huggingface-hub\u003c3.0,\u003e=1.32.0, but you have huggingface-hub 0.36.2 which is incompatible.\n"}
+,{"stream_name":"stderr","time":45.160210451,"data":"\n"}
+,{"stream_name":"stderr","time":45.160214255,"data":"ERROR: pip's dependency resolver does not currently take into account all the packages that are installed. This behaviour is the source of the following dependency conflicts.\n"}
+,{"stream_name":"stderr","time":45.160218137,"data":"gradio-client 2.7.2 requires huggingface-hub\u003c3.0,\u003e=1.16.0, but you have huggingface-hub 0.36.2 which is incompatible.\n"}
+,{"stream_name":"stderr","time":45.16022194,"data":"gradio 6.30.0 requires huggingface-hub\u003c3.0,\u003e=1.16.0, but you have huggingface-hub 0.36.2 which is incompatible.\n"}
+,{"stream_name":"stderr","time":45.160225835,"data":"gradio 6.30.0 requires pillow\u003c13.0,\u003e=8.0, but you have pillow 13.0.0 which is incompatible.\n"}
+,{"stream_name":"stderr","time":45.160229713,"data":"diffusers 0.42.0 requires huggingface-hub\u003c3.0,\u003e=1.32.0, but you have huggingface-hub 0.36.2 which is incompatible.\n"}
+,{"stream_name":"stderr","time":71.891187257,"data":"WARNING: All log messages before absl::InitializeLog() is called are written to STDERR\n"}
+,{"stream_name":"stderr","time":71.891239609,"data":"I0000 00:00:1796755024.544081      88 cudart_stub.cc:31] Could not find cuda drivers on your machine, GPU will not be used.\n"}
+,{"stream_name":"stderr","time":72.093853165,"data":"WARNING: All log messages before absl::InitializeLog() is called are written to STDERR\n"}
+,{"stream_name":"stderr","time":72.093879666,"data":"I0000 00:00:1796755024.544081      88 cudart_stub.cc:31] Could not find cuda drivers on your machine, GPU will not be used.\n"}
+,{"stream_name":"stderr","time":72.09388496,"data":"\n"}
+,{"stream_name":"stderr","time":72.093888597,"data":"WARNING: All log messages before absl::InitializeLog() is called are written to STDERR\n"}
+,{"stream_name":"stderr","time":72.093892733,"data":"I0000 00:00:1796755024.544081      88 cudart_stub.cc:31] Could not find cuda drivers on your machine, GPU will not be used.\n"}
+,{"stream_name":"stdout","time":104.754395773,"data":"Subprocess versions: {'torch': '2.11.0+cu130', 'torchvision_installed': True, 'transformers': '4.57.6', 'tokenizers': '0.22.2', 'peft': '0.21.2', 'accelerate': '1.15.0', 'sentencepiece': '0.2.2', 'sklearn': '1.6.1', 'numpy': '2.1.3', 'scipy': '1.16.3'}\n"}
+,{"stream_name":"stdout","time":104.754435569,"data":"GPU inspection: {\"cuda_available\": true, \"cuda_version\": \"13.0\", \"torch_version\": \"2.11.0+cu130\", \"gpu_count\": 2, \"gpus\": [{\"device_index\": 0, \"name\": \"Tesla T4\", \"compute_capability\": \"7.5\", \"compute_major\": 7, \"compute_minor\": 5, \"total_vram_gb\": 14.56, \"free_vram_gb\": 14.36, \"native_bf16_supported\": false}, {\"device_index\": 1, \"name\": \"Tesla T4\", \"compute_capability\": \"7.5\", \"compute_major\": 7, \"compute_minor\": 5, \"total_vram_gb\": 14.56, \"free_vram_gb\": 14.36, \"native_bf16_supported\": false}], \"default_device\": \"cuda:0\", \"primary_device_name\": \"Tesla T4\", \"primary_compute_capability\": \"7.5\", \"primary_native_bf16_supported\": false}\n"}
+,{"stream_name":"stdout","time":104.754447652,"data":"AMP + GradScaler probe PASS on cuda:0 using torch.float16 (scaler_enabled=True)\n"}
+,{"stream_name":"stdout","time":104.754452455,"data":"Validated distil_mbert (distilbert/distilbert-base-multilingual-cased): vocab=119547 hidden=768\n"}
+,{"stream_name":"stdout","time":104.754457175,"data":"Validated mbert (google-bert/bert-base-multilingual-cased): vocab=119547 hidden=768\n"}
+,{"stream_name":"stdout","time":104.754471691,"data":"Validated hing_roberta (l3cube-pune/hing-roberta): vocab=250002 hidden=768\n"}
+,{"stream_name":"stdout","time":104.754475628,"data":"Validated muril (google/muril-base-cased): vocab=197285 hidden=768\n"}
+,{"stream_name":"stdout","time":104.754480685,"data":"Validated indicbert_v2 (ai4bharat/IndicBERTv2-MLM-only): vocab=250000 hidden=768\n"}
+,{"stream_name":"stdout","time":104.754488109,"data":"Validated xlmr (FacebookAI/xlm-roberta-base): vocab=250002 hidden=768\n"}
+,{"stream_name":"stdout","time":104.754490679,"data":"ALL SUBPROCESS DEPENDENCY \u0026 MODEL PREFLIGHT CHECKS PASSED\n"}
+,{"stream_name":"stdout","time":104.962528304,"data":"Subprocess versions: {'torch': '2.11.0+cu130', 'torchvision_installed': True, 'transformers': '4.57.6', 'tokenizers': '0.22.2', 'peft': '0.21.2', 'accelerate': '1.15.0', 'sentencepiece': '0.2.2', 'sklearn': '1.6.1', 'numpy': '2.1.3', 'scipy': '1.16.3'}\n"}
+,{"stream_name":"stdout","time":104.962555748,"data":"GPU inspection: {\"cuda_available\": true, \"cuda_version\": \"13.0\", \"torch_version\": \"2.11.0+cu130\", \"gpu_count\": 2, \"gpus\": [{\"device_index\": 0, \"name\": \"Tesla T4\", \"compute_capability\": \"7.5\", \"compute_major\": 7, \"compute_minor\": 5, \"total_vram_gb\": 14.56, \"free_vram_gb\": 14.36, \"native_bf16_supported\": false}, {\"device_index\": 1, \"name\": \"Tesla T4\", \"compute_capability\": \"7.5\", \"compute_major\": 7, \"compute_minor\": 5, \"total_vram_gb\": 14.56, \"free_vram_gb\": 14.36, \"native_bf16_supported\": false}], \"default_device\": \"cuda:0\", \"primary_device_name\": \"Tesla T4\", \"primary_compute_capability\": \"7.5\", \"primary_native_bf16_supported\": false}\n"}
+,{"stream_name":"stdout","time":104.962567021,"data":"AMP + GradScaler probe PASS on cuda:0 using torch.float16 (scaler_enabled=True)\n"}
+,{"stream_name":"stdout","time":104.962571501,"data":"Validated distil_mbert (distilbert/distilbert-base-multilingual-cased): vocab=119547 hidden=768\n"}
+,{"stream_name":"stdout","time":104.962575661,"data":"Validated mbert (google-bert/bert-base-multilingual-cased): vocab=119547 hidden=768\n"}
+,{"stream_name":"stdout","time":104.962579609,"data":"Validated hing_roberta (l3cube-pune/hing-roberta): vocab=250002 hidden=768\n"}
+,{"stream_name":"stdout","time":104.962603834,"data":"Validated muril (google/muril-base-cased): vocab=197285 hidden=768\n"}
+,{"stream_name":"stdout","time":104.962611352,"data":"Validated indicbert_v2 (ai4bharat/IndicBERTv2-MLM-only): vocab=250000 hidden=768\n"}
+,{"stream_name":"stdout","time":104.96261656,"data":"Validated xlmr (FacebookAI/xlm-roberta-base): vocab=250002 hidden=768\n"}
+,{"stream_name":"stdout","time":104.962621066,"data":"ALL SUBPROCESS DEPENDENCY \u0026 MODEL PREFLIGHT CHECKS PASSED\n"}
+,{"stream_name":"stdout","time":109.844015675,"data":"Executing: /usr/bin/python3 scripts/training/run_remote_research_v5.py --out-dir /kaggle/working/research_v5 --stage multiseed --allow-hf-download --max-dual-backbones 4 --seed-subset 42,1337,2026\n"}
+,{"stream_name":"stdout","time":113.244703747,"data":"[Research] 5/5 Running 5-Seed Multi-Seed Runs...\n"}
+,{"stream_name":"stdout","time":145.493521841,"data":"      [char_cnn_script_only s=1337] ep=1/12 loss=3.6301 val_cat=0.1085 val_prio=0.1953 skips=0\n"}
+,{"stream_name":"stdout","time":146.723129545,"data":"      [char_cnn_script_only s=1337] ep=2/12 loss=3.3009 val_cat=0.1897 val_prio=0.2108 skips=0\n"}
+,{"stream_name":"stdout","time":147.937108624,"data":"      [char_cnn_script_only s=1337] ep=3/12 loss=2.6614 val_cat=0.3159 val_prio=0.3990 skips=0\n"}
+,{"stream_name":"stdout","time":149.163971449,"data":"      [char_cnn_script_only s=1337] ep=4/12 loss=2.0788 val_cat=0.3532 val_prio=0.4490 skips=0\n"}
+,{"stream_name":"stdout","time":150.393198025,"data":"      [char_cnn_script_only s=1337] ep=5/12 loss=1.6327 val_cat=0.4111 val_prio=0.3965 skips=0\n"}
+,{"stream_name":"stdout","time":151.657557722,"data":"      [char_cnn_script_only s=1337] ep=6/12 loss=1.2994 val_cat=0.4927 val_prio=0.5034 skips=0\n"}
+,{"stream_name":"stdout","time":152.869013626,"data":"      [char_cnn_script_only s=1337] ep=7/12 loss=1.0443 val_cat=0.4877 val_prio=0.4941 skips=0\n"}
+,{"stream_name":"stdout","time":154.099193732,"data":"      [char_cnn_script_only s=1337] ep=8/12 loss=0.8311 val_cat=0.5206 val_prio=0.5081 skips=0\n"}
+,{"stream_name":"stdout","time":155.317631142,"data":"      [char_cnn_script_only s=1337] ep=9/12 loss=0.6626 val_cat=0.5180 val_prio=0.5158 skips=0\n"}
+,{"stream_name":"stdout","time":156.530490735,"data":"      [char_cnn_script_only s=1337] ep=10/12 loss=0.5632 val_cat=0.5334 val_prio=0.5176 skips=0\n"}
+,{"stream_name":"stdout","time":157.783154394,"data":"      [char_cnn_script_only s=1337] ep=11/12 loss=0.5056 val_cat=0.5342 val_prio=0.5270 skips=0\n"}
+,{"stream_name":"stdout","time":159.001751766,"data":"      [char_cnn_script_only s=1337] ep=12/12 loss=0.4794 val_cat=0.5213 val_prio=0.5261 skips=0\n"}
+,{"stream_name":"stdout","time":164.818983848,"data":"    [char_cnn_script_only seed=1337] done in 19.71s | best_ep=11/12 | val_f1=0.5317 | vram=197.4MB | disk=3.11MB\n"}
+,{"stream_name":"stdout","time":166.982541266,"data":"The tokenizer you are loading from '/root/.cache/huggingface/hub/models--google--muril-base-cased/snapshots/afd9f36c7923d54e97903922ff1b260d091d202f' with an incorrect regex pattern: https://huggingface.co/mistralai/Mistral-Small-3.1-24B-Instruct-2503/discussions/84#69121093e8b480e709447d5e. This will lead to incorrect tokenization. You should set the `fix_mistral_regex=True` flag when loading this tokenizer to fix this issue.\n"}
+,{"stream_name":"stdout","time":170.243788642,"data":"WARNING: All log messages before absl::InitializeLog() is called are written to STDERR\n"}
+,{"stream_name":"stdout","time":170.244554364,"data":"I0000 00:00:1796755122.894480     168 cudart_stub.cc:31] Could not find cuda drivers on your machine, GPU will not be used.\n"}
+,{"stream_name":"stdout","time":183.022816828,"data":"      [muril_cls s=1337] ep=1/6 loss=3.0177 val_cat=0.5165 val_prio=0.5676 skips=0\n"}
+,{"stream_name":"stdout","time":193.03609122,"data":"      [muril_cls s=1337] ep=2/6 loss=1.2641 val_cat=0.6809 val_prio=0.6464 skips=0\n"}
+,{"stream_name":"stdout","time":203.131748704,"data":"      [muril_cls s=1337] ep=3/6 loss=0.8299 val_cat=0.7430 val_prio=0.6881 skips=0\n"}
+,{"stream_name":"stdout","time":213.194509357,"data":"      [muril_cls s=1337] ep=4/6 loss=0.5898 val_cat=0.7353 val_prio=0.7211 skips=0\n"}
+,{"stream_name":"stdout","time":223.198691682,"data":"      [muril_cls s=1337] ep=5/6 loss=0.4570 val_cat=0.7271 val_prio=0.7406 skips=0\n"}
+,{"stream_name":"stdout","time":233.282454805,"data":"      [muril_cls s=1337] ep=6/6 loss=0.3979 val_cat=0.7445 val_prio=0.7294 skips=0\n"}
+,{"stream_name":"stdout","time":244.656096421,"data":"    [muril_cls seed=1337] done in 60.45s | best_ep=6/6 | val_f1=0.7392 | vram=1577.0MB | disk=909.81MB\n"}
+,{"stream_name":"stdout","time":257.73697384,"data":"Some weights of XLMRobertaModel were not initialized from the model checkpoint at l3cube-pune/hing-roberta and are newly initialized: ['pooler.dense.bias', 'pooler.dense.weight']\n"}
+,{"stream_name":"stdout","time":257.73871034,"data":"You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.\n"}
+,{"stream_name":"stdout","time":273.271321137,"data":"      [hing_roberta_cls s=1337] ep=1/6 loss=2.7413 val_cat=0.6138 val_prio=0.6013 skips=0\n"}
+,{"stream_name":"stdout","time":283.362981175,"data":"      [hing_roberta_cls s=1337] ep=2/6 loss=1.1547 val_cat=0.7058 val_prio=0.6794 skips=0\n"}
+,{"stream_name":"stdout","time":293.417068381,"data":"      [hing_roberta_cls s=1337] ep=3/6 loss=0.7252 val_cat=0.7213 val_prio=0.6514 skips=0\n"}
+,{"stream_name":"stdout","time":303.592213397,"data":"      [hing_roberta_cls s=1337] ep=4/6 loss=0.5165 val_cat=0.7553 val_prio=0.7539 skips=0\n"}
+,{"stream_name":"stdout","time":313.713912292,"data":"      [hing_roberta_cls s=1337] ep=5/6 loss=0.4173 val_cat=0.7563 val_prio=0.7428 skips=0\n"}
+,{"stream_name":"stdout","time":323.851310056,"data":"      [hing_roberta_cls s=1337] ep=6/6 loss=0.3578 val_cat=0.7552 val_prio=0.7501 skips=0\n"}
+,{"stream_name":"stdout","time":335.960256305,"data":"    [hing_roberta_cls seed=1337] done in 65.55s | best_ep=4/6 | val_f1=0.7548 | vram=1654.5MB | disk=1064.26MB\n"}
+,{"stream_name":"stdout","time":337.399839051,"data":"The tokenizer you are loading from '/root/.cache/huggingface/hub/models--google--muril-base-cased/snapshots/afd9f36c7923d54e97903922ff1b260d091d202f' with an incorrect regex pattern: https://huggingface.co/mistralai/Mistral-Small-3.1-24B-Instruct-2503/discussions/84#69121093e8b480e709447d5e. This will lead to incorrect tokenization. You should set the `fix_mistral_regex=True` flag when loading this tokenizer to fix this issue.\n"}
+,{"stream_name":"stdout","time":350.287391863,"data":"      [dual_stream_gated_muril s=1337] ep=1/6 loss=3.1672 val_cat=0.4304 val_prio=0.5086 skips=0\n"}
+,{"stream_name":"stdout","time":362.329828827,"data":"      [dual_stream_gated_muril s=1337] ep=2/6 loss=1.4920 val_cat=0.6631 val_prio=0.5882 skips=0\n"}
+,{"stream_name":"stdout","time":374.406486978,"data":"      [dual_stream_gated_muril s=1337] ep=3/6 loss=0.9404 val_cat=0.6865 val_prio=0.7244 skips=0\n"}
+,{"stream_name":"stdout","time":386.406529362,"data":"      [dual_stream_gated_muril s=1337] ep=4/6 loss=0.6543 val_cat=0.7417 val_prio=0.7520 skips=0\n"}
+,{"stream_name":"stdout","time":398.444917822,"data":"      [dual_stream_gated_muril s=1337] ep=5/6 loss=0.5058 val_cat=0.7444 val_prio=0.7596 skips=1\n"}
+,{"stream_name":"stdout","time":410.574198491,"data":"      [dual_stream_gated_muril s=1337] ep=6/6 loss=0.4453 val_cat=0.7558 val_prio=0.7664 skips=0\n"}
+,{"stream_name":"stdout","time":421.93458882,"data":"    [dual_stream_gated_muril seed=1337] done in 72.35s | best_ep=6/6 | val_f1=0.7595 | vram=1581.9MB | disk=909.57MB\n"}
+,{"stream_name":"stdout","time":423.109977645,"data":"The tokenizer you are loading from '/root/.cache/huggingface/hub/models--google--muril-base-cased/snapshots/afd9f36c7923d54e97903922ff1b260d091d202f' with an incorrect regex pattern: https://huggingface.co/mistralai/Mistral-Small-3.1-24B-Instruct-2503/discussions/84#69121093e8b480e709447d5e. This will lead to incorrect tokenization. You should set the `fix_mistral_regex=True` flag when loading this tokenizer to fix this issue.\n"}
+,{"stream_name":"stdout","time":435.762615788,"data":"      [dual_stream_concat_muril s=1337] ep=1/6 loss=3.2893 val_cat=0.4423 val_prio=0.5378 skips=0\n"}
+,{"stream_name":"stdout","time":447.676609606,"data":"      [dual_stream_concat_muril s=1337] ep=2/6 loss=1.5552 val_cat=0.6196 val_prio=0.5761 skips=0\n"}
+,{"stream_name":"stdout","time":459.748359996,"data":"      [dual_stream_concat_muril s=1337] ep=3/6 loss=0.9904 val_cat=0.6886 val_prio=0.6881 skips=0\n"}
+,{"stream_name":"stdout","time":471.85780861,"data":"      [dual_stream_concat_muril s=1337] ep=4/6 loss=0.6890 val_cat=0.7282 val_prio=0.7023 skips=0\n"}
+,{"stream_name":"stdout","time":483.835040922,"data":"      [dual_stream_concat_muril s=1337] ep=5/6 loss=0.5367 val_cat=0.7199 val_prio=0.7115 skips=0\n"}
+,{"stream_name":"stdout","time":495.761942518,"data":"      [dual_stream_concat_muril s=1337] ep=6/6 loss=0.4809 val_cat=0.7294 val_prio=0.7246 skips=0\n"}
+,{"stream_name":"stdout","time":507.140811298,"data":"    [dual_stream_concat_muril seed=1337] done in 71.84s | best_ep=6/6 | val_f1=0.7277 | vram=1582.7MB | disk=909.81MB\n"}
+,{"stream_name":"stdout","time":520.894377428,"data":"      [char_cnn_script_only s=2026] ep=1/12 loss=3.6200 val_cat=0.0753 val_prio=0.2313 skips=0\n"}
+,{"stream_name":"stdout","time":522.163769644,"data":"      [char_cnn_script_only s=2026] ep=2/12 loss=3.3428 val_cat=0.1569 val_prio=0.3749 skips=0\n"}
+,{"stream_name":"stdout","time":523.401620857,"data":"      [char_cnn_script_only s=2026] ep=3/12 loss=2.7982 val_cat=0.2594 val_prio=0.3003 skips=0\n"}
+,{"stream_name":"stdout","time":524.643109856,"data":"      [char_cnn_script_only s=2026] ep=4/12 loss=2.1881 val_cat=0.3655 val_prio=0.3755 skips=0\n"}
+,{"stream_name":"stdout","time":525.890083367,"data":"      [char_cnn_script_only s=2026] ep=5/12 loss=1.6907 val_cat=0.4153 val_prio=0.4661 skips=0\n"}
+,{"stream_name":"stdout","time":527.134267299,"data":"      [char_cnn_script_only s=2026] ep=6/12 loss=1.3136 val_cat=0.4612 val_prio=0.5096 skips=0\n"}
+,{"stream_name":"stdout","time":528.380361461,"data":"      [char_cnn_script_only s=2026] ep=7/12 loss=1.0015 val_cat=0.4948 val_prio=0.5029 skips=0\n"}
+,{"stream_name":"stdout","time":529.620565001,"data":"      [char_cnn_script_only s=2026] ep=8/12 loss=0.8156 val_cat=0.4799 val_prio=0.5531 skips=0\n"}
+,{"stream_name":"stdout","time":530.856530656,"data":"      [char_cnn_script_only s=2026] ep=9/12 loss=0.6522 val_cat=0.5454 val_prio=0.5553 skips=0\n"}
+,{"stream_name":"stdout","time":532.183701103,"data":"      [char_cnn_script_only s=2026] ep=10/12 loss=0.5396 val_cat=0.5560 val_prio=0.5623 skips=0\n"}
+,{"stream_name":"stdout","time":533.425520308,"data":"      [char_cnn_script_only s=2026] ep=11/12 loss=0.4935 val_cat=0.5650 val_prio=0.5509 skips=0\n"}
+,{"stream_name":"stdout","time":534.722412451,"data":"      [char_cnn_script_only s=2026] ep=12/12 loss=0.4721 val_cat=0.5640 val_prio=0.5568 skips=0\n"}
+,{"stream_name":"stdout","time":539.996433246,"data":"    [char_cnn_script_only seed=2026] done in 15.15s | best_ep=12/12 | val_f1=0.5615 | vram=197.4MB | disk=3.11MB\n"}
+,{"stream_name":"stdout","time":541.045933272,"data":"The tokenizer you are loading from '/root/.cache/huggingface/hub/models--google--muril-base-cased/snapshots/afd9f36c7923d54e97903922ff1b260d091d202f' with an incorrect regex pattern: https://huggingface.co/mistralai/Mistral-Small-3.1-24B-Instruct-2503/discussions/84#69121093e8b480e709447d5e. This will lead to incorrect tokenization. You should set the `fix_mistral_regex=True` flag when loading this tokenizer to fix this issue.\n"}
+,{"stream_name":"stdout","time":551.940709538,"data":"      [muril_cls s=2026] ep=1/6 loss=2.9405 val_cat=0.6399 val_prio=0.6011 skips=0\n"}
+,{"stream_name":"stdout","time":561.987613898,"data":"      [muril_cls s=2026] ep=2/6 loss=1.2612 val_cat=0.6775 val_prio=0.6950 skips=0\n"}
+,{"stream_name":"stdout","time":571.919123955,"data":"      [muril_cls s=2026] ep=3/6 loss=0.8001 val_cat=0.7247 val_prio=0.6859 skips=0\n"}
+,{"stream_name":"stdout","time":582.012790717,"data":"      [muril_cls s=2026] ep=4/6 loss=0.5563 val_cat=0.7665 val_prio=0.7282 skips=0\n"}
+,{"stream_name":"stdout","time":592.241528558,"data":"      [muril_cls s=2026] ep=5/6 loss=0.4336 val_cat=0.7346 val_prio=0.7334 skips=0\n"}
+,{"stream_name":"stdout","time":602.341725509,"data":"      [muril_cls s=2026] ep=6/6 loss=0.3860 val_cat=0.7471 val_prio=0.7326 skips=0\n"}
+,{"stream_name":"stdout","time":613.400094546,"data":"    [muril_cls seed=2026] done in 60.47s | best_ep=4/6 | val_f1=0.7531 | vram=1570.0MB | disk=909.81MB\n"}
+,{"stream_name":"stdout","time":615.507763659,"data":"Some weights of XLMRobertaModel were not initialized from the model checkpoint at /root/.cache/huggingface/hub/models--l3cube-pune--hing-roberta/snapshots/f714c4bdce6b008a2fbb84193eee99e651c59e15 and are newly initialized: ['pooler.dense.bias', 'pooler.dense.weight']\n"}
+,{"stream_name":"stdout","time":615.508754693,"data":"You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.\n"}
+,{"stream_name":"stdout","time":626.080054033,"data":"      [hing_roberta_cls s=2026] ep=1/6 loss=2.6878 val_cat=0.5615 val_prio=0.5367 skips=0\n"}
+,{"stream_name":"stdout","time":636.300941037,"data":"      [hing_roberta_cls s=2026] ep=2/6 loss=1.1481 val_cat=0.7249 val_prio=0.6155 skips=0\n"}
+,{"stream_name":"stdout","time":646.470334273,"data":"      [hing_roberta_cls s=2026] ep=3/6 loss=0.7554 val_cat=0.7504 val_prio=0.6878 skips=1\n"}
+,{"stream_name":"stdout","time":656.732236022,"data":"      [hing_roberta_cls s=2026] ep=4/6 loss=0.5199 val_cat=0.7685 val_prio=0.7296 skips=0\n"}
+,{"stream_name":"stdout","time":666.990294937,"data":"      [hing_roberta_cls s=2026] ep=5/6 loss=0.4102 val_cat=0.7630 val_prio=0.7197 skips=0\n"}
+,{"stream_name":"stdout","time":677.199601264,"data":"      [hing_roberta_cls s=2026] ep=6/6 loss=0.3665 val_cat=0.7660 val_prio=0.7279 skips=0\n"}
+,{"stream_name":"stdout","time":689.340684633,"data":"    [hing_roberta_cls seed=2026] done in 61.2s | best_ep=4/6 | val_f1=0.7549 | vram=1652.5MB | disk=1064.26MB\n"}
+,{"stream_name":"stdout","time":690.776637567,"data":"The tokenizer you are loading from '/root/.cache/huggingface/hub/models--google--muril-base-cased/snapshots/afd9f36c7923d54e97903922ff1b260d091d202f' with an incorrect regex pattern: https://huggingface.co/mistralai/Mistral-Small-3.1-24B-Instruct-2503/discussions/84#69121093e8b480e709447d5e. This will lead to incorrect tokenization. You should set the `fix_mistral_regex=True` flag when loading this tokenizer to fix this issue.\n"}
+,{"stream_name":"stdout","time":703.753198881,"data":"      [dual_stream_gated_muril s=2026] ep=1/6 loss=3.2193 val_cat=0.5000 val_prio=0.5000 skips=0\n"}
+,{"stream_name":"stdout","time":715.853022003,"data":"      [dual_stream_gated_muril s=2026] ep=2/6 loss=1.4129 val_cat=0.6606 val_prio=0.6554 skips=0\n"}
+,{"stream_name":"stdout","time":727.932377851,"data":"      [dual_stream_gated_muril s=2026] ep=3/6 loss=0.9035 val_cat=0.6942 val_prio=0.6956 skips=0\n"}
+,{"stream_name":"stdout","time":740.165065706,"data":"      [dual_stream_gated_muril s=2026] ep=4/6 loss=0.6361 val_cat=0.7445 val_prio=0.7185 skips=0\n"}
+,{"stream_name":"stdout","time":752.333896252,"data":"      [dual_stream_gated_muril s=2026] ep=5/6 loss=0.5174 val_cat=0.7205 val_prio=0.7483 skips=2\n"}
+,{"stream_name":"stdout","time":764.485949698,"data":"      [dual_stream_gated_muril s=2026] ep=6/6 loss=0.4455 val_cat=0.7239 val_prio=0.7457 skips=0\n"}
+,{"stream_name":"stdout","time":775.919860459,"data":"    [dual_stream_gated_muril seed=2026] done in 72.83s | best_ep=4/6 | val_f1=0.7354 | vram=1574.9MB | disk=909.57MB\n"}
+,{"stream_name":"stdout","time":777.209324494,"data":"The tokenizer you are loading from '/root/.cache/huggingface/hub/models--google--muril-base-cased/snapshots/afd9f36c7923d54e97903922ff1b260d091d202f' with an incorrect regex pattern: https://huggingface.co/mistralai/Mistral-Small-3.1-24B-Instruct-2503/discussions/84#69121093e8b480e709447d5e. This will lead to incorrect tokenization. You should set the `fix_mistral_regex=True` flag when loading this tokenizer to fix this issue.\n"}
+,{"stream_name":"stdout","time":790.019371475,"data":"      [dual_stream_concat_muril s=2026] ep=1/6 loss=3.2096 val_cat=0.5085 val_prio=0.4884 skips=0\n"}
+,{"stream_name":"stdout","time":802.072530255,"data":"      [dual_stream_concat_muril s=2026] ep=2/6 loss=1.4639 val_cat=0.6293 val_prio=0.6786 skips=0\n"}
+,{"stream_name":"stdout","time":814.10186586,"data":"      [dual_stream_concat_muril s=2026] ep=3/6 loss=0.9068 val_cat=0.6759 val_prio=0.6924 skips=0\n"}
+,{"stream_name":"stdout","time":826.156128583,"data":"      [dual_stream_concat_muril s=2026] ep=4/6 loss=0.6649 val_cat=0.7006 val_prio=0.7384 skips=0\n"}
+,{"stream_name":"stdout","time":838.24462288,"data":"      [dual_stream_concat_muril s=2026] ep=5/6 loss=0.5007 val_cat=0.7329 val_prio=0.7478 skips=0\n"}
+,{"stream_name":"stdout","time":850.324698496,"data":"      [dual_stream_concat_muril s=2026] ep=6/6 loss=0.4387 val_cat=0.7428 val_prio=0.7556 skips=0\n"}
+,{"stream_name":"stdout","time":861.775740381,"data":"    [dual_stream_concat_muril seed=2026] done in 72.3s | best_ep=6/6 | val_f1=0.7473 | vram=1575.7MB | disk=909.81MB\n"}
+,{"stream_name":"stdout","time":862.763630482,"data":"Traceback (most recent call last):\n"}
+,{"stream_name":"stdout","time":862.764276637,"data":"  File \"/tmp/nexus_repo/scripts/training/run_remote_research_v5.py\", line 206, in \u003cmodule\u003e\n"}
+,{"stream_name":"stdout","time":862.765224159,"data":"    main()\n"}
+,{"stream_name":"stdout","time":862.766168819,"data":"    ~~~~^^\n"}
+,{"stream_name":"stdout","time":862.767025566,"data":"  File \"/tmp/nexus_repo/scripts/training/run_remote_research_v5.py\", line 191, in main\n"}
+,{"stream_name":"stdout","time":862.767834555,"data":"    raise RuntimeError(f\"Research output validation failed: {completeness}\")\n"}
+,{"stream_name":"stdout","time":862.768541939,"data":"RuntimeError: Research output validation failed: {'out_dir': '/kaggle/working/research_v5', 'stage': 'multiseed', 'missing': [], 'incomplete': ['multiseed_missing_seeds:char_cnn_script_only:[42]'], 'valid': False}\n"}
+,{"stream_name":"stdout","time":873.5391107,"data":"Archived outputs into /kaggle/working/research_v5_outputs.tar.gz files: ['model_ladder_neural.json', 'multiseed_runs.json', 'research_index.json', 'tokenizer_study.json']\n"}
+,{"stream_name":"stderr","time":874.69001911,"data":"Traceback (most recent call last):\n"}
+,{"stream_name":"stderr","time":874.690626218,"data":"  File \"\u003cstring\u003e\", line 1, in \u003cmodule\u003e\n"}
+,{"stream_name":"stderr","time":874.690640203,"data":"    import sys;import papermill as pm;pm.execute_notebook(\"__notebook__.ipynb\",\"__notebook__.ipynb\",progress_bar=False,log_output=True,stdout_file=sys.stdout,stderr_file=sys.stderr,allow_errors=False,timeout=1500)\n"}
+,{"stream_name":"stderr","time":874.690646455,"data":"                                      ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stderr","time":874.690652608,"data":"  File \"/usr/local/lib/python3.13/dist-packages/papermill/execute.py\", line 131, in execute_notebook\n"}
+,{"stream_name":"stderr","time":874.690658608,"data":"    raise_for_execution_errors(nb, output_path)\n"}
+,{"stream_name":"stderr","time":874.690663759,"data":"    ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stderr","time":874.690668341,"data":"  File \"/usr/local/lib/python3.13/dist-packages/papermill/execute.py\", line 251, in raise_for_execution_errors\n"}
+,{"stream_name":"stderr","time":874.690672871,"data":"    raise error\n"}
+,{"stream_name":"stderr","time":874.690677011,"data":"papermill.exceptions.PapermillExecutionError: \n"}
+,{"stream_name":"stderr","time":874.690681292,"data":"---------------------------------------------------------------------------\n"}
+,{"stream_name":"stderr","time":874.690685708,"data":"Exception encountered at \"In [2]\":\n"}
+,{"stream_name":"stderr","time":874.690690053,"data":"---------------------------------------------------------------------------\n"}
+,{"stream_name":"stderr","time":874.690694304,"data":"RuntimeError                              Traceback (most recent call last)\n"}
+,{"stream_name":"stderr","time":874.690710058,"data":"/tmp/ipykernel_24/1761246023.py in \u003ccell line: 0\u003e()\n"}
+,{"stream_name":"stderr","time":874.690712828,"data":"     43 \n"}
+,{"stream_name":"stderr","time":874.690715098,"data":"     44 if rc != 0:\n"}
+,{"stream_name":"stderr","time":874.690717367,"data":"---\u003e 45     raise RuntimeError(f\"run_remote_research_v5.py failed with exit code {rc}\")\n"}
+,{"stream_name":"stderr","time":874.690719861,"data":"     46 \n"}
+,{"stream_name":"stderr","time":874.690722192,"data":"     47 print(\"COMPLETED KAGGLE V5 RESEARCH PIPELINE; outputs:\", [p.name for p in sorted(out_dir.glob(\"*.json\"))])\n"}
+,{"stream_name":"stderr","time":874.69072478,"data":"\n"}
+,{"stream_name":"stderr","time":874.690727003,"data":"RuntimeError: run_remote_research_v5.py failed with exit code 1\n"}
+,{"stream_name":"stderr","time":874.690729356,"data":"\n"}
+,{"stream_name":"stderr","time":876.983964797,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":876.983993703,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":877.140668806,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":877.140707944,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":877.974128463,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to notebook\n"}
+,{"stream_name":"stderr","time":878.070946633,"data":"[NbConvertApp] Writing 714383 bytes to __notebook__.ipynb\n"}
+,{"stream_name":"stderr","time":880.77511137,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to html\n"}
+,{"stream_name":"stderr","time":881.356241108,"data":"[NbConvertApp] Writing 1004216 bytes to __results__.html\n"}
+]
