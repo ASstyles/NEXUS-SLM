@@ -11,6 +11,10 @@ EMAIL_REGEX = re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,7}\b"
 PHONE_REGEX = re.compile(r"(?:\+91[\-\s]?)?[6-9]\d{9}\b|\b(?:\d{3}[-\s]?\d{3}[-\s]?\d{4})\b")
 CARD_REGEX = re.compile(r"\b(?:\d{4}[-\s]?){3}\d{4}\b|\b\d{16}\b")
 UPI_REGEX = re.compile(r"\b[a-zA-Z0-9.\-_]{2,256}@[a-zA-Z]{2,64}\b")
+SECRET_TOKEN_REGEX = re.compile(
+    r"\b(?:ghp_[A-Za-z0-9]{16,}|hf_[A-Za-z0-9]{16,}|sk-(?:proj-)?[A-Za-z0-9_-]{16,}|"
+    r"AKIA[0-9A-Z]{16}|xox[baprs]-[A-Za-z0-9-]{12,})\b"
+)
 
 # Prompt injection patterns (adversarial jailbreak attempts & delimiter injections)
 INJECTION_PATTERNS = [
@@ -29,12 +33,92 @@ INJECTION_PATTERNS = [
 ]
 
 
+_HOMOGLYPH_CONFUSABLES = str.maketrans(
+    {
+        # Cyrillic confusables
+        "\u0430": "a",  # а
+        "\u0432": "b",  # в
+        "\u0441": "c",  # с
+        "\u0435": "e",  # е
+        "\u0451": "e",  # ё
+        "\u043d": "h",  # н
+        "\u0456": "i",  # і
+        "\u0457": "i",  # ї
+        "\u0458": "j",  # ј
+        "\u043a": "k",  # к
+        "\u04cf": "l",  # ӏ
+        "\u043c": "m",  # м
+        "\u043e": "o",  # о
+        "\u0440": "p",  # р
+        "\u0455": "s",  # ѕ
+        "\u0442": "t",  # т
+        "\u0443": "y",  # у
+        "\u0445": "x",  # х
+        "\u0410": "A",  # А
+        "\u0412": "B",  # В
+        "\u0421": "C",  # С
+        "\u0415": "E",  # Е
+        "\u041d": "H",  # Н
+        "\u0406": "I",  # І
+        "\u041a": "K",  # К
+        "\u041c": "M",  # М
+        "\u041e": "O",  # О
+        "\u0420": "P",  # Р
+        "\u0405": "S",  # Ѕ
+        "\u0422": "T",  # Т
+        "\u0423": "Y",  # У
+        "\u0425": "X",  # Х
+        # Greek confusables
+        "\u03b1": "a",  # α
+        "\u03b2": "b",  # β
+        "\u03b5": "e",  # ε
+        "\u03b9": "i",  # ι
+        "\u03ba": "k",  # κ
+        "\u03bd": "v",  # ν
+        "\u03bf": "o",  # ο
+        "\u03c1": "p",  # ρ
+        "\u03c4": "t",  # τ
+        "\u03c5": "u",  # υ
+        "\u03c7": "x",  # χ
+        "\u0391": "A",  # Α
+        "\u0392": "B",  # Β
+        "\u0395": "E",  # Ε
+        "\u0396": "Z",  # Ζ
+        "\u0397": "H",  # Η
+        "\u0399": "I",  # Ι
+        "\u039a": "K",  # Κ
+        "\u039c": "M",  # Μ
+        "\u039d": "N",  # Ν
+        "\u039f": "O",  # Ο
+        "\u03a1": "P",  # Ρ
+        "\u03a4": "T",  # Τ
+        "\u03a7": "X",  # Χ
+    }
+)
+
+
+def _is_indic_combining_mark(ch: str) -> bool:
+    code = ord(ch)
+    return (0x0900 <= code <= 0x0DFF) or (0x1CD0 <= code <= 0x1CFF) or (0xA8E0 <= code <= 0xA8FF)
+
+
 def normalize_for_safety_scan(text: str) -> str:
-    """Normalize NFKC homoglyphs and strip invisible format/bidi controls for safety matching."""
+    """Normalize homoglyphs/combining obfuscation and strip invisible controls while keeping Devanagari marks."""
     if not text:
         return ""
-    nfkc = unicodedata.normalize("NFKC", text)
-    return "".join(ch for ch in nfkc if unicodedata.category(ch) != "Cf")
+    decomposed = unicodedata.normalize("NFKD", text)
+    cleaned = []
+    for ch in decomposed:
+        cat = unicodedata.category(ch)
+        if cat == "Cf":
+            continue
+        if cat == "Mn" and not _is_indic_combining_mark(ch):
+            continue
+        if cat == "Cc" and ch not in ("\n", "\r", "\t"):
+            continue
+        cleaned.append(ch)
+    folded = "".join(cleaned).translate(_HOMOGLYPH_CONFUSABLES)
+    return unicodedata.normalize("NFKC", folded)
 
 
 @dataclass(frozen=True)
@@ -57,6 +141,7 @@ def sanitize_pii(text: str) -> str:
     sanitized = EMAIL_REGEX.sub("[EMAIL_REDACTED]", sanitized)
     sanitized = UPI_REGEX.sub("[UPI_REDACTED]", sanitized)
     sanitized = PHONE_REGEX.sub("[PHONE_REDACTED]", sanitized)
+    sanitized = SECRET_TOKEN_REGEX.sub("[SECRET_REDACTED]", sanitized)
     return sanitized
 
 

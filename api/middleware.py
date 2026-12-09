@@ -7,7 +7,7 @@ import threading
 import time
 import uuid
 import weakref
-from collections import defaultdict, deque
+from collections import deque
 from typing import Callable, Dict, List, Optional, Tuple
 
 from fastapi import Request, Response, status
@@ -59,6 +59,10 @@ class BaseRateLimiter(abc.ABC):
     def limit(self) -> int:
         pass
 
+    def reset_state(self, limit_per_minute: Optional[int] = None) -> None:
+        """Optionally reset rate-limit history and adjust limit per minute for test isolation."""
+        pass
+
     def get_status(self) -> Dict[str, object]:
         """Returns operational backend mode and health diagnostics."""
         return {
@@ -76,21 +80,52 @@ class SlidingWindowRateLimiter(BaseRateLimiter):
     Explicitly designated for local development, testing, and single-replica deployments.
     """
 
-    def __init__(self, limit_per_minute: int = 120, window_seconds: float = 60.0):
+    def __init__(
+        self,
+        limit_per_minute: int = 120,
+        window_seconds: float = 60.0,
+        max_clients: int = 10000,
+    ):
         self._limit = limit_per_minute
         self.window = window_seconds
-        self.history: Dict[str, deque] = defaultdict(deque)
+        self._max_clients = max(1, int(max_clients))
+        self.history: Dict[str, deque] = {}
         self.lock = threading.Lock()
 
     @property
     def limit(self) -> int:
         return self._limit
 
+    def reset_state(self, limit_per_minute: Optional[int] = None) -> None:
+        """Clear in-memory sliding window history and optionally update request limit."""
+        with self.lock:
+            self.history.clear()
+            if limit_per_minute is not None:
+                self._limit = int(limit_per_minute)
+
+    def _evict_if_full(self, now: float) -> None:
+        if len(self.history) < self._max_clients:
+            return
+        stale_keys = [
+            cid
+            for cid, dq in list(self.history.items())
+            if not dq or dq[-1] <= now - self.window
+        ]
+        for cid in stale_keys:
+            self.history.pop(cid, None)
+        while len(self.history) >= self._max_clients:
+            oldest_key = next(iter(self.history))
+            self.history.pop(oldest_key, None)
+
     async def check_rate_limit(self, client_id: str) -> Tuple[bool, int, float]:
         """Returns (is_allowed, remaining_requests, reset_time_seconds)."""
         now = time.time()
         with self.lock:
-            q = self.history[client_id]
+            q = self.history.get(client_id)
+            if q is None:
+                self._evict_if_full(now)
+                q = deque()
+                self.history[client_id] = q
             # Evict timestamps older than sliding window
             while q and q[0] <= now - self.window:
                 q.popleft()
@@ -192,6 +227,14 @@ class RedisSlidingWindowRateLimiter(BaseRateLimiter):
     @property
     def limit(self) -> int:
         return self._limit
+
+    def reset_state(self, limit_per_minute: Optional[int] = None) -> None:
+        """Reset fallback history, update limit, and rotate key namespace so stale ZSET hits do not bleed across tests."""
+        self._fallback_limiter.reset_state(limit_per_minute=limit_per_minute)
+        if limit_per_minute is not None:
+            self._limit = int(limit_per_minute)
+        base_prefix = self.key_prefix.split("_r")[0].rstrip(":")
+        self.key_prefix = f"{base_prefix}_r{uuid.uuid4().hex[:6]}:"
 
     def _ensure_redis_for_current_loop(self) -> None:
         """Bind a loop-local async Redis pool when switching event loops (e.g. FastAPI TestClient runs)."""
@@ -329,6 +372,12 @@ def get_active_rate_limiter_status() -> Dict[str, object]:
     return st
 
 
+def reset_active_rate_limiter(limit_per_minute: Optional[int] = None) -> None:
+    """Reset the active application middleware rate limiter state and optional quota."""
+    if _active_rate_limiter_instance is not None:
+        _active_rate_limiter_instance.reset_state(limit_per_minute=limit_per_minute)
+
+
 def create_rate_limiter(cfg: Optional[AppConfig] = None) -> BaseRateLimiter:
     """Factory creating appropriate rate limiter based on configuration."""
     global _active_rate_limiter_instance
@@ -368,11 +417,13 @@ class RateLimitingMiddleware(BaseHTTPMiddleware):
 
     def __init__(self, app, limiter: Optional[BaseRateLimiter] = None):
         super().__init__(app)
-        global _active_rate_limiter_instance
         cfg = get_config()
         self.cfg = cfg
-        self.limiter = limiter or create_rate_limiter(cfg)
-        _active_rate_limiter_instance = self.limiter
+        if limiter is None:
+            self.limiter = create_rate_limiter(cfg)
+        else:
+            # Explicit custom limiters (e.g., isolated unit test apps) must not overwrite global diagnostics handle.
+            self.limiter = limiter
         self.exempt_paths = {"/health", "/ready", "/live", "/metrics", "/docs", "/openapi.json", "/redoc"}
 
     async def dispatch(self, request: Request, call_next: Callable) -> Response:

@@ -2,11 +2,13 @@
 
 import json
 import math
+import os
+import threading
 import uuid
+from collections import Counter, deque
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional
-from collections import Counter
 import numpy as np
 
 
@@ -38,11 +40,35 @@ class TelemetryLogger:
         log_file: str = "monitoring/telemetry.jsonl",
         enabled: bool = True,
         log_ticket_text: bool = False,
+        max_log_bytes: int = 10 * 1024 * 1024,
+        max_records_read: int = 5000,
     ):
         self.log_file = Path(log_file)
         self.enabled = enabled
         self.log_ticket_text = log_ticket_text
+        self.max_log_bytes = max(1024, int(max_log_bytes))
+        self.max_records_read = max(10, int(max_records_read))
+        self._lock = threading.Lock()
+        self.write_failures: int = 0
+        self.rotations: int = 0
         self.log_file.parent.mkdir(parents=True, exist_ok=True)
+
+    def _safe_float_field(self, value: Optional[float], digits: int) -> Optional[float]:
+        if value is None or isinstance(value, bool):
+            return None
+        try:
+            fval = float(value)
+        except (TypeError, ValueError):
+            return None
+        if not math.isfinite(fval):
+            return None
+        return round(fval, digits)
+
+    def _rotate_if_needed(self) -> None:
+        if self.log_file.exists() and self.log_file.stat().st_size >= self.max_log_bytes:
+            backup = self.log_file.with_name(f"{self.log_file.name}.1")
+            os.replace(self.log_file, backup)
+            self.rotations += 1
 
     def log_request(
         self,
@@ -61,7 +87,7 @@ class TelemetryLogger:
         ticket_length: int = 0,
         text: Optional[str] = None,
     ) -> str:
-        """Appends request metrics event to JSONL telemetry log without sensitive text by default."""
+        """Appends request metrics event to bounded JSONL telemetry log without sensitive text by default."""
         if not self.enabled:
             return request_id or str(uuid.uuid4())
 
@@ -74,8 +100,8 @@ class TelemetryLogger:
             "priority": priority,
             "language": language,
             "requires_human": requires_human,
-            "confidence": round(float(confidence), 4) if confidence is not None else None,
-            "latency_ms": round(float(latency_ms), 2),
+            "confidence": self._safe_float_field(confidence, 4),
+            "latency_ms": self._safe_float_field(latency_ms, 2) or 0.0,
             "model_version": model_version,
             "output_validity": output_validity,
             "ticket_length": ticket_length,
@@ -90,26 +116,32 @@ class TelemetryLogger:
             entry["ticket_text"] = sanitize_pii(text)
 
         try:
-            with open(self.log_file, "a", encoding="utf-8") as f:
-                f.write(json.dumps(entry) + "\n")
+            with self._lock:
+                self._rotate_if_needed()
+                with open(self.log_file, "a", encoding="utf-8") as f:
+                    f.write(json.dumps(entry) + "\n")
         except Exception:
-            pass
+            self.write_failures += 1
 
         return rid
 
     def _read_records(self) -> List[Dict[str, Any]]:
-        """Reads all records from the telemetry log file."""
-        records = []
+        """Reads bounded recent window of records from the telemetry log file."""
+        records: deque[Dict[str, Any]] = deque(maxlen=self.max_records_read)
         if not self.log_file.exists():
-            return records
-        with open(self.log_file, "r", encoding="utf-8") as f:
-            for line in f:
-                if line.strip():
-                    try:
-                        records.append(json.loads(line))
-                    except Exception:
-                        pass
-        return records
+            return []
+        try:
+            with self._lock:
+                with open(self.log_file, "r", encoding="utf-8") as f:
+                    for line in f:
+                        if line.strip():
+                            try:
+                                records.append(json.loads(line))
+                            except Exception:
+                                pass
+        except Exception:
+            return []
+        return list(records)
 
     def get_summary_statistics(self) -> Dict[str, Any]:
         """Calculates aggregated telemetry statistics, latency percentiles, and operational alerts."""

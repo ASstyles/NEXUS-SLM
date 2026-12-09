@@ -224,24 +224,26 @@ class CharMorphologyEncoder(nn.Module):
     def forward(self, byte_ids: torch.Tensor, byte_mask: torch.Tensor) -> torch.Tensor:
         emb = self.embedding(byte_ids)  # (B, L, E)
         byte_mask = byte_mask.to(emb.dtype)
+        emb = emb * byte_mask.unsqueeze(-1)
         x_t = emb.transpose(1, 2)  # (B, E, L)
         m_exp = byte_mask.unsqueeze(1)  # (B, 1, L)
         denom = byte_mask.sum(dim=1, keepdim=True).clamp(min=1.0)
 
         pooled: List[torch.Tensor] = []
         seq_len = byte_mask.shape[1]
+        has_valid = (byte_mask.sum(dim=1, keepdim=True) > 0).to(emb.dtype)
         for conv in self.convs:
             h = F.gelu(conv(x_t))[:, :, :seq_len]
-            h_masked_max = (h - (1.0 - m_exp) * 1e4).max(dim=-1).values
+            h_masked_max = (h - (1.0 - m_exp) * 1e4).max(dim=-1).values * has_valid
             h_masked_mean = (h * m_exp).sum(dim=-1) / denom
             pooled.extend([h_masked_max, h_masked_mean])
 
         gru_out, _ = self.gru(emb)  # (B, L, 128)
         g_t = gru_out.transpose(1, 2)
-        g_max = (g_t - (1.0 - m_exp) * 1e4).max(dim=-1).values
+        g_max = (g_t - (1.0 - m_exp) * 1e4).max(dim=-1).values * has_valid
         g_mean = (g_t * m_exp).sum(dim=-1) / denom
         pooled.extend([g_max, g_mean])
-        return self.proj(torch.cat(pooled, dim=-1))
+        return self.proj(torch.cat(pooled, dim=-1)) * has_valid
 
 
 class ScriptAwareDualStreamClassifier(nn.Module):

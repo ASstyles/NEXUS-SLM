@@ -1,13 +1,16 @@
 """FastAPI inference service and operational management API for NEXUS-SLM."""
 
+import asyncio
 import json
+import math
 import os
+import threading
 import time
 import uuid
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Dict, Optional
+from typing import Any, Dict, Optional, Tuple
 
 from fastapi import Depends, FastAPI, HTTPException, Request, Response, status
 from fastapi.exceptions import RequestValidationError
@@ -37,7 +40,7 @@ from api.schemas import (
 from monitoring.telemetry import TelemetryLogger
 from src.benchmarking.comparison_table import BenchmarkComparisonTable
 from src.evaluation.human_eval import HumanEvaluator
-from src.inference.engine import InferenceEngine
+from src.inference.engine import ClassifierInferenceEngine, InferenceEngine
 from src.inference.policy import HumanEscalationPolicy
 from src.inference.rules import get_fallback_prediction
 from src.models.registry import ModelRegistry
@@ -51,7 +54,7 @@ logger = get_logger(__name__)
 
 
 ACTIVE_VERSION = os.getenv("ACTIVE_MODEL_VERSION", "nexus-qlora-v1")
-inference_engine: Optional[InferenceEngine] = None
+inference_engine: Optional[Any] = None
 telemetry = TelemetryLogger(log_file=os.getenv("NEXUS_TELEMETRY_LOG_FILE", "monitoring/telemetry.jsonl"))
 registry = ModelRegistry()
 human_evaluator = HumanEvaluator()
@@ -59,9 +62,37 @@ METRICS_COUNTERS: Dict[str, int] = {
     "fallback_activations_total": 0,
     "model_load_failures_total": 0,
     "manifest_integrity_failures_total": 0,
+    "inference_timeouts_total": 0,
+    "inference_invalid_outputs_total": 0,
 }
 _MANIFEST_INTEGRITY_CACHE: Dict[str, object] = {"verified": False, "details": {}}
 _ROLLBACK_HISTORY: list[Dict[str, str]] = []
+_MODEL_STATE_LOCK = threading.RLock()
+_MODEL_SWAP_LOCK: Optional[asyncio.Lock] = None
+_MODEL_SWAP_LOOP: Optional[asyncio.AbstractEventLoop] = None
+
+
+def _get_swap_lock() -> asyncio.Lock:
+    global _MODEL_SWAP_LOCK, _MODEL_SWAP_LOOP
+    loop = asyncio.get_running_loop()
+    if _MODEL_SWAP_LOCK is None or _MODEL_SWAP_LOOP is not loop:
+        _MODEL_SWAP_LOCK = asyncio.Lock()
+        _MODEL_SWAP_LOOP = loop
+    return _MODEL_SWAP_LOCK
+
+
+def _get_runtime_snapshot() -> Tuple[str, Optional[Any]]:
+    """Atomically capture (active_version, active_engine) under lock."""
+    with _MODEL_STATE_LOCK:
+        return ACTIVE_VERSION, inference_engine
+
+
+def _commit_model_state(version: str, engine: Optional[Any]) -> None:
+    """Atomically swap module active version and inference engine references under lock."""
+    global ACTIVE_VERSION, inference_engine
+    with _MODEL_STATE_LOCK:
+        ACTIVE_VERSION = version
+        inference_engine = engine
 
 
 def _verify_runtime_manifests() -> Dict[str, object]:
@@ -123,8 +154,12 @@ def _resolve_hf_base_target(model_id: str) -> str:
     return model_id
 
 
-def load_model_instance(version_name: str) -> Optional[InferenceEngine]:
+def load_model_instance(version_name: str) -> Optional[Any]:
     """Loads model weights for a designated version if available on disk."""
+    if os.getenv("NEXUS_FALLBACK_ONLY", "").lower() in ("true", "1", "yes") and not get_config().strict_neural_mode:
+        logger.info(f"NEXUS_FALLBACK_ONLY enabled; skipping neural weight loading for {version_name}.")
+        return None
+
     adapter_candidates = []
     if os.environ.get('NEXUS_ADAPTER_PATH'):
         adapter_candidates.append(Path(os.environ['NEXUS_ADAPTER_PATH']))
@@ -144,6 +179,30 @@ def load_model_instance(version_name: str) -> Optional[InferenceEngine]:
                 adapter_candidates.append(d / "adapter")
     if version_name in ("nexus-qlora-v1", "nexus_qlora_v1", "default"):
         adapter_candidates.append(Path("./models/nexus_qlora_v1"))
+
+    max_model_bytes = int(os.getenv("NEXUS_MAX_MODEL_BYTES", str(2 * 1024 * 1024 * 1024)))
+
+    # Check for ScriptAwareDualStreamClassifier PyTorch checkpoint directory
+    for cand in adapter_candidates:
+        if cand.is_dir() and (cand / "classifier_checkpoint.pt").exists():
+            try:
+                sha_file = cand / "manifest_sha256.json"
+                if sha_file.exists():
+                    from src.utils.hashing import sha256_raw
+                    expected_map = json.loads(sha_file.read_text(encoding="utf-8"))
+                    for rel_name, expected_hash in expected_map.items():
+                        target_file = cand / rel_name
+                        if not target_file.exists() or sha256_raw(target_file) != expected_hash:
+                            raise ValueError(f"Checksum mismatch or missing file '{rel_name}' in {cand}")
+                eng = ClassifierInferenceEngine.from_checkpoint(
+                    cand, version_name=version_name, max_model_bytes=max_model_bytes
+                )
+                logger.info(f"NEXUS-SLM classifier weights loaded successfully for {version_name}.")
+                return eng
+            except Exception as e:
+                METRICS_COUNTERS["model_load_failures_total"] += 1
+                logger.warning(f"Could not load classifier weights for {version_name}: {e}. Keeping safe state.")
+                return None
 
     # Check for GGUF quantized model directory or file
     for cand in adapter_candidates:
@@ -231,7 +290,7 @@ def load_model_instance(version_name: str) -> Optional[InferenceEngine]:
                 else base_load_target
             )
             logger.info(f"Loading weights from {adapter_path} on clean base {base_load_target} for version {version_name}...")
-            tokenizer = AutoTokenizer.from_pretrained(tok_target)
+            tokenizer = AutoTokenizer.from_pretrained(tok_target, trust_remote_code=False)
             if tokenizer.pad_token is None:
                 tokenizer.pad_token = tokenizer.eos_token
 
@@ -255,16 +314,26 @@ def load_model_instance(version_name: str) -> Optional[InferenceEngine]:
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    """Initializes model resources at startup and cleans up at shutdown."""
-    global inference_engine, ACTIVE_VERSION, _MANIFEST_INTEGRITY_CACHE
+    """Initializes model resources at startup and cleans up deterministically at shutdown."""
+    global _MANIFEST_INTEGRITY_CACHE
     logger.info("Initializing NEXUS-SLM inference service...")
-    ACTIVE_VERSION = os.getenv("ACTIVE_MODEL_VERSION", "nexus-qlora-v1")
+    init_version = os.getenv("ACTIVE_MODEL_VERSION", "nexus-qlora-v1")
     _MANIFEST_INTEGRITY_CACHE = _verify_runtime_manifests()
-    inference_engine = load_model_instance(ACTIVE_VERSION)
-    if inference_engine is None:
-        logger.info(f"Service running with verified deterministic heuristic fallback for {ACTIVE_VERSION}.")
-    yield
-    logger.info("Shutting down NEXUS-SLM inference service...")
+    init_engine = load_model_instance(init_version)
+    _commit_model_state(init_version, init_engine)
+    if init_engine is None:
+        logger.info(f"Service running with verified deterministic heuristic fallback for {init_version}.")
+    try:
+        yield
+    finally:
+        logger.info("Shutting down NEXUS-SLM inference service...")
+        _, cur_engine = _get_runtime_snapshot()
+        if cur_engine is not None and hasattr(cur_engine, "close"):
+            try:
+                cur_engine.close()
+            except Exception:
+                pass
+        _commit_model_state(init_version, None)
 
 
 app = FastAPI(
@@ -370,8 +439,9 @@ async def predict_ticket(req: PredictRequest, request: Request, response: Respon
     ticket_text = req.ticket or req.text or ""
     active_cfg = get_config()
 
+    active_ver, active_eng = _get_runtime_snapshot()
     try:
-        is_neural = (inference_engine is not None)
+        is_neural = (active_eng is not None)
         if active_cfg.strict_neural_mode and not is_neural:
             raise HTTPException(
                 status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
@@ -381,22 +451,57 @@ async def predict_ticket(req: PredictRequest, request: Request, response: Respon
         raw_category = None
         raw_priority = None
         raw_language = None
-        if is_neural:
-            import asyncio
-            pred = await asyncio.to_thread(inference_engine.predict, ticket_text)
-            cat_str = pred.category
-            prio_str = pred.priority
-            lang_str = pred.language
-            raw_conf = pred.confidence
-            raw_out = pred.raw_output
-            model_latency = pred.latency_ms
-            is_parse_err = (not getattr(pred, "is_valid", True)) or (pred.confidence == 0.0 and pred.requires_human is True)
-            model_req_human = pred.requires_human
+        model_cal_conf = None
+        if is_neural and active_eng is not None:
+            try:
+                pred = await asyncio.wait_for(
+                    asyncio.to_thread(active_eng.predict, ticket_text),
+                    timeout=float(getattr(active_cfg, "request_timeout_seconds", 30.0)),
+                )
+            except asyncio.TimeoutError:
+                METRICS_COUNTERS["inference_timeouts_total"] += 1
+                elapsed_ms = round((time.perf_counter() - start_time) * 1000, 2)
+                telemetry.log_request(
+                    category="general_query",
+                    priority="medium",
+                    language="english",
+                    requires_human=True,
+                    confidence=None,
+                    latency_ms=elapsed_ms,
+                    model_version=active_ver,
+                    request_id=req_id,
+                    is_error=True,
+                    error_type="REQUEST_TIMEOUT",
+                    error_msg="Inference execution exceeded configured timeout.",
+                    output_validity=False,
+                    ticket_length=len(ticket_text),
+                )
+                return JSONResponse(
+                    status_code=status.HTTP_504_GATEWAY_TIMEOUT,
+                    content={
+                        "error": "Inference timed out",
+                        "error_code": "REQUEST_TIMEOUT",
+                        "detail": "Model inference exceeded maximum execution timeout.",
+                        "request_id": req_id,
+                        "timestamp": datetime.now(timezone.utc).isoformat(),
+                    },
+                )
+            cat_str = getattr(pred, "category", "general_query")
+            prio_str = getattr(pred, "priority", "medium")
+            lang_str = getattr(pred, "language", "english")
+            raw_conf = getattr(pred, "confidence", None)
+            raw_out = getattr(pred, "raw_output", None)
+            model_latency = getattr(pred, "latency_ms", None)
+            is_parse_err = (not getattr(pred, "is_valid", True)) or (raw_conf == 0.0 and getattr(pred, "requires_human", None) is True)
+            model_req_human = getattr(pred, "requires_human", None)
             raw_p = getattr(pred, "raw_parsed", {}) or {}
             if isinstance(raw_p, dict):
                 raw_category = raw_p.get("_raw_category", cat_str)
                 raw_priority = raw_p.get("_raw_priority", prio_str)
                 raw_language = raw_p.get("_raw_language", lang_str)
+                raw_mc = raw_p.get("_calibrated_confidence")
+                if isinstance(raw_mc, (int, float)) and not isinstance(raw_mc, bool) and math.isfinite(float(raw_mc)) and 0.0 <= float(raw_mc) <= 1.0:
+                    model_cal_conf = round(float(raw_mc), 4)
         else:
             METRICS_COUNTERS["fallback_activations_total"] += 1
             fb = get_fallback_prediction(ticket_text)
@@ -412,17 +517,42 @@ async def predict_ticket(req: PredictRequest, request: Request, response: Respon
             raw_priority = prio_str
             raw_language = lang_str
 
-        # Apply deterministic human escalation policy
+        # Fail closed cleanly on unexpected labels so invalid outputs never return confident automation
+        if cat_str not in CATEGORIES:
+            raw_category = str(cat_str)
+            cat_str = "general_query"
+            is_parse_err = True
+        if prio_str not in PRIORITIES:
+            raw_priority = str(prio_str)
+            prio_str = "medium"
+            is_parse_err = True
+        if lang_str not in LANGUAGES:
+            raw_language = str(lang_str)
+            lang_str = "english"
+            is_parse_err = True
+
+        conf_is_valid = (
+            isinstance(raw_conf, (int, float))
+            and not isinstance(raw_conf, bool)
+            and math.isfinite(float(raw_conf))
+            and 0.0 <= float(raw_conf) <= 1.0
+        )
+        if is_parse_err or not conf_is_valid:
+            METRICS_COUNTERS["inference_invalid_outputs_total"] += 1
+
+        # Apply deterministic human escalation policy (receives unsanitized raw_conf to catch NaN/Inf/OOB)
         req_human, esc_reason, cal_conf, cat_str, prio_str = HumanEscalationPolicy.evaluate_escalation(
             text=ticket_text,
             category=cat_str,
             priority=prio_str,
             language=lang_str,
-            raw_confidence=raw_conf,
+            raw_confidence=None if is_parse_err else raw_conf,
             is_parse_error=is_parse_err,
             inference_mode="neural" if is_neural else "heuristic_fallback",
             model_requires_human=model_req_human,
         )
+        effective_cal_conf = cal_conf if cal_conf is not None else (model_cal_conf if (conf_is_valid and not is_parse_err) else None)
+        api_conf = round(float(raw_conf), 4) if (conf_is_valid and not is_parse_err) else None
 
         # Map to valid Enums
         cat_enum = SupportCategory(cat_str)
@@ -439,18 +569,18 @@ async def predict_ticket(req: PredictRequest, request: Request, response: Respon
             priority=prio_enum,
             language=lang_enum,
             requires_human=req_human,
-            confidence=raw_conf,
+            confidence=api_conf,
             latency_ms=model_latency or total_latency,
-            model_version=ACTIVE_VERSION,
+            model_version=active_ver,
             inference_mode="neural" if is_neural else "heuristic_fallback",
             request_id=req_id,
-            calibrated_confidence=cal_conf,
+            calibrated_confidence=effective_cal_conf,
             confidence_status=(
                 "unavailable"
-                if raw_conf is None
+                if api_conf is None
                 else (
                     "calibrated_temperature"
-                    if cal_conf is not None
+                    if effective_cal_conf is not None
                     else ("uncalibrated_generative_token_prob" if is_neural else "uncalibrated_heuristic")
                 )
             ),
@@ -474,7 +604,7 @@ async def predict_ticket(req: PredictRequest, request: Request, response: Respon
             model_version=resp.model_version,
             request_id=req_id,
             is_error=False,
-            output_validity=True,
+            output_validity=(not is_parse_err and conf_is_valid),
             ticket_length=len(ticket_text),
         )
         return resp
@@ -490,7 +620,7 @@ async def predict_ticket(req: PredictRequest, request: Request, response: Respon
             requires_human=True,
             confidence=0.0,
             latency_ms=total_latency,
-            model_version=ACTIVE_VERSION,
+            model_version=active_ver,
             request_id=req_id,
             is_error=True,
             error_type="INTERNAL_SERVER_ERROR",
@@ -510,12 +640,13 @@ async def health_check():
     """Returns system diagnostic status, rate-limiter mode, and hardware availability."""
     hw = get_hardware_info()
     rl_status = get_active_rate_limiter_status()
+    active_ver, active_eng = _get_runtime_snapshot()
     overall = "degraded" if rl_status.get("degraded") else "healthy"
     return HealthResponse(
         status=overall,
-        model_loaded=(inference_engine is not None),
-        model_version=ACTIVE_VERSION,
-        inference_mode="neural" if inference_engine is not None else "heuristic_fallback",
+        model_loaded=(active_eng is not None),
+        model_version=active_ver,
+        inference_mode="neural" if active_eng is not None else "heuristic_fallback",
         hardware=hw,
         rate_limiter=rl_status,
     )
@@ -529,8 +660,9 @@ async def readiness_check():
         _MANIFEST_INTEGRITY_CACHE = _verify_runtime_manifests()
     active_cfg = get_config()
     rl_status = get_active_rate_limiter_status()
+    active_ver, active_eng = _get_runtime_snapshot()
     strict_rl_down = rl_status.get("mode") == "strict_reject" and not rl_status.get("healthy", True)
-    strict_neural_down = active_cfg.strict_neural_mode and (inference_engine is None)
+    strict_neural_down = active_cfg.strict_neural_mode and (active_eng is None)
     manifest_bad = not bool(_MANIFEST_INTEGRITY_CACHE.get("verified", True))
     if strict_rl_down or strict_neural_down or manifest_bad:
         return JSONResponse(
@@ -538,9 +670,9 @@ async def readiness_check():
             content={
                 "status": "not_ready",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
-                "active_model_version": ACTIVE_VERSION,
-                "model_loaded": (inference_engine is not None),
-                "inference_mode": "neural" if inference_engine is not None else "heuristic_fallback",
+                "active_model_version": active_ver,
+                "model_loaded": (active_eng is not None),
+                "inference_mode": "neural" if active_eng is not None else "heuristic_fallback",
                 "rate_limiter": rl_status,
                 "manifest_integrity": _MANIFEST_INTEGRITY_CACHE,
                 "ready": False,
@@ -549,9 +681,9 @@ async def readiness_check():
     return {
         "status": "ready",
         "timestamp": datetime.now(timezone.utc).isoformat(),
-        "active_model_version": ACTIVE_VERSION,
-        "model_loaded": (inference_engine is not None),
-        "inference_mode": "neural" if inference_engine is not None else "heuristic_fallback",
+        "active_model_version": active_ver,
+        "model_loaded": (active_eng is not None),
+        "inference_mode": "neural" if active_eng is not None else "heuristic_fallback",
         "rate_limiter": rl_status,
         "manifest_integrity": _MANIFEST_INTEGRITY_CACHE,
         "ready": True,
@@ -571,7 +703,8 @@ async def liveness_check():
 @app.get("/model", response_model=ModelInfoResponse, summary="Active model metadata")
 async def get_model_info():
     """Returns active model metadata, cryptographic hash, and deployment parameters."""
-    active = registry.get_model(ACTIVE_VERSION)
+    active_ver, active_eng = _get_runtime_snapshot()
+    active = registry.get_model(active_ver)
     if active:
         return ModelInfoResponse(
             active_version=active["version"],
@@ -584,23 +717,23 @@ async def get_model_info():
         )
 
     return ModelInfoResponse(
-        active_version=ACTIVE_VERSION,
+        active_version=active_ver,
         base_model="HuggingFaceTB/SmolLM-135M-Instruct",
         quantization="none_fp32",
         model_hash="sha256_6a57f74ea0ebadd5093d6bc560605ddfb89e6753c5571920dc9949615c0fe7d1",
-        deployment_status="production_heuristic_fallback" if inference_engine is None else "production_neural",
+        deployment_status="production_heuristic_fallback" if active_eng is None else "production_neural",
         dataset_version="dataset_v1",
         metrics={},
     )
 
 
 @app.post("/model/rollback", summary="Rollback or switch active model version", dependencies=[Depends(verify_admin_access)])
-async def rollback_model(target_version: str):
+async def rollback_model(target_version: str, strict_load: bool = False):
     """
-    Switches active model version between candidates without container rebuilds.
-    Enables instant zero-downtime rollback in production.
+    Atomically switches active model version between candidates without container rebuilds.
+    Rejects corrupted artifacts or strict_neural_mode failures while preserving previous active engine.
     """
-    global ACTIVE_VERSION, inference_engine
+    global _MANIFEST_INTEGRITY_CACHE
     model_record = registry.get_model(target_version)
     if not model_record:
         raise HTTPException(
@@ -608,38 +741,49 @@ async def rollback_model(target_version: str):
             detail=f"Target model version '{target_version}' not registered.",
         )
 
-    prev_version = ACTIVE_VERSION
-    new_engine = load_model_instance(target_version)
-    if get_config().strict_neural_mode and new_engine is None:
-        raise HTTPException(
-            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail=(
-                f"Cannot switch to '{target_version}' under strict_neural_mode: "
-                f"neural weights unavailable (kept active version '{prev_version}')."
-            ),
-        )
-    ACTIVE_VERSION = target_version
-    inference_engine = new_engine
-    ts_now = datetime.now(timezone.utc).isoformat()
-    _ROLLBACK_HISTORY.append({
-        "timestamp_utc": ts_now,
-        "from_version": prev_version,
-        "to_version": ACTIVE_VERSION,
-        "inference_mode": "neural" if inference_engine is not None else "heuristic_fallback",
-    })
-    if len(_ROLLBACK_HISTORY) > 50:
-        del _ROLLBACK_HISTORY[:-50]
+    async with _get_swap_lock():
+        prev_version, prev_engine = _get_runtime_snapshot()
+        _MANIFEST_INTEGRITY_CACHE = _verify_runtime_manifests()
+        failures_before = METRICS_COUNTERS["model_load_failures_total"]
+        new_engine = await asyncio.to_thread(load_model_instance, target_version)
+        failures_after = METRICS_COUNTERS["model_load_failures_total"]
+        load_errored = failures_after > failures_before
 
-    return {
-        "status": "SUCCESS",
-        "action": "MODEL_SWITCH",
-        "previous_version": prev_version,
-        "active_version": ACTIVE_VERSION,
-        "inference_mode": "neural" if inference_engine is not None else "heuristic_fallback",
-        "rollback_history_count": len(_ROLLBACK_HISTORY),
-        "manifest_verified": bool(_MANIFEST_INTEGRITY_CACHE.get("verified", False)),
-        "timestamp": ts_now,
-    }
+        if new_engine is None and (get_config().strict_neural_mode or strict_load or load_errored):
+            raise HTTPException(
+                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                detail=(
+                    f"Cannot switch to '{target_version}': "
+                    f"{'artifact load failed cleanly; ' if load_errored else 'neural weights unavailable; '}"
+                    f"kept active version '{prev_version}'."
+                ),
+            )
+
+        _commit_model_state(target_version, new_engine)
+        # Note: Do NOT call prev_engine.close() synchronously during live traffic;
+        # in-flight worker threads that captured prev_engine finish safely and GC releases it.
+
+        ts_now = datetime.now(timezone.utc).isoformat()
+        new_mode = "neural" if new_engine is not None else "heuristic_fallback"
+        _ROLLBACK_HISTORY.append({
+            "timestamp_utc": ts_now,
+            "from_version": prev_version,
+            "to_version": target_version,
+            "inference_mode": new_mode,
+        })
+        if len(_ROLLBACK_HISTORY) > 50:
+            del _ROLLBACK_HISTORY[:-50]
+
+        return {
+            "status": "SUCCESS",
+            "action": "MODEL_SWITCH",
+            "previous_version": prev_version,
+            "active_version": target_version,
+            "inference_mode": new_mode,
+            "rollback_history_count": len(_ROLLBACK_HISTORY),
+            "manifest_verified": bool(_MANIFEST_INTEGRITY_CACHE.get("verified", False)),
+            "timestamp": ts_now,
+        }
 
 
 @app.get("/metrics", summary="Live telemetry statistics and Prometheus metrics")
@@ -647,6 +791,7 @@ async def get_metrics(request: Request, format: Optional[str] = None):
     """Returns aggregated latency percentiles, error rate, and triage telemetry (JSON or Prometheus)."""
     stats = telemetry.get_summary_statistics()
     rl = get_active_rate_limiter_status()
+    active_ver, active_eng = _get_runtime_snapshot()
     is_prom = (format == "prometheus") or ("text/plain" in request.headers.get("accept", ""))
     if is_prom:
         from fastapi.responses import PlainTextResponse
@@ -654,10 +799,10 @@ async def get_metrics(request: Request, format: Optional[str] = None):
         p50_ms = lat_pct.get("p50", stats.get("latency_p50_ms", 0.0))
         p95_ms = lat_pct.get("p95", stats.get("latency_p95_ms", 0.0))
         esc_rate = stats.get("human_escalation_rate", stats.get("escalation_rate", 0.0))
-        inf_mode = "neural" if inference_engine is not None else "heuristic_fallback"
+        inf_mode = "neural" if active_eng is not None else "heuristic_fallback"
         redis_up = 1 if (rl.get("backend") == "redis" and rl.get("healthy")) else 0
         rl_rejs = int(rl.get("rate_limit_rejections_total", 0) or 0)
-        safe_ver = str(ACTIVE_VERSION).replace('"', '\\"')
+        safe_ver = str(active_ver).replace('"', '\\"')
         lines = [
             "# HELP nexus_requests_total Total triage inference requests processed",
             "# TYPE nexus_requests_total counter",
@@ -680,6 +825,12 @@ async def get_metrics(request: Request, format: Optional[str] = None):
             "# HELP nexus_model_load_failures_total Total neural model weight load failures encountered",
             "# TYPE nexus_model_load_failures_total counter",
             f"nexus_model_load_failures_total {METRICS_COUNTERS['model_load_failures_total']}",
+            "# HELP nexus_inference_timeouts_total Total inference requests terminated by timeout",
+            "# TYPE nexus_inference_timeouts_total counter",
+            f"nexus_inference_timeouts_total {METRICS_COUNTERS['inference_timeouts_total']}",
+            "# HELP nexus_inference_invalid_outputs_total Total invalid or non-finite neural outputs caught safely",
+            "# TYPE nexus_inference_invalid_outputs_total counter",
+            f"nexus_inference_invalid_outputs_total {METRICS_COUNTERS['inference_invalid_outputs_total']}",
             "# HELP nexus_rate_limit_rejections_total Total requests rejected by rate limiting (HTTP 429 or strict_reject 503)",
             "# TYPE nexus_rate_limit_rejections_total counter",
             f"nexus_rate_limit_rejections_total {rl_rejs}",
@@ -715,10 +866,11 @@ async def get_monitoring_alerts():
 @app.get("/version", summary="API and model version")
 async def get_version():
     """Returns API and Model version identifiers."""
+    active_ver, _ = _get_runtime_snapshot()
     return {
         "system": "NEXUS-SLM",
         "api_version": "1.0.0",
-        "model_version": ACTIVE_VERSION,
+        "model_version": active_ver,
         "taxonomy_categories": len(CATEGORIES),
         "taxonomy_languages": len(LANGUAGES),
     }
