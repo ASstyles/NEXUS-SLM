@@ -15,12 +15,12 @@ All metrics below compute sample mean ± std (`ddof=1`) strictly across the `3` 
 |---|:---:|---:|---:|---:|---:|---:|---:|---:|---|---:|---:|
 | `calibrated_linear_svm` | No | 3 | 0.8332 ± 0.0000 | 83.87% | 0.8369 | 0.7977 ± 0.0000 | 0.6023 ± 0.0000 | 0.7619 ± 0.0000 | 0.538 / 0.598 | 0.033 / 0.042 | 81.91% |
 | `char_cnn_script_only` | Yes | 3 | 0.7345 ± 0.0104 | 75.15% | 0.7481 | 0.6979 ± 0.0475 | 0.4908 ± 0.0392 | 0.5492 ± 0.0390 | 0.431 / 0.472 | 0.048 / 0.084 | 77.63% |
-| `muril_cls` | Yes | 3 | 0.8407 ± 0.0086 | 84.67% | 0.8461 | 0.7389 ± 0.0416 | **0.7256** ± 0.0217 | 0.7407* | — | **0.033** / 0.041 | 83.88% |
-| **`hing_roberta_cls`** | Yes | 3 | **`0.8635` ± 0.0043** | — | — | **`0.8067` ± 0.0324** | 0.7232 ± 0.0041 | 0.6489 ± 0.0364 | 0.715 / **0.695** | **0.031 / 0.036** | 84.3%* |
+| `muril_cls` | Yes | 3 | 0.8407 ± 0.0086 | 84.67% | 0.8461 | 0.7389 ± 0.0416 | **0.7256** ± 0.0217 | 0.7072 ± 0.0388 | **0.827** / 0.623 | 0.033 / 0.041 | 83.88% |
+| **`hing_roberta_cls`** | Yes | 3 | **`0.8635` ± 0.0043** | **86.71%** | **0.8664** | **`0.8067` ± 0.0324** | 0.7232 ± 0.0041 | 0.6489 ± 0.0364 | 0.715 / **0.695** | **0.031 / 0.036** | 84.54% |
 | `dual_stream_gated_muril` | Yes | 3 | 0.8345 ± 0.0117 | 84.04% | 0.8399 | 0.7390 ± 0.0191 | 0.7187 ± 0.0284 | **0.7703 ± 0.0375** | **0.827** / 0.628 | 0.037 / 0.045 | **84.87%** |
 | `dual_stream_concat_muril` | Yes | 3 | 0.8396 ± 0.0034 | 84.75% | 0.8463 | 0.7715 ± 0.0331 | 0.7239 ± 0.0226 | 0.7385 ± 0.0315 | 0.795 / 0.648 | 0.043 / 0.044 | 82.24% |
 
-*\*Where printed directly from seed-42 or multi-seed split fields in `statistical_validation_report.json`; full 5-seed matrix including exact remaining seed `[7, 99]` means/stds pending quota reset.*
+*All 3-seed metrics match exact computed fields in [`statistical_validation_report.json`](../experiments/artifacts/research_v5/statistical_validation_report.json); full 5-seed matrix including remaining seeds `[7, 99]` is strictly `PENDING` Kaggle weekly GPU quota reset (`2026-12-12T00:00:00.000Z`).*
 
 ---
 
