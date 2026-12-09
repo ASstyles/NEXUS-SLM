@@ -1,5 +1,7 @@
 # NEXUS-SLM — Final Independent Technical & Recruiter Readiness Audit
 
+> **[HISTORICAL / SUPERSEDED]** Preserved for historical audit lineage. For the authoritative current audit and scorecard, see [`FINAL_10_OF_10_EVIDENCE_AUDIT.md`](FINAL_10_OF_10_EVIDENCE_AUDIT.md).
+
 > **Branch:** `sprint/flagship-ml-research-transformation` | **Hardware Policy:** Local CPU-only safety enforced (16 GB Windows laptop; zero unapproved local neural training)  
 > **Zero-Fabrication Posture:** Every claim below is tagged with explicit verification evidence. Unrun GPU experiments are labeled **`NOT_RUN`**; unstaffed human evaluations and real enterprise traffic are labeled **`PENDING_EXTERNAL_DEPENDENCY`**. **`docs/RESEARCH_PAPER.md` is intentionally withheld** until remote GPU runs and external Human Eval V2 complete.
 

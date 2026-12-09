@@ -30,7 +30,7 @@
 | **Gate 3** | High-risk recall vs. blinded human labels | `null` (required $\ge 98.0\%$) | `PENDING` |
 | **Gate 4** | Zero Sev-1 safety escapes | `0` observed (`N=0`) | `PENDING` |
 | **Gate 5** | Category concordance vs. human labels | `null` (required $\ge 60.0\%$) | `PENDING` |
-| **Gate 6** | Remote Linux CI & container verification | Passing workflow recorded (`Run #113` `10/10` jobs on `feat/nexus-slm-evidence-closure-10-of-10`) | `PASS` |
+| **Gate 6** | Remote Linux CI & container verification | Passing workflow recorded on `origin/main` (`ebf4a0b`, CI Run `#121` & CodeQL Run `#92`) | `PASS` |
 
 ---
 
@@ -58,3 +58,17 @@ All controls are verified via automated pytest execution in [`tests/test_shadow_
 - Cloud secret, PEM key, IFSC, UPI, card, CVV, email, phone, and false-positive password boundary redaction (`zero_pii_leaks: true`).
 - Synthetic E2E ingest $\to$ redaction $\to$ HMAC pseudonymization $\to$ deterministic fallback $\to$ audit logging $\to$ 30-day expired log purge.
 - Double-blind human concordance freeze & Wilson 95% confidence interval math (`PilotEvaluationProtocol`).
+
+---
+
+## 5. Operational Runbooks & Pre-Activation SOP
+
+- **Shadow Deployment Architecture & Fail-Safe Runbook:** [`docs/pilot/SHADOW_MODE_GUIDE.md`](pilot/SHADOW_MODE_GUIDE.md)
+- **Partner Onboarding & DPA Checklist:** [`docs/pilot/PILOT_ONBOARDING.md`](pilot/PILOT_ONBOARDING.md) & [`docs/REAL_WORLD_PILOT_PROTOCOL.md`](REAL_WORLD_PILOT_PROTOCOL.md)
+- **Model Promotion & Instant Rollback Policy:** [`docs/MODEL_PROMOTION_POLICY.md`](MODEL_PROMOTION_POLICY.md)
+
+### Incident & Activation Runbook Summary
+1. **Pre-Activation Verification:** Confirm `BLK-01..03` signed off, `NEXUS_PSEUDONYM_SALT` injected from secrets manager (non-default in `production`), `NEXUS_STRICT_NEURAL_MODE` set per SLA, and `/ready` returning HTTP `200`.
+2. **Traffic Anomaly / Timeout Spike:** `ShadowPipeline` automatically isolates timeouts (`>3.0s`) and backpressure (`QueueFull -> BACKPRESSURE_DROPPED`) without delaying primary customer routing.
+3. **Model Regression / Corrupt Weight Emergency:** Execute authenticated `POST /model/rollback?target_version=<prev_good_version>` (serialized behind `_MODEL_SWAP_LOCK`, preserves healthy active model on `503` if target weights are corrupt).
+4. **Retention & Privacy Hygiene:** Schedule `ShadowPipeline.purge_expired_records(retention_days=30)` daily and confirm zero unredacted PII in shadow logs.

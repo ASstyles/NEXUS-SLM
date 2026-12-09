@@ -1,5 +1,7 @@
 # NEXUS-SLM — Research Completion Report
 
+> **[HISTORICAL / SUPERSEDED — PRE-GPU RECOVERY]** Superseded by completed Kaggle T4 Stages 1–4 and partial multi-seed execution (`3/5` seeds). Preserved strictly for historical lineage. For authoritative research results and ablations, see [`RESEARCH_CONTRIBUTION_AND_ABLATION_FINAL_REPORT.md`](RESEARCH_CONTRIBUTION_AND_ABLATION_FINAL_REPORT.md) and [`REMOTE_GPU_MODEL_LADDER_FINAL_REPORT.md`](REMOTE_GPU_MODEL_LADDER_FINAL_REPORT.md).
+
 > **Research Status:** **`PARTIAL / REMOTE_GPU_QUEUED_PRESERVED`** (`9` completed models in canonical repo artifacts + full remote pipeline fixed & submitted; full 4-backbone Dual-Stream ladder, ablations, and 5-seed `[42, 1337, 2026, 7, 99]` suite remain **`QUEUED` / preserved untouched on Kaggle**).  
 > **Strict Honesty Policy:** Zero uncompleted GPU runs are fabricated or extrapolated. Partial diagnostics from crashed `2026-12-05` Kaggle logs are kept strictly outside canonical repo artifacts and cited solely as engineering root-cause evidence.
 

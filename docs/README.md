@@ -4,7 +4,23 @@ This directory contains the authoritative engineering, scientific, experimental,
 
 ---
 
-## Final Hardening & Reproducibility Deliverables
+## Authoritative Closure & Research Deliverables (`2026-12-09`)
+
+1. **[Final Evidence Audit & 100-Point Scorecard](./FINAL_10_OF_10_EVIDENCE_AUDIT.md)** — Exact claim-to-artifact-to-command evidence ledger and conservative rubric evaluation.
+2. **[Initial Gap Analysis](./FINAL_10_OF_10_GAP_ANALYSIS.md)** — Independent pre-remediation repository audit separating verified facts, partial executions, and defects.
+3. **[Research Contribution & Dual-Stream Ablation Report](./RESEARCH_CONTRIBUTION_AND_ABLATION_FINAL_REPORT.md)** — Component (`encoder_only`, `encoder_char`, `encoder_script`, `full`, `char_script_only`, `char_only`, `script_only`), fusion (`concat`, `gated`, `attention`, `residual`), adaptation, seq-len, learning-curve, and honest negative-result analysis.
+4. **[5-Seed / 3-Seed Statistical Validation Report](./FIVE_SEED_STATISTICAL_VALIDATION_REPORT.md)** — McNemar, Holm-Bonferroni, and 2,000-resample cluster-bootstrap comparisons across completed Kaggle T4 seeds `[42, 1337, 2026]` (seeds `[7, 99]` pending quota reset `2026-12-12T00:00:00.000Z`).
+5. **[Remote GPU Model Ladder Report](./REMOTE_GPU_MODEL_LADDER_FINAL_REPORT.md)** & **[Kaggle GPU Recovery Report](./KAGGLE_GPU_RECOVERY_REPORT.md)** — Full 12-model V5 ladder + batch-2 resume hardening.
+6. **[Independent Reproduction Guide](./INDEPENDENT_REPRODUCTION_GUIDE.md)** — Clean-environment `python -m nexus reproduce` workflow, pinned HF commit SHAs, prediction JSONL traceability, and locally verified classical exact matches.
+7. **[Neural Serving & Load Test Report](./NEURAL_SERVING_AND_LOAD_TEST_REPORT.md)** — Real PyTorch/HF serving integration, atomic concurrency swaps, throughput/tail latency sweeps, and 12 failure-injection checks.
+8. **[Security & Threat Model Report](./SECURITY_FINAL_ACCEPTANCE_REPORT.md)** — Mapped Threat Model, `32/32` adversarial probes + 100-trial seeded fuzzing, fail-closed `NaN`/label guards, and Bandit/CodeQL verification.
+9. **[Human Eval V2 Report](./HUMAN_EVAL_V2_FINAL_REPORT.md)** & **[Real-World Shadow Pilot Report](./REAL_WORLD_PILOT_FINAL_REPORT.md)** — Infrastructure verified (`0/300` human annotations, `0` live tickets; strictly `PENDING_EXTERNAL_DEPENDENCY`).
+
+*(Older PR #32 / PR #33 snapshot audits—`FINAL_10_OF_10_BASELINE_AUDIT.md`, `FINAL_10_OF_10_TRANSFORMATION_REPORT.md`, `FINAL_RECRUITER_READINESS_REPORT.md`, `RESEARCH_COMPLETION_REPORT.md`, `RESEARCH_STATISTICAL_VALIDATION_REPORT.md`, `FINAL_FLAGSHIP_AUDIT_V5.md`, `FINAL_RECRUITER_AUDIT.md`—are preserved with `[HISTORICAL / SUPERSEDED]` banners; never deleted.)*
+
+---
+
+## Prior Engineering & Dataset Reference Deliverables
 
 1. **[Final 10/10 Engineering Report](./FINAL_10_OUT_OF_10_ENGINEERING_REPORT.md)** — Executive synthesis of all 15 engineering workstreams, independent gate statuses, and strict separation between verified evidence and pending gates.
 2. **[Final Experimental Integrity Report](./FINAL_EXPERIMENTAL_INTEGRITY_REPORT.md)** — Single-source-of-truth `python -m nexus` pipeline, full reproduction of heuristic V3, TF-IDF baselines, Qwen2.5-0.5B LoRA, and Hybrid V2, plus pool-overlap disclosures.

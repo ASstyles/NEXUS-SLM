@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-10-09T23:20:00Z",
+  "timestamp": "2026-12-09T07:05:00Z",
   "candidate_version": "nexus-qlora-v1",
   "pilot_phase": "SHADOW_PILOT_DAY_0",
   "pilot_state": "READY_TO_START_SHADOW_PILOT",
@@ -63,9 +63,9 @@
     },
     "gate_6_remote_linux_ci_run": {
       "status": "PASS",
-      "current_value": "RUN_ID_37972082549_SUCCESS",
+      "current_value": "MAIN_CI_RUN_121_CODEQL_92_SUCCESS",
       "required_value": "PASSING_REMOTE_RUN",
-      "details": "GitHub Actions workflow 37972082549 on commit 2696df8 completed with conclusion success (all 3 jobs passed: Python 3.10 Lint & Tests, Container Build & Health Validation, and Next.js Dashboard Build)."
+      "details": "GitHub Actions CI Run #121 and CodeQL Run #92 on origin/main (ebf4a0b) completed with conclusion success across multi-version Python/neural/docker/dashboard suites."
     }
   },
   "activation_gate_audit": {
@@ -78,6 +78,6 @@
   "promotion_decision": {
     "status": "BLOCKED — ACTIVATION REQUIREMENTS UNMET",
     "canary_rollout_permitted": false,
-    "rationale": "While remote Linux CI (BLK-04) has successfully completed on GitHub Actions (Run ID 37972082549) and all algorithmic candidate safeguards, failure-isolated pipelines, and double-blind protocols are verified locally, live shadow activation remains strictly blocked due to 3 unmet operational prerequisites: unauthorized live CRM ticket access without signed DPA (BLK-01), unprovisioned cloud cluster infrastructure (BLK-02), and unassigned human reviewer panel (BLK-03)."
+    "rationale": "While remote Linux CI on origin/main (Run #121 / CodeQL #92) passed and algorithmic safeguards, failure-isolated shadow pipelines, and double-blind protocols are verified locally, live shadow activation remains strictly blocked due to 3 unmet operational prerequisites: unauthorized live CRM ticket access without signed DPA (BLK-01), unprovisioned cloud cluster infrastructure (BLK-02), and unassigned human reviewer panel (BLK-03)."
   }
 }

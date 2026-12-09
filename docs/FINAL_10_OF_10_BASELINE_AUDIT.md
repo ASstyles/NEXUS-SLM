@@ -1,5 +1,7 @@
 # NEXUS-SLM — Final 10/10 Transformation Baseline Re-Audit
 
+> **[HISTORICAL / SUPERSEDED — PR #33 SNAPSHOT]** Preserved for baseline comparison against `origin/main` (`4999573d`) prior to Kaggle GPU Stages 1–4 + 3/5 multi-seed completion and final closure hardening. For authoritative current evidence, see [`FINAL_10_OF_10_EVIDENCE_AUDIT.md`](FINAL_10_OF_10_EVIDENCE_AUDIT.md).
+
 > **Audited `main` Commit:** `4999573d60404cab71d10fc06610dbd7f6963abe` (`Merge pull request #32 from ASstyles/feat/nexus-slm-10-of-10-transformation`)  
 > **Working Branch Created:** `feat/nexus-slm-evidence-closure-10-of-10` (branched directly from `main` at `4999573d`)  
 > **Audit Date:** `2026-12-07`  

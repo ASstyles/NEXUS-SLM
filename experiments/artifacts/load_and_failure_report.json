@@ -1,0 +1,185 @@
+{
+  "schema_version": "nexus_load_and_failure_v1",
+  "generated_at_utc": "2026-12-09T07:24:09.577590+00:00",
+  "measurement_scope": "local_in_process_asgi_and_compact_pytorch_benchmark",
+  "disclaimer": "Measured locally via FastAPI TestClient/ThreadPoolExecutor on CPU; not a distributed network production SLA claim.",
+  "environment": {
+    "python_version": "3.10.11",
+    "platform": "Windows-10-10.0.26300-SP0",
+    "cpu_count": 12,
+    "cuda_available": false,
+    "gpu_device": null,
+    "tracemalloc_peak_mb": 7.48
+  },
+  "load_benchmarks": [
+    {
+      "scenario": "fallback_c1",
+      "concurrency": 1,
+      "requests": 36,
+      "wall_seconds": 0.4347,
+      "throughput_req_per_sec": 82.82,
+      "p50_ms": 7.732,
+      "p95_ms": 11.293,
+      "p99_ms": 101.282,
+      "mean_ms": 12.024,
+      "error_count": 0,
+      "error_rate": 0.0,
+      "timeout_count": 0,
+      "timeout_rate": 0.0,
+      "rss_before_mb": 214.2,
+      "rss_after_mb": 216.6,
+      "cpu_time_sec": 0.4375,
+      "cpu_utilization_pct_single_core": 100.65
+    },
+    {
+      "scenario": "fallback_c4",
+      "concurrency": 4,
+      "requests": 36,
+      "wall_seconds": 0.2667,
+      "throughput_req_per_sec": 134.98,
+      "p50_ms": 28.824,
+      "p95_ms": 33.369,
+      "p99_ms": 35.736,
+      "mean_ms": 28.912,
+      "error_count": 0,
+      "error_rate": 0.0,
+      "timeout_count": 0,
+      "timeout_rate": 0.0,
+      "rss_before_mb": 216.56,
+      "rss_after_mb": 217.78,
+      "cpu_time_sec": 0.2656,
+      "cpu_utilization_pct_single_core": 99.59
+    },
+    {
+      "scenario": "fallback_c16",
+      "concurrency": 16,
+      "requests": 36,
+      "wall_seconds": 0.2768,
+      "throughput_req_per_sec": 130.07,
+      "p50_ms": 113.09,
+      "p95_ms": 126.26,
+      "p99_ms": 129.191,
+      "mean_ms": 106.323,
+      "error_count": 0,
+      "error_rate": 0.0,
+      "timeout_count": 0,
+      "timeout_rate": 0.0,
+      "rss_before_mb": 217.78,
+      "rss_after_mb": 222.12,
+      "cpu_time_sec": 0.2812,
+      "cpu_utilization_pct_single_core": 101.62
+    },
+    {
+      "scenario": "fallback_c32",
+      "concurrency": 32,
+      "requests": 36,
+      "wall_seconds": 0.2928,
+      "throughput_req_per_sec": 122.94,
+      "p50_ms": 226.32,
+      "p95_ms": 237.35,
+      "p99_ms": 239.765,
+      "mean_ms": 209.796,
+      "error_count": 0,
+      "error_rate": 0.0,
+      "timeout_count": 0,
+      "timeout_rate": 0.0,
+      "rss_before_mb": 222.12,
+      "rss_after_mb": 225.99,
+      "cpu_time_sec": 0.2812,
+      "cpu_utilization_pct_single_core": 96.04
+    },
+    {
+      "scenario": "neural_dual_stream_c1",
+      "concurrency": 1,
+      "requests": 36,
+      "wall_seconds": 0.9052,
+      "throughput_req_per_sec": 39.77,
+      "p50_ms": 24.777,
+      "p95_ms": 28.95,
+      "p99_ms": 32.03,
+      "mean_ms": 25.074,
+      "error_count": 0,
+      "error_rate": 0.0,
+      "timeout_count": 0,
+      "timeout_rate": 0.0,
+      "rss_before_mb": 227.19,
+      "rss_after_mb": 233.82,
+      "cpu_time_sec": 7.1406,
+      "cpu_utilization_pct_single_core": 788.85
+    },
+    {
+      "scenario": "neural_dual_stream_c4",
+      "concurrency": 4,
+      "requests": 36,
+      "wall_seconds": 0.7692,
+      "throughput_req_per_sec": 46.8,
+      "p50_ms": 83.821,
+      "p95_ms": 96.71,
+      "p99_ms": 105.236,
+      "mean_ms": 82.648,
+      "error_count": 0,
+      "error_rate": 0.0,
+      "timeout_count": 0,
+      "timeout_rate": 0.0,
+      "rss_before_mb": 233.82,
+      "rss_after_mb": 242.82,
+      "cpu_time_sec": 6.1094,
+      "cpu_utilization_pct_single_core": 794.22
+    }
+  ],
+  "failure_injection_checks": {
+    "corrupted_artifact_rollback": {
+      "passed": true,
+      "status_code": 503,
+      "preserved_version": "load-dual-v1"
+    },
+    "invalid_predictions_fail_closed": {
+      "passed": true,
+      "status_code": 200,
+      "requires_human": true,
+      "escalation_reason": "parse_or_schema_validation_failure"
+    },
+    "model_unavailable_strict_fail_closed": {
+      "passed": true,
+      "ready_status": 503,
+      "predict_status": 503
+    },
+    "slow_model_timeout": {
+      "passed": true,
+      "status_code": 504
+    },
+    "burst_traffic_and_bounded_limiter": {
+      "passed": true,
+      "ok_200_count": 15,
+      "rejected_429_count": 15,
+      "bounded_client_keys": 50
+    },
+    "queue_overflow_backpressure": {
+      "passed": true,
+      "statuses": [
+        "ENQUEUED",
+        "ENQUEUED",
+        "BACKPRESSURE_DROPPED",
+        "BACKPRESSURE_DROPPED"
+      ]
+    },
+    "audit_log_failure_and_bounded_rotation": {
+      "passed": true,
+      "write_failures_observed": 1,
+      "rotations": 6,
+      "bounded_in_memory_records": 1
+    },
+    "client_disconnect_resilience": {
+      "passed": true,
+      "post_disconnect_status": 200
+    },
+    "degraded_local_allowed": true,
+    "strict_reject_blocked": true,
+    "redis_recovery_verified": true,
+    "dashboard_api_error_contract": {
+      "passed": true,
+      "status_code": 503
+    }
+  },
+  "overall_status": "PASS"
+}
