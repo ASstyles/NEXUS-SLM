@@ -23,9 +23,11 @@ from api.middleware import (
     MaxRequestBodySizeMiddleware,
     RateLimitingMiddleware,
     RequestTracingMiddleware,
+    SecurityHeadersMiddleware,
     get_active_rate_limiter_status,
 )
 from api.reviewer_portal import router as human_eval_v2_router
+from api.shadow import router as shadow_router, set_shadow_predictor_resolver
 from api.schemas import (
     HealthResponse,
     HumanReviewRequest,
@@ -44,6 +46,7 @@ from src.inference.engine import ClassifierInferenceEngine, InferenceEngine
 from src.inference.policy import HumanEscalationPolicy
 from src.inference.rules import get_fallback_prediction
 from src.models.registry import ModelRegistry
+from src.models.loader import resolve_hf_revision
 from src.utils.config import get_config
 from src.utils.constants import CATEGORIES, LANGUAGES, PRIORITIES
 from src.utils.hardware import get_hardware_info
@@ -218,7 +221,11 @@ def load_model_instance(version_name: str) -> Optional[Any]:
                     if (cand_dir / "tokenizer.json").exists()
                     else _resolve_hf_base_target("Qwen/Qwen2.5-0.5B-Instruct")
                 )
-                tokenizer = AutoTokenizer.from_pretrained(tok_target, trust_remote_code=False)
+                tokenizer = AutoTokenizer.from_pretrained(
+                    tok_target,
+                    revision=resolve_hf_revision(tok_target),
+                    trust_remote_code=False,
+                )
                 if tokenizer.pad_token is None:
                     tokenizer.pad_token = tokenizer.eos_token
                 model = llama_cpp.Llama(
@@ -249,7 +256,11 @@ def load_model_instance(version_name: str) -> Optional[Any]:
                 from transformers import AutoTokenizer
                 logger.info(f"Loading ONNX weights from {cand} for version {version_name}...")
                 tok_target = str(cand) if (cand / "tokenizer.json").exists() else str(cand.parent / "qwen25_05b_lora_seed42")
-                tokenizer = AutoTokenizer.from_pretrained(tok_target, trust_remote_code=False)
+                tokenizer = AutoTokenizer.from_pretrained(
+                    tok_target,
+                    revision=resolve_hf_revision(tok_target),
+                    trust_remote_code=False,
+                )
                 if tokenizer.pad_token is None:
                     tokenizer.pad_token = tokenizer.eos_token
                 model = ORTModelForCausalLM.from_pretrained(str(cand), file_name="model_quantized.onnx", trust_remote_code=False)
@@ -290,12 +301,17 @@ def load_model_instance(version_name: str) -> Optional[Any]:
                 else base_load_target
             )
             logger.info(f"Loading weights from {adapter_path} on clean base {base_load_target} for version {version_name}...")
-            tokenizer = AutoTokenizer.from_pretrained(tok_target, trust_remote_code=False)
+            tokenizer = AutoTokenizer.from_pretrained(
+                tok_target,
+                revision=resolve_hf_revision(tok_target),
+                trust_remote_code=False,
+            )
             if tokenizer.pad_token is None:
                 tokenizer.pad_token = tokenizer.eos_token
 
             base_model = AutoModelForCausalLM.from_pretrained(
                 base_load_target,
+                revision=resolve_hf_revision(base_load_target),
                 torch_dtype=torch.float32,
                 low_cpu_mem_usage=True,
                 trust_remote_code=False,
@@ -347,8 +363,10 @@ app = FastAPI(
 @app.exception_handler(RequestValidationError)
 async def validation_exception_handler(request: Request, exc: RequestValidationError):
     req_id = getattr(request.state, "request_id", str(uuid.uuid4()))
-    err_summary = "; ".join(str(e.get("msg", "Invalid input")) for e in exc.errors()) or "Invalid request payload"
+    raw_summary = "; ".join(str(e.get("msg", "Invalid input")) for e in exc.errors()) or "Invalid request payload"
+    err_summary = sanitize_pii(raw_summary)
     logger.warning(f"Request validation rejection [ID={req_id}]: {err_summary}")
+    active_ver, _ = _get_runtime_snapshot()
     telemetry.log_request(
         category="general_query",
         priority="medium",
@@ -356,7 +374,7 @@ async def validation_exception_handler(request: Request, exc: RequestValidationE
         requires_human=True,
         confidence=0.0,
         latency_ms=0.5,
-        model_version=ACTIVE_VERSION,
+        model_version=active_ver,
         request_id=req_id,
         is_error=True,
         error_type="VALIDATION_ERROR",
@@ -364,7 +382,7 @@ async def validation_exception_handler(request: Request, exc: RequestValidationE
         output_validity=False,
     )
     return JSONResponse(
-        status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+        status_code=getattr(status, "HTTP_422_UNPROCESSABLE_CONTENT", 422),
         content={
             "error": "Request validation failed",
             "error_code": "INVALID_INPUT_SCHEMA",
@@ -399,6 +417,9 @@ app.add_middleware(MaxRequestBodySizeMiddleware, max_body_bytes=65536)
 
 # Request Tracing Middleware (Injects and traces X-Request-ID)
 app.add_middleware(RequestTracingMiddleware)
+
+# Security Headers Middleware (X-Content-Type-Options, X-Frame-Options, Referrer-Policy, Cache-Control)
+app.add_middleware(SecurityHeadersMiddleware)
 
 # Rate Limiting Middleware (Sliding window rate limit with standard 429 headers)
 app.add_middleware(RateLimitingMiddleware)
@@ -716,13 +737,24 @@ async def get_model_info():
             metrics=active.get("evaluation_results", {}),
         )
 
+    if active_eng is None:
+        return ModelInfoResponse(
+            active_version=active_ver,
+            base_model="deterministic_heuristic_fallback_v3",
+            quantization="none_rules",
+            model_hash="heuristic_fallback_no_weights",
+            deployment_status="production_heuristic_fallback",
+            dataset_version="dataset_v5",
+            metrics={},
+        )
+
     return ModelInfoResponse(
         active_version=active_ver,
-        base_model="HuggingFaceTB/SmolLM-135M-Instruct",
-        quantization="none_fp32",
-        model_hash="sha256_6a57f74ea0ebadd5093d6bc560605ddfb89e6753c5571920dc9949615c0fe7d1",
-        deployment_status="production_heuristic_fallback" if active_eng is None else "production_neural",
-        dataset_version="dataset_v1",
+        base_model=str(getattr(active_eng, "encoder_repo", getattr(active_eng, "model_id", active_ver))),
+        quantization=str(getattr(active_eng, "precision_mode", "fp32")),
+        model_hash=str(getattr(active_eng, "model_hash", "runtime_loaded_unhashed")),
+        deployment_status="production_neural",
+        dataset_version="dataset_v5",
         metrics={},
     )
 
@@ -905,15 +937,37 @@ async def get_model_registry():
 
 @app.get("/experiments", summary="Recorded experiment runs")
 async def get_experiments():
-    """Returns all tracked experiment runs from local registry."""
+    """Returns all tracked experiment runs from local registry and verified five-seed artifacts."""
+    records = []
     runs_file = Path("experiments/runs.json")
     if runs_file.exists():
         try:
             with open(runs_file, "r", encoding="utf-8") as f:
-                return json.load(f)
+                loaded = json.load(f)
+                if isinstance(loaded, list):
+                    records.extend(loaded)
         except Exception:
-            return []
-    return []
+            pass
+
+    five_seed_file = Path("experiments/five_seed_results.json")
+    if not records and five_seed_file.exists():
+        try:
+            with open(five_seed_file, "r", encoding="utf-8") as f:
+                fs = json.load(f)
+            for model_key, runs in (fs.get("per_model_runs") or {}).items():
+                for r in runs:
+                    records.append(
+                        {
+                            "run_id": r.get("experiment_id", f"{model_key}_s{r.get('seed')}"),
+                            "run_name": f"{model_key}_seed{r.get('seed')}",
+                            "status": r.get("status", "COMPLETED"),
+                            "seed": r.get("seed"),
+                            "metrics": (r.get("splits") or {}).get("v5_natural_test", {}).get("metrics", {}),
+                        }
+                    )
+        except Exception:
+            pass
+    return records
 
 
 @app.get("/benchmark", summary="Benchmark comparison table")
@@ -1091,6 +1145,16 @@ app.add_api_route("/api/v1/evaluation/summary", get_evaluation_summary, methods=
 
 app.include_router(human_eval_v2_router)
 app.include_router(human_eval_v2_router, prefix="/api/v1")
+
+
+def _resolve_active_predictor():
+    _, eng = _get_runtime_snapshot()
+    return eng.predict if eng is not None else None
+
+
+set_shadow_predictor_resolver(_resolve_active_predictor)
+app.include_router(shadow_router)
+app.include_router(shadow_router, prefix="/api/v1")
 
 
 def start():

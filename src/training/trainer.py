@@ -10,6 +10,7 @@ from src.training.tracker import ExperimentTracker
 from src.utils.config import load_yaml_config
 from src.utils.hardware import get_hardware_info
 from src.utils.logger import get_logger
+from src.utils.seeding import configure_deterministic_seeds
 
 logger = get_logger(__name__)
 
@@ -70,6 +71,8 @@ class NexusTrainer:
         lora_cfg = self.config.get("lora", {})
         train_cfg = self.config.get("training", {})
         export_cfg = self.config.get("export", {})
+        seed = int(self.config.get("seed", train_cfg.get("seed", 42)))
+        seed_cfg = configure_deterministic_seeds(seed)
 
         model_id = model_cfg.get("pretrained_model_name_or_path", "Qwen/Qwen2.5-1.5B-Instruct")
 
@@ -81,6 +84,8 @@ class NexusTrainer:
         )
         self.tracker.log_params({
             "model_id": model_id,
+            "seed": seed,
+            "deterministic_cudnn": seed_cfg.deterministic_cudnn,
             "lora_r": lora_cfg.get("r", 16),
             "lora_alpha": lora_cfg.get("lora_alpha", 32),
             "learning_rate": train_cfg.get("learning_rate", 2e-4),
@@ -95,6 +100,7 @@ class NexusTrainer:
             tokenizer.pad_token = tokenizer.eos_token
 
         # 3. Model Loading & Quantization
+        use_bf16 = hw_info["cuda_available"] and torch.cuda.is_bf16_supported()
         bnb_config = None
         if hw_info["cuda_available"] and hw_info["bitsandbytes_available"] and quant_cfg.get("load_in_4bit"):
             from transformers import BitsAndBytesConfig
@@ -102,14 +108,14 @@ class NexusTrainer:
                 load_in_4bit=True,
                 bnb_4bit_quant_type=quant_cfg.get("bnb_4bit_quant_type", "nf4"),
                 bnb_4bit_use_double_quant=quant_cfg.get("bnb_4bit_use_double_quant", True),
-                bnb_4bit_compute_dtype=torch.float16,
+                bnb_4bit_compute_dtype=torch.bfloat16 if use_bf16 else torch.float16,
             )
 
         model = AutoModelForCausalLM.from_pretrained(
             model_id,
             quantization_config=bnb_config,
             device_map="auto" if hw_info["cuda_available"] else None,
-            torch_dtype=torch.float16 if hw_info["cuda_available"] else torch.float32,
+            torch_dtype=(torch.bfloat16 if use_bf16 else torch.float16) if hw_info["cuda_available"] else torch.float32,
             trust_remote_code=False,
         )
 
@@ -128,9 +134,10 @@ class NexusTrainer:
         model = get_peft_model(model, peft_config)
         model.print_trainable_parameters()
 
-        # 5. Datasets
-        train_path = "data/train/train.jsonl"
-        val_path = "data/validation/validation.jsonl"
+        # 5. Datasets (read from config when provided; default to legacy paths for backward compatibility)
+        data_cfg = self.config.get("dataset", {})
+        train_path = str(data_cfg.get("train_path", train_cfg.get("train_path", "data/train/train.jsonl")))
+        val_path = str(data_cfg.get("val_path", train_cfg.get("val_path", "data/validation/validation.jsonl")))
         train_dataset = self._prepare_dataset(train_path, tokenizer)
         val_dataset = self._prepare_dataset(val_path, tokenizer)
 
@@ -159,9 +166,12 @@ class NexusTrainer:
             load_best_model_at_end=train_cfg.get("load_best_model_at_end", False),
             metric_for_best_model=train_cfg.get("metric_for_best_model", "eval_loss"),
             greater_is_better=train_cfg.get("greater_is_better", False),
-            fp16=(hw_info["cuda_available"] and not torch.cuda.is_bf16_supported()),
-            bf16=(hw_info["cuda_available"] and torch.cuda.is_bf16_supported()),
+            fp16=(hw_info["cuda_available"] and not use_bf16),
+            bf16=use_bf16,
             gradient_checkpointing=train_cfg.get("gradient_checkpointing", True),
+            dataloader_num_workers=int(train_cfg.get("dataloader_num_workers", 0)),
+            seed=seed,
+            data_seed=seed,
             report_to=["none"],  # MLflow handled via custom tracker
         )
 

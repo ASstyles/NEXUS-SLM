@@ -182,11 +182,16 @@ class ClassifierInferenceEngine:
         max_len: int = 128,
         abstain_threshold: float = 0.55,
         device: Optional[torch.device] = None,
+        max_bytes: Optional[int] = None,
+        max_chars: Optional[int] = None,
     ):
         self.model = model
         self.tokenizer = tokenizer
         self.model_version = model_version
-        self.max_len = max_len
+        self.max_len = max(1, int(max_len))
+        # Match MultilingualTicketDataset training defaults (max_len=128 -> max_bytes=512, max_chars=256)
+        self.max_bytes = max(1, int(max_bytes)) if max_bytes is not None else max(512, self.max_len * 4)
+        self.max_chars = max(1, int(max_chars)) if max_chars is not None else max(256, self.max_len * 2)
         self.abstain_threshold = abstain_threshold
         self.device = device or torch.device("cpu")
         if self.model is not None:
@@ -224,7 +229,9 @@ class ClassifierInferenceEngine:
         fusion_type = str(cfg.get("fusion_type", "gated"))
         hidden_size = int(cfg.get("hidden_size", 256))
         proj_dim = int(cfg.get("proj_dim", 256))
-        max_len = int(cfg.get("max_len", 128))
+        max_len = max(1, int(cfg.get("max_len", 128)))
+        max_bytes = cfg.get("max_bytes")
+        max_chars = cfg.get("max_chars")
         abstain_threshold = float(cfg.get("abstain_threshold", 0.55))
 
         enc_subdir = ckpt_dir / "encoder"
@@ -263,10 +270,48 @@ class ClassifierInferenceEngine:
             dropout=float(cfg.get("dropout", 0.0)),
         )
         state = torch.load(weights_path, map_location="cpu", weights_only=True)
-        model_state = state.get("model_state_dict", state) if isinstance(state, dict) else state
-        if not isinstance(model_state, dict):
-            raise ValueError("Invalid classifier state_dict format")
-        model.load_state_dict(model_state, strict=True)
+        if not isinstance(state, dict):
+            raise ValueError("Invalid classifier checkpoint format")
+
+        if "model_state_dict" in state:
+            model_state = state["model_state_dict"]
+            if not isinstance(model_state, dict):
+                raise ValueError("Invalid classifier model_state_dict format")
+            model.load_state_dict(model_state, strict=True)
+        elif "trainable_state_dict" in state:
+            trainable_state = state["trainable_state_dict"]
+            if not isinstance(trainable_state, dict):
+                raise ValueError("Invalid classifier trainable_state_dict format")
+            if model.encoder is not None and any(
+                k.startswith("encoder.base_model.") for k in trainable_state
+            ):
+                from nexus.research_runner import _attach_fp32_lora
+
+                adaptation_mode = str(cfg.get("adaptation_mode") or state.get("adaptation_mode") or "lora_r16")
+                r_val = 8 if adaptation_mode in ("lora", "lora_r8") else 16
+                all_proj = adaptation_mode not in ("lora", "lora_r8")
+                model.encoder = _attach_fp32_lora(
+                    model.encoder,
+                    str(cfg.get("encoder_repo") or state.get("encoder_repo") or ""),
+                    r=r_val,
+                    all_proj=all_proj,
+                )
+            incompat = model.load_state_dict(trainable_state, strict=False)
+            if incompat.unexpected_keys:
+                raise ValueError(
+                    f"Unexpected keys in trainable_state_dict: {incompat.unexpected_keys[:5]}"
+                )
+            if model.encoder is not None and hasattr(model.encoder, "merge_and_unload"):
+                model.encoder = model.encoder.merge_and_unload()
+            model_state = trainable_state
+        else:
+            model_state = state
+            model.load_state_dict(model_state, strict=True)
+
+        if "temperature_cat" in state and "temperature_cat" not in model_state:
+            model.get_buffer("temperature_cat").fill_(float(state["temperature_cat"]))
+        if "temperature_prio" in state and "temperature_prio" not in model_state:
+            model.get_buffer("temperature_prio").fill_(float(state["temperature_prio"]))
         return cls(
             model=model,
             tokenizer=tokenizer,
@@ -274,6 +319,8 @@ class ClassifierInferenceEngine:
             max_len=max_len,
             abstain_threshold=abstain_threshold,
             device=device,
+            max_bytes=int(max_bytes) if max_bytes is not None else None,
+            max_chars=int(max_chars) if max_chars is not None else None,
         )
 
     def predict(self, text: str) -> TriagePrediction:
@@ -304,8 +351,8 @@ class ClassifierInferenceEngine:
             input_ids = torch.zeros((1, 1), dtype=torch.long, device=self.device)
             attention_mask = torch.ones((1, 1), dtype=torch.long, device=self.device)
 
-        byte_ids, byte_mask = encode_utf8_bytes_batch([text], max_bytes=max(64, self.max_len * 2))
-        char_ids, char_mask = encode_unicode_chars_batch([text], max_chars=self.max_len)
+        byte_ids, byte_mask = encode_utf8_bytes_batch([text], max_bytes=self.max_bytes)
+        char_ids, char_mask = encode_unicode_chars_batch([text], max_chars=self.max_chars)
         script_feats = torch.tensor(
             extract_script_linguistic_features([text]), dtype=torch.float32, device=self.device
         )

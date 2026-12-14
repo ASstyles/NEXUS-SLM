@@ -36,6 +36,20 @@ BEARER_REGEX = re.compile(
     r"(?i)\b(?:bearer|jwt)\s+[a-zA-Z0-9\-._~+/]+=*|"
     r"\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\b"
 )
+ACCOUNT_ID_REGEX = re.compile(
+    r"\b(?:account|acct|customer|cust|user|member)[_\s-]*(?:id|no|number|#)?\s*[:=#]\s*[A-Za-z0-9_-]{4,32}\b|"
+    r"\bbank\s+account(?:\s+number)?\s*(?:is|:|=)?\s*\d{9,18}\b",
+    re.IGNORECASE,
+)
+ADDRESS_REGEX = re.compile(
+    r"\b(?:address|shipping\s+address|billing\s+address|addr)\s*[:=]\s*[^.;\n]{8,120}(?:\.\s*(?=\d{5,6}\b)[^.;\n]{0,20})?|"
+    r"\b\d{1,5}[A-Za-z]?\s+[A-Z][A-Za-z0-9.\s]{2,40}\s+(?:Street|St|Avenue|Ave|Road|Rd|Boulevard|Blvd|Lane|Ln|Nagar|Marg|Colony|Sector)\b(?:[,\s]+[A-Za-z\s]{2,30})?(?:\s+\d{5,6})?",
+    re.IGNORECASE,
+)
+NAME_REGEX = re.compile(
+    r"\b(?i:customer\s+name|full\s+name|name|signed|regards)\s*[:=]\s*([A-Z][a-z]{1,25}(?:\s+[A-Z][a-z]{1,25}){0,2})\b|"
+    r"\b(?:Mr\.|Mrs\.|Ms\.|Dr\.)\s+([A-Z][a-z]{1,25}(?:\s+[A-Z][a-z]{1,25})?)\b"
+)
 
 
 class PrivacyRedactor:
@@ -62,6 +76,9 @@ class PrivacyRedactor:
             "otp": 0,
             "url": 0,
             "bearer_token": 0,
+            "account_id": 0,
+            "address": 0,
+            "name": 0,
         }
 
         # 1. Redact CVV / CVC
@@ -128,4 +145,36 @@ class PrivacyRedactor:
         sanitized, n_url = URL_REGEX.subn("[REDACTED_URL]", sanitized)
         redactions["url"] = n_url
 
+        # 6. Redact Explicit Person Names, Account IDs, and Postal Addresses
+        sanitized, n_name = NAME_REGEX.subn("[REDACTED_NAME]", sanitized)
+        redactions["name"] = n_name
+
+        sanitized, n_acct = ACCOUNT_ID_REGEX.subn("[REDACTED_ACCOUNT_ID]", sanitized)
+        redactions["account_id"] = n_acct
+
+        sanitized, n_addr = ADDRESS_REGEX.subn("[REDACTED_ADDRESS]", sanitized)
+        redactions["address"] = n_addr
+
         return sanitized, redactions
+
+    @classmethod
+    def sanitize_metadata(cls, metadata: object) -> Dict[str, object]:
+        """Recursively redact PII strings inside structured ingestion metadata."""
+        if not isinstance(metadata, dict):
+            return {}
+        out: Dict[str, object] = {}
+        for k, v in metadata.items():
+            key_str = str(k)[:64]
+            if isinstance(v, str):
+                cleaned, _ = cls.redact_sensitive_data(v)
+                out[key_str] = cleaned[:512]
+            elif isinstance(v, dict):
+                out[key_str] = cls.sanitize_metadata(v)
+            elif isinstance(v, list):
+                out[key_str] = [
+                    cls.redact_sensitive_data(x)[0][:256] if isinstance(x, str) else x
+                    for x in v[:50]
+                ]
+            else:
+                out[key_str] = v
+        return out

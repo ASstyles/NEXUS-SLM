@@ -8,6 +8,27 @@ from src.utils.logger import get_logger
 logger = get_logger(__name__)
 
 
+KNOWN_PINNED_HF_REVISIONS: Dict[str, str] = {
+    "Qwen/Qwen2.5-0.5B-Instruct": "7ae557604adf67be50417f59c2c2f167def9a775",
+    "google/muril-base-cased": "afd9f36c7923d54e97903922ff1b260d091d202f",
+    "l3cube-pune/hing-roberta": "f714c4bdce6b008a2fbb84193eee99e651c59e15",
+    "ai4bharat/IndicBERTv2-MLM-only": "8598f13fe52443bc3fc054fcd665944560145b5c",
+    "distilbert/distilbert-base-multilingual-cased": "45c032ab32cc946ad88a166f7cb282f58c753c2e",
+    "google-bert/bert-base-multilingual-cased": "3f076fdb1ab68d5b2880cb87a0886f315b8146f8",
+    "FacebookAI/xlm-roberta-base": "e73636d4f797dec63c3081bb6ed5c7b0bb3f2089",
+}
+
+
+def resolve_hf_revision(model_name_or_path: str, explicit_revision: Optional[str] = None) -> Optional[str]:
+    """Return explicit or pinned HF commit SHA for remote repos, or None for verified local directories."""
+    if explicit_revision:
+        return explicit_revision
+    p = Path(model_name_or_path)
+    if p.exists():
+        return None
+    return KNOWN_PINNED_HF_REVISIONS.get(model_name_or_path)
+
+
 class ModelLoader:
     """Loads base SLMs, quantizes weights, and attaches PEFT LoRA adapters."""
 
@@ -15,6 +36,7 @@ class ModelLoader:
     def load_tokenizer(
         model_name_or_path: str = "Qwen/Qwen2.5-1.5B-Instruct",
         trust_remote_code: bool = False,
+        revision: Optional[str] = None,
     ) -> Any:
         """Loads and configures the Hugging Face tokenizer."""
         from transformers import AutoTokenizer
@@ -24,15 +46,25 @@ class ModelLoader:
         if p.is_file() and p.suffix == ".gguf":
             model_name_or_path = str(p.parent)
             p = Path(model_name_or_path)
-        if (p.is_absolute() or str(model_name_or_path).startswith("models") or "\\" in str(model_name_or_path)) and not p.exists():
+        raw_str = str(model_name_or_path)
+        looks_local = (
+            p.is_absolute()
+            or raw_str.startswith((".", "/", "~", "models/", "models\\", "experiments/", "experiments\\", "checkpoints/", "checkpoints\\"))
+            or "\\" in raw_str
+            or raw_str.count("/") > 1
+            or p.suffix in (".gguf", ".onnx", ".pt")
+        )
+        if looks_local and not p.exists():
             raise FileNotFoundError(f"Model directory does not exist: {model_name_or_path}")
         if p.is_dir() and not (p / "tokenizer.json").exists() and "qwen25_05b" in p.name:
             canonical_tok = p.parent / "qwen25_05b_lora_seed42"
             if (canonical_tok / "tokenizer.json").exists():
                 logger.info(f"Tokenizer files deduplicated; resolving from canonical directory: {canonical_tok}")
                 model_name_or_path = str(canonical_tok)
+        rev = resolve_hf_revision(model_name_or_path, revision)
         tokenizer = AutoTokenizer.from_pretrained(
             model_name_or_path,
+            revision=rev,
             trust_remote_code=trust_remote_code,
             padding_side="right",
         )
@@ -47,6 +79,7 @@ class ModelLoader:
         quantization: str = "4bit",  # "4bit", "8bit", "fp16", "fp32"
         device: str = "auto",
         trust_remote_code: bool = False,
+        revision: Optional[str] = None,
     ) -> Tuple[Any, Any]:
         """
         Loads base model with optional quantization and LoRA adapter.
@@ -121,11 +154,13 @@ class ModelLoader:
             model = ORTModelForCausalLM.from_pretrained(
                 model_name_or_path,
                 file_name="model_quantized.onnx",
+                trust_remote_code=trust_remote_code,
             )
             return model, tokenizer
 
         model = AutoModelForCausalLM.from_pretrained(
             model_name_or_path,
+            revision=resolve_hf_revision(model_name_or_path, revision),
             **model_kwargs,
         )
 

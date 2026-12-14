@@ -1,0 +1,234 @@
+{
+  "schema_version": "nexus_phase6_benchmarks_v1",
+  "generated_at_utc": "2026-12-14T14:47:33.159465+00:00",
+  "measurement_scope": "local_laptop_cpu_measured_not_production_sla",
+  "environment": {
+    "os": "Windows-10-10.0.26300-SP0",
+    "python_version": "3.10.11",
+    "torch_version": "2.14.1+cpu",
+    "hardware": {
+      "os": "Windows",
+      "os_release": "10",
+      "platform_machine": "AMD64",
+      "cpu_count": 12,
+      "ram_total_gb": 15.65,
+      "ram_available_gb": 2.72,
+      "cuda_available": false,
+      "cuda_version": null,
+      "gpu_count": 0,
+      "gpus": [],
+      "bitsandbytes_available": false,
+      "recommended_precision": "fp32"
+    },
+    "ram_total_gb": 15.65
+  },
+  "fallback_engine": {
+    "engine": "deterministic_heuristic_v3_plus_escalation_policy",
+    "sample_count": 150,
+    "cold_start_ms": 56.298,
+    "warm_latency": {
+      "count": 150,
+      "p50_ms": 0.818,
+      "p95_ms": 1.628,
+      "p99_ms": 2.434,
+      "mean_ms": 0.947,
+      "min_ms": 0.421,
+      "max_ms": 2.651
+    },
+    "throughput_req_per_sec": 1053.49,
+    "by_length": {
+      "short": {
+        "count": 75,
+        "p50_ms": 0.59,
+        "p95_ms": 1.181,
+        "p99_ms": 2.409,
+        "mean_ms": 0.685,
+        "min_ms": 0.421,
+        "max_ms": 2.481
+      },
+      "long": {
+        "count": 75,
+        "p50_ms": 1.167,
+        "p95_ms": 1.823,
+        "p99_ms": 2.337,
+        "mean_ms": 1.209,
+        "min_ms": 0.731,
+        "max_ms": 2.651
+      }
+    },
+    "by_language": {
+      "english": {
+        "count": 50,
+        "p50_ms": 0.761,
+        "p95_ms": 1.273,
+        "p99_ms": 1.842,
+        "mean_ms": 0.786,
+        "min_ms": 0.421,
+        "max_ms": 2.059
+      },
+      "hindi": {
+        "count": 50,
+        "p50_ms": 1.155,
+        "p95_ms": 1.705,
+        "p99_ms": 2.568,
+        "mean_ms": 1.103,
+        "min_ms": 0.542,
+        "max_ms": 2.651
+      },
+      "hinglish": {
+        "count": 50,
+        "p50_ms": 0.942,
+        "p95_ms": 1.802,
+        "p99_ms": 2.307,
+        "mean_ms": 0.953,
+        "min_ms": 0.48,
+        "max_ms": 2.384
+      }
+    },
+    "rss_before_mb": 187.82,
+    "rss_after_mb": 188.63,
+    "tracemalloc_peak_kb": 450.17,
+    "failures": 0
+  },
+  "local_dual_stream_muril_cpu": {
+    "executed": true,
+    "device": "cpu",
+    "threads": 8,
+    "checkpoint": "experiments/artifacts/research_v5/checkpoints/dual_stream_gated_muril_gated_full_lora_r16_len128_rw20_s42.pt",
+    "hf_snapshot": "afd9f36c7923d54e97903922ff1b260d091d202f",
+    "load_seconds": 2.168,
+    "sample_count": 18,
+    "total_latency": {
+      "count": 18,
+      "p50_ms": 129.378,
+      "p95_ms": 155.644,
+      "p99_ms": 167.026,
+      "mean_ms": 129.588,
+      "min_ms": 102.797,
+      "max_ms": 169.871
+    },
+    "component_breakdown": {
+      "tokenizer": {
+        "count": 18,
+        "p50_ms": 0.537,
+        "p95_ms": 1.221,
+        "p99_ms": 1.915,
+        "mean_ms": 0.658,
+        "min_ms": 0.406,
+        "max_ms": 2.089
+      },
+      "morph_byte_char_script": {
+        "count": 18,
+        "p50_ms": 0.5,
+        "p95_ms": 1.053,
+        "p99_ms": 2.461,
+        "mean_ms": 0.644,
+        "min_ms": 0.335,
+        "max_ms": 2.814
+      },
+      "model_forward_pass": {
+        "count": 18,
+        "p50_ms": 128.222,
+        "p95_ms": 154.143,
+        "p99_ms": 164.473,
+        "mean_ms": 128.284,
+        "min_ms": 101.882,
+        "max_ms": 167.055
+      },
+      "forward_share_pct": 98.99
+    },
+    "g6_cpu_p95_gate_ms": 150.0,
+    "passes_g6_cpu_gate": false,
+    "rss_before_mb": 361.03,
+    "rss_after_mb": 1095.55,
+    "rss_delta_mb": 734.52
+  },
+  "api_endpoints": {
+    "GET /health": {
+      "count": 60,
+      "p50_ms": 5.012,
+      "p95_ms": 6.476,
+      "p99_ms": 7.636,
+      "mean_ms": 5.189,
+      "min_ms": 4.181,
+      "max_ms": 8.475,
+      "mean_response_bytes": 531.0,
+      "error_count": 0
+    },
+    "GET /ready": {
+      "count": 40,
+      "p50_ms": 4.035,
+      "p95_ms": 6.581,
+      "p99_ms": 7.415,
+      "mean_ms": 4.425,
+      "min_ms": 2.819,
+      "max_ms": 7.836,
+      "mean_response_bytes": 609.0,
+      "error_count": 0
+    },
+    "GET /shadow/health": {
+      "count": 60,
+      "p50_ms": 5.437,
+      "p95_ms": 7.832,
+      "p99_ms": 76.759,
+      "mean_ms": 8.223,
+      "min_ms": 3.442,
+      "max_ms": 142.669,
+      "mean_response_bytes": 94.0,
+      "error_count": 0
+    },
+    "POST /predict": {
+      "count": 60,
+      "p50_ms": 6.756,
+      "p95_ms": 9.988,
+      "p99_ms": 22.903,
+      "mean_ms": 7.635,
+      "min_ms": 5.194,
+      "max_ms": 39.187,
+      "mean_response_bytes": 675.0,
+      "error_count": 0
+    },
+    "POST /shadow/ingest": {
+      "count": 40,
+      "p50_ms": 19.196,
+      "p95_ms": 23.304,
+      "p99_ms": 24.648,
+      "mean_ms": 19.421,
+      "min_ms": 15.522,
+      "max_ms": 24.755,
+      "mean_response_bytes": 886.6,
+      "error_count": 0
+    },
+    "GET /shadow/metrics": {
+      "count": 40,
+      "p50_ms": 7.969,
+      "p95_ms": 10.588,
+      "p99_ms": 26.545,
+      "mean_ms": 9.004,
+      "min_ms": 6.87,
+      "max_ms": 36.494,
+      "mean_response_bytes": 1783.0,
+      "error_count": 0
+    },
+    "POST /shadow/review": {
+      "count": 20,
+      "p50_ms": 12.846,
+      "p95_ms": 18.074,
+      "p99_ms": 20.547,
+      "mean_ms": 14.166,
+      "min_ms": 11.918,
+      "max_ms": 21.165,
+      "mean_response_bytes": 390.0,
+      "error_count": 0
+    },
+    "POST /predict (concurrency=4, n=24)": {
+      "count": 24,
+      "p50_ms": 23.877,
+      "p95_ms": 37.038,
+      "p99_ms": 39.291,
+      "mean_ms": 26.219,
+      "min_ms": 21.115,
+      "max_ms": 39.959
+    }
+  }
+}

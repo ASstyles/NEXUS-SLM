@@ -92,6 +92,12 @@ class TelemetryLogger:
             return request_id or str(uuid.uuid4())
 
         rid = request_id or str(uuid.uuid4())
+        safe_err = error_msg
+        if safe_err:
+            from src.utils.security import sanitize_pii
+
+            safe_err = sanitize_pii(str(safe_err))[:256]
+
         entry: Dict[str, Any] = {
             "timestamp": datetime.now(timezone.utc).isoformat(),
             "request_id": rid,
@@ -107,7 +113,7 @@ class TelemetryLogger:
             "ticket_length": ticket_length,
             "is_error": is_error,
             "error_type": error_type,
-            "error_msg": error_msg,
+            "error_msg": safe_err,
         }
 
         # Privacy guard: NEVER log ticket text unless explicitly configured, and always sanitize PII

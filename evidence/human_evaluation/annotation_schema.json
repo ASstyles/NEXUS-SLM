@@ -1,0 +1,310 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/ASstyles/NEXUS-SLM/evaluation/annotation_schema.json",
+  "title": "NEXUS-SLM Independent Human Evaluation Record Schema",
+  "description": "Schema for 300-sample blind dual-annotator human evaluation of multilingual support ticket triage. Model predictions and ground truth MUST be masked in the annotator UI during blind labeling.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "sample_id",
+    "split",
+    "anonymized_ticket",
+    "ground_truth",
+    "nexus_slm_prediction",
+    "human_annotation",
+    "annotator_id",
+    "annotation_timestamp",
+    "adjudication_status"
+  ],
+  "properties": {
+    "sample_id": {
+      "type": "string",
+      "minLength": 3,
+      "description": "Stable unique evaluation sample identifier."
+    },
+    "split": {
+      "type": "string",
+      "enum": [
+        "natural_test",
+        "natural_unseen_org",
+        "natural_future_time",
+        "multilingual_test",
+        "challenge_v5",
+        "external_blind_pilot"
+      ],
+      "description": "Origin dataset split for provenance tracking."
+    },
+    "dataset_version": {
+      "type": "string",
+      "default": "dataset_v5",
+      "description": "Dataset release identifier."
+    },
+    "split_identifier": {
+      "type": "string",
+      "description": "Canonical split identifier."
+    },
+    "sampling_metadata": {
+      "type": "object",
+      "description": "Stratified sampling seed, cohort, and provenance metadata."
+    },
+    "model_version": {
+      "type": ["string", "null"],
+      "description": "Model identifier used for post-hoc unblinded comparison."
+    },
+    "label_schema_version": {
+      "type": "string",
+      "default": "v2.2.0"
+    },
+    "annotation_status": {
+      "type": "string",
+      "enum": [
+        "NOT_STARTED",
+        "PENDING",
+        "ASSIGNED",
+        "AWAITING_SECOND_ANNOTATOR",
+        "AGREED",
+        "PENDING_ADJUDICATION",
+        "ADJUDICATED",
+        "FLAGGED",
+        "REJECTED"
+      ]
+    },
+    "cohort": {
+      "type": "string",
+      "description": "Evaluation slice cohort (e.g., english, hindi, hinglish)."
+    },
+    "anonymized_ticket": {
+      "type": "string",
+      "minLength": 1,
+      "description": "PII-redacted customer support ticket text shown blindly to annotators."
+    },
+    "ground_truth": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["category", "priority", "language", "sentiment", "requires_human"],
+      "properties": {
+        "category": {
+          "$ref": "#/$defs/category"
+        },
+        "priority": {
+          "$ref": "#/$defs/priority"
+        },
+        "language": {
+          "type": ["string", "null"],
+          "enum": ["english", "hindi", "hinglish", "mixed_language", "NOT_LOGGED_IN_RUN", null]
+        },
+        "sentiment": {
+          "$ref": "#/$defs/ground_truth_sentiment"
+        },
+        "requires_human": {
+          "type": "boolean"
+        }
+      }
+    },
+    "nexus_slm_prediction": {
+      "type": ["object", "null"],
+      "description": "Stored model output (HIDDEN during blind annotation and revealed only after adjudication).",
+      "additionalProperties": false,
+      "required": ["category", "priority", "language", "requires_human"],
+      "properties": {
+        "category": {
+          "$ref": "#/$defs/category"
+        },
+        "priority": {
+          "$ref": "#/$defs/priority"
+        },
+        "language": {
+          "type": ["string", "null"],
+          "enum": ["english", "hindi", "hinglish", "mixed_language", "NOT_LOGGED_IN_RUN", null]
+        },
+        "sentiment": {
+          "type": ["string", "null"],
+          "enum": ["positive", "neutral", "negative", "frustrated", "NOT_SUPPORTED_IN_MODEL_V5", null]
+        },
+        "requires_human": {
+          "type": "boolean"
+        },
+        "confidence": {
+          "type": ["number", "null"],
+          "minimum": 0.0,
+          "maximum": 1.0
+        },
+        "model_version": {
+          "type": ["string", "null"]
+        }
+      }
+    },
+    "human_annotation": {
+      "type": ["object", "null"],
+      "description": "Final consensus or adjudicated human annotation; null while PENDING.",
+      "additionalProperties": false,
+      "required": ["category", "priority", "language", "sentiment", "requires_human"],
+      "properties": {
+        "category": {
+          "$ref": "#/$defs/category"
+        },
+        "priority": {
+          "$ref": "#/$defs/priority"
+        },
+        "language": {
+          "type": ["string", "null"],
+          "enum": ["english", "hindi", "hinglish", "mixed_language", "NOT_LOGGED_IN_RUN", null]
+        },
+        "sentiment": {
+          "$ref": "#/$defs/sentiment"
+        },
+        "requires_human": {
+          "type": "boolean"
+        }
+      }
+    },
+    "annotator_a": {
+      "type": ["object", "null"],
+      "$ref": "#/$defs/individual_annotation"
+    },
+    "annotator_b": {
+      "type": ["object", "null"],
+      "$ref": "#/$defs/individual_annotation"
+    },
+    "adjudication_record": {
+      "type": ["object", "null"],
+      "description": "Separate third-party adjudication record preserving original independent annotations.",
+      "properties": {
+        "adjudication_id": { "type": "string" },
+        "adjudicator_pseudonymous_id": { "type": "string" },
+        "final_category": { "$ref": "#/$defs/category" },
+        "final_priority": { "$ref": "#/$defs/priority" },
+        "final_language": { "type": ["string", "null"] },
+        "final_sentiment": { "type": ["string", "null"] },
+        "final_requires_human": { "type": "boolean" },
+        "reasoning": { "type": "string" },
+        "adjudication_timestamp": { "type": "string", "format": "date-time" }
+      }
+    },
+    "annotator_id": {
+      "type": ["string", "null"],
+      "pattern": "^(?![^\\s]*(?:qwen|smollm|gpt|llm|synthetic|heuristic|model_))[A-Za-z0-9_.-]{3,64}$",
+      "description": "Pseudonymous human annotator or adjudicator identifier (null while PENDING)."
+    },
+    "annotation_timestamp": {
+      "type": ["string", "null"],
+      "format": "date-time",
+      "description": "ISO-8601 UTC timestamp of completed annotation/adjudication (null while PENDING)."
+    },
+    "adjudication_status": {
+      "type": "string",
+      "enum": [
+        "PENDING",
+        "AWAITING_SECOND_ANNOTATOR",
+        "AGREED",
+        "PENDING_ADJUDICATION",
+        "ADJUDICATED",
+        "REJECTED"
+      ],
+      "description": "Lifecycle status preventing premature completion claims."
+    }
+  },
+  "$defs": {
+    "category": {
+      "type": "string",
+      "enum": [
+        "payment_failure",
+        "refund_request",
+        "account_access",
+        "password_reset",
+        "order_cancel",
+        "order_tracking",
+        "subscription",
+        "billing",
+        "technical_issue",
+        "fraud_report",
+        "delivery_issue",
+        "account_closure",
+        "product_complaint",
+        "general_query"
+      ]
+    },
+    "priority": {
+      "type": "string",
+      "enum": ["low", "medium", "high", "critical"]
+    },
+    "language": {
+      "type": "string",
+      "enum": ["english", "hindi", "hinglish", "mixed_language"]
+    },
+    "sentiment": {
+      "type": "string",
+      "enum": ["positive", "neutral", "negative", "frustrated"]
+    },
+    "ground_truth_sentiment": {
+      "type": "string",
+      "enum": [
+        "positive",
+        "neutral",
+        "negative",
+        "frustrated",
+        "UNANNOTATED_IN_UPSTREAM_V5"
+      ]
+    },
+    "individual_annotation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "annotator_id",
+        "annotation_timestamp",
+        "category",
+        "priority",
+        "language",
+        "sentiment",
+        "requires_human"
+      ],
+      "properties": {
+        "annotator_id": {
+          "type": "string",
+          "pattern": "^(?![^\\s]*(?:qwen|smollm|gpt|llm|synthetic|heuristic|model_))[A-Za-z0-9_.-]{3,64}$"
+        },
+        "annotation_timestamp": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "category": {
+          "$ref": "#/$defs/category"
+        },
+        "priority": {
+          "$ref": "#/$defs/priority"
+        },
+        "language": {
+          "type": ["string", "null"],
+          "enum": ["english", "hindi", "hinglish", "mixed_language", "NOT_LOGGED_IN_RUN", null]
+        },
+        "sentiment": {
+          "$ref": "#/$defs/sentiment"
+        },
+        "requires_human": {
+          "type": "boolean"
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "annotation_id": {
+          "type": "string"
+        },
+        "annotator_pseudonymous_id": {
+          "type": "string"
+        },
+        "label_schema_version": {
+          "type": "string"
+        },
+        "annotator_notes": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "completion_status": {
+          "type": "string",
+          "enum": ["DRAFT", "SUBMITTED", "FLAGGED"]
+        }
+      }
+    }
+  }
+}

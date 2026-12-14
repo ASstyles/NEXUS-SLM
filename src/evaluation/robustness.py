@@ -1,7 +1,7 @@
 """Robustness benchmarking suite for NEXUS-SLM across linguistic variations."""
 
 import json
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable, Dict
 from src.utils.logger import get_logger
@@ -82,9 +82,10 @@ class RobustnessBenchmark:
             for tc in cases:
                 pred = predictor_fn(tc["text"])
                 p_cat = getattr(pred, "category", "")
-                conf = getattr(pred, "confidence", 0.0)
+                conf = getattr(pred, "confidence", None)
+                is_v = getattr(pred, "is_valid", None)
 
-                valid_json = (conf > 0.0)
+                valid_json = bool(is_v) if is_v is not None else ((conf or 0.0) > 0.0)
                 if valid_json:
                     sub_valid += 1
                     total_valid_json += 1
@@ -105,7 +106,7 @@ class RobustnessBenchmark:
 
         canonical_acc = results_by_subset.get("english_canonical", {}).get("category_accuracy", 1.0)
         report = {
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
             "overall_accuracy": overall_acc,
             "overall_json_validity": overall_valid,
             "canonical_accuracy": canonical_acc,

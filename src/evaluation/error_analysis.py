@@ -1,7 +1,7 @@
 """Error analysis and failure mode classification for NEXUS-SLM."""
 
 import json
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List
 from collections import Counter
@@ -137,7 +137,7 @@ class ErrorAnalyzer:
         ]
 
         report = {
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
             "total_evaluated": total,
             "total_failures": fail_count,
             "overall_accuracy": accuracy,

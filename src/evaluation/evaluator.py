@@ -2,7 +2,7 @@
 
 import json
 import time
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable, Dict, List
 import psutil
@@ -77,8 +77,9 @@ class NexusEvaluator:
                 is_v, _, _ = self.parser.parse_and_validate(raw_gen)
                 json_valid_flags.append(is_v)
             else:
-                confidence = getattr(pred, "confidence", 0.0)
-                json_valid_flags.append(confidence > 0.0)
+                confidence = getattr(pred, "confidence", None)
+                is_v = getattr(pred, "is_valid", None)
+                json_valid_flags.append(bool(is_v) if is_v is not None else ((confidence or 0.0) > 0.0))
 
             p_dict = {
                 "category": getattr(pred, "category", "unknown"),
@@ -131,7 +132,7 @@ class NexusEvaluator:
 
         eval_result = {
             "model_name": model_name,
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
             "test_sample_count": len(records),
             "macro_f1": cat_metrics["macro_f1"],
             "weighted_f1": cat_metrics["weighted_f1"],
@@ -155,7 +156,7 @@ class NexusEvaluator:
 
         # Save Report
         tag = "baseline" if is_baseline else f"eval_{model_name.replace('/', '_')}"
-        out_file = self.output_dir / f"{tag}_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.json"
+        out_file = self.output_dir / f"{tag}_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.json"
         with open(out_file, "w", encoding="utf-8") as f:
             json.dump(eval_result, f, indent=2)
 

@@ -29,6 +29,7 @@ MANIFEST
 
 # Virtual environments
 .venv/
+.venv-gpu/
 venv/
 ENV/
 env/
@@ -86,6 +87,7 @@ Thumbs.db
 # SQLite DBs and scratch directories
 mlflow.db
 *.db
+*.sqlite3
 scratch/
 experiments/tmp_v2_training/
 experiments/reproduced/

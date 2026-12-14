@@ -1,0 +1,510 @@
+[
+  {
+    "version": "nexus-qlora-v1",
+    "status": "legacy_fallback",
+    "lifecycle_stage": "legacy_fallback",
+    "lifecycle_state": "ARCHIVED",
+    "deployment_status": "LEGACY_SUPERSEDED_FALLBACK_ACTIVE",
+    "base_model": "HuggingFaceTB/SmolLM-135M-Instruct",
+    "adapter_version": "v1.0.0",
+    "adapter_path": "models/nexus_qlora_v1",
+    "model_hash": "sha256_6a57f74ea0ebadd5093d6bc560605ddfb89e6753c5571920dc9949615c0fe7d1",
+    "dataset_version": "dataset_v1",
+    "quantization": "none_fp32",
+    "training_config": {
+      "experiment_id": "exp_epoch_3",
+      "model_id": "HuggingFaceTB/SmolLM-135M-Instruct",
+      "dataset_size": 316,
+      "lora_r": 16,
+      "lora_alpha": 32,
+      "learning_rate": 0.0005,
+      "epochs": 3,
+      "batch_size": 4,
+      "total_parameters": 135436608,
+      "trainable_parameters": 921600,
+      "train_loss": 0.2077,
+      "eval_loss": 0.1439,
+      "train_duration_sec": 986.79,
+      "hardware": "Intel 8-Core CPU (12 logical threads), 16GB RAM"
+    },
+    "evaluation_results": {
+      "model_name": "NEXUS-SLM-135M-LoRA",
+      "test_sample_count": 42,
+      "macro_f1": 0.4089,
+      "weighted_f1": 0.4089,
+      "category_accuracy": 0.4286,
+      "priority_accuracy": 0.4762,
+      "priority_f1": 0.2739,
+      "language_accuracy": 0.9524,
+      "human_escalation_f1": 0.5952,
+      "json_validity_rate": 0.9762,
+      "exact_match_accuracy": 0.0714
+    },
+    "hardware_benchmark": {
+      "latency_p50_ms": 1204.46,
+      "latency_p95_ms": 1306.49,
+      "latency_p99_ms": 1313.64,
+      "throughput_req_per_sec": 0.83,
+      "model_memory_footprint_mb": 516.65,
+      "peak_inference_ram_mb": 982.24,
+      "peak_vram_mb": 0.0,
+      "cost_per_1k_usd": 0.0058
+    },
+    "selection_rationale": "LEGACY_SUPERSEDED_FALLBACK_ACTIVE. Retained as legacy API/rollback reference entry only (SmolLM-135M V1 evaluation on N=42 clean holdout scored 42.86% category accuracy / 0.4089 Macro-F1 / 47.62% priority accuracy / 97.62% JSON validity). Production CPU runtime routes to Heuristic V3.1 + Calibrated Linear SVM supervised baseline; see docs/BASELINE_MODEL_COMPARISON.md.",
+    "registered_at": "2026-10-06T16:17:54.452638",
+    "updated_at": "2026-10-06T22:11:00Z"
+  },
+  {
+    "version": "nexus-slm-int8-dynamic",
+    "status": "experimental",
+    "lifecycle_stage": "experimental",
+    "lifecycle_state": "REJECTED",
+    "base_model": "HuggingFaceTB/SmolLM-135M-Instruct",
+    "adapter_version": "v1.0.0-int8",
+    "adapter_path": "models/nexus_qlora_v1",
+    "model_hash": "sha256_int8_dynamic_qlora_v1",
+    "dataset_version": "dataset_v1",
+    "quantization": "int8_dynamic_linear",
+    "training_config": {
+      "experiment_id": "exp_epoch_3_quant_int8",
+      "post_training_quantization": "torch.ao.quantization.quantize_dynamic"
+    },
+    "evaluation_results": {
+      "model_name": "NEXUS-SLM-135M-INT8",
+      "test_sample_count": 42,
+      "macro_f1": 0.0944,
+      "weighted_f1": 0.0944,
+      "category_accuracy": 0.0952,
+      "priority_accuracy": 0.1429,
+      "language_accuracy": 0.7143,
+      "json_validity_rate": 0.4048,
+      "exact_match_accuracy": 0.0
+    },
+    "hardware_benchmark": {
+      "latency_p50_ms": 1333.02,
+      "latency_p95_ms": 2005.47,
+      "throughput_req_per_sec": 0.7,
+      "model_memory_footprint_mb": 108.1,
+      "peak_inference_ram_mb": 471.5,
+      "peak_vram_mb": 0.0
+    },
+    "selection_rationale": "Retained as experimental. Compressed model footprint by 4.8x (108 MB), but degraded Macro-F1 to 9.4% and JSON validity to 40.5% due to activation quantization sensitivity.",
+    "registered_at": "2026-10-06T22:04:22Z",
+    "updated_at": "2026-10-06T22:11:00Z"
+  },
+  {
+    "version": "baseline-smollm-135m",
+    "status": "retired",
+    "lifecycle_stage": "retired",
+    "lifecycle_state": "ARCHIVED",
+    "base_model": "HuggingFaceTB/SmolLM-135M-Instruct",
+    "adapter_path": "",
+    "model_hash": "sha256_e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "dataset_version": "dataset_v1",
+    "quantization": "none_fp32",
+    "training_config": {},
+    "evaluation_results": {
+      "model_name": "HuggingFaceTB/SmolLM-135M-Instruct",
+      "timestamp": "2026-10-06T12:12:52.418203",
+      "test_sample_count": 42,
+      "macro_f1": 0.0,
+      "weighted_f1": 0.0,
+      "category_accuracy": 0.0,
+      "priority_accuracy": 0.0,
+      "language_accuracy": 0.0,
+      "human_escalation_accuracy": 0.619,
+      "json_validity_rate": 0.0,
+      "field_level_accuracy": 0.1548,
+      "exact_match_accuracy": 0.0
+    },
+    "hardware_benchmark": {
+      "latency_p50_ms": 4888.22,
+      "latency_p95_ms": 5396.91,
+      "latency_p99_ms": 5425.55,
+      "throughput_req_per_sec": 0.2,
+      "peak_ram_mb": 13196.75,
+      "peak_vram_mb": 0.0
+    },
+    "selection_rationale": "Retired zero-shot base foundation model. Zero JSON validity and 0.0% Macro-F1 prior to fine-tuning.",
+    "registered_at": "2026-10-06T12:12:52.418203",
+    "updated_at": "2026-10-06T22:11:00Z"
+  },
+  {
+    "version": "nexus-qlora-v2",
+    "status": "experimental",
+    "lifecycle_stage": "experimental",
+    "lifecycle_state": "EVALUATED",
+    "base_model": "HuggingFaceTB/SmolLM-135M-Instruct",
+    "adapter_version": "v2.0.0",
+    "adapter_path": "models/nexus_qlora_v2",
+    "model_hash": "sha256_v2_qlora_smollm_135m_balanced_slice",
+    "dataset_version": "dataset_v2",
+    "quantization": "none_fp32",
+    "training_config": {
+      "experiment_id": "nexus_slm_v2_retraining",
+      "model_id": "HuggingFaceTB/SmolLM-135M-Instruct",
+      "dataset_size": 1000,
+      "lora_r": 16,
+      "lora_alpha": 32,
+      "learning_rate": 0.0005,
+      "epochs": 2,
+      "batch_size": 8,
+      "max_seq_length": 256,
+      "total_parameters": 135436608,
+      "trainable_parameters": 921600,
+      "train_loss": 0.8883,
+      "eval_loss": 0.4258,
+      "train_duration_sec": 2161.8,
+      "hardware": "Intel 8-Core CPU (12 logical threads), 16GB RAM"
+    },
+    "evaluation_results": {
+      "model_name": "NEXUS-SLM-135M-LoRA-v2",
+      "historical_v1_test_sample_count": 42,
+      "macro_f1": 0.2224,
+      "weighted_f1": 0.2224,
+      "category_accuracy": 0.2381,
+      "priority_f1": 0.1421,
+      "language_accuracy": 0.619,
+      "human_escalation_f1": 0.3731,
+      "json_validity_rate": 0.8333,
+      "exact_match_accuracy": 0.0476,
+      "expanded_v2_test_sample_count": 100,
+      "expanded_v2_macro_f1": 0.2772,
+      "expanded_v2_category_accuracy": 0.26,
+      "bootstrap_95_ci_macro_f1": [
+        0.1776,
+        0.3429
+      ],
+      "bootstrap_95_ci_accuracy": [
+        0.18,
+        0.35
+      ]
+    },
+    "hardware_benchmark": {
+      "latency_p50_ms": 2326.77,
+      "latency_p95_ms": 2551.76,
+      "latency_p99_ms": 2680.0,
+      "throughput_req_per_sec": 0.43,
+      "model_memory_footprint_mb": 516.65,
+      "peak_inference_ram_mb": 985.0,
+      "peak_vram_mb": 0.0,
+      "cost_per_1k_usd": 0.0058
+    },
+    "selection_rationale": "Registered as experimental candidate. Demonstrates empirical parameter saturation on 135M capacity when scaled across 14 diverse classes and multilingual varieties (Macro-F1 0.2224 vs V1 0.4089 on locked test set). Qwen2.5-0.5B recommended for production promotion to overcome the 135M representational ceiling.",
+    "registered_at": "2026-10-06T23:55:00Z",
+    "updated_at": "2026-10-06T23:55:00Z"
+  },
+  {
+    "version": "qwen25_05b_lora_seed42_int8",
+    "status": "experimental",
+    "lifecycle_stage": "experimental",
+    "lifecycle_state": "REJECTED",
+    "base_model": "Qwen/Qwen2.5-0.5B-Instruct",
+    "adapter_path": "models/qwen25_05b_lora_seed42_int8",
+    "model_hash": "sha256_d38a4d687101c2529da7ad38a00d9fdfc69d113902ec6609e92877cfef61080f",
+    "dataset_version": "validation_n44",
+    "quantization": "onnx_dynamic_int8",
+    "training_config": {
+      "source_adapter": "models/qwen25_05b_lora_seed42",
+      "quantization_pipeline": "scripts/optimization/quantize_qwen_onnx.py",
+      "engine": "optimum.onnxruntime",
+      "qconfig": "AutoQuantizationConfig.avx512_vnni(is_static=False, per_channel=False)"
+    },
+    "evaluation_results": {
+      "model_name": "NEXUS-Qwen2.5-0.5B-LoRA-INT8",
+      "validation_sample_count": 44,
+      "macro_f1": 0.1823,
+      "weighted_f1": 0.2036,
+      "category_accuracy": 0.1818,
+      "json_validity_rate": 0.4091,
+      "exact_match_accuracy": 0.0682,
+      "hindi_accuracy": 0.0,
+      "high_risk_challenge_recall": 1.0,
+      "false_negatives": 0
+    },
+    "hardware_benchmark": {
+      "latency_p50_ms": 1568.7,
+      "latency_p95_ms": 2637.6,
+      "mean_latency_ms": 1753.3,
+      "model_artifact_size_mb": 488.19,
+      "peak_ram_mb": 1294.67,
+      "startup_time_sec": 3.14
+    },
+    "selection_rationale": "Retained as experimental candidate. ONNX dynamic INT8 quantization compressed artifact size from ~1.98 GB to 488 MB (4.05x reduction) and lowered peak RAM to 1294.7 MB (< 2048 MB SLA). However, dynamic per-tensor activation quantization caused severe quality collapse on causal autoregressive decoding (Macro-F1 fell from 0.8974 to 0.1823, JSON validity fell from 100% to 40.9%, and Hindi accuracy collapsed to 0.0%). All quality gates FAILED. Production model nexus-qlora-v1 remains active.",
+    "registered_at": "2026-10-12T14:53:00Z",
+    "updated_at": "2026-10-12T14:53:00Z"
+  },
+  {
+    "version": "qwen25_05b_lora_seed42_q4_k_m",
+    "status": "experimental",
+    "lifecycle_stage": "experimental",
+    "lifecycle_state": "EVALUATED",
+    "base_model": "Qwen/Qwen2.5-0.5B-Instruct",
+    "adapter_path": "models/qwen25_05b_lora_seed42_gguf_q4_k_m/qwen25_05b_lora_seed42_q4_k_m.gguf",
+    "model_hash": "sha256_69a7c3d640566738cbeaafa2400ebc5d9e19d5d3034e045369bb018e86a0a22d",
+    "dataset_version": "validation_n44",
+    "quantization": "gguf_weight_only_q4_k_m",
+    "training_config": {
+      "source_adapter": "models/qwen25_05b_lora_seed42",
+      "quantization_pipeline": "scripts/optimization/quantize_qwen_gguf.py",
+      "engine": "llama.cpp",
+      "qtype": "Q4_K_M (k-quant mixtures)"
+    },
+    "evaluation_results": {
+      "model_name": "NEXUS-Qwen2.5-0.5B-LoRA-GGUF-Q4_K_M",
+      "validation_sample_count": 44,
+      "macro_f1": 0.8449,
+      "weighted_f1": 0.8519,
+      "category_accuracy": 0.8636,
+      "json_validity_rate": 0.9773,
+      "exact_match_accuracy": 0.4318,
+      "hindi_accuracy": 0.9286,
+      "hinglish_accuracy": 0.8667,
+      "english_accuracy": 0.8,
+      "high_risk_challenge_recall": 1.0,
+      "false_negatives": 0
+    },
+    "hardware_benchmark": {
+      "latency_p50_ms": 1042.6,
+      "latency_p95_ms": 1266.8,
+      "mean_latency_ms": 1050.8,
+      "model_artifact_size_mb": 379.38,
+      "peak_ram_mb": 1385.23,
+      "startup_time_sec": 0.69
+    },
+    "selection_rationale": "Evaluated candidate. Weight-only 4-bit quantization with k-quant mixtures preserves activation dynamics. Macro-F1: 0.8449 (vs 0.55 gate), Hindi accuracy: 92.86% (vs 50% gate), JSON validity: 97.73% (vs 95% gate), Challenge recall: 1.00 (0 FN), CPU P95 latency: 1266.8 ms (vs 2500 ms SLA, 3.24x faster than FP32), Peak RAM: 1385.2 MB (< 2048 MB SLA). Passes all 6 acceptance gates. Retained as experimental per governance rules; ready for staging review.",
+    "registered_at": "2026-10-12T15:20:00Z",
+    "updated_at": "2026-10-12T15:20:00Z"
+  },
+  {
+    "version": "qwen25_05b_lora_seed42_q8_0",
+    "status": "experimental",
+    "lifecycle_stage": "experimental",
+    "lifecycle_state": "EVALUATED",
+    "base_model": "Qwen/Qwen2.5-0.5B-Instruct",
+    "adapter_path": "models/qwen25_05b_lora_seed42_gguf_q8_0/qwen25_05b_lora_seed42_q8_0.gguf",
+    "model_hash": "sha256_b0c891dca80498f95e97d37ace60b574860fbfc3100574aeb76bae524e79f6d8",
+    "dataset_version": "validation_n44",
+    "quantization": "gguf_weight_only_q8_0",
+    "training_config": {
+      "source_adapter": "models/qwen25_05b_lora_seed42",
+      "quantization_pipeline": "scripts/optimization/quantize_qwen_gguf.py",
+      "engine": "llama.cpp",
+      "qtype": "Q8_0"
+    },
+    "evaluation_results": {
+      "model_name": "NEXUS-Qwen2.5-0.5B-LoRA-GGUF-Q8_0",
+      "validation_sample_count": 44,
+      "macro_f1": 0.8974,
+      "weighted_f1": 0.9021,
+      "category_accuracy": 0.9091,
+      "json_validity_rate": 1.0,
+      "exact_match_accuracy": 0.4091,
+      "hindi_accuracy": 0.9286,
+      "hinglish_accuracy": 0.8667,
+      "english_accuracy": 0.9333,
+      "high_risk_challenge_recall": 1.0,
+      "false_negatives": 0
+    },
+    "hardware_benchmark": {
+      "latency_p50_ms": 1157.0,
+      "latency_p95_ms": 1374.8,
+      "mean_latency_ms": 1155.5,
+      "model_artifact_size_mb": 506.47,
+      "peak_ram_mb": 1479.39,
+      "startup_time_sec": 0.66
+    },
+    "selection_rationale": "Highest fidelity evaluated candidate. Weight-only 8-bit quantization achieves 100.0% retention of unquantized FP32 Macro-F1 (0.8974) and Category Accuracy (0.9091) with 100% JSON validity. CPU P95 latency is 1374.8 ms (2.98x faster than FP32, well within 2500 ms SLA) and peak RAM is 1479.4 MB (< 2048 MB SLA). Passes all 6 acceptance gates. Retained as experimental per governance rules; highest quality candidate.",
+    "registered_at": "2026-10-12T15:25:00Z",
+    "updated_at": "2026-10-12T15:25:00Z"
+  },
+  {
+    "version": "nexus-v2-hybrid-multitask",
+    "status": "experimental",
+    "lifecycle_stage": "experimental",
+    "lifecycle_state": "EVALUATED",
+    "deployment_status": "EXPERIMENTAL_NOT_PROMOTED",
+    "base_model": "Qwen/Qwen2.5-0.5B-Instruct",
+    "adapter_path": "experiments/artifacts/v2_models/nexus_v2_hybrid_multitask_head.pt",
+    "model_hash": "sha256_29156d3904293c0fa60819144cd4fa87b8bed4093135fd24cea989772ba680b6",
+    "dataset_version": "v2_dedup_plus_v3_diverse_mix",
+    "quantization": "fp32_single_forward_encoder_head",
+    "training_config": {
+      "experiment_id": "exp_v2_5_hybrid_qwen_lexical_fusion",
+      "architecture": "Qwen2.5-0.5B (1792-d) + Multilingual TF-IDF SVD (384-d) + Script (8-d) -> Multitask Residual + Ordinal Priority + Temp Scaling T=0.5446"
+    },
+    "evaluation_results": {
+      "model_name": "NEXUS-V2-Hybrid-Multitask-Ordinal",
+      "test_sample_count": 746,
+      "category_accuracy": 0.8914,
+      "macro_f1": 0.8558,
+      "weighted_f1": 0.8558,
+      "priority_accuracy": 0.4866,
+      "priority_f1": 0.429,
+      "language_accuracy": 0.9678,
+      "json_validity_rate": 1.0,
+      "calibrated_ece": 0.0534,
+      "calibrated_brier": 0.151
+    },
+    "hardware_benchmark": {
+      "latency_p50_ms": 186.37,
+      "latency_p95_ms": 288.78,
+      "throughput_req_per_sec": 4.9,
+      "head_weight_disk_mb": 5.34,
+      "peak_ram_mb": 2429.93
+    },
+    "selection_rationale": "EXPERIMENTAL_NOT_PROMOTED. Passes category accuracy (89.14% >= 85%), category Macro-F1 (0.8558 >= 0.80), structured output (100%), and single-forward CPU latency (288.78 ms P95 vs 2212.92 ms autoregressive Qwen), with calibrated ECE=0.0534. Held in experimental status because priority gate failed on test_clean (48.66% / 0.4290 F1 vs >=80% / 0.75) and independent Human Eval V2 (N>=300) is PENDING.",
+    "registered_at": "2026-11-25T16:08:00Z",
+    "updated_at": "2026-11-25T16:08:00Z"
+  },
+  {
+    "version": "v5-muril-cls",
+    "status": "experimental",
+    "lifecycle_stage": "experimental",
+    "lifecycle_state": "EVALUATED",
+    "deployment_status": "EXPERIMENTAL_NOT_PROMOTED",
+    "base_model": "google/muril-base-cased",
+    "hf_revision": "afd9f36c7923d54e97903922ff1b260d091d202f",
+    "adapter_path": "experiments/artifacts/research_v5/checkpoints/muril_cls_concat_encoder_only_lora_r16_len128_rw20_s42.pt",
+    "model_hash": "sha256_ba01a48305f08a7e2b8d10afe0dcc5d02f3a85599c840f1bb988850c8b0061f6",
+    "artifact_checksums": {
+      "seed_42": "ba01a48305f08a7e2b8d10afe0dcc5d02f3a85599c840f1bb988850c8b0061f6",
+      "seed_1337": "a5f63ad7734587d20d7052675b6ed79f08651b24df54d0e9e5e11a73be9fb598",
+      "seed_2026": "207f7aa2a11a194bab2638999b21959e23bc5a15958570a5ca63dd1a80d6df39"
+    },
+    "dataset_version": "dataset_v5",
+    "quantization": "fp16_gradscaler_train_fp32_eval",
+    "training_config": {
+      "config_path": "configs/training/research_v5_remote_gpu.yaml",
+      "verified_seeds": [42, 1337, 2026],
+      "pending_seeds": [7, 99]
+    },
+    "evaluation_results": {
+      "v5_natural_test_macro_f1_mean_3seed": 0.8407,
+      "v5_unseen_org_macro_f1_mean_3seed": 0.7389,
+      "v5_future_time_macro_f1_mean_3seed": 0.364,
+      "v5_multilingual_test_macro_f1_mean_3seed": 0.7256
+    },
+    "promotion_gates": {
+      "G2_unseen_org_non_inferiority": false,
+      "G7_five_seed_complete": false,
+      "G8_external_validation": false
+    },
+    "selection_rationale": "EXPERIMENTAL_NOT_PROMOTED (3/5 seeds verified: [42, 1337, 2026]; seeds [7, 99] pending cloud GPU). Fails G2 unseen-org non-inferiority vs Calibrated Linear SVM (0.7977).",
+    "registered_at": "2026-12-14T14:35:00Z",
+    "updated_at": "2026-12-14T14:35:00Z"
+  },
+  {
+    "version": "v5-hing-roberta-cls",
+    "status": "experimental",
+    "lifecycle_stage": "experimental",
+    "lifecycle_state": "EVALUATED",
+    "deployment_status": "EXPERIMENTAL_NOT_PROMOTED",
+    "base_model": "l3cube-pune/hing-roberta",
+    "hf_revision": "f714c4bdce6b008a2fbb84193eee99e651c59e15",
+    "adapter_path": "experiments/artifacts/research_v5/checkpoints/hing_roberta_cls_concat_encoder_only_lora_r16_len128_rw20_s42.pt",
+    "model_hash": "sha256_3b594a0a6935b482f74600876f77ac535cfd02914c6e70360e876c35b122f4c1",
+    "artifact_checksums": {
+      "seed_42": "3b594a0a6935b482f74600876f77ac535cfd02914c6e70360e876c35b122f4c1",
+      "seed_1337": "2c06427d89bd802a626a9dfc0701278113cb94c6ae1b307b28bcc79b0cebf6fa",
+      "seed_2026": "e82d06a90a892a320a8b2f764eb3425a4523799ab174484282857f48b860246b"
+    },
+    "dataset_version": "dataset_v5",
+    "quantization": "fp16_gradscaler_train_fp32_eval",
+    "training_config": {
+      "config_path": "configs/training/research_v5_remote_gpu.yaml",
+      "verified_seeds": [42, 1337, 2026],
+      "pending_seeds": [7, 99]
+    },
+    "evaluation_results": {
+      "v5_natural_test_macro_f1_mean_3seed": 0.8635,
+      "v5_unseen_org_macro_f1_mean_3seed": 0.8067,
+      "v5_future_time_macro_f1_mean_3seed": 0.3851,
+      "v5_multilingual_test_macro_f1_mean_3seed": 0.7232
+    },
+    "promotion_gates": {
+      "G2_unseen_org_non_inferiority": true,
+      "G7_five_seed_complete": false,
+      "G8_external_validation": false
+    },
+    "selection_rationale": "Strongest 3-seed V5 transformer candidate on natural (0.8635) and unseen_org (0.8067), held in EVALUATED/EXPERIMENTAL_NOT_PROMOTED because G7 (5 seeds [7, 99]) and G8 (human eval N>=300 & live shadow pilot) remain incomplete.",
+    "registered_at": "2026-12-14T14:35:00Z",
+    "updated_at": "2026-12-14T14:35:00Z"
+  },
+  {
+    "version": "v5-dual-stream-gated-muril",
+    "status": "experimental",
+    "lifecycle_stage": "experimental",
+    "lifecycle_state": "EVALUATED",
+    "deployment_status": "EXPERIMENTAL_NOT_PROMOTED",
+    "base_model": "google/muril-base-cased",
+    "hf_revision": "afd9f36c7923d54e97903922ff1b260d091d202f",
+    "adapter_path": "experiments/artifacts/research_v5/checkpoints/dual_stream_gated_muril_gated_full_lora_r16_len128_rw20_s42.pt",
+    "model_hash": "sha256_40b5888cca5952f5d1b38cb3dfcc03d7c2486d6c7483a272857f52da4e0663fc",
+    "artifact_checksums": {
+      "seed_42": "40b5888cca5952f5d1b38cb3dfcc03d7c2486d6c7483a272857f52da4e0663fc",
+      "seed_1337": "26d7cb44bdc1bc3ddafc002ed8d1e2c968aefe2948b29fa2eee542fdb32752c4",
+      "seed_2026": "bf17b6a066af5ba70e0fb9d2b7b91a89e355dc228173b9fa7061c3bc2d21e9f8"
+    },
+    "dataset_version": "dataset_v5",
+    "quantization": "fp16_gradscaler_train_fp32_eval",
+    "training_config": {
+      "config_path": "configs/training/research_v5_remote_gpu.yaml",
+      "verified_seeds": [42, 1337, 2026],
+      "pending_seeds": [7, 99]
+    },
+    "evaluation_results": {
+      "v5_natural_test_macro_f1_mean_3seed": 0.8345,
+      "v5_unseen_org_macro_f1_mean_3seed": 0.739,
+      "v5_future_time_macro_f1_mean_3seed": 0.3781,
+      "v5_multilingual_test_macro_f1_mean_3seed": 0.7187
+    },
+    "promotion_gates": {
+      "G2_unseen_org_non_inferiority": false,
+      "G6_cpu_p95_under_150ms": false,
+      "G7_five_seed_complete": false,
+      "G8_external_validation": false
+    },
+    "selection_rationale": "Proposed dual-stream gated fusion candidate; blocked from APPROVED promotion by G2 unseen-org gap, G6 CPU P95 latency (176.73 ms > 150 ms SLA), G7 (3/5 seeds), and G8 external gates.",
+    "registered_at": "2026-12-14T14:35:00Z",
+    "updated_at": "2026-12-14T14:35:00Z"
+  },
+  {
+    "version": "v5-dual-stream-concat-muril",
+    "status": "experimental",
+    "lifecycle_stage": "experimental",
+    "lifecycle_state": "EVALUATED",
+    "deployment_status": "EXPERIMENTAL_NOT_PROMOTED",
+    "base_model": "google/muril-base-cased",
+    "hf_revision": "afd9f36c7923d54e97903922ff1b260d091d202f",
+    "adapter_path": "experiments/artifacts/research_v5/checkpoints/dual_stream_concat_muril_concat_full_lora_r16_len128_rw20_s42.pt",
+    "model_hash": "sha256_d865638f049155e683ce589bee892dc0fa674085585a9419124fae4fea66b3ac",
+    "artifact_checksums": {
+      "seed_42": "d865638f049155e683ce589bee892dc0fa674085585a9419124fae4fea66b3ac",
+      "seed_1337": "18af11a331cbc80c1ef069356e974a4d67137b77891b2eacaec71781e05bfd29",
+      "seed_2026": "2496ba3aae9b21abafabe1f9fec99799cd4934c734ea8226a2ef18a1c64ee04b"
+    },
+    "dataset_version": "dataset_v5",
+    "quantization": "fp16_gradscaler_train_fp32_eval",
+    "training_config": {
+      "config_path": "configs/training/research_v5_remote_gpu.yaml",
+      "verified_seeds": [42, 1337, 2026],
+      "pending_seeds": [7, 99]
+    },
+    "evaluation_results": {
+      "v5_natural_test_macro_f1_mean_3seed": 0.8396,
+      "v5_unseen_org_macro_f1_mean_3seed": 0.7715,
+      "v5_future_time_macro_f1_mean_3seed": 0.3216,
+      "v5_multilingual_test_macro_f1_mean_3seed": 0.7239
+    },
+    "promotion_gates": {
+      "G2_unseen_org_non_inferiority": false,
+      "G6_cpu_p95_under_150ms": false,
+      "G7_five_seed_complete": false,
+      "G8_external_validation": false
+    },
+    "selection_rationale": "Dual-stream concat fusion candidate; blocked from APPROVED promotion by G2 unseen-org gap, G6 CPU P95 latency (178.69 ms), G7 (3/5 seeds), and G8 external gates.",
+    "registered_at": "2026-12-14T14:35:00Z",
+    "updated_at": "2026-12-14T14:35:00Z"
+  }
+]

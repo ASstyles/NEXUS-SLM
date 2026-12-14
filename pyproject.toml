@@ -113,9 +113,17 @@ python_files = ["test_*.py"]
 python_functions = ["test_*"]
 asyncio_mode = "auto"
 markers = [
+    "unit: fast CPU-only isolated unit tests",
+    "integration: multi-component integration tests",
+    "api: FastAPI HTTP contract and middleware tests",
+    "data: dataset integrity, schema, and zero-leakage validation tests",
+    "inference: model loading, fallback rules, and prediction contract smoke tests",
     "neural: tests requiring optional transformers/peft/accelerate stack",
+    "gpu: tests requiring CUDA GPU hardware",
     "onnx: tests requiring optional optimum[onnxruntime] inference stack",
     "llamacpp: tests requiring optional llama-cpp-python GGUF inference stack",
+    "redis: integration tests requiring a live reachable Redis instance",
+    "security: authentication, authorization, PII redaction, HMAC, and RBAC regression tests",
 ]
 
 [tool.ruff]

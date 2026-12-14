@@ -1,0 +1,244 @@
+"""FastAPI Shadow Mode Router for NEXUS-SLM Pilot Readiness.
+
+Provides failure-isolated, non-mutating ticket mirroring endpoints:
+  - GET  /shadow/health   -> Minimal non-sensitive public liveness check
+  - GET  /shadow/status   -> Admin-protected readiness, HMAC persistence & environment banner
+  - POST /shadow/ingest   -> Admin/signature-validated PII-scrubbed isolated shadow inference
+  - POST /shadow/review   -> Admin-protected human reviewer concordance / override logging
+  - GET  /shadow/metrics  -> Admin-protected latency P50/P95/P99, drift, backlog & resource metrics
+  - POST /shadow/purge    -> Admin-protected retention enforcement across JSONL + SQLite
+"""
+
+from __future__ import annotations
+
+import os
+from pathlib import Path
+from typing import Any, Callable, Dict, Optional
+
+from fastapi import APIRouter, Depends, Header, HTTPException, Response, status
+from pydantic import BaseModel, Field, field_validator
+
+from api.auth import verify_admin_access
+from src.pilot.shadow_pipeline import ShadowPipeline
+
+router = APIRouter(prefix="/shadow", tags=["Shadow Pilot"])
+
+_shadow_pipeline_instance: Optional[ShadowPipeline] = None
+_predictor_resolver: Optional[Callable[[], Optional[Callable[[str], Any]]]] = None
+
+
+def set_shadow_predictor_resolver(resolver: Optional[Callable[[], Optional[Callable[[str], Any]]]]) -> None:
+    """Register a thread-safe callback returning an active synchronous predictor callable."""
+    global _predictor_resolver
+    _predictor_resolver = resolver
+
+
+def set_shadow_pipeline(pipeline: Optional[ShadowPipeline]) -> None:
+    """Override the singleton ShadowPipeline instance (primarily for tests/staging wiring)."""
+    global _shadow_pipeline_instance
+    _shadow_pipeline_instance = pipeline
+
+
+def reset_shadow_pipeline() -> None:
+    """Reset the cached ShadowPipeline singleton cleanly."""
+    global _shadow_pipeline_instance
+    _shadow_pipeline_instance = None
+
+
+def get_shadow_pipeline() -> ShadowPipeline:
+    """Lazily initialize and return the singleton ShadowPipeline instance."""
+    global _shadow_pipeline_instance
+    if _shadow_pipeline_instance is None:
+        log_dir = Path(os.getenv("NEXUS_SHADOW_LOG_DIR", "experiments/artifacts/shadow"))
+        sampling = float(os.getenv("NEXUS_SHADOW_SAMPLING_RATE", "1.0"))
+        env_mode = os.getenv("NEXUS_PILOT_ENVIRONMENT_MODE", "LOCAL_SIMULATION")
+        authorized = os.getenv("NEXUS_PILOT_AUTHORIZED", "false").strip().lower() in {"1", "true", "yes"}
+        retries = int(os.getenv("NEXUS_SHADOW_MAX_RETRIES", "0"))
+        _shadow_pipeline_instance = ShadowPipeline(
+            audit_log_path=str(log_dir / "shadow_escalations.jsonl"),
+            predictions_log_path=str(log_dir / "shadow_predictions.jsonl"),
+            reviews_log_path=str(log_dir / "shadow_reviews.jsonl"),
+            sampling_rate=sampling,
+            pseudonymize=True,
+            environment_mode=env_mode,
+            authorization_granted=authorized,
+            max_inference_retries=retries,
+        )
+    if _predictor_resolver is not None:
+        try:
+            _shadow_pipeline_instance.predictor_fn = _predictor_resolver()
+        except Exception:
+            pass
+    return _shadow_pipeline_instance
+
+
+class ShadowIngestRequest(BaseModel):
+    ticket_id: str = Field(..., min_length=1, max_length=128, description="Source support ticket identifier")
+    text: str = Field(..., min_length=1, max_length=10000, description="Support ticket body (redacted before inference)")
+    metadata: Dict[str, Any] = Field(default_factory=dict, description="Optional non-customer routing metadata")
+    idempotency_key: Optional[str] = Field(default=None, max_length=128, description="Optional caller idempotency key")
+    process_immediately: bool = Field(
+        default=True,
+        description="Execute non-blocking isolated shadow inference immediately when true",
+    )
+
+    @field_validator("ticket_id", "text")
+    @classmethod
+    def _reject_blank_or_control(cls, v: str) -> str:
+        if "\x00" in v:
+            raise ValueError("Null bytes are not permitted in shadow payloads.")
+        if not v.strip():
+            raise ValueError("Field must contain non-whitespace content.")
+        return v
+
+
+class ShadowReviewRequest(BaseModel):
+    ticket_id: str = Field(..., min_length=1, max_length=128)
+    reviewer_id: str = Field(..., min_length=2, max_length=64)
+    agreed_with_prediction: bool
+    corrected_category: Optional[str] = None
+    corrected_priority: Optional[str] = None
+    corrected_language: Optional[str] = None
+    corrected_requires_human: Optional[bool] = None
+    notes: str = Field(default="", max_length=500)
+
+
+class ShadowPurgeRequest(BaseModel):
+    retention_days: int = Field(default=30, ge=1, le=3650)
+
+
+@router.get("/health", summary="Minimal non-sensitive public health check for shadow router")
+async def shadow_health():
+    """Public liveness check exposing zero secrets, customer identifiers, or operational metrics."""
+    return {
+        "status": "ok",
+        "shadow_mode": True,
+        "customer_action_blocked": True,
+        "pii_redaction_enabled": True,
+    }
+
+
+@router.get(
+    "/status",
+    summary="Shadow pilot readiness and safety guarantees (admin protected)",
+    dependencies=[Depends(verify_admin_access)],
+)
+async def shadow_status():
+    pipeline = get_shadow_pipeline()
+    metrics = pipeline.get_operational_metrics()
+    return {
+        "deployment_status": metrics["deployment_status"],
+        "environment_mode": metrics["environment_mode"],
+        "authorization_granted": metrics["authorization_granted"],
+        "customer_action_blocked": True,
+        "pii_redaction_enabled": True,
+        "hmac_pseudonymization_enabled": bool(pipeline.pseudonymize),
+        "hmac_persistence": metrics["hmac_persistence"],
+        "sampling_rate": pipeline.sampling_rate,
+        "retention_days_default": int(os.getenv("NEXUS_SHADOW_RETENTION_DAYS", "30")),
+        "queue_depth": metrics["resource_utilization"]["queue_depth"],
+        "queue_capacity": metrics["resource_utilization"]["queue_capacity"],
+        "total_ingested": metrics["counts"]["total_ingested"],
+        "per_environment_prediction_counts": metrics["per_environment_prediction_counts"],
+    }
+
+
+@router.post(
+    "/ingest",
+    summary="Ingest ticket into non-mutating shadow pipeline",
+    dependencies=[Depends(verify_admin_access)],
+)
+async def shadow_ingest(
+    req: ShadowIngestRequest,
+    response: Response,
+    x_nexus_signature: Optional[str] = Header(default=None, alias="X-Nexus-Signature"),
+    x_nexus_timestamp: Optional[str] = Header(default=None, alias="X-Nexus-Timestamp"),
+):
+    pipeline = get_shadow_pipeline()
+
+    require_sig = os.getenv("NEXUS_PILOT_REQUIRE_SIGNATURE", "false").strip().lower() in {"1", "true", "yes"}
+    if require_sig and not x_nexus_signature:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Missing required X-Nexus-Signature header.",
+        )
+    if x_nexus_signature is not None:
+        if not pipeline.verify_payload_signature(
+            req.ticket_id,
+            req.text,
+            x_nexus_signature,
+            timestamp=x_nexus_timestamp or "",
+        ):
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Invalid webhook payload signature.",
+            )
+
+    status_code, accepted = pipeline.ingest_ticket(
+        ticket_id=req.ticket_id,
+        text=req.text,
+        metadata=req.metadata,
+        idempotency_key=req.idempotency_key,
+    )
+    response.headers["X-Nexus-Shadow-Mode"] = "true"
+    response.headers["X-Nexus-Ticket-Mutated"] = "false"
+
+    result: Optional[Dict[str, Any]] = None
+    if accepted and req.process_immediately:
+        payload = await pipeline.queue.get()
+        try:
+            result = await pipeline.process_item(payload)
+        finally:
+            pipeline.queue.task_done()
+
+    return {
+        "ingest_status": status_code,
+        "accepted": accepted,
+        "customer_ticket_mutated": False,
+        "environment_mode": pipeline.environment_mode,
+        "shadow_prediction": result,
+    }
+
+
+@router.post(
+    "/review",
+    summary="Log human reviewer decision on a shadow ticket",
+    dependencies=[Depends(verify_admin_access)],
+)
+async def shadow_review(req: ShadowReviewRequest):
+    pipeline = get_shadow_pipeline()
+    try:
+        record = pipeline.record_human_review(
+            ticket_id=req.ticket_id,
+            reviewer_id=req.reviewer_id,
+            agreed_with_prediction=req.agreed_with_prediction,
+            corrected_category=req.corrected_category,
+            corrected_priority=req.corrected_priority,
+            corrected_language=req.corrected_language,
+            corrected_requires_human=req.corrected_requires_human,
+            notes=req.notes,
+        )
+        return {"status": "RECORDED", "review": record}
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@router.get(
+    "/metrics",
+    summary="Shadow pipeline observability and drift metrics (admin protected)",
+    dependencies=[Depends(verify_admin_access)],
+)
+async def shadow_metrics():
+    pipeline = get_shadow_pipeline()
+    return pipeline.get_operational_metrics()
+
+
+@router.post(
+    "/purge",
+    summary="Enforce shadow log data retention policy",
+    dependencies=[Depends(verify_admin_access)],
+)
+async def shadow_purge(req: ShadowPurgeRequest):
+    pipeline = get_shadow_pipeline()
+    removed = pipeline.purge_expired_records(retention_days=req.retention_days)
+    return {"status": "PURGED", "retention_days": req.retention_days, "removed": removed}

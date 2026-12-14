@@ -1,7 +1,7 @@
 """Quantization optimizer and precision trade-off benchmarking for NEXUS-SLM."""
 
 import json
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict
 from src.utils.hardware import get_hardware_info
@@ -76,7 +76,7 @@ class ModelQuantizer:
             }
 
         report = {
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
             "hardware": self.hw_info,
             "tradeoffs": tradeoffs,
         }

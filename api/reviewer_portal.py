@@ -22,6 +22,16 @@ def get_portal_store() -> HumanEvalPortalStore:
     return HumanEvalPortalStore(base_dir)
 
 
+@router.get("/canonical/status", summary="Consolidated canonical 300-sample blind evaluation status")
+async def get_canonical_human_eval_status():
+    """Bridge legacy /human-eval/v2 router to the canonical SQLite+CSV 300-sample evaluation store."""
+    from evaluation.canonical_store import CanonicalAnnotationStore
+
+    csv_p = Path(os.environ.get("NEXUS_CANONICAL_EVAL_CSV", str(ROOT / "evaluation/annotation_dataset_template.csv")))
+    store = CanonicalAnnotationStore(csv_p)
+    return store.get_progress_summary()
+
+
 def _require_reviewer(
     allowed_roles: List[str],
     x_reviewer_token: Optional[str],

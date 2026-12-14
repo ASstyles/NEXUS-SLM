@@ -212,6 +212,9 @@ class TestTrustedProxyAndRateLimiting:
         assert ok is True
         assert rem == 4
 
+    @pytest.mark.redis
+    @pytest.mark.integration
+    @pytest.mark.security
     @pytest.mark.asyncio
     async def test_redis_rate_limiter_atomic_concurrency_cannot_exceed_limit(self):
         """

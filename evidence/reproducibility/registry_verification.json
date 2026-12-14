@@ -1,0 +1,110 @@
+{
+  "schema_version": "nexus_registry_verification_v1",
+  "generated_at_utc": "2026-12-14T14:36:03.687772+00:00",
+  "verified": true,
+  "registered_models_count": 12,
+  "lightweight_manifest_artifacts_checked": 4,
+  "errors": [],
+  "entries": [
+    {
+      "version": "nexus-qlora-v1",
+      "lifecycle_state": "ARCHIVED",
+      "legacy_status": "legacy_fallback",
+      "deployment_status": "LEGACY_SUPERSEDED_FALLBACK_ACTIVE",
+      "checkpoint_checks": {}
+    },
+    {
+      "version": "nexus-slm-int8-dynamic",
+      "lifecycle_state": "REJECTED",
+      "legacy_status": "experimental",
+      "deployment_status": null,
+      "checkpoint_checks": {}
+    },
+    {
+      "version": "baseline-smollm-135m",
+      "lifecycle_state": "ARCHIVED",
+      "legacy_status": "retired",
+      "deployment_status": null,
+      "checkpoint_checks": {}
+    },
+    {
+      "version": "nexus-qlora-v2",
+      "lifecycle_state": "EVALUATED",
+      "legacy_status": "experimental",
+      "deployment_status": null,
+      "checkpoint_checks": {}
+    },
+    {
+      "version": "qwen25_05b_lora_seed42_int8",
+      "lifecycle_state": "REJECTED",
+      "legacy_status": "experimental",
+      "deployment_status": null,
+      "checkpoint_checks": {}
+    },
+    {
+      "version": "qwen25_05b_lora_seed42_q4_k_m",
+      "lifecycle_state": "EVALUATED",
+      "legacy_status": "experimental",
+      "deployment_status": null,
+      "checkpoint_checks": {}
+    },
+    {
+      "version": "qwen25_05b_lora_seed42_q8_0",
+      "lifecycle_state": "EVALUATED",
+      "legacy_status": "experimental",
+      "deployment_status": null,
+      "checkpoint_checks": {}
+    },
+    {
+      "version": "nexus-v2-hybrid-multitask",
+      "lifecycle_state": "EVALUATED",
+      "legacy_status": "experimental",
+      "deployment_status": "EXPERIMENTAL_NOT_PROMOTED",
+      "checkpoint_checks": {}
+    },
+    {
+      "version": "v5-muril-cls",
+      "lifecycle_state": "EVALUATED",
+      "legacy_status": "experimental",
+      "deployment_status": "EXPERIMENTAL_NOT_PROMOTED",
+      "checkpoint_checks": {
+        "seed_42": "VERIFIED",
+        "seed_1337": "VERIFIED",
+        "seed_2026": "VERIFIED"
+      }
+    },
+    {
+      "version": "v5-hing-roberta-cls",
+      "lifecycle_state": "EVALUATED",
+      "legacy_status": "experimental",
+      "deployment_status": "EXPERIMENTAL_NOT_PROMOTED",
+      "checkpoint_checks": {
+        "seed_42": "VERIFIED",
+        "seed_1337": "VERIFIED",
+        "seed_2026": "VERIFIED"
+      }
+    },
+    {
+      "version": "v5-dual-stream-gated-muril",
+      "lifecycle_state": "EVALUATED",
+      "legacy_status": "experimental",
+      "deployment_status": "EXPERIMENTAL_NOT_PROMOTED",
+      "checkpoint_checks": {
+        "seed_42": "VERIFIED",
+        "seed_1337": "VERIFIED",
+        "seed_2026": "VERIFIED"
+      }
+    },
+    {
+      "version": "v5-dual-stream-concat-muril",
+      "lifecycle_state": "EVALUATED",
+      "legacy_status": "experimental",
+      "deployment_status": "EXPERIMENTAL_NOT_PROMOTED",
+      "checkpoint_checks": {
+        "seed_42": "VERIFIED",
+        "seed_1337": "VERIFIED",
+        "seed_2026": "VERIFIED"
+      }
+    }
+  ]
+}

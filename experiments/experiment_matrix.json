@@ -1,0 +1,338 @@
+{
+  "schema_version": "nexus_experiment_matrix_v1",
+  "generated_at_utc": "2026-12-14T09:50:35.055937+00:00",
+  "target_transformer_finalists": [
+    "muril_cls",
+    "hing_roberta_cls",
+    "dual_stream_gated_muril",
+    "dual_stream_concat_muril"
+  ],
+  "canonical_seeds": [
+    7,
+    42,
+    99,
+    1337,
+    2026
+  ],
+  "total_target_experiments": 20,
+  "verified_target_experiments": 12,
+  "blocked_or_pending_experiments": 8,
+  "non_finalist_references": {
+    "calibrated_linear_svm": {
+      "completed_seeds": [
+        7,
+        42,
+        1337,
+        2026
+      ],
+      "note": "Non-finalist reference; seed=7 does NOT count toward the 4x5 transformer matrix."
+    },
+    "char_cnn_script_only": {
+      "completed_seeds": [
+        7,
+        42,
+        1337,
+        2026
+      ],
+      "note": "Non-finalist reference; seed=7 does NOT count toward the 4x5 transformer matrix."
+    }
+  },
+  "cells": [
+    {
+      "model_key": "muril_cls",
+      "seed": 7,
+      "target_role": "transformer_finalist",
+      "status": "BLOCKED_EXTERNAL_COMPUTE",
+      "device_used": null,
+      "mixed_precision": null,
+      "checkpoint_path": null,
+      "checkpoint_sha256": null,
+      "log_path": null,
+      "v5_natural_macro_f1": null,
+      "v5_multilingual_macro_f1": null,
+      "issues": [
+        "training_not_executed"
+      ]
+    },
+    {
+      "model_key": "muril_cls",
+      "seed": 42,
+      "target_role": "transformer_finalist",
+      "status": "VERIFIED",
+      "device_used": "cuda:0",
+      "mixed_precision": "fp16_gradscaler",
+      "checkpoint_path": "experiments/artifacts/research_v5/checkpoints/muril_cls_concat_encoder_only_lora_r16_len128_rw20_s42.pt",
+      "checkpoint_sha256": "ba01a48305f08a7e2b8d10afe0dcc5d02f3a85599c840f1bb988850c8b0061f6",
+      "log_path": "experiments/artifacts/research_v5/versions/v8/kaggle_execution.log",
+      "v5_natural_macro_f1": 0.8443,
+      "v5_multilingual_macro_f1": 0.7028,
+      "issues": []
+    },
+    {
+      "model_key": "muril_cls",
+      "seed": 99,
+      "target_role": "transformer_finalist",
+      "status": "BLOCKED_EXTERNAL_COMPUTE",
+      "device_used": null,
+      "mixed_precision": null,
+      "checkpoint_path": null,
+      "checkpoint_sha256": null,
+      "log_path": null,
+      "v5_natural_macro_f1": null,
+      "v5_multilingual_macro_f1": null,
+      "issues": [
+        "training_not_executed"
+      ]
+    },
+    {
+      "model_key": "muril_cls",
+      "seed": 1337,
+      "target_role": "transformer_finalist",
+      "status": "VERIFIED",
+      "device_used": "cuda:0",
+      "mixed_precision": "fp16_gradscaler",
+      "checkpoint_path": "experiments/artifacts/research_v5/checkpoints/muril_cls_concat_encoder_only_lora_r16_len128_rw20_s1337.pt",
+      "checkpoint_sha256": "a5f63ad7734587d20d7052675b6ed79f08651b24df54d0e9e5e11a73be9fb598",
+      "log_path": "experiments/artifacts/research_v5/versions/v11/kaggle_execution.log",
+      "v5_natural_macro_f1": 0.847,
+      "v5_multilingual_macro_f1": 0.728,
+      "issues": []
+    },
+    {
+      "model_key": "muril_cls",
+      "seed": 2026,
+      "target_role": "transformer_finalist",
+      "status": "VERIFIED",
+      "device_used": "cuda:0",
+      "mixed_precision": "fp16_gradscaler",
+      "checkpoint_path": "experiments/artifacts/research_v5/checkpoints/muril_cls_concat_encoder_only_lora_r16_len128_rw20_s2026.pt",
+      "checkpoint_sha256": "207f7aa2a11a194bab2638999b21959e23bc5a15958570a5ca63dd1a80d6df39",
+      "log_path": "experiments/artifacts/research_v5/versions/v11/kaggle_execution.log",
+      "v5_natural_macro_f1": 0.8309,
+      "v5_multilingual_macro_f1": 0.7459,
+      "issues": []
+    },
+    {
+      "model_key": "hing_roberta_cls",
+      "seed": 7,
+      "target_role": "transformer_finalist",
+      "status": "BLOCKED_EXTERNAL_COMPUTE",
+      "device_used": null,
+      "mixed_precision": null,
+      "checkpoint_path": null,
+      "checkpoint_sha256": null,
+      "log_path": null,
+      "v5_natural_macro_f1": null,
+      "v5_multilingual_macro_f1": null,
+      "issues": [
+        "training_not_executed"
+      ]
+    },
+    {
+      "model_key": "hing_roberta_cls",
+      "seed": 42,
+      "target_role": "transformer_finalist",
+      "status": "VERIFIED",
+      "device_used": "cuda:0",
+      "mixed_precision": "fp16_gradscaler",
+      "checkpoint_path": "experiments/artifacts/research_v5/checkpoints/hing_roberta_cls_concat_encoder_only_lora_r16_len128_rw20_s42.pt",
+      "checkpoint_sha256": "3b594a0a6935b482f74600876f77ac535cfd02914c6e70360e876c35b122f4c1",
+      "log_path": "experiments/artifacts/research_v5/versions/v8/kaggle_execution.log",
+      "v5_natural_macro_f1": 0.868,
+      "v5_multilingual_macro_f1": 0.7242,
+      "issues": []
+    },
+    {
+      "model_key": "hing_roberta_cls",
+      "seed": 99,
+      "target_role": "transformer_finalist",
+      "status": "BLOCKED_EXTERNAL_COMPUTE",
+      "device_used": null,
+      "mixed_precision": null,
+      "checkpoint_path": null,
+      "checkpoint_sha256": null,
+      "log_path": null,
+      "v5_natural_macro_f1": null,
+      "v5_multilingual_macro_f1": null,
+      "issues": [
+        "training_not_executed"
+      ]
+    },
+    {
+      "model_key": "hing_roberta_cls",
+      "seed": 1337,
+      "target_role": "transformer_finalist",
+      "status": "VERIFIED",
+      "device_used": "cuda:0",
+      "mixed_precision": "fp16_gradscaler",
+      "checkpoint_path": "experiments/artifacts/research_v5/checkpoints/hing_roberta_cls_concat_encoder_only_lora_r16_len128_rw20_s1337.pt",
+      "checkpoint_sha256": "2c06427d89bd802a626a9dfc0701278113cb94c6ae1b307b28bcc79b0cebf6fa",
+      "log_path": "experiments/artifacts/research_v5/versions/v11/kaggle_execution.log",
+      "v5_natural_macro_f1": 0.863,
+      "v5_multilingual_macro_f1": 0.7187,
+      "issues": []
+    },
+    {
+      "model_key": "hing_roberta_cls",
+      "seed": 2026,
+      "target_role": "transformer_finalist",
+      "status": "VERIFIED",
+      "device_used": "cuda:0",
+      "mixed_precision": "fp16_gradscaler",
+      "checkpoint_path": "experiments/artifacts/research_v5/checkpoints/hing_roberta_cls_concat_encoder_only_lora_r16_len128_rw20_s2026.pt",
+      "checkpoint_sha256": "e82d06a90a892a320a8b2f764eb3425a4523799ab174484282857f48b860246b",
+      "log_path": "experiments/artifacts/research_v5/versions/v11/kaggle_execution.log",
+      "v5_natural_macro_f1": 0.8594,
+      "v5_multilingual_macro_f1": 0.7268,
+      "issues": []
+    },
+    {
+      "model_key": "dual_stream_gated_muril",
+      "seed": 7,
+      "target_role": "transformer_finalist",
+      "status": "BLOCKED_EXTERNAL_COMPUTE",
+      "device_used": null,
+      "mixed_precision": null,
+      "checkpoint_path": null,
+      "checkpoint_sha256": null,
+      "log_path": null,
+      "v5_natural_macro_f1": null,
+      "v5_multilingual_macro_f1": null,
+      "issues": [
+        "training_not_executed"
+      ]
+    },
+    {
+      "model_key": "dual_stream_gated_muril",
+      "seed": 42,
+      "target_role": "transformer_finalist",
+      "status": "VERIFIED",
+      "device_used": "cuda:0",
+      "mixed_precision": "fp16_gradscaler",
+      "checkpoint_path": "experiments/artifacts/research_v5/checkpoints/dual_stream_gated_muril_gated_full_lora_r16_len128_rw20_s42.pt",
+      "checkpoint_sha256": "40b5888cca5952f5d1b38cb3dfcc03d7c2486d6c7483a272857f52da4e0663fc",
+      "log_path": "experiments/artifacts/research_v5/versions/v8/kaggle_execution.log",
+      "v5_natural_macro_f1": 0.8438,
+      "v5_multilingual_macro_f1": 0.7162,
+      "issues": []
+    },
+    {
+      "model_key": "dual_stream_gated_muril",
+      "seed": 99,
+      "target_role": "transformer_finalist",
+      "status": "BLOCKED_EXTERNAL_COMPUTE",
+      "device_used": null,
+      "mixed_precision": null,
+      "checkpoint_path": null,
+      "checkpoint_sha256": null,
+      "log_path": null,
+      "v5_natural_macro_f1": null,
+      "v5_multilingual_macro_f1": null,
+      "issues": [
+        "training_not_executed"
+      ]
+    },
+    {
+      "model_key": "dual_stream_gated_muril",
+      "seed": 1337,
+      "target_role": "transformer_finalist",
+      "status": "VERIFIED",
+      "device_used": "cuda:0",
+      "mixed_precision": "fp16_gradscaler",
+      "checkpoint_path": "experiments/artifacts/research_v5/checkpoints/dual_stream_gated_muril_gated_full_lora_r16_len128_rw20_s1337.pt",
+      "checkpoint_sha256": "26d7cb44bdc1bc3ddafc002ed8d1e2c968aefe2948b29fa2eee542fdb32752c4",
+      "log_path": "experiments/artifacts/research_v5/versions/v11/kaggle_execution.log",
+      "v5_natural_macro_f1": 0.8384,
+      "v5_multilingual_macro_f1": 0.7482,
+      "issues": []
+    },
+    {
+      "model_key": "dual_stream_gated_muril",
+      "seed": 2026,
+      "target_role": "transformer_finalist",
+      "status": "VERIFIED",
+      "device_used": "cuda:0",
+      "mixed_precision": "fp16_gradscaler",
+      "checkpoint_path": "experiments/artifacts/research_v5/checkpoints/dual_stream_gated_muril_gated_full_lora_r16_len128_rw20_s2026.pt",
+      "checkpoint_sha256": "bf17b6a066af5ba70e0fb9d2b7b91a89e355dc228173b9fa7061c3bc2d21e9f8",
+      "log_path": "experiments/artifacts/research_v5/versions/v11/kaggle_execution.log",
+      "v5_natural_macro_f1": 0.8214,
+      "v5_multilingual_macro_f1": 0.6916,
+      "issues": []
+    },
+    {
+      "model_key": "dual_stream_concat_muril",
+      "seed": 7,
+      "target_role": "transformer_finalist",
+      "status": "BLOCKED_EXTERNAL_COMPUTE",
+      "device_used": null,
+      "mixed_precision": null,
+      "checkpoint_path": null,
+      "checkpoint_sha256": null,
+      "log_path": null,
+      "v5_natural_macro_f1": null,
+      "v5_multilingual_macro_f1": null,
+      "issues": [
+        "training_not_executed"
+      ]
+    },
+    {
+      "model_key": "dual_stream_concat_muril",
+      "seed": 42,
+      "target_role": "transformer_finalist",
+      "status": "VERIFIED",
+      "device_used": "cuda:0",
+      "mixed_precision": "fp16_gradscaler",
+      "checkpoint_path": "experiments/artifacts/research_v5/checkpoints/dual_stream_concat_muril_concat_full_lora_r16_len128_rw20_s42.pt",
+      "checkpoint_sha256": "d865638f049155e683ce589bee892dc0fa674085585a9419124fae4fea66b3ac",
+      "log_path": "experiments/artifacts/research_v5/versions/v8/kaggle_execution.log",
+      "v5_natural_macro_f1": 0.8403,
+      "v5_multilingual_macro_f1": 0.7059,
+      "issues": []
+    },
+    {
+      "model_key": "dual_stream_concat_muril",
+      "seed": 99,
+      "target_role": "transformer_finalist",
+      "status": "BLOCKED_EXTERNAL_COMPUTE",
+      "device_used": null,
+      "mixed_precision": null,
+      "checkpoint_path": null,
+      "checkpoint_sha256": null,
+      "log_path": null,
+      "v5_natural_macro_f1": null,
+      "v5_multilingual_macro_f1": null,
+      "issues": [
+        "training_not_executed"
+      ]
+    },
+    {
+      "model_key": "dual_stream_concat_muril",
+      "seed": 1337,
+      "target_role": "transformer_finalist",
+      "status": "VERIFIED",
+      "device_used": "cuda:0",
+      "mixed_precision": "fp16_gradscaler",
+      "checkpoint_path": "experiments/artifacts/research_v5/checkpoints/dual_stream_concat_muril_concat_full_lora_r16_len128_rw20_s1337.pt",
+      "checkpoint_sha256": "18af11a331cbc80c1ef069356e974a4d67137b77891b2eacaec71781e05bfd29",
+      "log_path": "experiments/artifacts/research_v5/versions/v11/kaggle_execution.log",
+      "v5_natural_macro_f1": 0.8425,
+      "v5_multilingual_macro_f1": 0.7492,
+      "issues": []
+    },
+    {
+      "model_key": "dual_stream_concat_muril",
+      "seed": 2026,
+      "target_role": "transformer_finalist",
+      "status": "VERIFIED",
+      "device_used": "cuda:0",
+      "mixed_precision": "fp16_gradscaler",
+      "checkpoint_path": "experiments/artifacts/research_v5/checkpoints/dual_stream_concat_muril_concat_full_lora_r16_len128_rw20_s2026.pt",
+      "checkpoint_sha256": "2496ba3aae9b21abafabe1f9fec99799cd4934c734ea8226a2ef18a1c64ee04b",
+      "log_path": "experiments/artifacts/research_v5/versions/v11/kaggle_execution.log",
+      "v5_natural_macro_f1": 0.8359,
+      "v5_multilingual_macro_f1": 0.7166,
+      "issues": []
+    }
+  ]
+}

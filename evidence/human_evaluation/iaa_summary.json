@@ -1,0 +1,38 @@
+{
+  "generated_at_utc": "2026-12-14T10:05:15.870291+00:00",
+  "csv_path": "evaluation/annotation_dataset_template.csv",
+  "status": "PENDING \u2014 INDEPENDENT HUMAN ANNOTATION REQUIRED",
+  "required_annotations": 300,
+  "template_row_count": 300,
+  "assignments_created": 0,
+  "samples_assigned": 0,
+  "started_annotations_count": 0,
+  "first_annotations_completed": 0,
+  "paired_independent_annotations": 0,
+  "agreed_without_disagreement_count": 0,
+  "adjudications_completed": 0,
+  "final_evaluation_verified": 0,
+  "completed_final_annotations": 0,
+  "disagreement_count": 0,
+  "pending_adjudication_count": 0,
+  "provenance_error_count": 0,
+  "provenance_errors": [],
+  "milestones": {
+    "annotation_infrastructure_completed": true,
+    "annotation_collection_started": false,
+    "annotation_collection_completed": false,
+    "adjudication_completed": false,
+    "evaluation_report_finalized": false
+  },
+  "iaa": {
+    "paired_count": 0,
+    "cohen_kappa": null,
+    "fleiss_kappa": null,
+    "krippendorff_alpha": null,
+    "disagreement_rate": null
+  },
+  "model_vs_human": {
+    "evaluated_count": 0
+  },
+  "sentiment_model_disclosure": "NEXUS-SLM models do not currently include a trained sentiment head; human sentiment labels establish benchmark ground truth alongside category, priority, language, and requires_human."
+}

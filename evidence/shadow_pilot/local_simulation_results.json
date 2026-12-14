@@ -1,0 +1,141 @@
+{
+  "generated_at_utc": "2026-12-14T10:12:53.493328+00:00",
+  "environment_mode": "LOCAL_SIMULATION",
+  "is_live_production_evidence": false,
+  "live_production_tickets_processed": 0,
+  "deployment_status": "READY FOR AUTHORIZED DEPLOYMENT \u2014 NOT YET RUNNING IN PRODUCTION",
+  "simulated_tickets_submitted": 10,
+  "auth_enforcement_verified": true,
+  "customer_action_blocked": true,
+  "pii_leaked_into_logs": false,
+  "shadow_health": {
+    "status": "ok",
+    "shadow_mode": true,
+    "customer_action_blocked": true,
+    "pii_redaction_enabled": true
+  },
+  "shadow_status": {
+    "deployment_status": "READY FOR AUTHORIZED DEPLOYMENT \u2014 NOT YET RUNNING IN PRODUCTION",
+    "environment_mode": "LOCAL_SIMULATION",
+    "authorization_granted": false,
+    "customer_action_blocked": true,
+    "pii_redaction_enabled": true,
+    "hmac_pseudonymization_enabled": true,
+    "hmac_persistence": {
+      "is_persistent": false,
+      "salt_source": "ephemeral_local_simulation_only",
+      "key_version": "v1",
+      "rotation_previous_key_loaded": false
+    },
+    "sampling_rate": 1.0,
+    "retention_days_default": 30,
+    "queue_depth": 0,
+    "queue_capacity": 500,
+    "total_ingested": 10,
+    "per_environment_prediction_counts": {
+      "LOCAL_SIMULATION": 10,
+      "AUTHORIZED_STAGING": 0,
+      "AUTHORIZED_PRODUCTION_SHADOW": 0
+    }
+  },
+  "operational_metrics": {
+    "environment_mode": "LOCAL_SIMULATION",
+    "authorization_granted": false,
+    "deployment_status": "READY FOR AUTHORIZED DEPLOYMENT \u2014 NOT YET RUNNING IN PRODUCTION",
+    "model_version": "nexus-v5",
+    "dataset_version": "dataset_v5",
+    "customer_action_blocked": true,
+    "last_processed_at": "2026-12-14T10:12:53.386222+00:00",
+    "hmac_persistence": {
+      "is_persistent": false,
+      "salt_source": "ephemeral_local_simulation_only",
+      "key_version": "v1",
+      "rotation_previous_key_loaded": false
+    },
+    "counts": {
+      "total_ingested": 10,
+      "valid_requests": 10,
+      "rejected_requests": 0,
+      "sampled_out": 0,
+      "processed_success": 10,
+      "duplicates_dropped": 0,
+      "idempotent_replays": 0,
+      "backpressure_drops": 0,
+      "timeouts": 0,
+      "errors": 0,
+      "unsupported_inputs": 0,
+      "escalations_logged": 8,
+      "reviews_logged": 4,
+      "human_overrides": 1,
+      "audit_write_failures": 0,
+      "prediction_write_failures": 0,
+      "db_write_failures": 0
+    },
+    "per_environment_prediction_counts": {
+      "LOCAL_SIMULATION": 10,
+      "AUTHORIZED_STAGING": 0,
+      "AUTHORIZED_PRODUCTION_SHADOW": 0
+    },
+    "successful_inference_rate": 1.0,
+    "failed_inference_rate": 0.0,
+    "latency_ms": {
+      "sample_count": 10,
+      "p50": 0.35,
+      "p95": 34.46,
+      "p99": 55.42,
+      "mean": 6.66,
+      "max": 60.66
+    },
+    "confidence_distribution": {
+      "scored_count": 0,
+      "mean": null,
+      "min": null,
+      "max": null,
+      "mean_uncertainty": null,
+      "buckets": {}
+    },
+    "human_review": {
+      "reviews_logged": 4,
+      "human_overrides": 1,
+      "disagreement_counts": 1,
+      "pending_review_backlog": 6,
+      "human_override_rate": 0.25
+    },
+    "prediction_distribution": {
+      "category": {
+        "payment_failure": 2,
+        "refund_request": 1,
+        "fraud_report": 1,
+        "password_reset": 1,
+        "billing": 1,
+        "delivery_issue": 1,
+        "account_closure": 1,
+        "technical_issue": 1,
+        "order_cancel": 1
+      },
+      "priority": {
+        "high": 4,
+        "medium": 4,
+        "critical": 1,
+        "low": 1
+      },
+      "language": {
+        "english": 8,
+        "hinglish": 1,
+        "hindi": 1
+      }
+    },
+    "drift_indicators": {
+      "category_psi_vs_uniform": null,
+      "psi_min_sample_threshold": 20
+    },
+    "resource_utilization": {
+      "cpu_percent": 91.7,
+      "process_rss_mb": 211.83,
+      "queue_depth": 0,
+      "queue_capacity": 500,
+      "service_available": true,
+      "resource_failures": 0
+    }
+  }
+}

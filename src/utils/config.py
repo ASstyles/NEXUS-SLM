@@ -13,6 +13,10 @@ KNOWN_INSECURE_KEYS = {
     "nexus-admin-secret-key-change-in-prod",
     "nexus-test-environment-key-min-32-chars-long",
     "nexus-dev-environment-key-min-32-chars-long",
+    "nexus-pilot-hmac-salt-change-in-prod",
+    "replace_with_secure_random_hmac_salt_min_32_chars",
+    "replace_with_secure_random_secret_key_min_32_chars",
+    "unit-test-salt",
     "admin",
     "secret",
     "password",
@@ -23,6 +27,33 @@ KNOWN_INSECURE_KEYS = {
     "nexus",
     "root",
 }
+
+VALID_PILOT_ENVIRONMENTS = (
+    "LOCAL_SIMULATION",
+    "AUTHORIZED_STAGING",
+    "AUTHORIZED_PRODUCTION_SHADOW",
+)
+
+
+def validate_hmac_secret(secret: Optional[str], *, context: str = "production") -> str:
+    """Validate that a persistent HMAC secret meets minimum entropy and non-placeholder rules."""
+    cleaned = (secret or "").strip()
+    if not cleaned:
+        raise ValueError(
+            f"Security configuration error: Mandatory NEXUS_PILOT_HMAC_SALT is missing in {context}. "
+            "Generate a persistent >= 32-character secret using src.utils.config.generate_secure_admin_key()."
+        )
+    low = cleaned.lower()
+    if low in KNOWN_INSECURE_KEYS or "change-in-prod" in low or low.startswith("replace_with"):
+        raise ValueError(
+            f"Security configuration error: NEXUS_PILOT_HMAC_SALT in {context} matches a known insecure or placeholder default."
+        )
+    if len(cleaned) < 32:
+        raise ValueError(
+            f"Security configuration error: NEXUS_PILOT_HMAC_SALT in {context} is too short ({len(cleaned)} chars). "
+            "Requires >= 32 characters of cryptographic entropy."
+        )
+    return cleaned
 
 
 def generate_secure_admin_key() -> str:
@@ -144,6 +175,29 @@ class AppConfig:
         default_factory=lambda: os.getenv("NEXUS_STRICT_NEURAL_MODE", "false").lower() in ("true", "1", "yes")
     )
 
+    # Shadow Pilot Security & Environment Configuration
+    pilot_environment_mode: str = field(
+        default_factory=lambda: os.getenv("NEXUS_PILOT_ENVIRONMENT_MODE", "LOCAL_SIMULATION").strip().upper()
+    )
+    pilot_authorized: bool = field(
+        default_factory=lambda: os.getenv("NEXUS_PILOT_AUTHORIZED", "false").strip().lower() in ("true", "1", "yes")
+    )
+    pilot_hmac_salt: str = field(
+        default_factory=lambda: os.getenv("NEXUS_PILOT_HMAC_SALT", "")
+    )
+    pilot_hmac_salt_previous: str = field(
+        default_factory=lambda: os.getenv("NEXUS_PILOT_HMAC_SALT_PREVIOUS", "")
+    )
+    pilot_hmac_key_version: str = field(
+        default_factory=lambda: os.getenv("NEXUS_PILOT_HMAC_KEY_VERSION", "v1").strip() or "v1"
+    )
+    pilot_require_signature: bool = field(
+        default_factory=lambda: os.getenv("NEXUS_PILOT_REQUIRE_SIGNATURE", "false").strip().lower() in ("true", "1", "yes")
+    )
+    pilot_retention_days: int = field(
+        default_factory=lambda: int(os.getenv("NEXUS_SHADOW_RETENTION_DAYS", "30"))
+    )
+
     def __post_init__(self):
         # Fail-closed CORS in production if ALLOWED_ORIGINS is not explicitly configured
         if not os.getenv("ALLOWED_ORIGINS") and self.is_production() and self.allowed_origins == ["*"]:
@@ -160,11 +214,22 @@ class AppConfig:
 
     def validate(self) -> None:
         """Enforces strict production security constraints."""
+        if self.pilot_environment_mode not in VALID_PILOT_ENVIRONMENTS:
+            raise ValueError(
+                f"Invalid NEXUS_PILOT_ENVIRONMENT_MODE='{self.pilot_environment_mode}'. "
+                f"Must be one of {VALID_PILOT_ENVIRONMENTS}."
+            )
+        if self.pilot_retention_days < 1 or self.pilot_retention_days > 3650:
+            raise ValueError(
+                f"Invalid NEXUS_SHADOW_RETENTION_DAYS={self.pilot_retention_days}. Must be between 1 and 3650."
+            )
         if self.rate_limit_failure_mode not in ("degraded_local", "strict_reject"):
             raise ValueError(
                 f"Invalid NEXUS_RATE_LIMIT_FAILURE_MODE='{self.rate_limit_failure_mode}'. "
                 "Must be 'degraded_local' or 'strict_reject'."
             )
+        if self.pilot_environment_mode in ("AUTHORIZED_STAGING", "AUTHORIZED_PRODUCTION_SHADOW") or self.pilot_authorized:
+            validate_hmac_secret(self.pilot_hmac_salt, context=self.pilot_environment_mode)
         if self.is_production():
             if not self.enforce_admin_auth:
                 raise ValueError(

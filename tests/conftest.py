@@ -29,3 +29,14 @@ def setup_test_environment():
     os.environ["NEXUS_ADMIN_KEY"] = "nexus-test-environment-key-min-32-chars-long"
     reload_config()
     yield
+
+
+@pytest.fixture(autouse=True)
+def _sync_app_config_around_tests():
+    """Keep cached AppConfig synchronized with os.environ after monkeypatch teardown."""
+    yield
+    from src.utils.config import reload_config
+
+    os.environ.setdefault("NEXUS_ENV", "test")
+    os.environ.setdefault("NEXUS_ADMIN_KEY", "nexus-test-environment-key-min-32-chars-long")
+    reload_config()

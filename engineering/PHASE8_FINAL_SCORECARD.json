@@ -1,0 +1,213 @@
+{
+  "schema_version": "nexus_phase8_final_scorecard_v1",
+  "generated_at_utc": "2026-12-14T15:18:00Z",
+  "base_commit_sha": "df7265e2acbca36933a606f48c47ee98bbf6e9f3",
+  "deserves_10_out_of_10": false,
+  "overall_verdict": "STRONG_ENGINEERING_PORTFOLIO_NOT_YET_10_OF_10",
+  "verdict_rationale": "Engineered to an unusually strong student/research-engineering standard in leakage discipline, negative-result honesty, shadow/annotation infrastructure, security hardening, and MLOps tooling, but genuinely short of 10/10 due to 8/20 incomplete cloud GPU seeds, 0/300 paired external human annotations, 0 live staging/production shadow tickets, dual_stream_gated_muril failing CPU G6 (155.644 ms > 150.0 ms) and failing to beat single-stream finalists, 19 MEDIUM Bandit findings, offline-blocked pip-audit, and PENDING_REMOTE_VERIFICATION CI Redis execution.",
+  "total_score": 75.0,
+  "max_score": 100.0,
+  "rubric_categories": [
+    {
+      "category": "ML architecture and implementation",
+      "score": 10.5,
+      "weight": 12.0,
+      "verified_achievements": [
+        "Modular ScriptAwareDualStreamClassifier (HuggingFace transformer + LoRA + UTF-8 byte/char CNN + script features + concat/gated fusion)",
+        "ClassifierInferenceEngine enforces exact max_len/max_bytes/max_chars parity, finite checks, scalar temperature calibration, and REL-04 trainable_state_dict + LoRA merge loading",
+        "HumanEscalationPolicy V3.1 fail-closed 6-tier safety policy"
+      ],
+      "limitations": [
+        "Dual-stream morphology fusion does not improve overall F1 over single-stream muril_cls or hing_roberta_cls while doubling CPU P50 latency (+63 ms)",
+        "No trained sentiment classification head (TD-08)"
+      ],
+      "remaining_work": [
+        "Evaluate distilled encoder or ONNX INT8 path if real-time CPU transformer deployment is desired"
+      ]
+    },
+    {
+      "category": "Model quality and evaluation",
+      "score": 8.5,
+      "weight": 13.0,
+      "verified_achievements": [
+        "Comprehensive apples-to-apples ladder across Majority, Heuristic V3.1, 4 classical NLP baselines, Frozen MuRIL, Qwen2.5-0.5B Hybrid V2, Char-CNN, and 5 transformer backbones",
+        "Strong multilingual uplift (+0.1233 Multilingual Macro-F1 for muril_cls vs calibrated_linear_svm; ECE 0.030-0.049)",
+        "Zero promoted neural models until G1-G8 gates pass"
+      ],
+      "limitations": [
+        "dual_stream_gated_muril fails G2 (v5_unseen_org 0.7390 vs SVM 0.7977) and G6 (155.644 ms CPU P95 > 150.0 ms)",
+        "v5_future_time degrades heavily (0.2943-0.3851 unweighted Macro-F1 across 5/14 skewed post-2023 categories)",
+        "Deterministic fallback achieves 0.4010 Nat Macro-F1 on open public data"
+      ],
+      "remaining_work": [
+        "Investigate unseen-org domain adaptation and calibrated temporal reweighting/abstention"
+      ]
+    },
+    {
+      "category": "Dataset quality and governance",
+      "score": 9.0,
+      "weight": 10.0,
+      "verified_achievements": [
+        "Forensic audit and deduplication culminating in V5 (4,144 rows across 11 SHA-256 verified splits)",
+        "0 intra-split duplicates and 0 train-to-heldout normalized text leakage across all 9 held-out splits",
+        "Explicit disaggregation of real_public (n=73) vs curated_stress (n=117) multilingual slices and CC-BY-NC-SA-4.0 licensing disclosure"
+      ],
+      "limitations": [
+        "8 cross-cohort Flipkart product ID group overlaps span natural/multilingual pools (natural_val=1, natural_test=2, ml_val=4, ml_test=1; 0 text overlap)",
+        "Calibration splits ml_cal (46) and natural_cal (232) leave tail strata sparse"
+      ],
+      "remaining_work": [
+        "Isolate cross-cohort product groups in any future Dataset V6 build and replace NC-licensed tweets before commercial use"
+      ]
+    },
+    {
+      "category": "Experimental methodology",
+      "score": 10.5,
+      "weight": 12.0,
+      "verified_achievements": [
+        "Identical locked held-out V5 splits and preprocessing across classical and neural baselines",
+        "Proper Student-t 95% CIs over training seeds with explicit non-stochastic disclosure for LinearSVC",
+        "Observed regression floors strictly decoupled from promotion policy gates G1-G8"
+      ],
+      "limitations": [
+        "v5_future_time (5/14 classes) creates high variance in unweighted Macro-F1",
+        "Ablations and sample-efficiency curves run primarily at single seed (seed=42)"
+      ],
+      "remaining_work": [
+        "Report present-class subset Macro-F1 alongside 14-class Macro-F1 for temporal shift analysis"
+      ]
+    },
+    {
+      "category": "Five-seed reproducibility",
+      "score": 6.0,
+      "weight": 10.0,
+      "verified_achievements": [
+        "Centralized seeding across Python, NumPy, PyTorch, CUDA, cuDNN, and cuBLAS (src/utils/seeding.py)",
+        "12 / 20 target transformer runs verified across [42, 1337, 2026] with T4 logs and 12/12 .pt files present with SHA-256 checksums",
+        "Cloud-ready single-seed notebook and script (notebooks/phase2_single_seed_cloud_gpu.ipynb)"
+      ],
+      "limitations": [
+        "8 / 20 missing runs ([7, 99] x 4 transformer finalists) remain BLOCKED_EXTERNAL_COMPUTE; partial credit excludes unexecuted cloud runs"
+      ],
+      "remaining_work": [
+        "Sequentially execute seeds 7 and 99 on cloud GPU (>=15 GB VRAM) and recompile five_seed_results.json"
+      ]
+    },
+    {
+      "category": "Independent human evaluation",
+      "score": 4.5,
+      "weight": 10.0,
+      "verified_achievements": [
+        "Consolidated SQLite+CSV canonical store (v2.2.0) with UNIQUE slot/annotator constraints and immutable original submissions",
+        "Blind FastAPI RBAC dashboard stripping hidden predictions/notes, third-party adjudication queue, and Cohen/Weighted-Cohen/Fleiss/Krippendorff IAA engine",
+        "16 targeted Phase 3 tests verified on synthetic blind fixtures"
+      ],
+      "limitations": [
+        "0 / 300 genuine paired external human annotations collected (PENDING_EXTERNAL_EVIDENCE)"
+      ],
+      "remaining_work": [
+        "Onboard >=2 independent bilingual external annotators + external adjudicator to label all 300 templates and verify kappa >= 0.80"
+      ]
+    },
+    {
+      "category": "Production readiness",
+      "score": 6.5,
+      "weight": 10.0,
+      "verified_achievements": [
+        "READY_FOR_AUTHORIZED_DEPLOYMENT non-mutating ShadowPipeline strictly isolated across LOCAL_SIMULATION / AUTHORIZED_STAGING / AUTHORIZED_PRODUCTION_SHADOW",
+        "Fallback rule engine P95=1.628 ms (n=150, 1053.49 req/s); FastAPI ASGI endpoints P95 <= 37.04 ms (c=4)",
+        "SQLite WAL online backup (18.73 ms) + 40/40 corrupt-DB restore + post-restore idempotency + tamper detection verified"
+      ],
+      "limitations": [
+        "0 authorized staging tickets and 0 live production tickets",
+        "Neural dual_stream_gated_muril fails G6 CPU P95 (155.644 ms > 150.0 ms, n=18 diagnostic)",
+        "Single-host SQLite WAL cannot support multi-replica concurrent writers without external DB migration",
+        "In-process TestClient timings exclude TLS, TCP, and network Redis overhead"
+      ],
+      "remaining_work": [
+        "Obtain partner DPA/authorization, deploy TLS 1.3 ingress + KMS + managed Redis, run staging replay, and migrate shadow store to Postgres for multi-replica scale"
+      ]
+    },
+    {
+      "category": "MLOps and CI/CD",
+      "score": 6.5,
+      "weight": 8.0,
+      "verified_achievements": [
+        "Centralized experiment_index.json, streaming V5 SHA-256 + leakage verifier (11 splits), 7-state ModelRegistry enforcing G1-G8, and 11 strict pytest markers",
+        "Multi-stage digest-pinned non-root Dockerfile and single-source dependency sync check",
+        "GitHub Actions CI matrix configured with caching, MLOps checks, pip-audit, and non-skip redis:7.4-alpine service"
+      ],
+      "limitations": [
+        "Live Redis atomic concurrency test skipped locally (PENDING_REMOTE_VERIFICATION; no remote GitHub Actions pass artifact in repo)",
+        "Live docker build and container Trivy scan not executed locally"
+      ],
+      "remaining_work": [
+        "Push to GitHub Actions to capture remote Linux CI, redis:7.4-alpine -m redis, and Docker scan artifacts"
+      ]
+    },
+    {
+      "category": "Security and reliability",
+      "score": 6.5,
+      "weight": 8.0,
+      "verified_achievements": [
+        "Constant-time Bearer admin auth (zero test bypass), fail-closed >=32-char HMAC/Admin keys with rotation, SecurityHeadersMiddleware, and sanitize_pii() error/telemetry scrubbing",
+        "Runtime HF commit SHA pinning (SEC-01), 100% torch.load(weights_only=True) in src/api/nexus, and 57 targeted security/reliability tests passed",
+        "Timeout/exception/disk-failure isolation verified without crashing callers"
+      ],
+      "limitations": [
+        "Bandit retains 19 MEDIUM findings (17 offline-script B615 unpinned HF downloads + 2 B104 0.0.0.0 bind; 0 HIGH)",
+        "pip-audit --local blocked offline (403 Forbidden querying PyPI)",
+        "15 pre-existing Mypy typing mismatches remain across api/main.py, api/middleware.py:371, src/models/loader.py, src/inference/engine.py:305",
+        "Regex PII scrubbing cannot guarantee complete redaction of unseen free-text names or obfuscated entities"
+      ],
+      "remaining_work": [
+        "Run connected pip-audit in CI, pin remaining B615 HF calls or pass cfg revisions explicitly, and clean remaining 15 Mypy errors"
+      ]
+    },
+    {
+      "category": "Documentation and evidence",
+      "score": 6.5,
+      "weight": 7.0,
+      "verified_achievements": [
+        "46 SHA-256 verified files indexed in evidence/manifests/evidence_manifest.json + EVIDENCE_INDEX.md",
+        "project_completion_status.json synchronized directly with engineering/PROJECT_STATUS.json",
+        "Overhauled README.md, RESULTS.md, docs/RESULTS.md, and 9 Phase 6 reports validated with 0 broken links across 234 checks and 22 passing tests"
+      ],
+      "limitations": [
+        "Extensive uncommitted modifications & untracked phase artifacts remain staged in local working tree prior to git commit",
+        "Pre-Phase-0 legacy markdown archives under docs/ retain historical machine-local link patterns"
+      ],
+      "remaining_work": [
+        "Commit Phase 1-8 changes cleanly with conventional commits and archive CI run badges after remote execution"
+      ]
+    }
+  ],
+  "ten_point_dimension_scores": {
+    "ml_engineering": 8.0,
+    "research_credibility": 8.5,
+    "reproducibility": 7.5,
+    "production_readiness": 6.5,
+    "security": 8.0,
+    "mlops": 8.0,
+    "portfolio_quality": 8.8,
+    "technical_interview_strength": 9.0
+  },
+  "verified_milestone_snapshot": {
+    "transformer_five_seed_matrix": "12/20 VERIFIED ([7,99] BLOCKED_EXTERNAL_COMPUTE)",
+    "human_evaluation_paired": "0/300 (PENDING_EXTERNAL_EVIDENCE)",
+    "shadow_pilot_status": "READY_FOR_AUTHORIZED_DEPLOYMENT",
+    "shadow_traffic_counts": {
+      "local_simulation": 10,
+      "authorized_staging": 0,
+      "authorized_production": 0
+    },
+    "neural_cpu_g6_p95_ms": 155.644,
+    "g6_threshold_ms": 150.0,
+    "neural_g6_passed": false,
+    "bandit_high": 0,
+    "bandit_medium": 19,
+    "pip_audit_local_status": "BLOCKED_OFFLINE_SANDBOX_403",
+    "redis_concurrency_test_status": "PENDING_REMOTE_VERIFICATION",
+    "evidence_manifest_verified_files": 46
+  }
+}

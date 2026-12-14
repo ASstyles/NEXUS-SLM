@@ -333,7 +333,7 @@ def reproduce_benchmark(
     from src.models.multilingual_dual_stream import SCRIPT_FEATURE_NAMES
     from src.utils.hashing import sha256_raw
 
-    seed_everything(seed)
+    seed_cfg_info = seed_everything(seed)
     ckpt_dir = bundle_dir / "checkpoints"
     checkpoint_path_rel: Optional[str] = None
     checkpoint_sha: Optional[str] = None
@@ -426,6 +426,7 @@ def reproduce_benchmark(
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
         "wall_seconds": wall_sec,
         "command": f"python -m nexus reproduce --suite {suite} --model {model} --seed {seed}",
+        "seed_config": seed_cfg_info,
         "environment": env_info,
         "model": {
             "model_key": model,
