@@ -27,7 +27,7 @@
     "@types/react-dom": "^19.3.0",
     "@typescript/native": "npm:typescript@7.1.0-beta",
     "eslint": "^10.16.0",
-    "eslint-config-next": "^16.4.6",
+    "eslint-config-next": "^16.5.1",
     "happy-dom": "^21.0.4",
     "tsx": "^4.23.15",
     "typescript": "npm:@typescript/typescript6@^6.0.2",
