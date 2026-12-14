@@ -1,0 +1,136 @@
+{
+  "schema_version": "nexus_final_gap_closure_tracker_v1",
+  "generated_at_utc": "2026-12-14T15:28:00Z",
+  "branch": "feat/nexus-slm-final-evidence-closure",
+  "phase8_baseline_score_100": 75.0,
+  "active_gap": "GAP-08",
+  "next_gap": "GAP-07",
+  "gaps": [
+    {
+      "gap_id": "GAP-08",
+      "execution_order": 1,
+      "title": "Clean and commit the repository",
+      "status": "COMPLETED",
+      "baseline": "29 modified tracked files + untracked Phase 1-8 files on df7265e2acbca36933a606f48c47ee98bbf6e9f3",
+      "changes_made": [
+        "Verified Phase 0-8 mega-commit a85d0ddec95e2dec0948ed98da14de21ed7045a6 (177 files; 0 binary weights/DBs/secrets)",
+        "Created non-destructive scratch backup of leftover diff + shadow_local_sim/",
+        "Added experiments/artifacts/shadow_local_sim/ to .gitignore",
+        "Preserved 3 tracked ephemeral runtime JSONL appends unstaged without destructive reset",
+        "Committed .gitignore and FINAL_GAP_CLOSURE_* tracking deliverables cleanly"
+      ],
+      "tests_executed": [
+        "pytest tests/test_evaluation_package.py -q (5 passed)",
+        "CI ruff check across src api nexus tests evaluation scripts/ci (0 errors)",
+        "CI mypy across 38 source files (0 errors)",
+        "python -m nexus.validate_documentation (valid=true, 46 artifacts, 0 errors)",
+        "python scripts/ci/check_dependency_sync.py (PASS)"
+      ],
+      "evidence_paths": [
+        "engineering/FINAL_GAP_CLOSURE_TRACKER.md",
+        "engineering/FINAL_GAP_CLOSURE_TRACKER.json",
+        "engineering/FINAL_GAP_CLOSURE_EXECUTION_LOG.md",
+        ".gitignore"
+      ],
+      "external_dependencies": [
+        "User-authorized git push from local Windows terminal with trusted GitHub TLS root certificate"
+      ],
+      "remaining_blockers": [
+        "git push blocked inside environment by schannel: SEC_E_UNTRUSTED_ROOT (0x80090325)",
+        "3 tracked runtime JSONL files (monitoring/telemetry.jsonl, shadow_escalations.jsonl, shadow_predictions.jsonl) retained unstaged intentionally"
+      ],
+      "verification_timestamp": "2026-12-14T15:28:00Z"
+    },
+    {
+      "gap_id": "GAP-07",
+      "execution_order": 2,
+      "title": "Bandit and Mypy remediation",
+      "status": "NOT_STARTED",
+      "baseline": "Bandit: 0 HIGH, 19 MEDIUM (17 offline B615, 2 B104); Mypy: 15 pre-existing type mismatches",
+      "changes_made": [],
+      "tests_executed": [],
+      "evidence_paths": ["evidence/security/bandit_report.json"],
+      "external_dependencies": [],
+      "remaining_blockers": ["Pending GAP-07 session execution"],
+      "verification_timestamp": null
+    },
+    {
+      "gap_id": "GAP-06",
+      "execution_order": 3,
+      "title": "Complete dependency vulnerability scanning",
+      "status": "NOT_STARTED",
+      "baseline": "pip-audit --local blocked by 403 Forbidden inside offline sandbox",
+      "changes_made": [],
+      "tests_executed": [],
+      "evidence_paths": ["security/DEPENDENCY_SECURITY_REPORT.md"],
+      "external_dependencies": ["Connected PyPI egress or GitHub Actions CI runner"],
+      "remaining_blockers": ["Pending connected execution environment"],
+      "verification_timestamp": null
+    },
+    {
+      "gap_id": "GAP-05",
+      "execution_order": 4,
+      "title": "Remote Redis CI verification",
+      "status": "NOT_STARTED",
+      "baseline": "PENDING_REMOTE_VERIFICATION (test_redis_rate_limiter_atomic_concurrency_cannot_exceed_limit skipped locally)",
+      "changes_made": [],
+      "tests_executed": [],
+      "evidence_paths": [".github/workflows/ci.yml", "tests/test_redis_production_acceptance.py"],
+      "external_dependencies": ["Authorized push + remote GitHub Actions redis:7.4-alpine job"],
+      "remaining_blockers": ["No local Redis daemon; remote Actions execution log required"],
+      "verification_timestamp": null
+    },
+    {
+      "gap_id": "GAP-03",
+      "execution_order": 5,
+      "title": "Resolve neural CPU performance G6",
+      "status": "NOT_STARTED",
+      "baseline": "dual_stream_gated_muril CPU P95 = 155.644 ms (n=18, 98.99% forward pass) vs <= 150.0 ms G6 gate (FAILED)",
+      "changes_made": [],
+      "tests_executed": [],
+      "evidence_paths": ["evidence/performance/phase6_benchmark_results.json", "performance/PERFORMANCE_REPORT.md"],
+      "external_dependencies": [],
+      "remaining_blockers": ["Pending GAP-03 profiling, large-n benchmark, optimization & model selection audit"],
+      "verification_timestamp": null
+    },
+    {
+      "gap_id": "GAP-01",
+      "execution_order": 6,
+      "title": "Complete the eight missing transformer experiments",
+      "status": "NOT_STARTED",
+      "baseline": "12/20 verified ([42, 1337, 2026]); seeds [7, 99] x 4 finalists BLOCKED_EXTERNAL_COMPUTE",
+      "changes_made": [],
+      "tests_executed": [],
+      "evidence_paths": ["experiments/experiment_matrix.json", "experiments/seed_manifest.json"],
+      "external_dependencies": ["Cloud CUDA GPU (>= 15 GB VRAM) sequential single-seed runs"],
+      "remaining_blockers": ["8 missing cloud GPU experiments"],
+      "verification_timestamp": null
+    },
+    {
+      "gap_id": "GAP-02",
+      "execution_order": 7,
+      "title": "Complete independent human evaluation",
+      "status": "NOT_STARTED",
+      "baseline": "0/300 paired external annotations; canonical store & blind portal verified",
+      "changes_made": [],
+      "tests_executed": [],
+      "evidence_paths": ["evaluation/iaa_summary.json", "evaluation/human_evaluation_report.md"],
+      "external_dependencies": ["Independent bilingual EN/HI/HG external annotators & third-party adjudicator"],
+      "remaining_blockers": ["0/300 genuine paired human annotations collected"],
+      "verification_timestamp": null
+    },
+    {
+      "gap_id": "GAP-04",
+      "execution_order": 8,
+      "title": "Authorized staging and production shadow pilot",
+      "status": "NOT_STARTED",
+      "baseline": "READY_FOR_AUTHORIZED_DEPLOYMENT (10 local synthetic, 0 staging, 0 prod)",
+      "changes_made": [],
+      "tests_executed": [],
+      "evidence_paths": ["evidence/shadow_pilot/local_simulation_results.json", "pilot/SHADOW_PILOT_REPORT.md"],
+      "external_dependencies": ["Written partner DPA/authorization, TLS 1.3 ingress, KMS/Vault, staging replay, QA reviewers"],
+      "remaining_blockers": ["0 authorized staging tickets; 0 authorized production tickets"],
+      "verification_timestamp": null
+    }
+  ]
+}
