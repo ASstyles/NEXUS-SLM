@@ -1,0 +1,14 @@
+{
+  "status": "SCAN_PASSED_NO_FINDINGS",
+  "policy_passed": true,
+  "packages_scanned": 43,
+  "vulnerable_packages": 0,
+  "total_findings": 0,
+  "unwaived_findings": 0,
+  "waived_findings": 0,
+  "blocking_findings": 0,
+  "severity_counts": {},
+  "unwaived_severity_counts": {},
+  "findings": [],
+  "error": null
+}

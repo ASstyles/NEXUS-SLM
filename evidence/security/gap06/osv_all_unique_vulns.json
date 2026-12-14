@@ -1,0 +1,1524 @@
+{
+  "diskcache": [
+    {
+      "id": "PYSEC-2026-2447",
+      "aliases": [
+        "CVE-2025-69872",
+        "GHSA-w8v5-vhqr-4h9v"
+      ],
+      "fixes": [],
+      "severity": [
+        {
+          "type": "CVSS_V4",
+          "score": "CVSS:4.0/AV:L/AC:L/AT:N/PR:L/UI:A/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/E:P"
+        }
+      ],
+      "summary": "DiskCache has unsafe pickle deserialization"
+    }
+  ],
+  "filelock": [
+    {
+      "id": "CVE-2026-112940",
+      "aliases": [
+        "GHSA-v4x8-3wr5-3wq8"
+      ],
+      "fixes": [
+        "4.2.1"
+      ],
+      "severity": [
+        {
+          "type": "CVSS_V3",
+          "score": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:N/I:H/A:H"
+        }
+      ],
+      "summary": "filelock ReadWriteLock: SQLite reopens the lock database by name, so a planted symlink or journal file makes the lock us"
+    },
+    {
+      "id": "CVE-2026-112913",
+      "aliases": [
+        "GHSA-9vhv-jxww-xfm5"
+      ],
+      "fixes": [
+        "4.2.1"
+      ],
+      "severity": [
+        {
+          "type": "CVSS_V3",
+          "score": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:N/I:N/A:L"
+        }
+      ],
+      "summary": "filelock: ReadWriteLock on Windows acts on SQLite side files another local user places beside its database"
+    },
+    {
+      "id": "CVE-2026-112907",
+      "aliases": [
+        "GHSA-567q-5qvw-pf92"
+      ],
+      "fixes": [
+        "4.2.1"
+      ],
+      "severity": [
+        {
+          "type": "CVSS_V3",
+          "score": "CVSS:3.1/AV:L/AC:H/PR:L/UI:N/S:U/C:N/I:N/A:L"
+        }
+      ],
+      "summary": "filelock: On Windows an oplock on a soft lock's marker holds SoftFileLock.acquire() past its timeout and blocks the stal"
+    },
+    {
+      "id": "CVE-2026-112938",
+      "aliases": [
+        "GHSA-m462-7rxw-wvpg"
+      ],
+      "fixes": [
+        "4.2.1"
+      ],
+      "severity": [
+        {
+          "type": "CVSS_V3",
+          "score": "CVSS:3.1/AV:L/AC:H/PR:L/UI:N/S:U/C:L/I:L/A:H"
+        }
+      ],
+      "summary": "filelock: StrictSoftFileLock follows a symbolic link swapped in at <path>.filelock and creates claim files in a director"
+    },
+    {
+      "id": "CVE-2026-112936",
+      "aliases": [
+        "GHSA-j8f7-rjxc-mr56"
+      ],
+      "fixes": [
+        "4.0.9"
+      ],
+      "severity": [
+        {
+          "type": "CVSS_V3",
+          "score": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:N/I:H/A:L"
+        }
+      ],
+      "summary": "filelock: ReadWriteLock follows a symlink at the lock path into SQLite"
+    },
+    {
+      "id": "CVE-2026-112910",
+      "aliases": [
+        "GHSA-8mx5-7m5m-r77g"
+      ],
+      "fixes": [
+        "4.2.1"
+      ],
+      "severity": [
+        {
+          "type": "CVSS_V3",
+          "score": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:L/I:L/A:L"
+        }
+      ],
+      "summary": "filelock: WindowsFileLock ignores mode: a 0o600 lock file and the ReadWriteLock database inherit the directory ACL"
+    },
+    {
+      "id": "CVE-2026-112909",
+      "aliases": [
+        "GHSA-69hj-f68j-2879"
+      ],
+      "fixes": [
+        "4.2.1"
+      ],
+      "severity": [
+        {
+          "type": "CVSS_V3",
+          "score": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:L/I:H/A:N"
+        }
+      ],
+      "summary": "filelock: UnixFileLock truncates and chmods any regular file another user renames or hard-links onto the lock path"
+    },
+    {
+      "id": "CVE-2026-112911",
+      "aliases": [
+        "GHSA-9c4x-gm8v-wgc4"
+      ],
+      "fixes": [
+        "4.2.1"
+      ],
+      "severity": [
+        {
+          "type": "CVSS_V3",
+          "score": "CVSS:3.1/AV:L/AC:H/PR:L/UI:N/S:U/C:N/I:H/A:H"
+        }
+      ],
+      "summary": "filelock: StrictSoftFileLock and SoftReadWriteLock adopt a protocol directory another user created first, losing mutual "
+    },
+    {
+      "id": "CVE-2026-112939",
+      "aliases": [
+        "GHSA-rfpc-qcw5-3pc4"
+      ],
+      "fixes": [
+        "4.2.1"
+      ],
+      "severity": [
+        {
+          "type": "CVSS_V3",
+          "score": "CVSS:3.1/AV:L/AC:H/PR:L/UI:N/S:U/C:N/I:H/A:N"
+        }
+      ],
+      "summary": "filelock: SoftFileLock removes a live holder's marker when another user forges the PID in a writable marker"
+    },
+    {
+      "id": "CVE-2026-112915",
+      "aliases": [
+        "GHSA-cwqr-hh33-gh44"
+      ],
+      "fixes": [
+        "4.2.1"
+      ],
+      "severity": [
+        {
+          "type": "CVSS_V3",
+          "score": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:N/I:N/A:H"
+        }
+      ],
+      "summary": "filelock ReadWriteLock: a crafted lock database makes every acquire stall or hang regardless of timeout"
+    },
+    {
+      "id": "CVE-2026-112935",
+      "aliases": [
+        "GHSA-fq56-3cx3-fjxp"
+      ],
+      "fixes": [
+        "4.2.1"
+      ],
+      "severity": [
+        {
+          "type": "CVSS_V3",
+          "score": "CVSS:3.1/AV:L/AC:H/PR:L/UI:N/S:U/C:N/I:H/A:N"
+        }
+      ],
+      "summary": "filelock: SoftFileLock stale-lock break removes a live lock file on a reused inode number and admits two holders"
+    },
+    {
+      "id": "CVE-2026-112908",
+      "aliases": [
+        "GHSA-6627-m3xw-93mp"
+      ],
+      "fixes": [
+        "4.2.1"
+      ],
+      "severity": [
+        {
+          "type": "CVSS_V3",
+          "score": "CVSS:3.1/AV:L/AC:H/PR:L/UI:N/S:U/C:N/I:H/A:L"
+        }
+      ],
+      "summary": "filelock: StrictSoftFileLock creates its claim directories without the lock mode, so another local user with a write bit"
+    },
+    {
+      "id": "CVE-2026-144352",
+      "aliases": [
+        "GHSA-v72p-9mx4-gh3c"
+      ],
+      "fixes": [
+        "4.3.0"
+      ],
+      "severity": [
+        {
+          "type": "CVSS_V3",
+          "score": "CVSS:3.1/AV:L/AC:H/PR:L/UI:N/S:U/C:N/I:L/A:L"
+        }
+      ],
+      "summary": "filelock: ReadWriteLock write holds overlap on read-only SQLite header"
+    },
+    {
+      "id": "CVE-2026-144336",
+      "aliases": [
+        "GHSA-qg3h-xpfc-449f"
+      ],
+      "fixes": [
+        "4.3.0"
+      ],
+      "severity": [
+        {
+          "type": "CVSS_V3",
+          "score": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:N/I:N/A:L"
+        }
+      ],
+      "summary": "filelock: Crafted lock database delays free ReadWriteLock acquisition"
+    },
+    {
+      "id": "CVE-2026-144404",
+      "aliases": [
+        "GHSA-qhq2-c99f-cqjv"
+      ],
+      "fixes": [
+        "4.3.0"
+      ],
+      "severity": [
+        {
+          "type": "CVSS_V3",
+          "score": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:N/I:N/A:L"
+        }
+      ],
+      "summary": "filelock: Read-only handles can strand strict lock claims on Windows"
+    },
+    {
+      "id": "CVE-2026-144391",
+      "aliases": [
+        "GHSA-q5j8-xrw5-8mhf"
+      ],
+      "fixes": [
+        "4.3.0"
+      ],
+      "severity": [
+        {
+          "type": "CVSS_V3",
+          "score": "CVSS:3.1/AV:L/AC:H/PR:L/UI:N/S:U/C:N/I:L/A:L"
+        }
+      ],
+      "summary": "filelock: Writable strict sentinel can admit a soft lock beside its holder"
+    },
+    {
+      "id": "CVE-2026-144393",
+      "aliases": [
+        "GHSA-jw9g-h6rh-jp8v"
+      ],
+      "fixes": [
+        "4.3.0"
+      ],
+      "severity": [
+        {
+          "type": "CVSS_V3",
+          "score": "CVSS:3.1/AV:L/AC:H/PR:L/UI:N/S:U/C:N/I:L/A:N"
+        }
+      ],
+      "summary": "filelock: SoftReadWriteLock admits overlapping writers through a moved writable tree"
+    },
+    {
+      "id": "CVE-2026-144386",
+      "aliases": [
+        "GHSA-x3f4-g3q6-f985"
+      ],
+      "fixes": [
+        "4.3.0"
+      ],
+      "severity": [
+        {
+          "type": "CVSS_V3",
+          "score": "CVSS:3.1/AV:L/AC:H/PR:L/UI:N/S:U/C:N/I:L/A:N"
+        }
+      ],
+      "summary": "filelock: SoftReadWriteLock heartbeat overwrites victim-owned files after inode reuse"
+    },
+    {
+      "id": "CVE-2026-144385",
+      "aliases": [
+        "GHSA-vggp-mrgc-7g8j"
+      ],
+      "fixes": [
+        "4.3.0"
+      ],
+      "severity": [
+        {
+          "type": "CVSS_V3",
+          "score": "CVSS:3.1/AV:L/AC:H/PR:L/UI:N/S:U/C:N/I:L/A:L"
+        }
+      ],
+      "summary": "filelock: ReadWriteLock write holds overlap after WAL header race"
+    },
+    {
+      "id": "CVE-2026-144333",
+      "aliases": [
+        "GHSA-f65c-c2qh-wf3m"
+      ],
+      "fixes": [
+        "4.3.0"
+      ],
+      "severity": [
+        {
+          "type": "CVSS_V3",
+          "score": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:N/I:N/A:L"
+        }
+      ],
+      "summary": "filelock: Planted claims delay bounded StrictSoftFileLock acquires"
+    },
+    {
+      "id": "CVE-2026-144382",
+      "aliases": [
+        "GHSA-7mx6-8qvh-pvc4"
+      ],
+      "fixes": [
+        "4.3.0"
+      ],
+      "severity": [
+        {
+          "type": "CVSS_V3",
+          "score": "CVSS:3.1/AV:L/AC:H/PR:L/UI:N/S:U/C:N/I:L/A:L"
+        }
+      ],
+      "summary": "filelock: Linux overflow UID can admit attacker-owned lock trees"
+    },
+    {
+      "id": "CVE-2026-144335",
+      "aliases": [
+        "GHSA-cx2x-xp53-fq3w"
+      ],
+      "fixes": [
+        "4.3.0"
+      ],
+      "severity": [
+        {
+          "type": "CVSS_V3",
+          "score": "CVSS:3.1/AV:L/AC:H/PR:L/UI:N/S:U/C:N/I:N/A:H"
+        }
+      ],
+      "summary": "filelock: Failed async lock construction disables fork resets for other locks"
+    },
+    {
+      "id": "CVE-2026-144342",
+      "aliases": [
+        "GHSA-jcqr-c9r9-vgjh"
+      ],
+      "fixes": [
+        "4.3.0"
+      ],
+      "severity": [
+        {
+          "type": "CVSS_V3",
+          "score": "CVSS:3.1/AV:L/AC:H/PR:L/UI:N/S:U/C:N/I:N/A:L"
+        }
+      ],
+      "summary": "filelock: Read-only local account can stall strict lock acquisition on Windows"
+    },
+    {
+      "id": "CVE-2026-144395",
+      "aliases": [
+        "GHSA-22wc-j8c9-7gxg"
+      ],
+      "fixes": [
+        "4.3.0"
+      ],
+      "severity": [
+        {
+          "type": "CVSS_V3",
+          "score": "CVSS:3.1/AV:L/AC:H/PR:L/UI:R/S:U/C:N/I:H/A:N"
+        }
+      ],
+      "summary": "filelock: ReadWriteLock can overwrite victim-owned files through a directory swap"
+    },
+    {
+      "id": "CVE-2026-144403",
+      "aliases": [
+        "GHSA-6w8w-m5rc-xhvp"
+      ],
+      "fixes": [
+        "4.3.0"
+      ],
+      "severity": [
+        {
+          "type": "CVSS_V3",
+          "score": "CVSS:3.1/AV:L/AC:H/PR:L/UI:N/S:U/C:N/I:L/A:N"
+        }
+      ],
+      "summary": "filelock: Mixed strict and soft locks can overlap after foreign sentinel removal"
+    },
+    {
+      "id": "CVE-2026-144353",
+      "aliases": [
+        "GHSA-hjx8-83j4-9x3q"
+      ],
+      "fixes": [
+        "4.3.0"
+      ],
+      "severity": [
+        {
+          "type": "CVSS_V3",
+          "score": "CVSS:3.1/AV:L/AC:H/PR:L/UI:R/S:U/C:N/I:L/A:L"
+        }
+      ],
+      "summary": "filelock: ReadWriteLock can delete a private file from a leftover SQLite journal"
+    },
+    {
+      "id": "CVE-2026-144394",
+      "aliases": [
+        "GHSA-fff3-xpx8-wvvv"
+      ],
+      "fixes": [
+        "4.3.0"
+      ],
+      "severity": [
+        {
+          "type": "CVSS_V3",
+          "score": "CVSS:3.1/AV:L/AC:H/PR:L/UI:R/S:U/C:N/I:L/A:N"
+        }
+      ],
+      "summary": "filelock: SoftReadWriteLock admits overlapping writers after directory inode reuse"
+    },
+    {
+      "id": "CVE-2026-144340",
+      "aliases": [
+        "GHSA-c7vg-7rqj-fjhq"
+      ],
+      "fixes": [
+        "4.3.0"
+      ],
+      "severity": [
+        {
+          "type": "CVSS_V3",
+          "score": "CVSS:3.1/AV:L/AC:H/PR:L/UI:N/S:U/C:N/I:N/A:H"
+        }
+      ],
+      "summary": "filelock: Untrusted lock waits can stall release of private async locks"
+    },
+    {
+      "id": "CVE-2026-144387",
+      "aliases": [
+        "GHSA-j77v-qg7h-37qr"
+      ],
+      "fixes": [
+        "4.3.0"
+      ],
+      "severity": [
+        {
+          "type": "CVSS_V3",
+          "score": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:N/I:N/A:L"
+        }
+      ],
+      "summary": "filelock: SoftReadWriteLock timeout overrun on growing generation log"
+    },
+    {
+      "id": "CVE-2026-144405",
+      "aliases": [
+        "GHSA-386w-3w6q-9c53"
+      ],
+      "fixes": [
+        "4.2.12"
+      ],
+      "severity": [
+        {
+          "type": "CVSS_V3",
+          "score": "CVSS:3.1/AV:L/AC:H/PR:L/UI:N/S:U/C:N/I:L/A:N"
+        }
+      ],
+      "summary": "FileLock on Unix lets two processes hold one lock after another user removes the lock file"
+    },
+    {
+      "id": "CVE-2026-144383",
+      "aliases": [
+        "GHSA-8gxc-gmm5-cjc4"
+      ],
+      "fixes": [
+        "4.3.0"
+      ],
+      "severity": [
+        {
+          "type": "CVSS_V3",
+          "score": "CVSS:3.1/AV:L/AC:H/PR:L/UI:N/S:U/C:N/I:L/A:L"
+        }
+      ],
+      "summary": "filelock: Failed async release can unlock under a later holder"
+    },
+    {
+      "id": "CVE-2026-144384",
+      "aliases": [
+        "GHSA-h4mc-mqxc-5vrm"
+      ],
+      "fixes": [
+        "4.3.0"
+      ],
+      "severity": [
+        {
+          "type": "CVSS_V3",
+          "score": "CVSS:3.1/AV:L/AC:H/PR:L/UI:N/S:U/C:N/I:L/A:N"
+        }
+      ],
+      "summary": "filelock: Soft locks admit overlapping holders with a foreign procfs mount"
+    },
+    {
+      "id": "CVE-2026-144389",
+      "aliases": [
+        "GHSA-6hxh-7x44-pwfg"
+      ],
+      "fixes": [
+        "4.3.0"
+      ],
+      "severity": [
+        {
+          "type": "CVSS_V3",
+          "score": "CVSS:3.1/AV:L/AC:H/PR:L/UI:N/S:U/C:N/I:N/A:L"
+        }
+      ],
+      "summary": "filelock: Windows read-handle oplock holds stale soft-lock recovery past timeout"
+    },
+    {
+      "id": "CVE-2026-144392",
+      "aliases": [
+        "GHSA-f37p-fqrx-f498"
+      ],
+      "fixes": [
+        "4.3.0"
+      ],
+      "severity": [
+        {
+          "type": "CVSS_V3",
+          "score": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:N/I:N/A:L"
+        }
+      ],
+      "summary": "filelock: Read-only oplock can hold strict lock acquisition past its timeout"
+    },
+    {
+      "id": "CVE-2026-144339",
+      "aliases": [
+        "GHSA-57mc-wxv7-332q"
+      ],
+      "fixes": [
+        "4.3.0"
+      ],
+      "severity": [
+        {
+          "type": "CVSS_V3",
+          "score": "CVSS:3.1/AV:L/AC:H/PR:L/UI:N/S:U/C:N/I:N/A:L"
+        }
+      ],
+      "summary": "filelock: Read-handle oplock stalls unrelated async tasks on Windows"
+    },
+    {
+      "id": "CVE-2026-144334",
+      "aliases": [
+        "GHSA-fmp2-7mgr-gp5h"
+      ],
+      "fixes": [
+        "4.3.0"
+      ],
+      "severity": [
+        {
+          "type": "CVSS_V3",
+          "score": "CVSS:3.1/AV:L/AC:H/PR:L/UI:N/S:U/C:N/I:N/A:H"
+        }
+      ],
+      "summary": "filelock: Planted Windows path prevents private soft-lock recovery"
+    },
+    {
+      "id": "CVE-2026-144338",
+      "aliases": [
+        "GHSA-5qxg-3g64-7g62"
+      ],
+      "fixes": [
+        "4.3.0"
+      ],
+      "severity": [
+        {
+          "type": "CVSS_V3",
+          "score": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:N/I:N/A:L"
+        }
+      ],
+      "summary": "filelock: Shared-directory entries delay read-write locks beyond timeout"
+    },
+    {
+      "id": "CVE-2026-144381",
+      "aliases": [
+        "GHSA-gqj6-5294-r46r"
+      ],
+      "fixes": [
+        "4.3.0"
+      ],
+      "severity": [
+        {
+          "type": "CVSS_V3",
+          "score": "CVSS:3.1/AV:L/AC:H/PR:L/UI:N/S:U/C:N/I:L/A:L"
+        }
+      ],
+      "summary": "filelock: Strict soft lock can chmod unrelated directory"
+    },
+    {
+      "id": "CVE-2026-144388",
+      "aliases": [
+        "GHSA-8f2v-28m2-26xx"
+      ],
+      "fixes": [
+        "4.3.0"
+      ],
+      "severity": [
+        {
+          "type": "CVSS_V3",
+          "score": "CVSS:3.1/AV:L/AC:H/PR:L/UI:N/S:U/C:L/I:N/A:N"
+        }
+      ],
+      "summary": "filelock: Temporary-directory exhaustion can expose files through strict lock publication"
+    },
+    {
+      "id": "CVE-2026-112906",
+      "aliases": [
+        "GHSA-2g95-wg33-c5x2"
+      ],
+      "fixes": [
+        "4.2.1"
+      ],
+      "severity": [
+        {
+          "type": "CVSS_V3",
+          "score": "CVSS:3.1/AV:L/AC:H/PR:L/UI:N/S:U/C:N/I:H/A:N"
+        }
+      ],
+      "summary": "filelock: SoftFileLock evicts a fresh lock file whose watched age another local user's pre-dated file passed on through "
+    },
+    {
+      "id": "CVE-2026-112912",
+      "aliases": [
+        "GHSA-9j6q-wvj5-jgjg"
+      ],
+      "fixes": [
+        "4.2.1"
+      ],
+      "severity": [
+        {
+          "type": "CVSS_V3",
+          "score": "CVSS:3.1/AV:L/AC:H/PR:L/UI:N/S:U/C:L/I:N/A:N"
+        }
+      ],
+      "summary": "filelock: Symlink swap during SoftFileLock's writability check leaks whether a path exists and is writable by the lock t"
+    },
+    {
+      "id": "CVE-2026-112914",
+      "aliases": [
+        "GHSA-crv4-6mhj-j5jh"
+      ],
+      "fixes": [
+        "4.2.1"
+      ],
+      "severity": [
+        {
+          "type": "CVSS_V3",
+          "score": "CVSS:3.1/AV:L/AC:H/PR:L/UI:N/S:U/C:L/I:H/A:N"
+        }
+      ],
+      "summary": "filelock: SoftFileLock stale-break restore follows a swapped-in symbolic link and hard-links a file of the user running "
+    },
+    {
+      "id": "CVE-2026-112934",
+      "aliases": [
+        "GHSA-fj95-fr6c-h845"
+      ],
+      "fixes": [
+        "4.2.1"
+      ],
+      "severity": [
+        {
+          "type": "CVSS_V3",
+          "score": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:N/I:L/A:H"
+        }
+      ],
+      "summary": "filelock: SoftReadWriteLock holder refresh writes through a hard link and hangs on a named pipe that another local user "
+    },
+    {
+      "id": "CVE-2026-112937",
+      "aliases": [
+        "GHSA-jqc4-5cvw-7w85"
+      ],
+      "fixes": [
+        "4.2.1"
+      ],
+      "severity": [
+        {
+          "type": "CVSS_V3",
+          "score": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:N/I:H/A:L"
+        }
+      ],
+      "summary": "filelock: ReadWriteLock on the hard-link route deletes any directory another user renames onto its .filelock-* link dire"
+    },
+    {
+      "id": "CVE-2026-112941",
+      "aliases": [
+        "GHSA-wfhq-q4j2-c37m"
+      ],
+      "fixes": [
+        "4.2.1"
+      ],
+      "severity": [
+        {
+          "type": "CVSS_V3",
+          "score": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:N/I:L/A:N"
+        }
+      ],
+      "summary": "filelock: SoftReadWriteLock follows a lock tree swapped in after its first acquire and writes lock records into director"
+    }
+  ],
+  "pillow": [
+    {
+      "id": "PYSEC-2026-4327",
+      "aliases": [
+        "CVE-2026-112394",
+        "GHSA-4558-3h8r-v8xp"
+      ],
+      "fixes": [
+        "13.0.0"
+      ],
+      "severity": [
+        {
+          "type": "CVSS_V3",
+          "score": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:H"
+        }
+      ],
+      "summary": ""
+    },
+    {
+      "id": "PYSEC-2026-4328",
+      "aliases": [
+        "CVE-2026-112396",
+        "GHSA-4rr5-89j8-mwwm"
+      ],
+      "fixes": [
+        "13.0.0"
+      ],
+      "severity": [
+        {
+          "type": "CVSS_V3",
+          "score": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H"
+        }
+      ],
+      "summary": ""
+    },
+    {
+      "id": "PYSEC-2026-4326",
+      "aliases": [
+        "CVE-2026-112392",
+        "GHSA-27h8-gf7j-v5hc"
+      ],
+      "fixes": [
+        "13.0.0"
+      ],
+      "severity": [
+        {
+          "type": "CVSS_V3",
+          "score": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H"
+        }
+      ],
+      "summary": ""
+    },
+    {
+      "id": "PYSEC-2026-4339",
+      "aliases": [
+        "GHSA-v9pv-5gc8-w2m6",
+        "CVE-2026-96639"
+      ],
+      "fixes": [
+        "13.0.0"
+      ],
+      "severity": [
+        {
+          "type": "CVSS_V3",
+          "score": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H"
+        }
+      ],
+      "summary": ""
+    },
+    {
+      "id": "PYSEC-2026-4340",
+      "aliases": [
+        "GHSA-4rm8-3hmm-39fg",
+        "CVE-2026-96641"
+      ],
+      "fixes": [
+        "13.0.0"
+      ],
+      "severity": [
+        {
+          "type": "CVSS_V3",
+          "score": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:N/I:N/A:H"
+        }
+      ],
+      "summary": ""
+    },
+    {
+      "id": "PYSEC-2026-4343",
+      "aliases": [
+        "GHSA-9v9v-9qvf-h2hj",
+        "CVE-2026-96644"
+      ],
+      "fixes": [
+        "13.0.0"
+      ],
+      "severity": [
+        {
+          "type": "CVSS_V3",
+          "score": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:N/A:H"
+        }
+      ],
+      "summary": ""
+    },
+    {
+      "id": "PYSEC-2026-4334",
+      "aliases": [
+        "GHSA-pchr-8j38-3x4p",
+        "CVE-2026-112896"
+      ],
+      "fixes": [
+        "13.0.0"
+      ],
+      "severity": [
+        {
+          "type": "CVSS_V3",
+          "score": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:H/I:N/A:H"
+        }
+      ],
+      "summary": ""
+    },
+    {
+      "id": "PYSEC-2026-4337",
+      "aliases": [
+        "CVE-2026-96636",
+        "GHSA-p8hx-v2p6-rp84"
+      ],
+      "fixes": [
+        "13.0.0"
+      ],
+      "severity": [
+        {
+          "type": "CVSS_V3",
+          "score": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:N/I:N/A:H"
+        }
+      ],
+      "summary": ""
+    },
+    {
+      "id": "PYSEC-2026-4341",
+      "aliases": [
+        "CVE-2026-96642",
+        "GHSA-3j72-p6qg-6xp7"
+      ],
+      "fixes": [
+        "13.0.0"
+      ],
+      "severity": [
+        {
+          "type": "CVSS_V3",
+          "score": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:N/I:N/A:H"
+        }
+      ],
+      "summary": ""
+    },
+    {
+      "id": "PYSEC-2026-4330",
+      "aliases": [
+        "CVE-2026-112398",
+        "GHSA-5x8w-8jj5-q52h"
+      ],
+      "fixes": [
+        "13.0.0"
+      ],
+      "severity": [
+        {
+          "type": "CVSS_V3",
+          "score": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H"
+        }
+      ],
+      "summary": ""
+    },
+    {
+      "id": "PYSEC-2026-4338",
+      "aliases": [
+        "CVE-2026-96637",
+        "GHSA-g842-9rc4-69pw"
+      ],
+      "fixes": [
+        "13.0.0"
+      ],
+      "severity": [
+        {
+          "type": "CVSS_V3",
+          "score": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:N/I:N/A:H"
+        }
+      ],
+      "summary": ""
+    },
+    {
+      "id": "PYSEC-2026-4335",
+      "aliases": [
+        "GHSA-xgh8-jp6q-p5x8",
+        "CVE-2026-112901"
+      ],
+      "fixes": [
+        "13.0.0"
+      ],
+      "severity": [
+        {
+          "type": "CVSS_V3",
+          "score": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H"
+        }
+      ],
+      "summary": ""
+    },
+    {
+      "id": "PYSEC-2026-4336",
+      "aliases": [
+        "GHSA-654x-cwwv-5j9c",
+        "CVE-2026-114501"
+      ],
+      "fixes": [
+        "13.0.0"
+      ],
+      "severity": [
+        {
+          "type": "CVSS_V3",
+          "score": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N"
+        }
+      ],
+      "summary": ""
+    },
+    {
+      "id": "PYSEC-2026-4331",
+      "aliases": [
+        "CVE-2026-112402",
+        "GHSA-7mwm-ghpf-9vrm"
+      ],
+      "fixes": [
+        "13.0.0"
+      ],
+      "severity": [
+        {
+          "type": "CVSS_V3",
+          "score": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H"
+        }
+      ],
+      "summary": ""
+    },
+    {
+      "id": "PYSEC-2026-4332",
+      "aliases": [
+        "CVE-2026-112403",
+        "GHSA-8g5g-8vmr-9782"
+      ],
+      "fixes": [
+        "13.0.0"
+      ],
+      "severity": [
+        {
+          "type": "CVSS_V3",
+          "score": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H"
+        }
+      ],
+      "summary": ""
+    },
+    {
+      "id": "PYSEC-2026-4329",
+      "aliases": [
+        "GHSA-58r4-6rv3-gfh8",
+        "CVE-2026-112397"
+      ],
+      "fixes": [
+        "13.0.0"
+      ],
+      "severity": [
+        {
+          "type": "CVSS_V3",
+          "score": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H"
+        }
+      ],
+      "summary": ""
+    },
+    {
+      "id": "PYSEC-2026-4333",
+      "aliases": [
+        "CVE-2026-112405",
+        "GHSA-cp9v-662q-vvx9"
+      ],
+      "fixes": [
+        "13.0.0"
+      ],
+      "severity": [
+        {
+          "type": "CVSS_V3",
+          "score": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H"
+        }
+      ],
+      "summary": ""
+    },
+    {
+      "id": "PYSEC-2026-4342",
+      "aliases": [
+        "GHSA-g4qv-2jxx-769h",
+        "CVE-2026-96643"
+      ],
+      "fixes": [
+        "13.0.0"
+      ],
+      "severity": [
+        {
+          "type": "CVSS_V3",
+          "score": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:N/I:N/A:H"
+        }
+      ],
+      "summary": ""
+    },
+    {
+      "id": "PYSEC-2026-4363",
+      "aliases": [
+        "GHSA-xvh5-g6gv-559v",
+        "CVE-2026-112902"
+      ],
+      "fixes": [
+        "13.0.0"
+      ],
+      "severity": [
+        {
+          "type": "CVSS_V3",
+          "score": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:H"
+        }
+      ],
+      "summary": ""
+    },
+    {
+      "id": "CVE-2026-112895",
+      "aliases": [
+        "GHSA-p4wg-p73j-c528"
+      ],
+      "fixes": [
+        "13.0.0"
+      ],
+      "severity": [
+        {
+          "type": "CVSS_V4",
+          "score": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:N/VA:H/SC:N/SI:N/SA:N"
+        }
+      ],
+      "summary": "Pillow: Unbounded recursion parsing a PDF page tree or trailer chain (incomplete fix for CVE-2026-42310)"
+    },
+    {
+      "id": "CVE-2026-112400",
+      "aliases": [
+        "GHSA-65qm-jvmh-6pqg"
+      ],
+      "fixes": [
+        "13.0.0"
+      ],
+      "severity": [
+        {
+          "type": "CVSS_V4",
+          "score": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:N/VA:H/SC:N/SI:N/SA:N"
+        }
+      ],
+      "summary": "Pillow: GIF seek keeps rejected size after DecompressionBombError, allowing DoS"
+    },
+    {
+      "id": "CVE-2026-112897",
+      "aliases": [
+        "GHSA-q45j-58j2-45rg"
+      ],
+      "fixes": [
+        "13.0.0"
+      ],
+      "severity": [
+        {
+          "type": "CVSS_V4",
+          "score": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:N/VA:N/SC:N/SI:N/SA:N"
+        }
+      ],
+      "summary": "Pillow: TiffDecode returns uninitialized memory as pixels for short JPEG strips"
+    },
+    {
+      "id": "CVE-2026-112395",
+      "aliases": [
+        "GHSA-462x-pgg6-55fp"
+      ],
+      "fixes": [
+        "13.0.0"
+      ],
+      "severity": [
+        {
+          "type": "CVSS_V3",
+          "score": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:L"
+        }
+      ],
+      "summary": "Pillow tiled-TIFF decoder reads past tile buffer in copy4 (Unpack.c:1290)"
+    },
+    {
+      "id": "CVE-2026-112404",
+      "aliases": [
+        "GHSA-c6hw-5grf-ff96"
+      ],
+      "fixes": [
+        "13.0.0"
+      ],
+      "severity": [
+        {
+          "type": "CVSS_V4",
+          "score": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:L/VI:N/VA:H/SC:N/SI:N/SA:N"
+        }
+      ],
+      "summary": "Pillow: OOB read in TiffDecode.c tile and RGBA paths leaks heap memory into pixels"
+    },
+    {
+      "id": "CVE-2026-112899",
+      "aliases": [
+        "GHSA-vx6w-vv9f-6gvg"
+      ],
+      "fixes": [
+        "13.0.0"
+      ],
+      "severity": [
+        {
+          "type": "CVSS_V4",
+          "score": "CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:N/VC:N/VI:N/VA:L/SC:N/SI:N/SA:N"
+        }
+      ],
+      "summary": "Pillow: EPS load(scale) lets Ghostscript render past the decompression bomb limit"
+    },
+    {
+      "id": "CVE-2026-112900",
+      "aliases": [
+        "GHSA-w889-685w-c8fh"
+      ],
+      "fixes": [
+        "13.0.0"
+      ],
+      "severity": [
+        {
+          "type": "CVSS_V4",
+          "score": "CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N"
+        }
+      ],
+      "summary": "Pillow: Argument Injection in Ghostscript call, potentially leading into RCE"
+    },
+    {
+      "id": "CVE-2026-112893",
+      "aliases": [
+        "GHSA-j4m9-6w36-pw47"
+      ],
+      "fixes": [
+        "13.0.0"
+      ],
+      "severity": [
+        {
+          "type": "CVSS_V4",
+          "score": "CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:N/VC:N/VI:N/VA:H/SC:N/SI:N/SA:N"
+        }
+      ],
+      "summary": "Pillow: Invalid free in FreeType glyph rendering when a stroker is active"
+    },
+    {
+      "id": "CVE-2026-112891",
+      "aliases": [
+        "GHSA-fc9g-5qg7-mf45"
+      ],
+      "fixes": [
+        "13.0.0"
+      ],
+      "severity": [
+        {
+          "type": "CVSS_V4",
+          "score": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:N/VA:L/SC:N/SI:N/SA:N"
+        }
+      ],
+      "summary": "Pillow: Quadratic GIF comment copying during save"
+    },
+    {
+      "id": "CVE-2026-112390",
+      "aliases": [
+        "GHSA-22hg-r758-rrw9"
+      ],
+      "fixes": [
+        "13.0.0"
+      ],
+      "severity": [
+        {
+          "type": "CVSS_V4",
+          "score": "CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:N/VC:N/VI:N/VA:H/SC:N/SI:N/SA:N"
+        }
+      ],
+      "summary": "Pillow: Infinite loop in MIC n_frames when the embedded TIFF"
+    },
+    {
+      "id": "CVE-2026-112401",
+      "aliases": [
+        "GHSA-74r2-7ff9-mjj2"
+      ],
+      "fixes": [
+        "13.0.0"
+      ],
+      "severity": [
+        {
+          "type": "CVSS_V4",
+          "score": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:N/VA:L/SC:N/SI:N/SA:N"
+        }
+      ],
+      "summary": "Pillow: Quadratic GIF comment concatenation allows DoS in Image.open()"
+    },
+    {
+      "id": "CVE-2026-112391",
+      "aliases": [
+        "GHSA-254f-3936-288h"
+      ],
+      "fixes": [
+        "13.0.0"
+      ],
+      "severity": [
+        {
+          "type": "CVSS_V4",
+          "score": "CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:N/VC:N/VI:N/VA:L/SC:N/SI:N/SA:N"
+        }
+      ],
+      "summary": "Pillow: PdfParser can recurse without limit in get_value() and linearize_page_tree()"
+    },
+    {
+      "id": "CVE-2026-112894",
+      "aliases": [
+        "GHSA-jg86-v3jv-hrpm"
+      ],
+      "fixes": [
+        "13.0.0"
+      ],
+      "severity": [
+        {
+          "type": "CVSS_V4",
+          "score": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:N/VA:H/SC:N/SI:N/SA:N"
+        }
+      ],
+      "summary": "Pillow: Quadratic-time DoS in PDF save_all (PdfParser.next_object_id)"
+    },
+    {
+      "id": "CVE-2026-112406",
+      "aliases": [
+        "GHSA-f2g6-542v-9j58"
+      ],
+      "fixes": [
+        "13.0.0"
+      ],
+      "severity": [
+        {
+          "type": "CVSS_V4",
+          "score": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:N/VA:H/SC:N/SI:N/SA:N"
+        }
+      ],
+      "summary": "Pillow: Infinite loop in PdfParser.rewrite_pages on page tree Parent cycle"
+    },
+    {
+      "id": "CVE-2026-112399",
+      "aliases": [
+        "GHSA-5xm2-6676-qcp9"
+      ],
+      "fixes": [
+        "13.0.0"
+      ],
+      "severity": [
+        {
+          "type": "CVSS_V4",
+          "score": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:N/VA:H/SC:N/SI:N/SA:N"
+        }
+      ],
+      "summary": "Pillow: APNG background disposal allocates full canvas before decompression bomb check"
+    },
+    {
+      "id": "CVE-2026-112892",
+      "aliases": [
+        "GHSA-gg2r-wvfm-q9rx"
+      ],
+      "fixes": [
+        "13.0.0"
+      ],
+      "severity": [
+        {
+          "type": "CVSS_V4",
+          "score": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:N/VA:H/SC:N/SI:N/SA:N"
+        }
+      ],
+      "summary": "Pillow: MSP RLE decoder expands a tiny file into unbounded memory"
+    },
+    {
+      "id": "CVE-2026-112393",
+      "aliases": [
+        "GHSA-332p-7hrc-92wf"
+      ],
+      "fixes": [
+        "13.0.0"
+      ],
+      "severity": [
+        {
+          "type": "CVSS_V4",
+          "score": "CVSS:4.0/AV:N/AC:H/AT:P/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N"
+        }
+      ],
+      "summary": "Pillow: Heap buffer overflow in _tiffWriteProc when saving TIFF to BytesIO"
+    },
+    {
+      "id": "CVE-2026-96638",
+      "aliases": [
+        "GHSA-24rc-8hj2-v98c"
+      ],
+      "fixes": [
+        "13.0.0"
+      ],
+      "severity": [
+        {
+          "type": "CVSS_V3",
+          "score": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:N/I:N/A:H"
+        }
+      ],
+      "summary": "Pillow: BMP RLE decoder memory-amplification DoS via unbounded delta escape / absolute mode"
+    },
+    {
+      "id": "CVE-2026-96640",
+      "aliases": [
+        "GHSA-mrfp-p49p-3hf2"
+      ],
+      "fixes": [
+        "13.0.0"
+      ],
+      "severity": [
+        {
+          "type": "CVSS_V4",
+          "score": "CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:N/VC:N/VI:N/VA:H/SC:N/SI:N/SA:N"
+        }
+      ],
+      "summary": "Pillow PDF append accepts malformed shared page-tree DAG causing resource exhaustion"
+    },
+    {
+      "id": "CVE-2026-96778",
+      "aliases": [
+        "GHSA-g7cr-3p24-7wf7"
+      ],
+      "fixes": [
+        "13.0.0"
+      ],
+      "severity": [
+        {
+          "type": "CVSS_V4",
+          "score": "CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:P/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N"
+        }
+      ],
+      "summary": "Pillow: Heap buffer overflow writing JPEG comment after ICC profile fills buffer"
+    },
+    {
+      "id": "GHSA-78g4-xqwv-q3g8",
+      "aliases": [],
+      "fixes": [
+        "13.0.0"
+      ],
+      "severity": "HIGH",
+      "summary": "Pillow: Bundled libopenjp2 2.5.4 in all wheels since 11.1.0 carries OSV-2025-219 heap-buffer-overflow write reachable fr"
+    },
+    {
+      "id": "CVE-2026-128067",
+      "aliases": [
+        "GHSA-xcvg-w56q-r89m"
+      ],
+      "fixes": [
+        "13.0.0"
+      ],
+      "severity": [
+        {
+          "type": "CVSS_V4",
+          "score": "CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:N/VC:H/VI:L/VA:H/SC:N/SI:N/SA:N"
+        }
+      ],
+      "summary": "Pillow: Heap buffer overflow saving TIFF with libtiff when tags override image size"
+    },
+    {
+      "id": "CVE-2026-128066",
+      "aliases": [
+        "GHSA-wqgw-9xfh-qf2g"
+      ],
+      "fixes": [
+        "13.0.0"
+      ],
+      "severity": [
+        {
+          "type": "CVSS_V4",
+          "score": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:N/VA:H/SC:N/SI:N/SA:N"
+        }
+      ],
+      "summary": "Pillow: Memory DoS in TIFF and EXIF IFD parsing via overlapping tag data"
+    }
+  ],
+  "transformers": [
+    {
+      "id": "PYSEC-2025-217",
+      "aliases": [
+        "CVE-2025-14929"
+      ],
+      "fixes": [],
+      "severity": [
+        {
+          "type": "CVSS_V3",
+          "score": "CVSS:3.0/AV:L/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H"
+        }
+      ],
+      "summary": ""
+    },
+    {
+      "id": "PYSEC-2026-2288",
+      "aliases": [
+        "CVE-2026-1839",
+        "GHSA-69w3-r845-3855"
+      ],
+      "fixes": [
+        "5.0.0rc3"
+      ],
+      "severity": [
+        {
+          "type": "CVSS_V3",
+          "score": "CVSS:3.1/AV:L/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H"
+        }
+      ],
+      "summary": ""
+    },
+    {
+      "id": "PYSEC-2026-2289",
+      "aliases": [
+        "CVE-2026-4372",
+        "GHSA-29pf-2h5f-8g72"
+      ],
+      "fixes": [
+        "5.3.0"
+      ],
+      "severity": [
+        {
+          "type": "CVSS_V3",
+          "score": "CVSS:3.0/AV:L/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H"
+        }
+      ],
+      "summary": ""
+    },
+    {
+      "id": "PYSEC-2026-2290",
+      "aliases": [
+        "GHSA-fgcw-684q-jj6r",
+        "CVE-2026-5241"
+      ],
+      "fixes": [],
+      "severity": [
+        {
+          "type": "CVSS_V3",
+          "score": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:H/I:H/A:H"
+        }
+      ],
+      "summary": ""
+    },
+    {
+      "id": "PYSEC-2026-3929",
+      "aliases": [
+        "CVE-2026-9856",
+        "GHSA-xrqw-3rrv-vx5w"
+      ],
+      "fixes": [
+        "5.10.0"
+      ],
+      "severity": [
+        {
+          "type": "CVSS_V3",
+          "score": "CVSS:3.0/AV:N/AC:L/PR:N/UI:R/S:U/C:N/I:H/A:L"
+        }
+      ],
+      "summary": "Transformers save_pretrained path traversal allows arbitrary file writes through chat template names"
+    },
+    {
+      "id": "PYSEC-2026-4174",
+      "aliases": [
+        "GHSA-x9r9-c232-4q39",
+        "CVE-2026-80047"
+      ],
+      "fixes": [],
+      "severity": [
+        {
+          "type": "CVSS_V3",
+          "score": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H"
+        }
+      ],
+      "summary": "Hugging Face Transformers downloads custom generation code before trust consent"
+    }
+  ]
+}

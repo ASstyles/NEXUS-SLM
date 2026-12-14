@@ -41,3 +41,22 @@
   - `pytest --strict-markers tests/test_gap07_security_and_typing.py tests/test_phase6_security_perf_reliability.py tests/test_security_remediation.py tests/test_phase4_shadow_security.py tests/test_phase5_mlops.py -v` -> `59 passed, 1 skipped` (Redis live concurrency test skipped locally).
   - `python -m nexus.validate_documentation` -> `"valid": true` (`24` files, `234` links, `46` artifacts).
 - **Next Authorized Step:** Stop after `GAP-07`. Await user authorization to execute **`GAP-06` (Dependency Vulnerability Scanning)** (`pip-audit`).
+
+---
+
+## Session 3 — `GAP-06`: Dependency Vulnerability Scanning & Supply Chain Hardening (`2026-12-14`)
+
+- **Base State Revalidated:**
+  - Starting commit `3078800a9199f864490bf7c9c475bb7a0f102c39` (`GAP-07`); preserved the 3 tracked runtime `.jsonl` files unstaged.
+  - Confirmed sandboxed `pip-audit` fails with `403 Client Error: Forbidden`, whereas live outside-sandbox scans against PyPI, OSV, and npm registry executed cleanly.
+- **Scans & Remediations Executed:**
+  - Audited `119` local `.venv` packages (`118` third-party + editable `nexus-slm`), `43` hashed core runtime packages (`Python 3.14`), and `467` npm packages (`dashboard/`).
+  - Baseline local `.venv` (`Python 3.10.11`) had `92` PyPI (`114` OSV) entries across `diskcache 5.6.3`, `filelock 3.32.3`, `pillow 12.3.0`, and `transformers 4.57.6`.
+  - Upgraded `pyproject.toml` & `requirements-runtime.txt` (`filelock>=4.1.0` on `<3.11`, `filelock>=4.3.0` on `>=3.11`, `[training]` `pillow>=13.0.0` & `transformers>=5.20.2,<6.0.0` on `>=3.11`), upgraded local `.venv` `filelock` to `4.1.0` (`pip check` clean), fixed `scripts/ci/generate_lockfile.py` (`--allow-unsafe`), and regenerated `requirements-lock.txt` (`43` SHA-256 hashed packages, **`0` CVEs** on `Python 3.14`).
+  - Built [`scripts/ci/evaluate_dependency_audit.py`](../scripts/ci/evaluate_dependency_audit.py), CycloneDX SBOM (`evidence/security/sbom.cdx.json`, `117` components), normalized inventory (`evidence/security/dependency_inventory.json`), pinned 40-char Action SHAs + weekly cron + policy gates in `.github/workflows/{ci,codeql}.yml`, and added `tests/test_gap06_dependency_security.py`.
+- **Verification Executed:**
+  - `pip-audit --disable-pip --require-hashes -r requirements-lock.txt` (`Python 3.14`): `SCAN_PASSED_NO_FINDINGS` (`43` packages, `0` CVEs).
+  - `npm --prefix dashboard audit --json`: `0` vulnerabilities (`467` packages).
+  - `pip-audit --local --skip-editable` (`Python 3.10.11` `.venv`): `SCAN_COMPLETED_FINDINGS_PRESENT` (`97` entries across `4` packages: `8` CRITICAL, `34` HIGH, `28` MEDIUM, `27` LOW — upstream `Requires-Python: >=3.11` / `optimum-onnx` / unfixed `diskcache` boundaries documented transparently).
+  - `check_dependency_sync.py` (`PASS`), `ruff check` (`All checks passed!`), `mypy` (`Success: no issues found in 85 source files`), `pytest` (`60 passed, 1 skipped`), `python -m nexus.validate_documentation` (`"valid": true`).
+- **Next Authorized Step:** Stop after `GAP-06`. Await user authorization to execute **`GAP-05` (Remote Redis CI Verification)**.

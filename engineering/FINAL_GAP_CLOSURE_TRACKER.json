@@ -1,10 +1,10 @@
 {
   "schema_version": "nexus_final_gap_closure_tracker_v1",
-  "generated_at_utc": "2026-12-14T15:39:00Z",
+  "generated_at_utc": "2026-12-14T17:17:00Z",
   "branch": "feat/nexus-slm-final-evidence-closure",
   "phase8_baseline_score_100": 75.0,
-  "active_gap": "GAP-07",
-  "next_gap": "GAP-06",
+  "active_gap": "GAP-06",
+  "next_gap": "GAP-05",
   "gaps": [
     {
       "gap_id": "GAP-08",
@@ -87,14 +87,45 @@
       "gap_id": "GAP-06",
       "execution_order": 3,
       "title": "Complete dependency vulnerability scanning",
-      "status": "NOT_STARTED",
-      "baseline": "pip-audit --local blocked by 403 Forbidden inside offline sandbox",
-      "changes_made": [],
-      "tests_executed": [],
-      "evidence_paths": ["security/DEPENDENCY_SECURITY_REPORT.md"],
-      "external_dependencies": ["Connected PyPI egress or GitHub Actions CI runner"],
-      "remaining_blockers": ["Pending connected execution environment"],
-      "verification_timestamp": null
+      "status": "VERIFIED",
+      "baseline": "pip-audit blocked by sandbox 403; baseline live PyPI scan found 92 entries (114 OSV) across 4 packages in Python 3.10 .venv; requirements-lock.txt conflicted with pyproject.toml",
+      "changes_made": [
+        "Hardened pyproject.toml & requirements-runtime.txt with filelock>=4.1.0 (<3.11), filelock>=4.3.0 (>=3.11), and [training] pillow>=13.0.0 + transformers>=5.20.2,<6.0.0 (>=3.11)",
+        "Added --allow-unsafe to scripts/ci/generate_lockfile.py and regenerated zero-CVE SHA-256 hashed requirements-lock.txt (43 packages) on Python 3.14",
+        "Created scripts/ci/evaluate_dependency_audit.py (SCAN_PASSED_NO_FINDINGS / SCAN_COMPLETED_FINDINGS_PRESENT / SCAN_BLOCKED_NETWORK / SCAN_FAILED_EXECUTION + CVSS v3.1/v4.0 + CycloneDX SBOM checks)",
+        "Updated .github/workflows/ci.yml & codeql.yml with 40-char Action SHAs, weekly cron schedule, contents:read permissions, SBOM artifact upload, and failing pip-audit policy gates",
+        "Upgraded local .venv filelock 3.32.3->4.1.0 (pip check clean) and added tests/test_gap06_dependency_security.py"
+      ],
+      "tests_executed": [
+        "pip-audit --disable-pip --require-hashes -r requirements-lock.txt on Python 3.14 (SCAN_PASSED_NO_FINDINGS: 43 packages, 0 CVEs)",
+        "npm --prefix dashboard audit --json (0 vulnerabilities across 467 packages)",
+        "pip-audit --local --skip-editable on Python 3.10.11 .venv + evaluate_dependency_audit.py (SCAN_COMPLETED_FINDINGS_PRESENT: 119 packages, 4 vulnerable packages, 8 CRITICAL / 34 HIGH / 28 MEDIUM / 27 LOW)",
+        "python scripts/ci/check_dependency_sync.py (PASS: 19 core specs)",
+        "mypy across 85 files (Success: no issues found in 85 source files) & ruff check (All checks passed!)",
+        "pytest --strict-markers tests/test_gap06_dependency_security.py tests/test_gap07_security_and_typing.py tests/test_phase6_security_perf_reliability.py tests/test_security_remediation.py tests/test_phase5_mlops.py -v (60 passed, 1 skipped redis)",
+        "python -m nexus.validate_documentation (valid=true, 24 files, 234 links, 46 artifacts)"
+      ],
+      "evidence_paths": [
+        "security/FINAL_DEPENDENCY_AUDIT.md",
+        "security/DEPENDENCY_INVENTORY.md",
+        "security/DEPENDENCY_REMEDIATION_REPORT.md",
+        "security/DEPENDENCY_SECURITY_POLICY.md",
+        "security/GAP06_EXECUTION_REPORT.md",
+        "evidence/security/dependency_scan.json",
+        "evidence/security/dependency_inventory.json",
+        "evidence/security/sbom.cdx.json",
+        "evidence/security/gap06/pip_audit_lockfile_post.json",
+        "evidence/security/gap06/gap06_pytest_results.txt"
+      ],
+      "external_dependencies": [
+        "Upstream PyPI patch for diskcache 5.6.3 (CVE-2025-69872, isolated to optional [llamacpp] extra)",
+        "Remote CI Trivy container scan on Ubuntu runner (covered under GAP-05)"
+      ],
+      "remaining_blockers": [
+        "Python 3.10 mixed .venv retains filelock 4.1.0, pillow 12.3.0, transformers 4.57.6 due to upstream Requires-Python >=3.11 & optimum-onnx <4.58.0",
+        "diskcache 5.6.3 ([llamacpp] only) has no upstream fix on PyPI"
+      ],
+      "verification_timestamp": "2026-12-14T17:17:00Z"
     },
     {
       "gap_id": "GAP-05",

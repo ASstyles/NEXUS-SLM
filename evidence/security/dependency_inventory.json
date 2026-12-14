@@ -1,0 +1,2115 @@
+{
+  "generated_at_utc": "2026-12-14T16:44:49.391337+00:00",
+  "python_venv_version": "3.10.11",
+  "summary": {
+    "python_installed_distributions": 118,
+    "python_direct_declared_packages": 39,
+    "python_core_runtime_specs": 19,
+    "python_optional_groups": {
+      "test": 3,
+      "dev": 8,
+      "neural": 6,
+      "onnx": 3,
+      "llamacpp": 5,
+      "training": 10
+    },
+    "npm_direct_dependencies": 16,
+    "npm_total_resolved_packages_audit": 467,
+    "docker_images": 3
+  },
+  "python_declared_core_specs": [
+    "torch>=2.2.0,<2.16.0; python_version < '3.13'",
+    "torch>=2.5.0,<2.16.0; python_version >= '3.13'",
+    "scikit-learn>=1.4.0",
+    "scipy>=1.12.0",
+    "numpy>=1.26.0,<2.4.0",
+    "joblib>=1.3.0",
+    "fastapi>=0.112.0",
+    "uvicorn[standard]>=0.30.0",
+    "pydantic>=2.8.0",
+    "pyyaml>=6.0.1",
+    "python-dotenv>=1.0.1",
+    "httpx>=0.27.0,<0.29.0",
+    "requests>=2.32.0",
+    "psutil>=5.9.0",
+    "redis>=5.0.0",
+    "certifi>=2026.10.18",
+    "filelock>=4.1.0; python_version < '3.11'",
+    "filelock>=4.3.0; python_version >= '3.11'",
+    "opentelemetry-api>=1.45.2; python_version >= '3.11'"
+  ],
+  "python_optional_specs": {
+    "test": [
+      "pytest>=8.3.0",
+      "pytest-asyncio>=0.23.8",
+      "pytest-cov>=5.0.0"
+    ],
+    "dev": [
+      "pytest>=8.3.0",
+      "pytest-asyncio>=0.23.8",
+      "pytest-cov>=5.0.0",
+      "ruff>=0.6.0",
+      "mypy>=1.11.0",
+      "bandit>=1.7.9",
+      "pip-audit>=2.7.0",
+      "pip-tools>=7.4.0"
+    ],
+    "neural": [
+      "transformers>=4.44.0,<5.0.0; python_version < '3.11",
+      "transformers>=5.20.2,<6.0.0; python_version >= '3.11",
+      "huggingface-hub>=0.34.0,<1.0; python_version < '3.11",
+      "huggingface-hub>=2.4.0,<3.0; python_version >= '3.11",
+      "peft>=0.12.0",
+      "accelerate>=0.33.0"
+    ],
+    "onnx": [
+      "optimum[onnxruntime]>=1.20.0",
+      "transformers>=4.44.0,<4.58.0",
+      "huggingface-hub>=0.34.0,<1.0"
+    ],
+    "llamacpp": [
+      "llama-cpp-python>=0.2.80",
+      "transformers>=4.44.0,<5.0.0; python_version < '3.11",
+      "transformers>=5.20.2,<6.0.0; python_version >= '3.11",
+      "huggingface-hub>=0.34.0,<1.0; python_version < '3.11",
+      "huggingface-hub>=2.4.0,<3.0; python_version >= '3.11"
+    ],
+    "training": [
+      "datasets>=2.20.0",
+      "trl>=0.9.6",
+      "mlflow>=2.15.0",
+      "pandas>=2.2.0",
+      "matplotlib>=3.8.0",
+      "seaborn>=0.13.0",
+      "pillow>=13.0.0; python_version >= '3.11",
+      "transformers>=5.20.2,<6.0.0; python_version >= '3.11",
+      "bitsandbytes>=0.43.0; sys_platform != 'win32",
+      "huggingface-hub>=0.34.0"
+    ]
+  },
+  "python_installed_inventory": [
+    {
+      "ecosystem": "pypi",
+      "package": "accelerate",
+      "installed_version_py310_venv": "1.15.0",
+      "classification": "direct",
+      "declared_sources": [
+        {
+          "source": "pyproject.toml:[optional-dependencies.neural]",
+          "constraint": "accelerate>=0.33.0",
+          "environment": "neural"
+        }
+      ],
+      "requires": [
+        "numpy>=1.17",
+        "packaging>=20.0",
+        "psutil",
+        "pyyaml",
+        "torch>=2.0.0",
+        "huggingface_hub>=0.21.0",
+        "safetensors>=0.4.3",
+        "ruff==0.13.1",
+        "pytest>=7.2.0",
+        "pytest-xdist",
+        "pytest-subtests",
+        "parameterized"
+      ]
+    },
+    {
+      "ecosystem": "pypi",
+      "package": "annotated-doc",
+      "installed_version_py310_venv": "0.0.5",
+      "classification": "transitive",
+      "declared_sources": [],
+      "requires": []
+    },
+    {
+      "ecosystem": "pypi",
+      "package": "annotated-types",
+      "installed_version_py310_venv": "0.8.0",
+      "classification": "transitive",
+      "declared_sources": [],
+      "requires": []
+    },
+    {
+      "ecosystem": "pypi",
+      "package": "anyio",
+      "installed_version_py310_venv": "4.15.1",
+      "classification": "transitive",
+      "declared_sources": [],
+      "requires": [
+        "exceptiongroup>=1.0.2",
+        "idna>=2.8",
+        "typing_extensions>=4.16.0",
+        "trio>=0.32.0"
+      ]
+    },
+    {
+      "ecosystem": "pypi",
+      "package": "ast_serialize",
+      "installed_version_py310_venv": "0.13.1",
+      "classification": "transitive",
+      "declared_sources": [],
+      "requires": []
+    },
+    {
+      "ecosystem": "pypi",
+      "package": "async-timeout",
+      "installed_version_py310_venv": "5.0.1",
+      "classification": "transitive",
+      "declared_sources": [],
+      "requires": []
+    },
+    {
+      "ecosystem": "pypi",
+      "package": "backports.asyncio.runner",
+      "installed_version_py310_venv": "1.2.0",
+      "classification": "transitive",
+      "declared_sources": [],
+      "requires": []
+    },
+    {
+      "ecosystem": "pypi",
+      "package": "bandit",
+      "installed_version_py310_venv": "1.9.4",
+      "classification": "direct",
+      "declared_sources": [
+        {
+          "source": "pyproject.toml:[optional-dependencies.dev]",
+          "constraint": "bandit>=1.7.9",
+          "environment": "dev"
+        }
+      ],
+      "requires": [
+        "PyYAML>=5.3.1",
+        "stevedore>=1.20.0",
+        "rich",
+        "colorama>=0.3.9",
+        "PyYAML",
+        "tomli>=1.1.0",
+        "GitPython>=3.1.30",
+        "sarif-om>=1.0.4",
+        "jschema-to-python>=1.2.3",
+        "coverage>=4.5.4",
+        "fixtures>=3.0.0",
+        "flake8>=4.0.0"
+      ]
+    },
+    {
+      "ecosystem": "pypi",
+      "package": "bleach",
+      "installed_version_py310_venv": "6.4.0",
+      "classification": "transitive",
+      "declared_sources": [],
+      "requires": [
+        "webencodings",
+        "tinycss2>=1.1.0"
+      ]
+    },
+    {
+      "ecosystem": "pypi",
+      "package": "boolean.py",
+      "installed_version_py310_venv": "5.0",
+      "classification": "transitive",
+      "declared_sources": [],
+      "requires": [
+        "pytest!=7.0.0,>=6",
+        "pytest-xdist>=2",
+        "twine",
+        "build",
+        "black",
+        "isort",
+        "pycodestyle",
+        "Sphinx>=3.3.1",
+        "sphinx-rtd-theme>=0.5.0",
+        "doc8>=0.8.1",
+        "sphinxcontrib-apidoc>=0.3.0"
+      ]
+    },
+    {
+      "ecosystem": "pypi",
+      "package": "CacheControl",
+      "installed_version_py310_venv": "0.15.0",
+      "classification": "transitive",
+      "declared_sources": [],
+      "requires": [
+        "requests>=2.16.0",
+        "msgpack>=0.5.2,<2.0.0",
+        "filelock>=3.8.0",
+        "redis>=2.10.5"
+      ]
+    },
+    {
+      "ecosystem": "pypi",
+      "package": "certifi",
+      "installed_version_py310_venv": "2026.11.20",
+      "classification": "direct",
+      "declared_sources": [
+        {
+          "source": "pyproject.toml:[project.dependencies]",
+          "constraint": "certifi>=2026.10.18",
+          "environment": "core_runtime_api_ci_docker"
+        }
+      ],
+      "requires": []
+    },
+    {
+      "ecosystem": "pypi",
+      "package": "charset-normalizer",
+      "installed_version_py310_venv": "3.5.2",
+      "classification": "transitive",
+      "declared_sources": [],
+      "requires": []
+    },
+    {
+      "ecosystem": "pypi",
+      "package": "click",
+      "installed_version_py310_venv": "8.5.0",
+      "classification": "transitive",
+      "declared_sources": [],
+      "requires": []
+    },
+    {
+      "ecosystem": "pypi",
+      "package": "cloudpickle",
+      "installed_version_py310_venv": "3.1.2",
+      "classification": "transitive",
+      "declared_sources": [],
+      "requires": []
+    },
+    {
+      "ecosystem": "pypi",
+      "package": "colorama",
+      "installed_version_py310_venv": "0.4.6",
+      "classification": "transitive",
+      "declared_sources": [],
+      "requires": []
+    },
+    {
+      "ecosystem": "pypi",
+      "package": "coloredlogs",
+      "installed_version_py310_venv": "15.0.1",
+      "classification": "transitive",
+      "declared_sources": [],
+      "requires": [
+        "humanfriendly (>=9.1)",
+        "capturer (>=2.4)"
+      ]
+    },
+    {
+      "ecosystem": "pypi",
+      "package": "contourpy",
+      "installed_version_py310_venv": "1.3.2",
+      "classification": "transitive",
+      "declared_sources": [],
+      "requires": [
+        "numpy>=1.23",
+        "furo",
+        "sphinx>=7.2",
+        "sphinx-copybutton",
+        "bokeh",
+        "selenium",
+        "contourpy[bokeh,docs]",
+        "bokeh",
+        "docutils-stubs",
+        "mypy==1.15.0",
+        "types-Pillow",
+        "contourpy[test-no-images]"
+      ]
+    },
+    {
+      "ecosystem": "pypi",
+      "package": "coverage",
+      "installed_version_py310_venv": "7.16.2",
+      "classification": "transitive",
+      "declared_sources": [],
+      "requires": [
+        "tomli"
+      ]
+    },
+    {
+      "ecosystem": "pypi",
+      "package": "cycler",
+      "installed_version_py310_venv": "0.12.1",
+      "classification": "transitive",
+      "declared_sources": [],
+      "requires": [
+        "ipython",
+        "matplotlib",
+        "numpydoc",
+        "sphinx",
+        "pytest",
+        "pytest-cov",
+        "pytest-xdist"
+      ]
+    },
+    {
+      "ecosystem": "pypi",
+      "package": "cyclonedx-python-lib",
+      "installed_version_py310_venv": "11.12.0",
+      "classification": "transitive",
+      "declared_sources": [],
+      "requires": [
+        "jsonschema[format-nongpl] (>=4.25,<5.0)",
+        "license-expression (>=30,<31)",
+        "lxml (>=4,<7)",
+        "packageurl-python (>=0.11,<2)",
+        "py-serializable (>=2.1.0,<3.0.0)",
+        "referencing (>=0.28.4)",
+        "sortedcontainers (>=2.4.0,<3.0.0)",
+        "typing_extensions (>=4.6,<5.0)"
+      ]
+    },
+    {
+      "ecosystem": "pypi",
+      "package": "defusedxml",
+      "installed_version_py310_venv": "0.7.1",
+      "classification": "transitive",
+      "declared_sources": [],
+      "requires": []
+    },
+    {
+      "ecosystem": "pypi",
+      "package": "diskcache",
+      "installed_version_py310_venv": "5.6.3",
+      "classification": "transitive",
+      "declared_sources": [],
+      "requires": []
+    },
+    {
+      "ecosystem": "pypi",
+      "package": "exceptiongroup",
+      "installed_version_py310_venv": "1.3.1",
+      "classification": "transitive",
+      "declared_sources": [],
+      "requires": [
+        "typing-extensions >= 4.6.0",
+        "pytest >= 6"
+      ]
+    },
+    {
+      "ecosystem": "pypi",
+      "package": "fastapi",
+      "installed_version_py310_venv": "0.143.0",
+      "classification": "direct",
+      "declared_sources": [
+        {
+          "source": "pyproject.toml:[project.dependencies]",
+          "constraint": "fastapi>=0.112.0",
+          "environment": "core_runtime_api_ci_docker"
+        }
+      ],
+      "requires": [
+        "starlette>=0.46.0",
+        "pydantic>=2.9.0",
+        "typing-extensions>=4.8.0",
+        "typing-inspection>=0.4.2",
+        "annotated-doc>=0.0.2",
+        "opentelemetry-api>=1.44.0",
+        "opentelemetry-sdk>=1.44.0",
+        "opentelemetry-exporter-otlp-proto-http>=1.44.0",
+        "opentelemetry-sdk>=1.44.0",
+        "opentelemetry-exporter-otlp-proto-http>=1.44.0",
+        "fastapi-cli[standard]>=0.0.32",
+        "fastar>=0.9.0"
+      ]
+    },
+    {
+      "ecosystem": "pypi",
+      "package": "filelock",
+      "installed_version_py310_venv": "4.1.0",
+      "classification": "direct",
+      "declared_sources": [
+        {
+          "source": "pyproject.toml:[project.dependencies]",
+          "constraint": "filelock>=4.1.0; python_version < '3.11'",
+          "environment": "core_runtime_api_ci_docker"
+        },
+        {
+          "source": "pyproject.toml:[project.dependencies]",
+          "constraint": "filelock>=4.3.0; python_version >= '3.11'",
+          "environment": "core_runtime_api_ci_docker"
+        }
+      ],
+      "requires": []
+    },
+    {
+      "ecosystem": "pypi",
+      "package": "flatbuffers",
+      "installed_version_py310_venv": "25.12.19",
+      "classification": "transitive",
+      "declared_sources": [],
+      "requires": []
+    },
+    {
+      "ecosystem": "pypi",
+      "package": "fonttools",
+      "installed_version_py310_venv": "4.65.0",
+      "classification": "transitive",
+      "declared_sources": [],
+      "requires": [
+        "lxml>=4.0",
+        "brotli>=1.0.1",
+        "brotlicffi>=0.8.0",
+        "zopfli>=0.1.4",
+        "unicodedata2>=17.0.0",
+        "lz4>=1.7.4.2",
+        "scipy",
+        "munkres",
+        "pycairo",
+        "matplotlib",
+        "sympy",
+        "xattr"
+      ]
+    },
+    {
+      "ecosystem": "pypi",
+      "package": "fsspec",
+      "installed_version_py310_venv": "2026.7.0",
+      "classification": "transitive",
+      "declared_sources": [],
+      "requires": [
+        "adlfs",
+        "adlfs",
+        "pyarrow>=1",
+        "dask",
+        "distributed",
+        "pre-commit",
+        "ruff>=0.5",
+        "numpydoc",
+        "sphinx",
+        "sphinx-design",
+        "sphinx-rtd-theme",
+        "yarl"
+      ]
+    },
+    {
+      "ecosystem": "pypi",
+      "package": "h11",
+      "installed_version_py310_venv": "0.16.0",
+      "classification": "transitive",
+      "declared_sources": [],
+      "requires": []
+    },
+    {
+      "ecosystem": "pypi",
+      "package": "httpcore",
+      "installed_version_py310_venv": "1.0.9",
+      "classification": "transitive",
+      "declared_sources": [],
+      "requires": [
+        "certifi",
+        "h11>=0.16",
+        "anyio<5.0,>=4.0",
+        "h2<5,>=3",
+        "socksio==1.*",
+        "trio<1.0,>=0.22.0"
+      ]
+    },
+    {
+      "ecosystem": "pypi",
+      "package": "httptools",
+      "installed_version_py310_venv": "0.9.0",
+      "classification": "transitive",
+      "declared_sources": [],
+      "requires": []
+    },
+    {
+      "ecosystem": "pypi",
+      "package": "httpx",
+      "installed_version_py310_venv": "0.28.1",
+      "classification": "direct",
+      "declared_sources": [
+        {
+          "source": "pyproject.toml:[project.dependencies]",
+          "constraint": "httpx>=0.27.0,<0.29.0",
+          "environment": "core_runtime_api_ci_docker"
+        }
+      ],
+      "requires": [
+        "anyio",
+        "certifi",
+        "httpcore==1.*",
+        "idna",
+        "brotli",
+        "brotlicffi",
+        "click==8.*",
+        "pygments==2.*",
+        "rich<14,>=10",
+        "h2<5,>=3",
+        "socksio==1.*",
+        "zstandard>=0.18.0"
+      ]
+    },
+    {
+      "ecosystem": "pypi",
+      "package": "huggingface_hub",
+      "installed_version_py310_venv": "0.36.2",
+      "classification": "direct",
+      "declared_sources": [
+        {
+          "source": "pyproject.toml:[optional-dependencies.neural]",
+          "constraint": "huggingface-hub>=0.34.0,<1.0; python_version < '3.11",
+          "environment": "neural"
+        },
+        {
+          "source": "pyproject.toml:[optional-dependencies.neural]",
+          "constraint": "huggingface-hub>=2.4.0,<3.0; python_version >= '3.11",
+          "environment": "neural"
+        },
+        {
+          "source": "pyproject.toml:[optional-dependencies.onnx]",
+          "constraint": "huggingface-hub>=0.34.0,<1.0",
+          "environment": "onnx"
+        },
+        {
+          "source": "pyproject.toml:[optional-dependencies.llamacpp]",
+          "constraint": "huggingface-hub>=0.34.0,<1.0; python_version < '3.11",
+          "environment": "llamacpp"
+        },
+        {
+          "source": "pyproject.toml:[optional-dependencies.llamacpp]",
+          "constraint": "huggingface-hub>=2.4.0,<3.0; python_version >= '3.11",
+          "environment": "llamacpp"
+        },
+        {
+          "source": "pyproject.toml:[optional-dependencies.training]",
+          "constraint": "huggingface-hub>=0.34.0",
+          "environment": "training"
+        }
+      ],
+      "requires": [
+        "filelock",
+        "fsspec>=2023.5.0",
+        "hf-xet<2.0.0,>=1.1.3",
+        "packaging>=20.9",
+        "pyyaml>=5.1",
+        "requests",
+        "tqdm>=4.42.1",
+        "typing-extensions>=3.7.4.3",
+        "InquirerPy==0.3.4",
+        "aiohttp",
+        "authlib>=1.3.2",
+        "fastapi"
+      ]
+    },
+    {
+      "ecosystem": "pypi",
+      "package": "humanfriendly",
+      "installed_version_py310_venv": "10.0",
+      "classification": "transitive",
+      "declared_sources": [],
+      "requires": [
+        "monotonic",
+        "pyreadline",
+        "pyreadline3"
+      ]
+    },
+    {
+      "ecosystem": "pypi",
+      "package": "idna",
+      "installed_version_py310_venv": "3.20",
+      "classification": "transitive",
+      "declared_sources": [],
+      "requires": [
+        "ruff >= 0.16.0",
+        "mypy >= 1.11.2",
+        "ty >= 0.0.37",
+        "pytest >= 8.3.2",
+        "hypothesis >= 6.141.1",
+        "coverage >= 7.10.0"
+      ]
+    },
+    {
+      "ecosystem": "pypi",
+      "package": "iniconfig",
+      "installed_version_py310_venv": "2.3.1",
+      "classification": "transitive",
+      "declared_sources": [],
+      "requires": []
+    },
+    {
+      "ecosystem": "pypi",
+      "package": "Jinja2",
+      "installed_version_py310_venv": "3.1.6",
+      "classification": "transitive",
+      "declared_sources": [],
+      "requires": [
+        "MarkupSafe>=2.0",
+        "Babel>=2.7"
+      ]
+    },
+    {
+      "ecosystem": "pypi",
+      "package": "joblib",
+      "installed_version_py310_venv": "1.6.0",
+      "classification": "direct",
+      "declared_sources": [
+        {
+          "source": "pyproject.toml:[project.dependencies]",
+          "constraint": "joblib>=1.3.0",
+          "environment": "core_runtime_api_ci_docker"
+        }
+      ],
+      "requires": [
+        "cloudpickle>=3.0",
+        "distributed",
+        "lz4",
+        "numpy",
+        "memory_profiler",
+        "pytest",
+        "pytest-asyncio",
+        "pytest-cov",
+        "pytest-run-parallel",
+        "pytest-timeout",
+        "threadpoolctl",
+        "distributed"
+      ]
+    },
+    {
+      "ecosystem": "pypi",
+      "package": "kaggle",
+      "installed_version_py310_venv": "1.7.4.5",
+      "classification": "transitive",
+      "declared_sources": [],
+      "requires": [
+        "bleach",
+        "certifi>=14.05.14",
+        "charset-normalizer",
+        "idna",
+        "protobuf",
+        "python-dateutil>=2.5.3",
+        "python-slugify",
+        "requests",
+        "setuptools>=21.0.0",
+        "six>=1.10",
+        "text-unidecode",
+        "tqdm"
+      ]
+    },
+    {
+      "ecosystem": "pypi",
+      "package": "kiwisolver",
+      "installed_version_py310_venv": "1.5.1",
+      "classification": "transitive",
+      "declared_sources": [],
+      "requires": []
+    },
+    {
+      "ecosystem": "pypi",
+      "package": "librt",
+      "installed_version_py310_venv": "0.17.0",
+      "classification": "transitive",
+      "declared_sources": [],
+      "requires": [
+        "mypy_extensions>=1.2.0"
+      ]
+    },
+    {
+      "ecosystem": "pypi",
+      "package": "license-expression",
+      "installed_version_py310_venv": "30.4.4",
+      "classification": "transitive",
+      "declared_sources": [],
+      "requires": [
+        "boolean.py>=4.0",
+        "pytest>=7.0.1",
+        "pytest-xdist>=2",
+        "twine",
+        "ruff",
+        "Sphinx>=5.0.2",
+        "sphinx-rtd-theme>=1.0.0",
+        "sphinxcontrib-apidoc>=0.4.0",
+        "sphinx-reredirects>=0.1.2",
+        "doc8>=0.11.2",
+        "sphinx-autobuild",
+        "sphinx-rtd-dark-mode>=1.3.0"
+      ]
+    },
+    {
+      "ecosystem": "pypi",
+      "package": "llama_cpp_python",
+      "installed_version_py310_venv": "0.3.36",
+      "classification": "direct",
+      "declared_sources": [
+        {
+          "source": "pyproject.toml:[optional-dependencies.llamacpp]",
+          "constraint": "llama-cpp-python>=0.2.80",
+          "environment": "llamacpp"
+        }
+      ],
+      "requires": [
+        "typing-extensions>=4.5.0",
+        "numpy>=1.20.0",
+        "diskcache>=5.6.1",
+        "jinja2>=2.11.3",
+        "uvicorn>=0.22.0",
+        "fastapi>=0.100.0",
+        "pydantic-settings>=2.0.1",
+        "sse-starlette>=1.6.1",
+        "starlette-context<0.4,>=0.3.6",
+        "PyYAML>=5.1",
+        "pytest>=7.4.0",
+        "httpx>=0.24.1"
+      ]
+    },
+    {
+      "ecosystem": "pypi",
+      "package": "markdown-it-py",
+      "installed_version_py310_venv": "4.2.0",
+      "classification": "transitive",
+      "declared_sources": [],
+      "requires": [
+        "mdurl~=0.1",
+        "psutil",
+        "pytest",
+        "pytest-benchmark",
+        "commonmark~=0.9",
+        "markdown~=3.4",
+        "mistletoe~=1.0",
+        "mistune~=3.0",
+        "panflute~=2.3",
+        "markdown-it-pyrs",
+        "linkify-it-py>=1,<3",
+        "mdit-py-plugins>=0.5.0"
+      ]
+    },
+    {
+      "ecosystem": "pypi",
+      "package": "MarkupSafe",
+      "installed_version_py310_venv": "3.0.3",
+      "classification": "transitive",
+      "declared_sources": [],
+      "requires": []
+    },
+    {
+      "ecosystem": "pypi",
+      "package": "matplotlib",
+      "installed_version_py310_venv": "3.10.9",
+      "classification": "direct",
+      "declared_sources": [
+        {
+          "source": "pyproject.toml:[optional-dependencies.training]",
+          "constraint": "matplotlib>=3.8.0",
+          "environment": "training"
+        }
+      ],
+      "requires": [
+        "contourpy>=1.0.1",
+        "cycler>=0.10",
+        "fonttools>=4.22.0",
+        "kiwisolver>=1.3.1",
+        "numpy>=1.23",
+        "packaging>=20.0",
+        "pillow>=8",
+        "pyparsing>=3",
+        "python-dateutil>=2.7",
+        "meson-python<0.17.0,>=0.13.1",
+        "pybind11!=2.13.3,>=2.13.2",
+        "setuptools_scm<10,>=7"
+      ]
+    },
+    {
+      "ecosystem": "pypi",
+      "package": "mdurl",
+      "installed_version_py310_venv": "0.1.2",
+      "classification": "transitive",
+      "declared_sources": [],
+      "requires": []
+    },
+    {
+      "ecosystem": "pypi",
+      "package": "ml_dtypes",
+      "installed_version_py310_venv": "0.6.0",
+      "classification": "transitive",
+      "declared_sources": [],
+      "requires": [
+        "numpy>=2.0.0",
+        "numpy>=2.1.0",
+        "numpy>=2.3.0",
+        "absl-py",
+        "pytest",
+        "pytest-xdist",
+        "pylint>=2.6.0",
+        "pyink"
+      ]
+    },
+    {
+      "ecosystem": "pypi",
+      "package": "mpmath",
+      "installed_version_py310_venv": "1.3.0",
+      "classification": "transitive",
+      "declared_sources": [],
+      "requires": [
+        "pytest (>=4.6)",
+        "pycodestyle",
+        "pytest-cov",
+        "codecov",
+        "wheel",
+        "sphinx",
+        "gmpy2 (>=2.1.0a4)",
+        "pytest (>=4.6)"
+      ]
+    },
+    {
+      "ecosystem": "pypi",
+      "package": "msgpack",
+      "installed_version_py310_venv": "1.2.4",
+      "classification": "transitive",
+      "declared_sources": [],
+      "requires": []
+    },
+    {
+      "ecosystem": "pypi",
+      "package": "mypy",
+      "installed_version_py310_venv": "2.4.1",
+      "classification": "direct",
+      "declared_sources": [
+        {
+          "source": "pyproject.toml:[optional-dependencies.dev]",
+          "constraint": "mypy>=1.11.0",
+          "environment": "dev"
+        }
+      ],
+      "requires": [
+        "typing_extensions>=4.6.0",
+        "typing_extensions>=4.14.0",
+        "mypy_extensions>=1.0.0",
+        "pathspec>=1.0.0",
+        "tomli>=1.1.0",
+        "librt>=0.16.0",
+        "ast-serialize<1.0.0,>=0.12.1",
+        "psutil>=4.0",
+        "setuptools>=50",
+        "lxml",
+        "pip",
+        "orjson"
+      ]
+    },
+    {
+      "ecosystem": "pypi",
+      "package": "mypy_extensions",
+      "installed_version_py310_venv": "1.2.0",
+      "classification": "transitive",
+      "declared_sources": [],
+      "requires": []
+    },
+    {
+      "ecosystem": "pypi",
+      "package": "networkx",
+      "installed_version_py310_venv": "3.4.2",
+      "classification": "transitive",
+      "declared_sources": [],
+      "requires": [
+        "numpy >=1.24",
+        "scipy !=1.11.0,!=1.11.1,>=1.10",
+        "matplotlib >=3.7",
+        "pandas >=2.0",
+        "changelist ==0.5",
+        "pre-commit >=3.2",
+        "mypy >=1.1",
+        "rtoml",
+        "sphinx >=7.3",
+        "pydata-sphinx-theme >=0.15",
+        "sphinx-gallery >=0.16",
+        "numpydoc >=1.8.0"
+      ]
+    },
+    {
+      "ecosystem": "pypi",
+      "package": "numpy",
+      "installed_version_py310_venv": "2.0.2",
+      "classification": "direct",
+      "declared_sources": [
+        {
+          "source": "pyproject.toml:[project.dependencies]",
+          "constraint": "numpy>=1.26.0,<2.4.0",
+          "environment": "core_runtime_api_ci_docker"
+        }
+      ],
+      "requires": []
+    },
+    {
+      "ecosystem": "pypi",
+      "package": "onnx",
+      "installed_version_py310_venv": "1.23.2",
+      "classification": "transitive",
+      "declared_sources": [],
+      "requires": [
+        "numpy>=1.23.2",
+        "protobuf>=6.31.1",
+        "typing_extensions>=4.7.1",
+        "ml_dtypes>=0.5.4",
+        "Pillow>=12.2.0"
+      ]
+    },
+    {
+      "ecosystem": "pypi",
+      "package": "onnxruntime",
+      "installed_version_py310_venv": "1.23.2",
+      "classification": "transitive",
+      "declared_sources": [],
+      "requires": [
+        "coloredlogs",
+        "flatbuffers",
+        "numpy>=1.21.6",
+        "packaging",
+        "protobuf",
+        "sympy"
+      ]
+    },
+    {
+      "ecosystem": "pypi",
+      "package": "opentelemetry-api",
+      "installed_version_py310_venv": "1.45.3",
+      "classification": "direct",
+      "declared_sources": [
+        {
+          "source": "pyproject.toml:[project.dependencies]",
+          "constraint": "opentelemetry-api>=1.45.2; python_version >= '3.11'",
+          "environment": "core_runtime_api_ci_docker"
+        }
+      ],
+      "requires": [
+        "typing-extensions>=4.5.0"
+      ]
+    },
+    {
+      "ecosystem": "pypi",
+      "package": "optimum",
+      "installed_version_py310_venv": "2.1.0",
+      "classification": "direct",
+      "declared_sources": [
+        {
+          "source": "pyproject.toml:[optional-dependencies.onnx]",
+          "constraint": "optimum[onnxruntime]>=1.20.0",
+          "environment": "onnx"
+        }
+      ],
+      "requires": [
+        "transformers>=4.29",
+        "torch>=1.11",
+        "packaging",
+        "numpy",
+        "huggingface_hub>=0.8.0",
+        "optimum-amd",
+        "optimum-furiosa",
+        "optimum-graphcore",
+        "optimum-habana>=1.17.0",
+        "optimum-intel>=1.23.0",
+        "optimum-intel[ipex]>=1.23.0",
+        "optimum-intel[nncf]>=1.23.0"
+      ]
+    },
+    {
+      "ecosystem": "pypi",
+      "package": "optimum-onnx",
+      "installed_version_py310_venv": "0.1.0",
+      "classification": "transitive",
+      "declared_sources": [],
+      "requires": [
+        "optimum~=2.1.0",
+        "transformers<4.58.0,>=4.36",
+        "onnx",
+        "onnxruntime>=1.18.0",
+        "onnxruntime-gpu>=1.18.0",
+        "accelerate>=0.26.0",
+        "datasets",
+        "einops",
+        "hf_xet",
+        "parameterized",
+        "Pillow",
+        "pytest-xdist"
+      ]
+    },
+    {
+      "ecosystem": "pypi",
+      "package": "packageurl-python",
+      "installed_version_py310_venv": "0.17.6",
+      "classification": "transitive",
+      "declared_sources": [],
+      "requires": [
+        "isort",
+        "black",
+        "mypy",
+        "pytest",
+        "setuptools",
+        "wheel",
+        "sqlalchemy>=2.0.0"
+      ]
+    },
+    {
+      "ecosystem": "pypi",
+      "package": "packaging",
+      "installed_version_py310_venv": "26.3",
+      "classification": "transitive",
+      "declared_sources": [],
+      "requires": []
+    },
+    {
+      "ecosystem": "pypi",
+      "package": "pandas",
+      "installed_version_py310_venv": "2.3.3",
+      "classification": "direct",
+      "declared_sources": [
+        {
+          "source": "pyproject.toml:[optional-dependencies.training]",
+          "constraint": "pandas>=2.2.0",
+          "environment": "training"
+        }
+      ],
+      "requires": [
+        "numpy>=1.22.4",
+        "numpy>=1.23.2",
+        "numpy>=1.26.0",
+        "python-dateutil>=2.8.2",
+        "pytz>=2020.1",
+        "tzdata>=2022.7",
+        "hypothesis>=6.46.1",
+        "pytest>=7.3.2",
+        "pytest-xdist>=2.2.0",
+        "pyarrow>=10.0.1",
+        "bottleneck>=1.3.6",
+        "numba>=0.56.4"
+      ]
+    },
+    {
+      "ecosystem": "pypi",
+      "package": "pathspec",
+      "installed_version_py310_venv": "1.1.1",
+      "classification": "transitive",
+      "declared_sources": [],
+      "requires": [
+        "hyperscan >=0.7",
+        "typing-extensions >=4",
+        "google-re2 >=1.1"
+      ]
+    },
+    {
+      "ecosystem": "pypi",
+      "package": "peft",
+      "installed_version_py310_venv": "0.21.2",
+      "classification": "direct",
+      "declared_sources": [
+        {
+          "source": "pyproject.toml:[optional-dependencies.neural]",
+          "constraint": "peft>=0.12.0",
+          "environment": "neural"
+        }
+      ],
+      "requires": [
+        "numpy>=1.17",
+        "packaging>=20.0",
+        "psutil",
+        "pyyaml",
+        "torch>=1.13.0",
+        "transformers",
+        "tqdm",
+        "accelerate>=0.21.0",
+        "safetensors",
+        "huggingface_hub>=0.25.0",
+        "black",
+        "hf-doc-builder"
+      ]
+    },
+    {
+      "ecosystem": "pypi",
+      "package": "pillow",
+      "installed_version_py310_venv": "12.3.0",
+      "classification": "direct",
+      "declared_sources": [
+        {
+          "source": "pyproject.toml:[optional-dependencies.training]",
+          "constraint": "pillow>=13.0.0; python_version >= '3.11",
+          "environment": "training"
+        }
+      ],
+      "requires": [
+        "furo",
+        "olefile",
+        "sphinx>=8.2",
+        "sphinx-autobuild",
+        "sphinx-copybutton",
+        "sphinx-inline-tabs",
+        "sphinxext-opengraph",
+        "olefile",
+        "olefile",
+        "arro3-compute",
+        "arro3-core",
+        "nanoarrow"
+      ]
+    },
+    {
+      "ecosystem": "pypi",
+      "package": "pip",
+      "installed_version_py310_venv": "26.2.1",
+      "classification": "transitive",
+      "declared_sources": [],
+      "requires": []
+    },
+    {
+      "ecosystem": "pypi",
+      "package": "pip-requirements-parser",
+      "installed_version_py310_venv": "32.0.1",
+      "classification": "transitive",
+      "declared_sources": [],
+      "requires": [
+        "packaging",
+        "pyparsing",
+        "Sphinx (>=3.3.1)",
+        "sphinx-rtd-theme (>=0.5.0)",
+        "doc8 (>=0.8.1)",
+        "pytest (!=7.0.0,>=6)",
+        "pytest-xdist (>=2)",
+        "aboutcode-toolkit (>=6.0.0)",
+        "black"
+      ]
+    },
+    {
+      "ecosystem": "pypi",
+      "package": "pip_api",
+      "installed_version_py310_venv": "0.0.35",
+      "classification": "transitive",
+      "declared_sources": [],
+      "requires": [
+        "pip"
+      ]
+    },
+    {
+      "ecosystem": "pypi",
+      "package": "pip_audit",
+      "installed_version_py310_venv": "2.10.1",
+      "classification": "direct",
+      "declared_sources": [
+        {
+          "source": "pyproject.toml:[optional-dependencies.dev]",
+          "constraint": "pip-audit>=2.7.0",
+          "environment": "dev"
+        }
+      ],
+      "requires": [
+        "CacheControl[filecache] >= 0.13.0",
+        "cyclonedx-python-lib >= 5,< 12",
+        "packaging>=23.0.0",
+        "pip-api>=0.0.28",
+        "pip-requirements-parser>=32.0.0",
+        "requests >= 2.31.0",
+        "rich >= 12.4",
+        "tomli >= 2.2.1",
+        "tomli-w >= 1.2.0",
+        "platformdirs >= 4.2.0",
+        "coverage[toml] ~= 7.0, != 7.3.3",
+        "build"
+      ]
+    },
+    {
+      "ecosystem": "pypi",
+      "package": "platformdirs",
+      "installed_version_py310_venv": "4.12.4",
+      "classification": "transitive",
+      "declared_sources": [],
+      "requires": []
+    },
+    {
+      "ecosystem": "pypi",
+      "package": "pluggy",
+      "installed_version_py310_venv": "1.6.0",
+      "classification": "transitive",
+      "declared_sources": [],
+      "requires": [
+        "pre-commit",
+        "tox",
+        "pytest",
+        "pytest-benchmark",
+        "coverage"
+      ]
+    },
+    {
+      "ecosystem": "pypi",
+      "package": "protobuf",
+      "installed_version_py310_venv": "7.36.2",
+      "classification": "transitive",
+      "declared_sources": [],
+      "requires": []
+    },
+    {
+      "ecosystem": "pypi",
+      "package": "psutil",
+      "installed_version_py310_venv": "7.2.2",
+      "classification": "direct",
+      "declared_sources": [
+        {
+          "source": "pyproject.toml:[project.dependencies]",
+          "constraint": "psutil>=5.9.0",
+          "environment": "core_runtime_api_ci_docker"
+        }
+      ],
+      "requires": [
+        "psleak",
+        "pytest",
+        "pytest-instafail",
+        "pytest-xdist",
+        "setuptools",
+        "abi3audit",
+        "black",
+        "check-manifest",
+        "coverage",
+        "packaging",
+        "pylint",
+        "pyperf"
+      ]
+    },
+    {
+      "ecosystem": "pypi",
+      "package": "py-serializable",
+      "installed_version_py310_venv": "2.2.0",
+      "classification": "transitive",
+      "declared_sources": [],
+      "requires": [
+        "defusedxml (>=0.7.1,<0.8.0)"
+      ]
+    },
+    {
+      "ecosystem": "pypi",
+      "package": "pydantic",
+      "installed_version_py310_venv": "2.14.1",
+      "classification": "direct",
+      "declared_sources": [
+        {
+          "source": "pyproject.toml:[project.dependencies]",
+          "constraint": "pydantic>=2.8.0",
+          "environment": "core_runtime_api_ci_docker"
+        }
+      ],
+      "requires": [
+        "annotated-types>=0.6.0",
+        "pydantic-core==2.50.1",
+        "typing-extensions>=4.16.0",
+        "typing-inspection>=0.4.4",
+        "email-validator>=2.0.0",
+        "tzdata"
+      ]
+    },
+    {
+      "ecosystem": "pypi",
+      "package": "pydantic_core",
+      "installed_version_py310_venv": "2.50.1",
+      "classification": "transitive",
+      "declared_sources": [],
+      "requires": [
+        "typing-extensions>=4.16.0"
+      ]
+    },
+    {
+      "ecosystem": "pypi",
+      "package": "Pygments",
+      "installed_version_py310_venv": "2.21.0",
+      "classification": "transitive",
+      "declared_sources": [],
+      "requires": [
+        "colorama>=0.4.6"
+      ]
+    },
+    {
+      "ecosystem": "pypi",
+      "package": "pyparsing",
+      "installed_version_py310_venv": "3.3.3",
+      "classification": "transitive",
+      "declared_sources": [],
+      "requires": [
+        "railroad-diagrams",
+        "jinja2"
+      ]
+    },
+    {
+      "ecosystem": "pypi",
+      "package": "pyreadline3",
+      "installed_version_py310_venv": "3.5.6",
+      "classification": "transitive",
+      "declared_sources": [],
+      "requires": [
+        "build",
+        "flake8",
+        "mypy",
+        "pytest",
+        "twine"
+      ]
+    },
+    {
+      "ecosystem": "pypi",
+      "package": "pytest",
+      "installed_version_py310_venv": "9.1.1",
+      "classification": "direct",
+      "declared_sources": [
+        {
+          "source": "pyproject.toml:[optional-dependencies.test]",
+          "constraint": "pytest>=8.3.0",
+          "environment": "test"
+        },
+        {
+          "source": "pyproject.toml:[optional-dependencies.dev]",
+          "constraint": "pytest>=8.3.0",
+          "environment": "dev"
+        }
+      ],
+      "requires": [
+        "colorama>=0.4",
+        "exceptiongroup>=1",
+        "iniconfig>=1.0.1",
+        "packaging>=22",
+        "pluggy<2,>=1.5",
+        "pygments>=2.7.2",
+        "tomli>=1",
+        "argcomplete",
+        "attrs>=19.2",
+        "hypothesis>=3.56",
+        "mock",
+        "requests"
+      ]
+    },
+    {
+      "ecosystem": "pypi",
+      "package": "pytest-asyncio",
+      "installed_version_py310_venv": "1.4.0",
+      "classification": "direct",
+      "declared_sources": [
+        {
+          "source": "pyproject.toml:[optional-dependencies.test]",
+          "constraint": "pytest-asyncio>=0.23.8",
+          "environment": "test"
+        },
+        {
+          "source": "pyproject.toml:[optional-dependencies.dev]",
+          "constraint": "pytest-asyncio>=0.23.8",
+          "environment": "dev"
+        }
+      ],
+      "requires": [
+        "backports-asyncio-runner<2,>=1.1",
+        "pytest<10,>=8.4",
+        "typing-extensions>=4.12",
+        "sphinx>=5.3",
+        "sphinx-rtd-theme>=1",
+        "sphinx-tabs>=3.5",
+        "coverage>=6.2",
+        "hypothesis>=5.7.1"
+      ]
+    },
+    {
+      "ecosystem": "pypi",
+      "package": "pytest-cov",
+      "installed_version_py310_venv": "7.1.0",
+      "classification": "direct",
+      "declared_sources": [
+        {
+          "source": "pyproject.toml:[optional-dependencies.test]",
+          "constraint": "pytest-cov>=5.0.0",
+          "environment": "test"
+        },
+        {
+          "source": "pyproject.toml:[optional-dependencies.dev]",
+          "constraint": "pytest-cov>=5.0.0",
+          "environment": "dev"
+        }
+      ],
+      "requires": [
+        "coverage[toml]>=7.10.6",
+        "pluggy>=1.2",
+        "pytest>=7",
+        "process-tests",
+        "pytest-xdist",
+        "virtualenv"
+      ]
+    },
+    {
+      "ecosystem": "pypi",
+      "package": "python-dateutil",
+      "installed_version_py310_venv": "2.9.0.post0",
+      "classification": "transitive",
+      "declared_sources": [],
+      "requires": [
+        "six >=1.5"
+      ]
+    },
+    {
+      "ecosystem": "pypi",
+      "package": "python-dotenv",
+      "installed_version_py310_venv": "1.2.4",
+      "classification": "direct",
+      "declared_sources": [
+        {
+          "source": "pyproject.toml:[project.dependencies]",
+          "constraint": "python-dotenv>=1.0.1",
+          "environment": "core_runtime_api_ci_docker"
+        }
+      ],
+      "requires": [
+        "click>=5.0"
+      ]
+    },
+    {
+      "ecosystem": "pypi",
+      "package": "python-slugify",
+      "installed_version_py310_venv": "9.1.3",
+      "classification": "transitive",
+      "declared_sources": [],
+      "requires": [
+        "text-unidecode>=1.3",
+        "Unidecode>=1.1.1",
+        "anyascii>=0.3.2"
+      ]
+    },
+    {
+      "ecosystem": "pypi",
+      "package": "pytz",
+      "installed_version_py310_venv": "2026.5",
+      "classification": "transitive",
+      "declared_sources": [],
+      "requires": []
+    },
+    {
+      "ecosystem": "pypi",
+      "package": "PyYAML",
+      "installed_version_py310_venv": "6.0.3",
+      "classification": "direct",
+      "declared_sources": [
+        {
+          "source": "pyproject.toml:[project.dependencies]",
+          "constraint": "pyyaml>=6.0.1",
+          "environment": "core_runtime_api_ci_docker"
+        }
+      ],
+      "requires": []
+    },
+    {
+      "ecosystem": "pypi",
+      "package": "redis",
+      "installed_version_py310_venv": "8.1.0",
+      "classification": "direct",
+      "declared_sources": [
+        {
+          "source": "pyproject.toml:[project.dependencies]",
+          "constraint": "redis>=5.0.0",
+          "environment": "core_runtime_api_ci_docker"
+        }
+      ],
+      "requires": [
+        "async-timeout>=4.0.3",
+        "pybreaker>=1.4.0",
+        "hiredis>=3.2.0",
+        "pyjwt>=2.13.0",
+        "cryptography>=36.0.1",
+        "pyopenssl>=20.0.1",
+        "requests>=2.31.0",
+        "opentelemetry-api>=1.39.1",
+        "opentelemetry-exporter-otlp-proto-http>=1.39.1",
+        "opentelemetry-sdk>=1.39.1",
+        "xxhash~=3.6.0"
+      ]
+    },
+    {
+      "ecosystem": "pypi",
+      "package": "regex",
+      "installed_version_py310_venv": "2026.9.29",
+      "classification": "transitive",
+      "declared_sources": [],
+      "requires": []
+    },
+    {
+      "ecosystem": "pypi",
+      "package": "requests",
+      "installed_version_py310_venv": "2.34.2",
+      "classification": "direct",
+      "declared_sources": [
+        {
+          "source": "pyproject.toml:[project.dependencies]",
+          "constraint": "requests>=2.32.0",
+          "environment": "core_runtime_api_ci_docker"
+        }
+      ],
+      "requires": [
+        "charset_normalizer<4,>=2",
+        "idna<4,>=2.5",
+        "urllib3<3,>=1.26",
+        "certifi>=2023.5.7",
+        "PySocks!=1.5.7,>=1.5.6",
+        "chardet<8,>=3.0.2"
+      ]
+    },
+    {
+      "ecosystem": "pypi",
+      "package": "rich",
+      "installed_version_py310_venv": "15.0.0",
+      "classification": "transitive",
+      "declared_sources": [],
+      "requires": [
+        "ipywidgets (>=7.5.1,<9)",
+        "markdown-it-py (>=2.2.0)",
+        "pygments (>=2.13.0,<3.0.0)"
+      ]
+    },
+    {
+      "ecosystem": "pypi",
+      "package": "ruff",
+      "installed_version_py310_venv": "0.17.6",
+      "classification": "direct",
+      "declared_sources": [
+        {
+          "source": "pyproject.toml:[optional-dependencies.dev]",
+          "constraint": "ruff>=0.6.0",
+          "environment": "dev"
+        }
+      ],
+      "requires": []
+    },
+    {
+      "ecosystem": "pypi",
+      "package": "safetensors",
+      "installed_version_py310_venv": "0.8.0",
+      "classification": "transitive",
+      "declared_sources": [],
+      "requires": [
+        "safetensors[torch]",
+        "safetensors[numpy]",
+        "safetensors[jax]",
+        "safetensors[paddlepaddle]",
+        "safetensors[convert]",
+        "safetensors[quality]",
+        "safetensors[testing]",
+        "safetensors[torch]",
+        "huggingface-hub>=1.4",
+        "safetensors[all]",
+        "safetensors[pinned-tf]",
+        "safetensors[numpy]"
+      ]
+    },
+    {
+      "ecosystem": "pypi",
+      "package": "scikit-learn",
+      "installed_version_py310_venv": "1.7.2",
+      "classification": "direct",
+      "declared_sources": [
+        {
+          "source": "pyproject.toml:[project.dependencies]",
+          "constraint": "scikit-learn>=1.4.0",
+          "environment": "core_runtime_api_ci_docker"
+        }
+      ],
+      "requires": [
+        "numpy>=1.22.0",
+        "scipy>=1.8.0",
+        "joblib>=1.2.0",
+        "threadpoolctl>=3.1.0",
+        "numpy>=1.22.0",
+        "scipy>=1.8.0",
+        "cython>=3.0.10",
+        "meson-python>=0.17.1",
+        "numpy>=1.22.0",
+        "scipy>=1.8.0",
+        "joblib>=1.2.0",
+        "threadpoolctl>=3.1.0"
+      ]
+    },
+    {
+      "ecosystem": "pypi",
+      "package": "scipy",
+      "installed_version_py310_venv": "1.15.3",
+      "classification": "direct",
+      "declared_sources": [
+        {
+          "source": "pyproject.toml:[project.dependencies]",
+          "constraint": "scipy>=1.12.0",
+          "environment": "core_runtime_api_ci_docker"
+        }
+      ],
+      "requires": [
+        "numpy<2.5,>=1.23.5",
+        "pytest",
+        "pytest-cov",
+        "pytest-timeout",
+        "pytest-xdist",
+        "asv",
+        "mpmath",
+        "gmpy2",
+        "threadpoolctl",
+        "scikit-umfpack",
+        "pooch",
+        "hypothesis>=6.30"
+      ]
+    },
+    {
+      "ecosystem": "pypi",
+      "package": "setuptools",
+      "installed_version_py310_venv": "84.2.1",
+      "classification": "transitive",
+      "declared_sources": [],
+      "requires": [
+        "pytest!=8.1.*,>=6",
+        "virtualenv>=13.0.0",
+        "wheel>=0.44.0",
+        "pip>=19.1",
+        "packaging>=26.3",
+        "jaraco.envs>=2.2",
+        "pytest-xdist>=3",
+        "jaraco.path>=3.7.2",
+        "build[virtualenv]>=1.0.3",
+        "filelock>=3.4.0",
+        "ini2toml[lite]>=0.14",
+        "tomli-w>=1.0.0"
+      ]
+    },
+    {
+      "ecosystem": "pypi",
+      "package": "six",
+      "installed_version_py310_venv": "1.17.0",
+      "classification": "transitive",
+      "declared_sources": [],
+      "requires": []
+    },
+    {
+      "ecosystem": "pypi",
+      "package": "sortedcontainers",
+      "installed_version_py310_venv": "2.4.0",
+      "classification": "transitive",
+      "declared_sources": [],
+      "requires": []
+    },
+    {
+      "ecosystem": "pypi",
+      "package": "starlette",
+      "installed_version_py310_venv": "1.7.0",
+      "classification": "transitive",
+      "declared_sources": [],
+      "requires": [
+        "anyio<5,>=4.0.0",
+        "typing-extensions>=4.10.0",
+        "httpx2>=2.0.0",
+        "httpx<0.29.0,>=0.27.0",
+        "itsdangerous",
+        "jinja2",
+        "opentelemetry-api",
+        "python-multipart>=0.0.18",
+        "pyyaml"
+      ]
+    },
+    {
+      "ecosystem": "pypi",
+      "package": "stevedore",
+      "installed_version_py310_venv": "5.8.0",
+      "classification": "transitive",
+      "declared_sources": [],
+      "requires": []
+    },
+    {
+      "ecosystem": "pypi",
+      "package": "sympy",
+      "installed_version_py310_venv": "1.14.0",
+      "classification": "transitive",
+      "declared_sources": [],
+      "requires": [
+        "mpmath<1.4,>=1.1.0",
+        "pytest>=7.1.0",
+        "hypothesis>=6.70.0"
+      ]
+    },
+    {
+      "ecosystem": "pypi",
+      "package": "text-unidecode",
+      "installed_version_py310_venv": "1.3",
+      "classification": "transitive",
+      "declared_sources": [],
+      "requires": []
+    },
+    {
+      "ecosystem": "pypi",
+      "package": "threadpoolctl",
+      "installed_version_py310_venv": "3.7.0",
+      "classification": "transitive",
+      "declared_sources": [],
+      "requires": []
+    },
+    {
+      "ecosystem": "pypi",
+      "package": "tokenizers",
+      "installed_version_py310_venv": "0.22.2",
+      "classification": "transitive",
+      "declared_sources": [],
+      "requires": [
+        "huggingface-hub>=0.16.4,<2.0",
+        "pytest",
+        "pytest-asyncio",
+        "requests",
+        "numpy",
+        "datasets",
+        "ruff",
+        "ty",
+        "sphinx",
+        "sphinx-rtd-theme",
+        "setuptools-rust",
+        "tokenizers[testing]"
+      ]
+    },
+    {
+      "ecosystem": "pypi",
+      "package": "tomli",
+      "installed_version_py310_venv": "2.5.0",
+      "classification": "transitive",
+      "declared_sources": [],
+      "requires": []
+    },
+    {
+      "ecosystem": "pypi",
+      "package": "tomli_w",
+      "installed_version_py310_venv": "1.2.0",
+      "classification": "transitive",
+      "declared_sources": [],
+      "requires": []
+    },
+    {
+      "ecosystem": "pypi",
+      "package": "torch",
+      "installed_version_py310_venv": "2.14.1+cpu",
+      "classification": "direct",
+      "declared_sources": [
+        {
+          "source": "pyproject.toml:[project.dependencies]",
+          "constraint": "torch>=2.2.0,<2.16.0; python_version < '3.13'",
+          "environment": "core_runtime_api_ci_docker"
+        },
+        {
+          "source": "pyproject.toml:[project.dependencies]",
+          "constraint": "torch>=2.5.0,<2.16.0; python_version >= '3.13'",
+          "environment": "core_runtime_api_ci_docker"
+        }
+      ],
+      "requires": [
+        "filelock",
+        "typing-extensions>=4.10.0",
+        "setuptools>=77.0.3",
+        "sympy>=1.13.3",
+        "networkx>=2.5.1",
+        "jinja2",
+        "fsspec>=0.8.5",
+        "cuda-toolkit[cublas,cudart,cufft,cufile,cupti,curand,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==13.0.3",
+        "cuda-bindings<14,>=13.0.3",
+        "nvidia-cudnn-cu13==9.24.0.43",
+        "nvidia-cusparselt-cu13==0.8.1",
+        "nvidia-nccl-cu13==2.30.7"
+      ]
+    },
+    {
+      "ecosystem": "pypi",
+      "package": "tqdm",
+      "installed_version_py310_venv": "4.70.1",
+      "classification": "transitive",
+      "declared_sources": [],
+      "requires": [
+        "colorama",
+        "requests",
+        "envwrap",
+        "slack-sdk",
+        "envwrap",
+        "requests",
+        "envwrap",
+        "ipywidgets>=6"
+      ]
+    },
+    {
+      "ecosystem": "pypi",
+      "package": "transformers",
+      "installed_version_py310_venv": "4.57.6",
+      "classification": "direct",
+      "declared_sources": [
+        {
+          "source": "pyproject.toml:[optional-dependencies.neural]",
+          "constraint": "transformers>=4.44.0,<5.0.0; python_version < '3.11",
+          "environment": "neural"
+        },
+        {
+          "source": "pyproject.toml:[optional-dependencies.neural]",
+          "constraint": "transformers>=5.20.2,<6.0.0; python_version >= '3.11",
+          "environment": "neural"
+        },
+        {
+          "source": "pyproject.toml:[optional-dependencies.onnx]",
+          "constraint": "transformers>=4.44.0,<4.58.0",
+          "environment": "onnx"
+        },
+        {
+          "source": "pyproject.toml:[optional-dependencies.llamacpp]",
+          "constraint": "transformers>=4.44.0,<5.0.0; python_version < '3.11",
+          "environment": "llamacpp"
+        },
+        {
+          "source": "pyproject.toml:[optional-dependencies.llamacpp]",
+          "constraint": "transformers>=5.20.2,<6.0.0; python_version >= '3.11",
+          "environment": "llamacpp"
+        },
+        {
+          "source": "pyproject.toml:[optional-dependencies.training]",
+          "constraint": "transformers>=5.20.2,<6.0.0; python_version >= '3.11",
+          "environment": "training"
+        }
+      ],
+      "requires": [
+        "filelock",
+        "huggingface-hub<1.0,>=0.34.0",
+        "numpy>=1.17",
+        "packaging>=20.0",
+        "pyyaml>=5.1",
+        "regex!=2019.12.17",
+        "requests",
+        "tokenizers<=0.23.0,>=0.22.0",
+        "safetensors>=0.4.3",
+        "tqdm>=4.27",
+        "fugashi>=1.0",
+        "ipadic<2.0,>=1.0.0"
+      ]
+    },
+    {
+      "ecosystem": "pypi",
+      "package": "typing-inspection",
+      "installed_version_py310_venv": "0.4.4",
+      "classification": "transitive",
+      "declared_sources": [],
+      "requires": [
+        "typing-extensions>=4.15.0"
+      ]
+    },
+    {
+      "ecosystem": "pypi",
+      "package": "typing_extensions",
+      "installed_version_py310_venv": "4.16.0",
+      "classification": "transitive",
+      "declared_sources": [],
+      "requires": []
+    },
+    {
+      "ecosystem": "pypi",
+      "package": "tzdata",
+      "installed_version_py310_venv": "2026.5",
+      "classification": "transitive",
+      "declared_sources": [],
+      "requires": []
+    },
+    {
+      "ecosystem": "pypi",
+      "package": "urllib3",
+      "installed_version_py310_venv": "2.8.0",
+      "classification": "transitive",
+      "declared_sources": [],
+      "requires": [
+        "brotli>=1.2.0",
+        "brotlicffi>=1.2.0.0",
+        "h2<5,>=4",
+        "pysocks!=1.5.7,<2.0,>=1.5.6",
+        "backports-zstd>=1.0.0"
+      ]
+    },
+    {
+      "ecosystem": "pypi",
+      "package": "uvicorn",
+      "installed_version_py310_venv": "0.54.0",
+      "classification": "direct",
+      "declared_sources": [
+        {
+          "source": "pyproject.toml:[project.dependencies]",
+          "constraint": "uvicorn[standard]>=0.30.0",
+          "environment": "core_runtime_api_ci_docker"
+        }
+      ],
+      "requires": [
+        "click>=7.0",
+        "h11>=0.8",
+        "typing-extensions>=4.0",
+        "httptools>=0.8.0",
+        "python-dotenv>=0.13",
+        "pyyaml>=5.1",
+        "uvloop>=0.15.1",
+        "watchfiles>=0.20",
+        "websockets>=13.0"
+      ]
+    },
+    {
+      "ecosystem": "pypi",
+      "package": "watchfiles",
+      "installed_version_py310_venv": "1.3.0",
+      "classification": "transitive",
+      "declared_sources": [],
+      "requires": [
+        "anyio>=3.0.0"
+      ]
+    },
+    {
+      "ecosystem": "pypi",
+      "package": "webencodings",
+      "installed_version_py310_venv": "0.6.1",
+      "classification": "transitive",
+      "declared_sources": [],
+      "requires": [
+        "sphinx",
+        "furo",
+        "pytest",
+        "ruff"
+      ]
+    },
+    {
+      "ecosystem": "pypi",
+      "package": "websockets",
+      "installed_version_py310_venv": "16.1.1",
+      "classification": "transitive",
+      "declared_sources": [],
+      "requires": []
+    }
+  ],
+  "npm_direct_inventory": [
+    {
+      "ecosystem": "npm",
+      "package": "lucide-react",
+      "constraint": "^1.86.0",
+      "classification": "direct",
+      "source": "dashboard/package.json:dependencies",
+      "environment": "dashboard_nextjs"
+    },
+    {
+      "ecosystem": "npm",
+      "package": "next",
+      "constraint": "^16.4.6",
+      "classification": "direct",
+      "source": "dashboard/package.json:dependencies",
+      "environment": "dashboard_nextjs"
+    },
+    {
+      "ecosystem": "npm",
+      "package": "react",
+      "constraint": "^19.3.1",
+      "classification": "direct",
+      "source": "dashboard/package.json:dependencies",
+      "environment": "dashboard_nextjs"
+    },
+    {
+      "ecosystem": "npm",
+      "package": "react-dom",
+      "constraint": "^19.3.1",
+      "classification": "direct",
+      "source": "dashboard/package.json:dependencies",
+      "environment": "dashboard_nextjs"
+    },
+    {
+      "ecosystem": "npm",
+      "package": "@testing-library/dom",
+      "constraint": "^10.4.2",
+      "classification": "direct",
+      "source": "dashboard/package.json:devDependencies",
+      "environment": "dashboard_nextjs"
+    },
+    {
+      "ecosystem": "npm",
+      "package": "@testing-library/react",
+      "constraint": "^16.3.3",
+      "classification": "direct",
+      "source": "dashboard/package.json:devDependencies",
+      "environment": "dashboard_nextjs"
+    },
+    {
+      "ecosystem": "npm",
+      "package": "@types/node",
+      "constraint": "^26.6.11",
+      "classification": "direct",
+      "source": "dashboard/package.json:devDependencies",
+      "environment": "dashboard_nextjs"
+    },
+    {
+      "ecosystem": "npm",
+      "package": "@types/react",
+      "constraint": "^19.3.3",
+      "classification": "direct",
+      "source": "dashboard/package.json:devDependencies",
+      "environment": "dashboard_nextjs"
+    },
+    {
+      "ecosystem": "npm",
+      "package": "@types/react-dom",
+      "constraint": "^19.3.0",
+      "classification": "direct",
+      "source": "dashboard/package.json:devDependencies",
+      "environment": "dashboard_nextjs"
+    },
+    {
+      "ecosystem": "npm",
+      "package": "@typescript/native",
+      "constraint": "npm:typescript@7.1.0-beta",
+      "classification": "direct",
+      "source": "dashboard/package.json:devDependencies",
+      "environment": "dashboard_nextjs"
+    },
+    {
+      "ecosystem": "npm",
+      "package": "eslint",
+      "constraint": "^10.16.0",
+      "classification": "direct",
+      "source": "dashboard/package.json:devDependencies",
+      "environment": "dashboard_nextjs"
+    },
+    {
+      "ecosystem": "npm",
+      "package": "eslint-config-next",
+      "constraint": "^16.4.6",
+      "classification": "direct",
+      "source": "dashboard/package.json:devDependencies",
+      "environment": "dashboard_nextjs"
+    },
+    {
+      "ecosystem": "npm",
+      "package": "happy-dom",
+      "constraint": "^21.0.4",
+      "classification": "direct",
+      "source": "dashboard/package.json:devDependencies",
+      "environment": "dashboard_nextjs"
+    },
+    {
+      "ecosystem": "npm",
+      "package": "tsx",
+      "constraint": "^4.23.15",
+      "classification": "direct",
+      "source": "dashboard/package.json:devDependencies",
+      "environment": "dashboard_nextjs"
+    },
+    {
+      "ecosystem": "npm",
+      "package": "typescript",
+      "constraint": "npm:@typescript/typescript6@^6.0.2",
+      "classification": "direct",
+      "source": "dashboard/package.json:devDependencies",
+      "environment": "dashboard_nextjs"
+    },
+    {
+      "ecosystem": "npm",
+      "package": "typescript-eslint",
+      "constraint": "~8.74.0",
+      "classification": "direct",
+      "source": "dashboard/package.json:devDependencies",
+      "environment": "dashboard_nextjs"
+    }
+  ],
+  "container_inventory": [
+    {
+      "ecosystem": "docker",
+      "image": "python:3.15-slim-trixie@sha256:08a4c22c92b79ec821a7ad49768480039ee5b7accac3955228e75366e30abc8e",
+      "source": "Dockerfile",
+      "environment": "production_shadow_api"
+    },
+    {
+      "ecosystem": "docker",
+      "image": "redis:7.4-alpine",
+      "source": "docker-compose.yml & ci.yml",
+      "environment": "rate_limiter_store"
+    },
+    {
+      "ecosystem": "docker",
+      "image": "ghcr.io/aquasecurity/trivy:0.77.0",
+      "source": ".github/workflows/ci.yml",
+      "environment": "ci_container_scanner"
+    }
+  ]
+}

@@ -5,6 +5,12 @@ on:
     branches: ["main", "sprint/**", "fix/**", "feat/**"]
   pull_request:
     branches: ["main"]
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   lint-and-tests:
@@ -28,10 +34,10 @@ jobs:
 
     steps:
       - name: Checkout Codebase
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: Set up Python ${{ matrix.python-version }}
-        uses: actions/setup-python@v7
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
           python-version: ${{ matrix.python-version }}
           cache: "pip"
@@ -63,20 +69,32 @@ jobs:
         run: |
           bandit -r src api nexus evaluation -ll -f json -o bandit-medium-report.json
           python scripts/ci/run_security_and_typing_checks.py --secret-only
-          pip-audit --local --format json -o pip-audit-local-report.json || echo "Dev matrix local advisories archived (non-runtime dev tooling)"
+          pip-audit --local --skip-editable --progress-spinner off -f json -o pip-audit-local-report.json 2> pip-audit-local.stderr || LOCAL_RC=$?
           if python -c "import sys; raise SystemExit(0 if sys.version_info >= (3, 11) else 1)"; then
-            pip-audit -r requirements-runtime.txt --format json -o pip-audit-runtime.json
+            python scripts/ci/evaluate_dependency_audit.py --report pip-audit-local-report.json --stderr-file pip-audit-local.stderr --scan-exit-code "${LOCAL_RC:-0}" --output dependency-local-summary.json
+            pip-audit -r requirements-runtime.txt --progress-spinner off -f json -o pip-audit-runtime.json 2> pip-audit-runtime.stderr || RT_RC=$?
+            pip-audit --local --skip-editable --progress-spinner off -f cyclonedx-json -o sbom-ci.cdx.json
+            python scripts/ci/evaluate_dependency_audit.py --report pip-audit-runtime.json --stderr-file pip-audit-runtime.stderr --scan-exit-code "${RT_RC:-0}" --sbom sbom-ci.cdx.json --output dependency-runtime-summary.json
+          else
+            # Python 3.10 runner archives local scan via policy parser so network blocks fail closed
+            python scripts/ci/evaluate_dependency_audit.py --report pip-audit-local-report.json --stderr-file pip-audit-local.stderr --scan-exit-code "${LOCAL_RC:-0}" --output dependency-local-summary.json || STATUS_CODE=$?
+            if [ "${STATUS_CODE:-0}" = "2" ] || [ "${STATUS_CODE:-0}" = "3" ]; then
+              exit "${STATUS_CODE}"
+            fi
           fi
 
       - name: Upload Dependency & Static Security Reports
         if: always()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: security-reports-py${{ matrix.python-version }}
           path: |
             bandit-medium-report.json
             pip-audit-local-report.json
             pip-audit-runtime.json
+            sbom-ci.cdx.json
+            dependency-local-summary.json
+            dependency-runtime-summary.json
           if-no-files-found: ignore
 
       - name: Run Lightweight CPU Core, MLOps & Security Pytest Suite (Strict Markers)
@@ -106,7 +124,7 @@ jobs:
 
       - name: Upload MLOps & CI Evidence Artifacts
         if: always()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: mlops-evidence-py${{ matrix.python-version }}
           path: |
@@ -133,10 +151,10 @@ jobs:
 
     steps:
       - name: Checkout Codebase
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: Set up Python ${{ matrix.python-version }}
-        uses: actions/setup-python@v7
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
           python-version: ${{ matrix.python-version }}
           cache: "pip"
@@ -165,10 +183,10 @@ jobs:
 
     steps:
       - name: Checkout Codebase
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: Set up Python 3.11
-        uses: actions/setup-python@v7
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
           python-version: "3.11"
 
@@ -204,10 +222,10 @@ jobs:
 
     steps:
       - name: Checkout Codebase
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: Set up Python 3.11
-        uses: actions/setup-python@v7
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
           python-version: "3.11"
 
@@ -235,7 +253,7 @@ jobs:
 
       - name: Upload Generated Lockfile & Audit Artifacts
         if: always()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: generated-requirements-lock-py311
           path: |
@@ -249,7 +267,7 @@ jobs:
 
     steps:
       - name: Checkout Codebase
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: Free Runner Disk Space
         run: |
@@ -452,7 +470,7 @@ jobs:
 
       - name: Upload Docker Inspection & Trivy Vulnerability Reports
         if: always()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: docker-security-and-trivy-reports
           path: |
@@ -479,10 +497,10 @@ jobs:
 
     steps:
       - name: Checkout Codebase
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: Setup Node.js 22 LTS
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: "22"
           cache: "npm"

@@ -1,8 +1,8 @@
 # NEXUS-SLM Final Gap Closure Programme Tracker
 
 **Baseline Score (Phase 8 Audit):** `75.0 / 100` (`EXPERIMENTAL_NOT_PROMOTED`)  
-**Current Execution Session:** `GAP-07 COMPLETED (Bandit Security Remediation & Mypy Type Safety)`  
-**Last Updated (UTC):** `2026-12-14T15:39:00Z`  
+**Current Execution Session:** `GAP-06 VERIFIED (Dependency Vulnerability Scanning & Supply Chain Hardening)`  
+**Last Updated (UTC):** `2026-12-14T17:17:00Z`  
 **Active Branch:** `feat/nexus-slm-final-evidence-closure`
 
 ---
@@ -13,7 +13,7 @@
 |---:|---|---|---|---|---|---|
 | 1 | **`GAP-08`** | Clean and commit the repository | **`COMPLETED`** *(with documented push & ephemeral log exclusions)* | `29` modified tracked files & multiple untracked phase trees pre-`a85d0dd` | GitHub HTTPS TLS root cert trust on local Windows terminal (`schannel: SEC_E_UNTRUSTED_ROOT` blocked `git push`) | Complete; user pushes branch cleanly from local terminal when authorized |
 | 2 | **`GAP-07`** | Remaining Bandit and Mypy findings | **`COMPLETED`** *(0 core MEDIUM/HIGH Bandit; 0 Mypy across 80+2 files)* | `19` core MEDIUM Bandit (`17` `B615`, `2` `B104`); `15` Phase 6 / `33` full Mypy errors | Optional upstream SHA pinning only for `27` legacy offline V1/V2/V4 scripts | Complete; proceed to `GAP-06` in next user-authorized session |
-| 3 | **`GAP-06`** | Dependency vulnerability scanning (`pip-audit`) | `NOT_STARTED` | `pip-audit` offline blocked (`403 Forbidden`) | Connected PyPI network / GitHub Actions runner | Execute connected `pip-audit` audit |
+| 3 | **`GAP-06`** | Dependency vulnerability scanning (`pip-audit`) | **`VERIFIED`** *(Core `Python 3.14` hashed lockfile `43/43` & Next.js `467/467` npm: `0` CVEs; Python `3.10` mixed `.venv` + `[llamacpp]` `diskcache` documented)* | `pip-audit` offline blocked (`403 Forbidden`) | Optional `apt`/`Trivy` live Docker container run in connected CI (`GAP-05` push) | Complete; proceed to `GAP-05` in next user-authorized session |
 | 4 | **`GAP-05`** | Remote Redis CI verification | `NOT_STARTED` | `test_redis_rate_limiter_atomic_concurrency_cannot_exceed_limit` skipped locally (`PENDING_REMOTE_VERIFICATION`) | Authorized push + GitHub Actions `redis:7.4-alpine` service job | Inspect real GitHub Actions run logs |
 | 5 | **`GAP-03`** | Resolve neural CPU performance `G6` (`<= 150 ms`) | `NOT_STARTED` | `dual_stream_gated_muril` CPU `P95 = 155.644 ms` (`n = 18`, `FAILED G6`, `98.99%` forward pass) | Optional quantized/distilled CPU benchmarking | Reproducible `n >= 1000` benchmark, profiling, ONNX/INT8/model tiering |
 | 6 | **`GAP-01`** | Complete 8 missing transformer experiments (`12/20 -> 20/20`) | `NOT_STARTED` | `12 / 20` verified (`[42, 1337, 2026]`); `[7, 99]` missing | Cloud CUDA GPU (`>= 15 GB` VRAM) sequential single-seed runs | Sequential cloud GPU runs (`muril_cls/7` first) |
@@ -78,3 +78,40 @@
   - `56` legacy `B615` warnings remain isolated in `27` unimported legacy V1/V2/V4 offline scripts (avoiding fabricated HF commit SHAs).
   - Live Redis integration test remains skipped locally (`GAP-05`); `pip-audit` offline 403 remains pending `GAP-06`.
 - **Verification Timestamp (UTC):** `2026-12-14T15:39:00Z`
+
+---
+
+## GAP-06 Detailed Record
+
+- **Status:** `VERIFIED` *(Core `Python 3.14` Hashed Lockfile & Dashboard `npm`: `SCAN_PASSED_NO_FINDINGS`; Legacy `Python 3.10` mixed `.venv`: `SCAN_COMPLETED_FINDINGS_PRESENT`)*
+- **Baseline:** Prior local sandboxed `pip-audit` failed with `403 Forbidden`; baseline live PyPI scan on local Python `3.10.11` `.venv` found `92` entries (`114` OSV) across `4` packages (`diskcache 5.6.3`, `filelock 3.32.3`, `pillow 12.3.0`, `transformers 4.57.6`), and committed `requirements-lock.txt` conflicted with `pyproject.toml` (`httpx==0.29.0`, missing `requests`, no hashes).
+- **Changes Made:**
+  1. Hardened `pyproject.toml` & `requirements-runtime.txt` (`filelock>=4.1.0` for `<3.11`, `filelock>=4.3.0` for `>=3.11`, `[training]` `pillow>=13.0.0` & `transformers>=5.20.2,<6.0.0` for `>=3.11`) and upgraded `.venv` `filelock` to `4.1.0`.
+  2. Added `--allow-unsafe` to `scripts/ci/generate_lockfile.py`, regenerated `requirements-lock.txt` (`1269` lines, `43` hashed packages including `setuptools==84.2.1`) on clean Python `3.14`, and verified `0` vulnerabilities via `pip-audit --disable-pip --require-hashes`.
+  3. Implemented `scripts/ci/evaluate_dependency_audit.py` with explicit `SCAN_PASSED_NO_FINDINGS`, `SCAN_COMPLETED_FINDINGS_PRESENT`, `SCAN_BLOCKED_NETWORK`, and `SCAN_FAILED_EXECUTION` statuses, CVSS v3.1/v4.0 scoring, CycloneDX SBOM checks, and lockfile validation.
+  4. Hardened `.github/workflows/ci.yml` & `.github/workflows/codeql.yml` with verified 40-char Action commit SHAs, weekly `cron: "0 6 * * 1"`, `permissions: contents: read`, and failing policy gates (`security/DEPENDENCY_SECURITY_POLICY.md`, `security/dependency_exceptions.json`).
+  5. Created `tests/test_gap06_dependency_security.py` and generated CycloneDX SBOM (`evidence/security/sbom.cdx.json`, `117` components) + normalized inventory (`evidence/security/dependency_inventory.json`).
+- **Tests Executed:**
+  - `pip-audit --disable-pip --require-hashes -r requirements-lock.txt` (`Python 3.14`) -> `SCAN_PASSED_NO_FINDINGS` (`43` packages, `0` CVEs)
+  - `npm --prefix dashboard audit --json` -> `0` vulnerabilities across `467` packages
+  - `pip-audit --local --skip-editable` (`Python 3.10.11` `.venv`) + `evaluate_dependency_audit.py` -> `SCAN_COMPLETED_FINDINGS_PRESENT` (`119` packages, `4` vulnerable packages, `8` CRITICAL, `34` HIGH, `28` MEDIUM, `27` LOW across `97` entries)
+  - `python scripts/ci/check_dependency_sync.py` -> `PASS` (`19` core specs)
+  - `ruff check` CI scope -> `All checks passed!`
+  - `mypy` (`85` files including GAP-06 scripts & tests) -> `Success: no issues found in 85 source files`
+  - `pytest --strict-markers tests/test_gap06_dependency_security.py tests/test_gap07_security_and_typing.py tests/test_phase6_security_perf_reliability.py tests/test_security_remediation.py tests/test_phase5_mlops.py -v` -> **`60 passed, 1 skipped`** (Redis concurrency test skipped locally; `GAP-05`)
+  - `python -m nexus.validate_documentation` -> `"valid": true`
+- **Evidence Paths:**
+  - [`security/FINAL_DEPENDENCY_AUDIT.md`](../security/FINAL_DEPENDENCY_AUDIT.md)
+  - [`security/DEPENDENCY_INVENTORY.md`](../security/DEPENDENCY_INVENTORY.md)
+  - [`security/DEPENDENCY_REMEDIATION_REPORT.md`](../security/DEPENDENCY_REMEDIATION_REPORT.md)
+  - [`security/DEPENDENCY_SECURITY_POLICY.md`](../security/DEPENDENCY_SECURITY_POLICY.md)
+  - [`security/GAP06_EXECUTION_REPORT.md`](../security/GAP06_EXECUTION_REPORT.md)
+  - [`evidence/security/dependency_scan.json`](../evidence/security/dependency_scan.json)
+  - [`evidence/security/dependency_inventory.json`](../evidence/security/dependency_inventory.json)
+  - [`evidence/security/sbom.cdx.json`](../evidence/security/sbom.cdx.json)
+  - [`evidence/security/gap06/pip_audit_lockfile_post.json`](../evidence/security/gap06/pip_audit_lockfile_post.json)
+  - [`evidence/security/gap06/gap06_pytest_results.txt`](../evidence/security/gap06/gap06_pytest_results.txt)
+- **Remaining Blockers:**
+  - Python `3.10` mixed `.venv` remains on `filelock 4.1.0`, `pillow 12.3.0`, and `transformers 4.57.6` (`Requires-Python: >=3.11` for patched releases; `optimum-onnx` caps `transformers<4.58.0`); `[llamacpp]` transitive `diskcache 5.6.3` (`CVE-2025-69872`) has no upstream fix yet (excluded from core runtime).
+  - Live Docker image Trivy OS scan executes in connected CI (`GAP-05`).
+- **Verification Timestamp (UTC):** `2026-12-14T17:17:00Z`
