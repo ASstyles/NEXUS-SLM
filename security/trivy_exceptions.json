@@ -1,0 +1,5 @@
+{
+  "schema_version": "nexus_trivy_exceptions_v1",
+  "policy_reference": "security/GAP05_CONTAINER_SECURITY_POLICY.md",
+  "exceptions": []
+}

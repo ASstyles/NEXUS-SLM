@@ -60,3 +60,20 @@
   - `pip-audit --local --skip-editable` (`Python 3.10.11` `.venv`): `SCAN_COMPLETED_FINDINGS_PRESENT` (`97` entries across `4` packages: `8` CRITICAL, `34` HIGH, `28` MEDIUM, `27` LOW — upstream `Requires-Python: >=3.11` / `optimum-onnx` / unfixed `diskcache` boundaries documented transparently).
   - `check_dependency_sync.py` (`PASS`), `ruff check` (`All checks passed!`), `mypy` (`Success: no issues found in 85 source files`), `pytest` (`60 passed, 1 skipped`), `python -m nexus.validate_documentation` (`"valid": true`).
 - **Next Authorized Step:** Stop after `GAP-06`. Await user authorization to execute **`GAP-05` (Remote Redis CI Verification)**.
+
+---
+
+## Session 4 — `GAP-05`: Remote Redis CI & Trivy Container Security (`2026-12-14`)
+
+- **Base State Revalidated:**
+  - Starting commit `d881ba0248027a30cbb030f5e770c4fc73c2d5c6` (`GAP-06`); preserved the 3 tracked runtime `.jsonl` files unstaged.
+  - Verified remote `origin/feat/nexus-slm-final-evidence-closure` remains at `df7265e2acbca36933a606f48c47ee98bbf6e9f3` (`evidence/ci/gap05/remote_github_state.json`) and local Windows host lacks `docker`, `trivy`, and Redis server.
+- **Engineering & Security Changes:**
+  - Updated `test_redis_rate_limiter_atomic_concurrency_cannot_exceed_limit` (`tests/test_security_remediation.py`) with `NEXUS_REDIS_TEST_REQUIRED=true` fail-closed enforcement, explicit socket timeouts, TTL verification, and cleanup.
+  - Upgraded `scripts/ci/evaluate_trivy_report.py` to support Trivy `image` (`Vulnerabilities` + `--require-digest` + `--baseline`), `config` (`Misconfigurations`), `fs --scanners secret` (`Secrets`), CycloneDX container SBOM validation, and DB/network error classification (`SCAN_BLOCKED_NETWORK`, `SCAN_FAILED_EXECUTION`).
+  - Hardened `mlflow-server` in `docker-compose.yml` (`cap_drop: [ALL]`, `security_opt: [no-new-privileges:true]`, `512M` memory limit) and added `security/GAP05_CONTAINER_SECURITY_POLICY.md` + `security/trivy_exceptions.json`.
+  - Added dedicated `redis-integration` and `trivy-config-and-secret-scan` jobs plus dashboard SBOM/digest gates in `.github/workflows/ci.yml`, and created `tests/test_gap05_redis_and_trivy.py`.
+- **Verification Executed (Local):**
+  - `ruff check`: `All checks passed!`; `mypy`: `Success: no issues found in 83 source files`.
+  - `pytest` (`7` suites): **`71 passed, 1 skipped`** (`test_redis_rate_limiter_atomic_concurrency_cannot_exceed_limit` skipped locally without Redis daemon).
+- **Remote Status & Next Authorized Step:** **`PENDING_REMOTE_VERIFICATION`**. Stop after `GAP-05` commit; user pushes branch when ready and may continue with `GAP-03` (`Resolve neural CPU performance G6`).

@@ -1,10 +1,10 @@
 {
   "schema_version": "nexus_final_gap_closure_tracker_v1",
-  "generated_at_utc": "2026-12-14T17:17:00Z",
+  "generated_at_utc": "2026-12-14T17:24:00Z",
   "branch": "feat/nexus-slm-final-evidence-closure",
   "phase8_baseline_score_100": 75.0,
-  "active_gap": "GAP-06",
-  "next_gap": "GAP-05",
+  "active_gap": "GAP-05",
+  "next_gap": "GAP-03",
   "gaps": [
     {
       "gap_id": "GAP-08",
@@ -130,15 +130,46 @@
     {
       "gap_id": "GAP-05",
       "execution_order": 4,
-      "title": "Remote Redis CI verification",
-      "status": "NOT_STARTED",
-      "baseline": "PENDING_REMOTE_VERIFICATION (test_redis_rate_limiter_atomic_concurrency_cannot_exceed_limit skipped locally)",
-      "changes_made": [],
-      "tests_executed": [],
-      "evidence_paths": [".github/workflows/ci.yml", "tests/test_redis_production_acceptance.py"],
-      "external_dependencies": ["Authorized push + remote GitHub Actions redis:7.4-alpine job"],
-      "remaining_blockers": ["No local Redis daemon; remote Actions execution log required"],
-      "verification_timestamp": null
+      "title": "Remote Redis CI verification & Trivy container security",
+      "status": "PENDING_REMOTE_VERIFICATION",
+      "redis_implementation_status": "IMPLEMENTED",
+      "redis_local_verification_status": "PASSED_MOCKED_SKIPPED_LIVE_NO_LOCAL_DAEMON",
+      "redis_remote_verification_status": "PENDING_REMOTE_VERIFICATION",
+      "trivy_implementation_status": "IMPLEMENTED",
+      "trivy_local_verification_status": "PASSED_POLICY_AND_CONFIG_UNIT_TESTS_NO_LOCAL_DOCKER_TRIVY",
+      "trivy_remote_verification_status": "PENDING_REMOTE_VERIFICATION",
+      "container_vulnerabilities_status": "PENDING_REMOTE_VERIFICATION",
+      "baseline": "PENDING_REMOTE_VERIFICATION (test_redis_rate_limiter_atomic_concurrency_cannot_exceed_limit skipped locally; no CI trivy config/secret scan)",
+      "changes_made": [
+        "Hardened tests/test_security_remediation.py with NEXUS_REDIS_TEST_REQUIRED=true fail-closed guard, socket timeouts, TTL verification, and cleanup",
+        "Upgraded scripts/ci/evaluate_trivy_report.py for Trivy image, config, and secret JSON parsing, container CycloneDX SBOM checks, digest validation, baseline regression comparison, and network failure handling",
+        "Hardened mlflow-server in docker-compose.yml (cap_drop ALL, no-new-privileges, 512M memory limit)",
+        "Added dedicated redis-integration and trivy-config-and-secret-scan jobs + dashboard container SBOM/digest gates in .github/workflows/ci.yml",
+        "Created security/GAP05_CONTAINER_SECURITY_POLICY.md, security/trivy_exceptions.json, and tests/test_gap05_redis_and_trivy.py"
+      ],
+      "tests_executed": [
+        "ruff check CI scope (All checks passed!)",
+        "mypy across 83 source files (Success: no issues found in 83 source files)",
+        "pytest --strict-markers tests/test_gap05_redis_and_trivy.py tests/test_redis_production_acceptance.py tests/test_gap06_dependency_security.py tests/test_gap07_security_and_typing.py tests/test_phase6_security_perf_reliability.py tests/test_security_remediation.py tests/test_phase4_shadow_security.py -v (71 passed, 1 skipped locally)"
+      ],
+      "evidence_paths": [
+        "security/GAP05_REDIS_CI_REPORT.md",
+        "security/GAP05_TRIVY_CONTAINER_AUDIT.md",
+        "security/GAP05_CONTAINER_SECURITY_POLICY.md",
+        "security/GAP05_EXECUTION_REPORT.md",
+        "evidence/ci/gap05/remote_github_state.json",
+        "evidence/ci/gap05/mypy_gap05.txt",
+        "evidence/security/gap05/gap05_pytest_results.txt"
+      ],
+      "external_dependencies": [
+        "User-authorized git push origin feat/nexus-slm-final-evidence-closure",
+        "GitHub Actions ubuntu-latest runner with redis:7.4-alpine, Docker build daemon, and ghcr.io/aquasecurity/trivy:0.77.0"
+      ],
+      "remaining_blockers": [
+        "No local Redis daemon, Docker daemon, or Trivy binary on development laptop",
+        "Remote origin/feat/nexus-slm-final-evidence-closure sits at df7265e; push unauthorized in this session"
+      ],
+      "verification_timestamp": "2026-12-14T17:24:00Z"
     },
     {
       "gap_id": "GAP-03",

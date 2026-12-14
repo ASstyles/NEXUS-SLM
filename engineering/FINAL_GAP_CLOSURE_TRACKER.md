@@ -1,8 +1,8 @@
 # NEXUS-SLM Final Gap Closure Programme Tracker
 
 **Baseline Score (Phase 8 Audit):** `75.0 / 100` (`EXPERIMENTAL_NOT_PROMOTED`)  
-**Current Execution Session:** `GAP-06 VERIFIED (Dependency Vulnerability Scanning & Supply Chain Hardening)`  
-**Last Updated (UTC):** `2026-12-14T17:17:00Z`  
+**Current Execution Session:** `GAP-05 PENDING_REMOTE_VERIFICATION (Remote Redis & Trivy CI Ready for Push)`  
+**Last Updated (UTC):** `2026-12-14T17:24:00Z`  
 **Active Branch:** `feat/nexus-slm-final-evidence-closure`
 
 ---
@@ -14,7 +14,7 @@
 | 1 | **`GAP-08`** | Clean and commit the repository | **`COMPLETED`** *(with documented push & ephemeral log exclusions)* | `29` modified tracked files & multiple untracked phase trees pre-`a85d0dd` | GitHub HTTPS TLS root cert trust on local Windows terminal (`schannel: SEC_E_UNTRUSTED_ROOT` blocked `git push`) | Complete; user pushes branch cleanly from local terminal when authorized |
 | 2 | **`GAP-07`** | Remaining Bandit and Mypy findings | **`COMPLETED`** *(0 core MEDIUM/HIGH Bandit; 0 Mypy across 80+2 files)* | `19` core MEDIUM Bandit (`17` `B615`, `2` `B104`); `15` Phase 6 / `33` full Mypy errors | Optional upstream SHA pinning only for `27` legacy offline V1/V2/V4 scripts | Complete; proceed to `GAP-06` in next user-authorized session |
 | 3 | **`GAP-06`** | Dependency vulnerability scanning (`pip-audit`) | **`VERIFIED`** *(Core `Python 3.14` hashed lockfile `43/43` & Next.js `467/467` npm: `0` CVEs; Python `3.10` mixed `.venv` + `[llamacpp]` `diskcache` documented)* | `pip-audit` offline blocked (`403 Forbidden`) | Optional `apt`/`Trivy` live Docker container run in connected CI (`GAP-05` push) | Complete; proceed to `GAP-05` in next user-authorized session |
-| 4 | **`GAP-05`** | Remote Redis CI verification | `NOT_STARTED` | `test_redis_rate_limiter_atomic_concurrency_cannot_exceed_limit` skipped locally (`PENDING_REMOTE_VERIFICATION`) | Authorized push + GitHub Actions `redis:7.4-alpine` service job | Inspect real GitHub Actions run logs |
+| 4 | **`GAP-05`** | Remote Redis CI verification & Trivy container security | **`PENDING_REMOTE_VERIFICATION`** *(Local Redis mandatory mode, Compose hardening, Trivy image/config/secret engine & `71` tests verified; remote CI awaits push)* | `test_redis_rate_limiter_atomic_concurrency_cannot_exceed_limit` skipped locally; no `trivy config`/`secret` job | User-authorized `git push origin feat/nexus-slm-final-evidence-closure` + remote GitHub Actions execution | User authorizes push & verifies Actions run |
 | 5 | **`GAP-03`** | Resolve neural CPU performance `G6` (`<= 150 ms`) | `NOT_STARTED` | `dual_stream_gated_muril` CPU `P95 = 155.644 ms` (`n = 18`, `FAILED G6`, `98.99%` forward pass) | Optional quantized/distilled CPU benchmarking | Reproducible `n >= 1000` benchmark, profiling, ONNX/INT8/model tiering |
 | 6 | **`GAP-01`** | Complete 8 missing transformer experiments (`12/20 -> 20/20`) | `NOT_STARTED` | `12 / 20` verified (`[42, 1337, 2026]`); `[7, 99]` missing | Cloud CUDA GPU (`>= 15 GB` VRAM) sequential single-seed runs | Sequential cloud GPU runs (`muril_cls/7` first) |
 | 7 | **`GAP-02`** | Complete independent human evaluation (`0/300`) | `NOT_STARTED` | `0 / 300` paired external annotations; canonical store & blind portal ready | Independent bilingual EN/HI/HG external annotators & third-party adjudicator | External annotation collection & IAA verification |
@@ -115,3 +115,38 @@
   - Python `3.10` mixed `.venv` remains on `filelock 4.1.0`, `pillow 12.3.0`, and `transformers 4.57.6` (`Requires-Python: >=3.11` for patched releases; `optimum-onnx` caps `transformers<4.58.0`); `[llamacpp]` transitive `diskcache 5.6.3` (`CVE-2025-69872`) has no upstream fix yet (excluded from core runtime).
   - Live Docker image Trivy OS scan executes in connected CI (`GAP-05`).
 - **Verification Timestamp (UTC):** `2026-12-14T17:17:00Z`
+
+---
+
+## GAP-05 Detailed Record
+
+- **Status:** `PENDING_REMOTE_VERIFICATION`
+- **Sub-States:**
+  - Redis Implementation: `IMPLEMENTED`
+  - Redis Local Verification: `PASSED_MOCKED_SKIPPED_LIVE_NO_LOCAL_DAEMON`
+  - Redis Remote Verification: `PENDING_REMOTE_VERIFICATION`
+  - Trivy Implementation: `IMPLEMENTED`
+  - Trivy Local Verification: `PASSED_POLICY_AND_CONFIG_UNIT_TESTS_NO_LOCAL_DOCKER_TRIVY`
+  - Trivy Remote Verification: `PENDING_REMOTE_VERIFICATION`
+- **Changes Made:**
+  1. Hardened `test_redis_rate_limiter_atomic_concurrency_cannot_exceed_limit` in [`tests/test_security_remediation.py`](../tests/test_security_remediation.py) with `NEXUS_REDIS_TEST_REQUIRED=true` fail-closed assertion, socket timeouts, TTL verification, and guaranteed cleanup.
+  2. Enhanced [`scripts/ci/evaluate_trivy_report.py`](../scripts/ci/evaluate_trivy_report.py) to enforce `trivy image` (`Vulnerabilities` + `--require-digest` + `--baseline`), `trivy config` (`Misconfigurations`), `trivy fs --scanners secret` (`Secrets`), CycloneDX container SBOM validation, and `SCAN_BLOCKED_NETWORK` / `SCAN_FAILED_EXECUTION` fail-closed classification.
+  3. Hardened `mlflow-server` in [`docker-compose.yml`](../docker-compose.yml) (`cap_drop: [ALL]`, `security_opt: [no-new-privileges:true]`, memory limit `512M`) and added [`security/GAP05_CONTAINER_SECURITY_POLICY.md`](../security/GAP05_CONTAINER_SECURITY_POLICY.md) & [`security/trivy_exceptions.json`](../security/trivy_exceptions.json).
+  4. Added dedicated `redis-integration` (with `redis:7.4-alpine`, readiness loop, `NEXUS_REDIS_TEST_REQUIRED=true`, and JUnit XML skip-rejection) and `trivy-config-and-secret-scan` jobs plus dashboard SBOM/digest gates in [`.github/workflows/ci.yml`](../.github/workflows/ci.yml).
+  5. Added [`tests/test_gap05_redis_and_trivy.py`](../tests/test_gap05_redis_and_trivy.py) and captured [`evidence/ci/gap05/remote_github_state.json`](../evidence/ci/gap05/remote_github_state.json).
+- **Tests Executed:**
+  - `ruff check` CI scope -> `All checks passed!`
+  - `mypy` (`83` files) -> `Success: no issues found in 83 source files`
+  - `pytest --strict-markers tests/test_gap05_redis_and_trivy.py tests/test_redis_production_acceptance.py tests/test_gap06_dependency_security.py tests/test_gap07_security_and_typing.py tests/test_phase6_security_perf_reliability.py tests/test_security_remediation.py tests/test_phase4_shadow_security.py -v` -> **`71 passed, 1 skipped`** (local live Redis test skipped without Redis daemon)
+- **Evidence Paths:**
+  - [`security/GAP05_REDIS_CI_REPORT.md`](../security/GAP05_REDIS_CI_REPORT.md)
+  - [`security/GAP05_TRIVY_CONTAINER_AUDIT.md`](../security/GAP05_TRIVY_CONTAINER_AUDIT.md)
+  - [`security/GAP05_CONTAINER_SECURITY_POLICY.md`](../security/GAP05_CONTAINER_SECURITY_POLICY.md)
+  - [`security/GAP05_EXECUTION_REPORT.md`](../security/GAP05_EXECUTION_REPORT.md)
+  - [`evidence/ci/gap05/remote_github_state.json`](../evidence/ci/gap05/remote_github_state.json)
+  - [`evidence/ci/gap05/mypy_gap05.txt`](../evidence/ci/gap05/mypy_gap05.txt)
+  - [`evidence/security/gap05/gap05_pytest_results.txt`](../evidence/security/gap05/gap05_pytest_results.txt)
+- **Remaining Blockers:**
+  - Remote `origin/feat/nexus-slm-final-evidence-closure` remains at `df7265e`; push not authorized in this session.
+  - No local `docker`, `trivy`, or Redis server on laptop; live Redis concurrency, `trivy image`, `trivy config`, `trivy fs --scanners secret`, and container SBOMs await remote GitHub Actions run.
+- **Verification Timestamp (UTC):** `2026-12-14T17:24:00Z`

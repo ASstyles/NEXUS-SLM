@@ -220,17 +220,27 @@ class TestTrustedProxyAndRateLimiting:
         """
         Verifies that concurrent requests cannot exceed the configured limit
         under atomic sliding-window Redis Lua execution against a real Redis instance.
+        When NEXUS_REDIS_TEST_REQUIRED=true (e.g., CI), unreachable Redis MUST fail instead of skipping.
         """
         import asyncio
         import uuid
         import redis.asyncio as aioredis
 
         redis_url = os.getenv("REDIS_URL", "redis://localhost:6379/0")
-        client = aioredis.from_url(redis_url, decode_responses=True)
+        required = os.getenv("NEXUS_REDIS_TEST_REQUIRED", "").strip().lower() in ("1", "true", "yes")
+        client = aioredis.from_url(
+            redis_url,
+            decode_responses=True,
+            socket_connect_timeout=3.0,
+            socket_timeout=3.0,
+        )
         try:
             await client.ping()
-        except Exception:
-            pytest.skip("Real Redis instance not reachable at " + redis_url)
+        except Exception as exc:
+            await client.aclose()
+            if required:
+                pytest.fail(f"Mandatory real Redis service unreachable at {redis_url}: {exc}")
+            pytest.skip(f"Real Redis instance not reachable at {redis_url}: {exc}")
 
         limit = 10
         limiter = RedisSlidingWindowRateLimiter(
@@ -240,25 +250,28 @@ class TestTrustedProxyAndRateLimiting:
             key_prefix="test_concurrent_rl:",
         )
         test_client_id = f"concurrent-client-{uuid.uuid4().hex[:8]}"
+        redis_key = f"test_concurrent_rl:{test_client_id}"
 
-        # Clean key prior to test
-        await client.delete(f"test_concurrent_rl:{test_client_id}")
+        try:
+            # Clean key prior to test
+            await client.delete(redis_key)
 
-        # Fire 25 concurrent requests simultaneously
-        tasks = [limiter.check_rate_limit(test_client_id) for _ in range(25)]
-        results = await asyncio.gather(*tasks)
+            # Fire 25 concurrent requests simultaneously
+            tasks = [limiter.check_rate_limit(test_client_id) for _ in range(25)]
+            results = await asyncio.gather(*tasks)
 
-        allowed_count = sum(1 for is_allowed, _, _ in results if is_allowed)
-        denied_count = sum(1 for is_allowed, _, _ in results if not is_allowed)
+            allowed_count = sum(1 for is_allowed, _, _ in results if is_allowed)
+            denied_count = sum(1 for is_allowed, _, _ in results if not is_allowed)
 
-        # Exactly `limit` requests must be allowed, and remaining must be denied
-        assert allowed_count == limit, f"Expected exactly {limit} allowed, got {allowed_count}"
-        assert denied_count == 15, f"Expected exactly 15 denied, got {denied_count}"
-
-        # Clean up
-        await client.delete(f"test_concurrent_rl:{test_client_id}")
-        await client.aclose()
-        await limiter.redis.aclose()
+            # Exactly `limit` requests must be allowed, and remaining must be denied
+            assert allowed_count == limit, f"Expected exactly {limit} allowed, got {allowed_count}"
+            assert denied_count == 15, f"Expected exactly 15 denied, got {denied_count}"
+            assert limiter.get_status()["mode"] == "redis_distributed"
+            assert await client.ttl(redis_key) > 0
+        finally:
+            await client.delete(redis_key)
+            await client.aclose()
+            await limiter.redis.aclose()
 
 
 def test_models_fetch_rejects_non_https_urls(tmp_path):
