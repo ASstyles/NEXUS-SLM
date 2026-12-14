@@ -56,17 +56,13 @@ jobs:
 
       - name: Lint & Static Type Checking
         run: |
-          ruff check src api nexus tests evaluation scripts/ci scripts/training/run_remote_research_v5.py scripts/deployment/run_shadow_local_simulation.py
-          mypy nexus src/utils/hashing.py src/utils/seeding.py src/utils/config.py src/models/registry.py src/inference/policy.py src/inference/rules.py api/shadow.py src/pilot/shadow_pipeline.py src/pilot/privacy_redactor.py evaluation/ api/reviewer_portal.py --ignore-missing-imports --follow-imports=silent
+          ruff check src api nexus tests evaluation monitoring scripts/ci scripts/training/run_remote_research_v5.py scripts/deployment/run_shadow_local_simulation.py
+          mypy src api nexus evaluation monitoring --explicit-package-bases --ignore-missing-imports --follow-imports=silent
 
       - name: Security Static Scan (Bandit), Dependency Audit, & Secret Hygiene Check
         run: |
-          bandit -r src api nexus -lll -q
-          bandit -r src api nexus -ll -f json -o bandit-medium-report.json --exit-zero
-          if grep -rnE "BEGIN RSA PRIVATE KEY|AIza[0-9A-Za-z_-]{35}|hf_[0-9A-Za-z]{25,}|ghp_[0-9A-Za-z]{30,}" src api nexus scripts docs; then
-            echo "Potential hardcoded secret detected!"
-            exit 1
-          fi
+          bandit -r src api nexus evaluation -ll -f json -o bandit-medium-report.json
+          python scripts/ci/run_security_and_typing_checks.py --secret-only
           pip-audit --local --format json -o pip-audit-local-report.json || echo "Dev matrix local advisories archived (non-runtime dev tooling)"
           if python -c "import sys; raise SystemExit(0 if sys.version_info >= (3, 11) else 1)"; then
             pip-audit -r requirements-runtime.txt --format json -o pip-audit-runtime.json

@@ -159,9 +159,12 @@ def benchmark_local_dual_stream_muril(corpus: List[Dict[str, str]]) -> Dict[str,
     rss_before = round(proc.memory_info().rss / (1024 * 1024), 2)
     t_load0 = time.perf_counter()
 
+    from src.models.loader import resolve_hf_revision
+
+    muril_rev = resolve_hf_revision("google/muril-base-cased")
     state = torch.load(ckpt_path, map_location="cpu", weights_only=True)
-    tok = AutoTokenizer.from_pretrained(str(snap_dir), local_files_only=True, trust_remote_code=False)
-    enc = AutoModel.from_pretrained(str(snap_dir), local_files_only=True, trust_remote_code=False)
+    tok = AutoTokenizer.from_pretrained(str(snap_dir), revision=muril_rev, local_files_only=True, trust_remote_code=False)
+    enc = AutoModel.from_pretrained(str(snap_dir), revision=muril_rev, local_files_only=True, trust_remote_code=False)
     adaptation_mode = str(state.get("adaptation_mode", "lora_r16")) if isinstance(state, dict) else "full_ft"
     if isinstance(state, dict) and "trainable_state_dict" in state:
         trainable_sd = state["trainable_state_dict"]

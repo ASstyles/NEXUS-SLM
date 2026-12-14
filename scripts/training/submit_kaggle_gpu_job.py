@@ -119,13 +119,14 @@ def get_authenticated_username() -> Optional[str]:
     # 3. Check via Kaggle REST endpoint if KAGGLE_API_TOKEN is available
     if os.environ.get("KAGGLE_API_TOKEN"):
         try:
-            import urllib.request
-            req = urllib.request.Request(
+            import requests
+            resp = requests.get(
                 "https://www.kaggle.com/api/v1/kernels/list?group=profile",
                 headers={"Authorization": f"Bearer {os.environ['KAGGLE_API_TOKEN']}"},
+                timeout=10,
             )
-            with urllib.request.urlopen(req, timeout=10) as resp:
-                data = json.loads(resp.read().decode())
+            if resp.ok:
+                data = resp.json()
                 if data and isinstance(data, list) and len(data) > 0:
                     ref = data[0].get("ref", "")
                     if "/" in ref:

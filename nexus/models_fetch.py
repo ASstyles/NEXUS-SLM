@@ -147,8 +147,12 @@ def fetch_and_smoke_test(download_hf_base: bool = False, run_smoke: bool = True)
 
     if download_hf_base and not status["hf_base_cached"]:
         from huggingface_hub import snapshot_download
-        repo_id = manifest.get("hf_base_snapshot_verified", {}).get("repo_id", "Qwen/Qwen2.5-0.5B-Instruct")
-        snapshot_download(repo_id=repo_id)
+        from src.models.loader import resolve_hf_revision
+
+        hf_meta = manifest.get("hf_base_snapshot_verified", {})
+        repo_id = hf_meta.get("repo_id", "Qwen/Qwen2.5-0.5B-Instruct")
+        pinned_rev = resolve_hf_revision(repo_id, explicit_revision=hf_meta.get("revision_dir"))
+        snapshot_download(repo_id=repo_id, revision=pinned_rev)
         status = verify_local_artifacts()
 
     smoke_result = {"executed": False}
@@ -181,11 +185,24 @@ def run_real_neural_smoke_test() -> Dict[str, Any]:
         from peft import PeftModel
         from transformers import AutoModelForCausalLM, AutoTokenizer
         from src.inference.engine import InferenceEngine
+        from src.models.loader import resolve_hf_revision
 
-        tok = AutoTokenizer.from_pretrained(str(clean_adapter), local_files_only=True)
+        tok = AutoTokenizer.from_pretrained(
+            str(clean_adapter),
+            revision=resolve_hf_revision(str(clean_adapter)),
+            local_files_only=True,
+            trust_remote_code=False,
+        )
         if tok.pad_token is None:
             tok.pad_token = tok.eos_token
-        base = AutoModelForCausalLM.from_pretrained(str(hf_snaps[-1]), dtype=torch.float32, local_files_only=True, low_cpu_mem_usage=True)
+        base = AutoModelForCausalLM.from_pretrained(
+            str(hf_snaps[-1]),
+            revision=resolve_hf_revision(str(hf_snaps[-1])),
+            dtype=torch.float32,
+            local_files_only=True,
+            low_cpu_mem_usage=True,
+            trust_remote_code=False,
+        )
         peft_model = PeftModel.from_pretrained(base, str(clean_adapter))
         peft_model.eval()
         eng = InferenceEngine(model=peft_model, tokenizer=tok, model_version="qwen25_05b_clean_v2_lora", max_new_tokens=45, temperature=0.0)
@@ -207,13 +224,19 @@ def run_real_neural_smoke_test() -> Dict[str, Any]:
         import numpy as np
         import torch.nn.functional as F
         from transformers import AutoModel, AutoTokenizer
+        from src.models.loader import resolve_hf_revision
 
         feats = joblib.load(v2_feat)
         vec, svd = feats["vectorizer"], feats["svd"]
-        tok = AutoTokenizer.from_pretrained(str(hf_snaps[-1]), local_files_only=True)
+        snap_rev = resolve_hf_revision(str(hf_snaps[-1]))
+        tok = AutoTokenizer.from_pretrained(
+            str(hf_snaps[-1]), revision=snap_rev, local_files_only=True, trust_remote_code=False
+        )
         if tok.pad_token is None:
             tok.pad_token = tok.eos_token
-        enc = AutoModel.from_pretrained(str(hf_snaps[-1]), dtype=torch.float32, local_files_only=True)
+        enc = AutoModel.from_pretrained(
+            str(hf_snaps[-1]), revision=snap_rev, dtype=torch.float32, local_files_only=True, trust_remote_code=False
+        )
         enc.eval()
         normed = MultilingualTextPreprocessor.normalize(sample_text)
         with torch.inference_mode():

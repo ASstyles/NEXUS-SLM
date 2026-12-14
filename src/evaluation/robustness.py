@@ -3,14 +3,14 @@
 import json
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Callable, Dict
+from typing import Any, Callable, Dict, List
 from src.utils.logger import get_logger
 
 logger = get_logger(__name__)
 
 
 # Standardized Robustness Test Suite
-ROBUSTNESS_TEST_CASES = [
+ROBUSTNESS_TEST_CASES: List[Dict[str, Any]] = [
     # English Canonical
     {"subset": "english_canonical", "text": "My payment was deducted from my bank account, but my order status still shows unpaid.", "category": "payment_failure", "priority": "high", "language": "english", "requires_human": True},
     {"subset": "english_canonical", "text": "I returned the item three days ago. When will I receive my refund?", "category": "refund_request", "priority": "medium", "language": "english", "requires_human": False},
@@ -68,7 +68,7 @@ class RobustnessBenchmark:
         logger.info(f"Running Robustness Benchmark across {len(ROBUSTNESS_TEST_CASES)} cases...")
 
         results_by_subset: Dict[str, Dict[str, Any]] = {}
-        subsets = sorted(list({tc["subset"] for tc in ROBUSTNESS_TEST_CASES}))
+        subsets: List[str] = sorted({str(tc["subset"]) for tc in ROBUSTNESS_TEST_CASES})
 
         total_correct = 0
         total_valid_json = 0

@@ -50,7 +50,7 @@ class CalibrationEvaluator:
             return {"ece": 0.0, "mce": 0.0, "brier_score": 0.0, "num_samples": 0}
 
         bin_boundaries = [i / num_bins for i in range(num_bins + 1)]
-        bins = [[] for _ in range(num_bins)]
+        bins: List[List[Tuple[float, float]]] = [[] for _ in range(num_bins)]
 
         for conf, acc in zip(confidences, accuracies):
             if conf is None:

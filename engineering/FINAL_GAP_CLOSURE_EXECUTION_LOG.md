@@ -20,3 +20,24 @@
   - CI `mypy` (`38` files) -> `Success: no issues found in 38 source files`
   - `python -m nexus.validate_documentation` -> `"valid": true` (`46` SHA-256 artifacts, `234` links, `0` errors)
 - **Next Authorized Step:** Stop after `GAP-08`. Await user authorization to execute **`GAP-07` (Bandit & Mypy Remediation)**.
+
+---
+
+## Session 2 — `GAP-07`: Bandit Security Remediation & Mypy Type Safety (`2026-12-14`)
+
+- **Base State Revalidated:**
+  - Starting commit `7414f3f77997247b8a9c2531800211e4ca4d7f82`; preserved all 3 tracked runtime `.jsonl` modifications unstaged.
+  - Reconciled Mypy baseline: `.github/workflows/ci.yml` checked `38` clean files (`0` errors), Phase 6 targeted `6` files (`15` errors across `4` files), and full package scan (`src api nexus evaluation monitoring`) found `33` errors across `10` of `80` files.
+  - Baseline Bandit: Core (`src/`, `api/`, `nexus/`, `evaluation/`) had `0` `HIGH` / `19` `MEDIUM` (`17` `B615`, `2` `B104`); `scripts/` had `1` `HIGH` (`B324`), `67` `MEDIUM` (`58` `B615`, `8` `B310`, `1` `B614`).
+- **Engineering & Security Fixes:**
+  - Added `KNOWN_PINNED_HF_DATASET_REVISIONS` (`5` verified 40-char snapshot SHAs) and `repo_type` resolution to `src/models/loader.py`; pinned runtime and dataset calls in `src/inference/engine.py`, `src/training/trainer.py`, `nexus/evaluate.py`, `nexus/models_fetch.py`, `nexus/v5_builder.py`, and `scripts/evaluation/run_phase6_benchmarks.py` with `trust_remote_code=False`.
+  - Changed `AppConfig.host` fallback from `"0.0.0.0"` to `"127.0.0.1"` (`src/utils/config.py`, `api/main.py`) while honoring `HOST=0.0.0.0` inside Docker (`Dockerfile`).
+  - Eliminated `scripts/` `HIGH B324` (`usedforsecurity=False`), `B614` (`weights_only=True`), and `8x B310` (`requests` migration), leaving `56` cataloged legacy `B615` findings isolated in `27` offline V1/V2/V4 scripts without guessing SHAs.
+  - Eliminated all `33` Mypy errors across `10` modules (`0` `# type: ignore` blanket suppressions), added `[tool.mypy]` in `pyproject.toml`, expanded CI Mypy & strict Bandit enforcement in `.github/workflows/ci.yml`, and created [`scripts/ci/run_security_and_typing_checks.py`](../scripts/ci/run_security_and_typing_checks.py) + [`tests/test_gap07_security_and_typing.py`](../tests/test_gap07_security_and_typing.py).
+- **Verification Executed:**
+  - `python scripts/ci/run_security_and_typing_checks.py` -> `"overall_passed": true` (`0` core MEDIUM/HIGH Bandit, `38` core LOW, `0` scripts HIGH, `56` legacy offline scripts MEDIUM `B615`, `default_host="127.0.0.1"`).
+  - `mypy src api nexus evaluation monitoring scripts/ci/run_security_and_typing_checks.py tests/test_gap07_security_and_typing.py` -> `Success: no issues found in 82 source files`.
+  - CI `ruff check` -> `All checks passed!`.
+  - `pytest --strict-markers tests/test_gap07_security_and_typing.py tests/test_phase6_security_perf_reliability.py tests/test_security_remediation.py tests/test_phase4_shadow_security.py tests/test_phase5_mlops.py -v` -> `59 passed, 1 skipped` (Redis live concurrency test skipped locally).
+  - `python -m nexus.validate_documentation` -> `"valid": true` (`24` files, `234` links, `46` artifacts).
+- **Next Authorized Step:** Stop after `GAP-07`. Await user authorization to execute **`GAP-06` (Dependency Vulnerability Scanning)** (`pip-audit`).

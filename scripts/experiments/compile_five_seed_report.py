@@ -204,7 +204,7 @@ def _benchmark_saved_checkpoint(ckpt_path: Path, sample_texts: List[str]) -> Dic
     from peft import LoraConfig, TaskType, get_peft_model
     from transformers import AutoConfig, AutoModel, AutoTokenizer
 
-    blob = torch.load(ckpt_path, map_location="cpu", weights_only=False)
+    blob = torch.load(ckpt_path, map_location="cpu", weights_only=True)
     encoder_repo = blob.get("encoder_repo")
     fusion_type = blob.get("fusion_type", "gated")
     ablation_mode = blob.get("ablation_mode", "full")

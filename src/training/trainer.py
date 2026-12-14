@@ -94,8 +94,11 @@ class NexusTrainer:
             "quantization": "4bit" if quant_cfg.get("load_in_4bit") else "fp16",
         })
 
+        from src.models.loader import resolve_hf_revision
+
         # 2. Tokenizer
-        tokenizer = AutoTokenizer.from_pretrained(model_id, trust_remote_code=False)
+        model_revision = resolve_hf_revision(model_id, explicit_revision=model_cfg.get("revision"))
+        tokenizer = AutoTokenizer.from_pretrained(model_id, revision=model_revision, trust_remote_code=False)
         if tokenizer.pad_token is None:
             tokenizer.pad_token = tokenizer.eos_token
 
@@ -113,6 +116,7 @@ class NexusTrainer:
 
         model = AutoModelForCausalLM.from_pretrained(
             model_id,
+            revision=model_revision,
             quantization_config=bnb_config,
             device_map="auto" if hw_info["cuda_available"] else None,
             torch_dtype=(torch.bfloat16 if use_bf16 else torch.float16) if hw_info["cuda_available"] else torch.float32,
@@ -131,8 +135,9 @@ class NexusTrainer:
             bias=lora_cfg.get("bias", "none"),
             task_type="CAUSAL_LM",
         )
-        model = get_peft_model(model, peft_config)
-        model.print_trainable_parameters()
+        peft_model: Any = get_peft_model(model, peft_config)
+        peft_model.print_trainable_parameters()
+        model = peft_model
 
         # 5. Datasets (read from config when provided; default to legacy paths for backward compatibility)
         data_cfg = self.config.get("dataset", {})

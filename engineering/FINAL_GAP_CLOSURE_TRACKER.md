@@ -1,8 +1,8 @@
 # NEXUS-SLM Final Gap Closure Programme Tracker
 
 **Baseline Score (Phase 8 Audit):** `75.0 / 100` (`EXPERIMENTAL_NOT_PROMOTED`)  
-**Current Execution Session:** `GAP-08 ONLY (Repository Hygiene & Baseline Lock)`  
-**Last Updated (UTC):** `2026-12-14T15:28:00Z`  
+**Current Execution Session:** `GAP-07 COMPLETED (Bandit Security Remediation & Mypy Type Safety)`  
+**Last Updated (UTC):** `2026-12-14T15:39:00Z`  
 **Active Branch:** `feat/nexus-slm-final-evidence-closure`
 
 ---
@@ -12,7 +12,7 @@
 | Order | Gap ID | Title | Status | Baseline | External Dependencies | Next Action |
 |---:|---|---|---|---|---|---|
 | 1 | **`GAP-08`** | Clean and commit the repository | **`COMPLETED`** *(with documented push & ephemeral log exclusions)* | `29` modified tracked files & multiple untracked phase trees pre-`a85d0dd` | GitHub HTTPS TLS root cert trust on local Windows terminal (`schannel: SEC_E_UNTRUSTED_ROOT` blocked `git push`) | Complete; user pushes branch cleanly from local terminal when authorized |
-| 2 | **`GAP-07`** | Remaining Bandit and Mypy findings | `NOT_STARTED` | `19` MEDIUM Bandit (`17` offline `B615`, `2` `B104`), `15` pre-existing Mypy errors | None (fixable locally) | Start `GAP-07` in next user-authorized session |
+| 2 | **`GAP-07`** | Remaining Bandit and Mypy findings | **`COMPLETED`** *(0 core MEDIUM/HIGH Bandit; 0 Mypy across 80+2 files)* | `19` core MEDIUM Bandit (`17` `B615`, `2` `B104`); `15` Phase 6 / `33` full Mypy errors | Optional upstream SHA pinning only for `27` legacy offline V1/V2/V4 scripts | Complete; proceed to `GAP-06` in next user-authorized session |
 | 3 | **`GAP-06`** | Dependency vulnerability scanning (`pip-audit`) | `NOT_STARTED` | `pip-audit` offline blocked (`403 Forbidden`) | Connected PyPI network / GitHub Actions runner | Execute connected `pip-audit` audit |
 | 4 | **`GAP-05`** | Remote Redis CI verification | `NOT_STARTED` | `test_redis_rate_limiter_atomic_concurrency_cannot_exceed_limit` skipped locally (`PENDING_REMOTE_VERIFICATION`) | Authorized push + GitHub Actions `redis:7.4-alpine` service job | Inspect real GitHub Actions run logs |
 | 5 | **`GAP-03`** | Resolve neural CPU performance `G6` (`<= 150 ms`) | `NOT_STARTED` | `dual_stream_gated_muril` CPU `P95 = 155.644 ms` (`n = 18`, `FAILED G6`, `98.99%` forward pass) | Optional quantized/distilled CPU benchmarking | Reproducible `n >= 1000` benchmark, profiling, ONNX/INT8/model tiering |
@@ -46,3 +46,35 @@
   - `git push origin feat/nexus-slm-final-evidence-closure` failed in this environment with `schannel: SEC_E_UNTRUSTED_ROOT (0x80090325)`; awaiting user-authorized local push.
   - Three tracked ephemeral JSONL log files (`monitoring/telemetry.jsonl`, `experiments/artifacts/shadow_escalations.jsonl`, `experiments/artifacts/shadow_predictions.jsonl`) remain intentionally unstaged to preserve prior modifications without committing synthetic log noise.
 - **Verification Timestamp (UTC):** `2026-12-14T15:28:00Z`
+
+---
+
+## GAP-07 Detailed Record
+
+- **Status:** `COMPLETED` (`VERIFIED`)
+- **Baseline:** Phase 6 reported `15` Mypy errors in 6 targeted modules while CI passed `38` cherry-picked files; full scan baseline (`src api nexus evaluation monitoring`) was `33` errors in `10` / `80` files. Bandit core baseline (`src api nexus evaluation`) was `0` `HIGH`, `19` `MEDIUM` (`17` `B615`, `2` `B104`); `scripts/` baseline was `1` `HIGH` (`B324`), `67` `MEDIUM` (`58` `B615`, `8` `B310`, `1` `B614`).
+- **Changes Made:**
+  1. Reconciled Phase 6 (`15` errors) vs. CI (`38` files, `0` errors) vs. full (`80` files, `33` errors), added canonical `[tool.mypy]` to `pyproject.toml`, and upgraded `.github/workflows/ci.yml` to run Mypy across all `80` package files and enforce Bandit `-ll` without `--exit-zero`.
+  2. Pinned runtime and V5 dataset Hugging Face hub calls via `KNOWN_PINNED_HF_REVISIONS`, `KNOWN_PINNED_HF_DATASET_REVISIONS`, and `resolve_hf_revision(..., repo_type=...)` (`trust_remote_code=False`).
+  3. Changed `AppConfig.host` default fallback to `"127.0.0.1"` while preserving `HOST=0.0.0.0` container overrides (`Dockerfile`), and resolved script `B324`, `B614`, `B310`, and Phase 6 `B615` findings cleanly with `0` `# nosec` directives.
+  4. Resolved all `33` Mypy typing errors across `10` modules (`0` `# type: ignore` blanket suppressions) and added [`scripts/ci/run_security_and_typing_checks.py`](../scripts/ci/run_security_and_typing_checks.py) plus [`tests/test_gap07_security_and_typing.py`](../tests/test_gap07_security_and_typing.py).
+- **Tests Executed:**
+  - `python scripts/ci/run_security_and_typing_checks.py` -> `"overall_passed": true` (`bandit_core_medium_plus=0`, `bandit_core_low=38`, `bandit_scripts_high=0`, `bandit_scripts_medium=56`, `config_default_host="127.0.0.1"`)
+  - `mypy src api nexus evaluation monitoring scripts/ci/run_security_and_typing_checks.py tests/test_gap07_security_and_typing.py` -> `Success: no issues found in 82 source files`
+  - `ruff check src api nexus tests evaluation monitoring scripts/ci scripts/training/run_remote_research_v5.py scripts/deployment/run_shadow_local_simulation.py` -> `All checks passed!`
+  - `pytest --strict-markers tests/test_gap07_security_and_typing.py tests/test_phase6_security_perf_reliability.py tests/test_security_remediation.py tests/test_phase4_shadow_security.py tests/test_phase5_mlops.py -v` -> **`59 passed, 1 skipped`** (Redis concurrency test skipped locally; tracked in `GAP-05`)
+  - `python -m nexus.validate_documentation` -> `"valid": true` (`24` required files, `234` links, `46` artifacts)
+- **Evidence Paths:**
+  - [`security/GAP07_BANDIT_AUDIT.md`](../security/GAP07_BANDIT_AUDIT.md)
+  - [`security/GAP07_SECURITY_REMEDIATION_REPORT.md`](../security/GAP07_SECURITY_REMEDIATION_REPORT.md)
+  - [`security/GAP07_BANDIT_RESULTS.json`](../security/GAP07_BANDIT_RESULTS.json)
+  - [`engineering/GAP07_MYPY_AUDIT.md`](GAP07_MYPY_AUDIT.md)
+  - [`engineering/GAP07_TYPING_REMEDIATION_REPORT.md`](GAP07_TYPING_REMEDIATION_REPORT.md)
+  - [`engineering/GAP07_EXECUTION_REPORT.md`](GAP07_EXECUTION_REPORT.md)
+  - [`evidence/security/gap07/security_typing_summary.json`](../evidence/security/gap07/security_typing_summary.json)
+  - [`evidence/security/gap07/gap07_pytest_results.txt`](../evidence/security/gap07/gap07_pytest_results.txt)
+  - [`evidence/reproducibility/gap07/mypy_full_post.txt`](../evidence/reproducibility/gap07/mypy_full_post.txt)
+- **Remaining Blockers:**
+  - `56` legacy `B615` warnings remain isolated in `27` unimported legacy V1/V2/V4 offline scripts (avoiding fabricated HF commit SHAs).
+  - Live Redis integration test remains skipped locally (`GAP-05`); `pip-audit` offline 403 remains pending `GAP-06`.
+- **Verification Timestamp (UTC):** `2026-12-14T15:39:00Z`

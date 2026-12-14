@@ -1,10 +1,10 @@
 {
   "schema_version": "nexus_final_gap_closure_tracker_v1",
-  "generated_at_utc": "2026-12-14T15:28:00Z",
+  "generated_at_utc": "2026-12-14T15:39:00Z",
   "branch": "feat/nexus-slm-final-evidence-closure",
   "phase8_baseline_score_100": 75.0,
-  "active_gap": "GAP-08",
-  "next_gap": "GAP-07",
+  "active_gap": "GAP-07",
+  "next_gap": "GAP-06",
   "gaps": [
     {
       "gap_id": "GAP-08",
@@ -45,14 +45,43 @@
       "gap_id": "GAP-07",
       "execution_order": 2,
       "title": "Bandit and Mypy remediation",
-      "status": "NOT_STARTED",
-      "baseline": "Bandit: 0 HIGH, 19 MEDIUM (17 offline B615, 2 B104); Mypy: 15 pre-existing type mismatches",
-      "changes_made": [],
-      "tests_executed": [],
-      "evidence_paths": ["evidence/security/bandit_report.json"],
-      "external_dependencies": [],
-      "remaining_blockers": ["Pending GAP-07 session execution"],
-      "verification_timestamp": null
+      "status": "COMPLETED",
+      "baseline": "Bandit core: 0 HIGH, 19 MEDIUM (17 B615, 2 B104); Scripts: 1 HIGH (B324), 67 MEDIUM; Mypy: 15 Phase 6 / 33 full-repo errors (0 in narrow 38-file CI scope)",
+      "changes_made": [
+        "Reconciled Phase 6 (15 errors) vs CI 38-file scope (0 errors) vs full 80-file scan (33 errors across 10 files)",
+        "Added [tool.mypy] to pyproject.toml and upgraded CI mypy + Bandit (-ll without --exit-zero)",
+        "Pinned runtime and V5 dataset Hugging Face downloads with 40-char SHAs via resolve_hf_revision(..., repo_type=...) and trust_remote_code=False",
+        "Changed AppConfig.host default from 0.0.0.0 to 127.0.0.1 while preserving container HOST=0.0.0.0 overrides",
+        "Eliminated scripts HIGH B324 (usedforsecurity=False), B614 (weights_only=True), 8x B310 (requests), and Phase 6 B615 findings",
+        "Resolved all 33 Mypy errors cleanly across api/main.py, src/models/loader.py, api/middleware.py, src/inference/engine.py, src/training/trainer.py, src/models/calibration.py, src/evaluation/evaluator.py, src/evaluation/robustness.py, src/training/experiments.py, and src/benchmarking/large_llm_adapter.py",
+        "Created scripts/ci/run_security_and_typing_checks.py and tests/test_gap07_security_and_typing.py"
+      ],
+      "tests_executed": [
+        "python scripts/ci/run_security_and_typing_checks.py (overall_passed=true; bandit_core_medium_plus=0, bandit_core_low=38, bandit_scripts_high=0, bandit_scripts_medium=56)",
+        "mypy src api nexus evaluation monitoring scripts/ci/run_security_and_typing_checks.py tests/test_gap07_security_and_typing.py (Success: no issues found in 82 source files)",
+        "ruff check src api nexus tests evaluation monitoring scripts/ci scripts/training/run_remote_research_v5.py scripts/deployment/run_shadow_local_simulation.py (All checks passed!)",
+        "pytest --strict-markers tests/test_gap07_security_and_typing.py tests/test_phase6_security_perf_reliability.py tests/test_security_remediation.py tests/test_phase4_shadow_security.py tests/test_phase5_mlops.py -v (59 passed, 1 skipped redis locally)",
+        "python -m nexus.validate_documentation (valid=true, 24 files, 234 links, 46 artifacts)"
+      ],
+      "evidence_paths": [
+        "security/GAP07_BANDIT_AUDIT.md",
+        "security/GAP07_SECURITY_REMEDIATION_REPORT.md",
+        "security/GAP07_BANDIT_RESULTS.json",
+        "engineering/GAP07_MYPY_AUDIT.md",
+        "engineering/GAP07_TYPING_REMEDIATION_REPORT.md",
+        "engineering/GAP07_EXECUTION_REPORT.md",
+        "evidence/security/gap07/security_typing_summary.json",
+        "evidence/security/gap07/gap07_pytest_results.txt",
+        "evidence/reproducibility/gap07/mypy_full_post.txt"
+      ],
+      "external_dependencies": [
+        "Optional historical Hugging Face hub SHA verification if legacy offline V1/V2/V4 scripts are later revived"
+      ],
+      "remaining_blockers": [
+        "56 legacy B615 findings isolated in 27 unimported offline V1/V2/V4 scripts left unpinned rather than inventing SHAs",
+        "Live Redis test skipped locally (tracked in GAP-05); pip-audit network scan tracked in GAP-06"
+      ],
+      "verification_timestamp": "2026-12-14T15:39:00Z"
     },
     {
       "gap_id": "GAP-06",

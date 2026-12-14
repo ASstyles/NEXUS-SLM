@@ -166,11 +166,13 @@ def _extract_banking77_records(rng: random.Random, max_per_category: int = 130) 
     from huggingface_hub import hf_hub_download
 
     rows: List[Dict[str, Any]] = []
+    from src.models.loader import resolve_hf_revision
     for sp in ("train", "test"):
         pq_path = hf_hub_download(
             "PolyAI/banking77",
             f"data/{sp}-00000-of-00001.parquet",
             repo_type="dataset",
+            revision=resolve_hf_revision("PolyAI/banking77", repo_type="dataset"),
             local_files_only=True,
         )
         df = pd.read_parquet(pq_path)
@@ -216,11 +218,13 @@ def _extract_banking77_records(rng: random.Random, max_per_category: int = 130) 
 
 def _extract_cfpb_records(rng: random.Random, max_total: int = 1100) -> List[Dict[str, Any]]:
     from huggingface_hub import hf_hub_download
+    from src.models.loader import resolve_hf_revision
 
     csv_path = hf_hub_download(
         "hpe-ai/customer-complaints",
         "customer-complaints.csv",
         repo_type="dataset",
+        revision=resolve_hf_revision("hpe-ai/customer-complaints", repo_type="dataset"),
         local_files_only=True,
     )
     pool_unseen_org: List[Dict[str, Any]] = []
@@ -284,11 +288,13 @@ def _extract_cfpb_records(rng: random.Random, max_total: int = 1100) -> List[Dic
 
 def _extract_tweet_records(rng: random.Random, max_per_category: int = 125) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]]]:
     from huggingface_hub import hf_hub_download
+    from src.models.loader import resolve_hf_revision
 
     tw_path = hf_hub_download(
         "MohammadOthman/mo-customer-support-tweets-945k",
         "preprocessed_data.json",
         repo_type="dataset",
+        revision=resolve_hf_revision("MohammadOthman/mo-customer-support-tweets-945k", repo_type="dataset"),
         local_files_only=True,
     )
     with open(tw_path, encoding="utf-8") as f:
@@ -401,8 +407,15 @@ def _extract_tweet_records(rng: random.Random, max_per_category: int = 125) -> T
 
 def _extract_flipkart_and_indicsentiment(rng: random.Random) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]]]:
     from huggingface_hub import hf_hub_download
+    from src.models.loader import resolve_hf_revision
 
-    fp_path = hf_hub_download("ml-hub/flipkart-reviews", "review_flipkart.csv", repo_type="dataset", local_files_only=True)
+    fp_path = hf_hub_download(
+        "ml-hub/flipkart-reviews",
+        "review_flipkart.csv",
+        repo_type="dataset",
+        revision=resolve_hf_revision("ml-hub/flipkart-reviews", repo_type="dataset"),
+        local_files_only=True,
+    )
     fk_natural: List[Dict[str, Any]] = []
     fk_hinglish: List[Dict[str, Any]] = []
 
@@ -476,7 +489,13 @@ def _extract_flipkart_and_indicsentiment(rng: random.Random) -> Tuple[List[Dict[
             })
 
     # Real Devanagari consumer complaints from ai4bharat/IndicSentiment
-    hi_p = hf_hub_download("ai4bharat/IndicSentiment", "data/test/hi.json", repo_type="dataset", local_files_only=True)
+    hi_p = hf_hub_download(
+        "ai4bharat/IndicSentiment",
+        "data/test/hi.json",
+        repo_type="dataset",
+        revision=resolve_hf_revision("ai4bharat/IndicSentiment", repo_type="dataset"),
+        local_files_only=True,
+    )
     indic_dev: List[Dict[str, Any]] = []
     with open(hi_p, encoding="utf-8") as f:
         hi_rows = [json.loads(ln) for ln in f if ln.strip()]

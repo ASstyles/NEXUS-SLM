@@ -105,9 +105,9 @@ class AppConfig:
     active_model_version: str = field(default_factory=lambda: os.getenv("ACTIVE_MODEL_VERSION", "nexus-qlora-v1"))
     adapter_path_override: Optional[str] = field(default_factory=lambda: os.getenv("NEXUS_ADAPTER_PATH"))
 
-    # API & Networking
+    # API & Networking (safe localhost default outside containers; Dockerfile/env overrides explicitly to 0.0.0.0)
     host: str = field(
-        default_factory=lambda: os.getenv("NEXUS_HOST", os.getenv("API_HOST", "0.0.0.0"))
+        default_factory=lambda: os.getenv("NEXUS_HOST") or os.getenv("API_HOST") or os.getenv("HOST") or "127.0.0.1"
     )
     port: int = field(
         default_factory=lambda: int(os.getenv("NEXUS_PORT", os.getenv("API_PORT", "8000")))

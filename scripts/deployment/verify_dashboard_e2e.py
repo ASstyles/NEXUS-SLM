@@ -10,9 +10,9 @@ import subprocess
 import sys
 import tempfile
 import time
-import urllib.error
-import urllib.request
 from pathlib import Path
+
+import requests
 
 ROOT = Path(__file__).resolve().parents[2]
 DASHBOARD_DIR = ROOT / "dashboard"
@@ -24,26 +24,21 @@ def _free_port() -> int:
         return int(s.getsockname()[1])
 
 
+def _assert_safe_local_or_https(url: str) -> None:
+    if not url.startswith(("http://127.0.0.1:", "http://localhost:", "https://")):
+        raise ValueError(f"Blocked untrusted URL scheme/host: {url}")
+
+
 def _http_get(url: str, timeout: float = 5.0) -> tuple[int, str, dict[str, str]]:
-    req = urllib.request.Request(url, method="GET")
-    try:
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
-            return resp.status, resp.read().decode("utf-8", errors="replace"), dict(resp.headers)
-    except urllib.error.HTTPError as e:
-        return e.code, e.read().decode("utf-8", errors="replace"), dict(e.headers)
+    _assert_safe_local_or_https(url)
+    resp = requests.get(url, timeout=timeout)
+    return resp.status_code, resp.text, dict(resp.headers)
 
 
 def _http_post_json(url: str, payload: dict, headers: dict[str, str] | None = None, timeout: float = 5.0) -> tuple[int, dict]:
-    body = json.dumps(payload).encode("utf-8")
-    req_headers = {"Content-Type": "application/json"}
-    if headers:
-        req_headers.update(headers)
-    req = urllib.request.Request(url, data=body, headers=req_headers, method="POST")
-    try:
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
-            return resp.status, json.loads(resp.read().decode("utf-8"))
-    except urllib.error.HTTPError as e:
-        return e.code, json.loads(e.read().decode("utf-8"))
+    _assert_safe_local_or_https(url)
+    resp = requests.post(url, json=payload, headers=headers, timeout=timeout)
+    return resp.status_code, resp.json()
 
 
 def _wait_ready(url: str, proc: subprocess.Popen, name: str, timeout_s: float = 30.0) -> None:
@@ -169,11 +164,13 @@ def main() -> int:
         eval_data = json.loads(eval_raw)
         assert eval_data.get("canonical_v4_heuristic") is not None
 
-        with urllib.request.urlopen(f"{base}/api/backend/artifacts/cost_comparison.png", timeout=5.0) as art_resp:
-            art_bytes = art_resp.read()
-            assert art_resp.status == 200
-            assert "image/png" in art_resp.headers.get("Content-Type", "")
-            assert art_bytes.startswith(b"\x89PNG"), "Artifact proxy did not return valid PNG bytes"
+        art_url = f"{base}/api/backend/artifacts/cost_comparison.png"
+        _assert_safe_local_or_https(art_url)
+        art_resp = requests.get(art_url, timeout=5.0)
+        art_bytes = art_resp.content
+        assert art_resp.status_code == 200
+        assert "image/png" in art_resp.headers.get("Content-Type", "")
+        assert art_bytes.startswith(b"\x89PNG"), "Artifact proxy did not return valid PNG bytes"
 
         # 3. Verify proxied POST /predict (valid + 422 validation error)
         pred_code, pred_json = _http_post_json(

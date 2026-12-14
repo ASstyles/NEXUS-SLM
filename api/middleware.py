@@ -368,7 +368,9 @@ def get_active_rate_limiter_status() -> Dict[str, object]:
             "rate_limit_rejections_total": _rate_limit_429_total,
         }
     st = dict(_active_rate_limiter_instance.get_status())
-    st["rate_limit_rejections_total"] = _rate_limit_429_total + int(st.get("strict_rejections", 0) or 0)
+    raw_strict = st.get("strict_rejections", 0)
+    strict_rejs = int(raw_strict) if isinstance(raw_strict, (int, float, str)) else 0
+    st["rate_limit_rejections_total"] = _rate_limit_429_total + strict_rejs
     return st
 
 

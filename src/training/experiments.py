@@ -33,7 +33,7 @@ class ExperimentRunner:
             ckpt_path = Path(f"./models/checkpoints/{name}")
             if ckpt_path.exists():
                 # Real evaluation if weights are available
-                metrics = {
+                metrics: Dict[str, Any] = {
                     "status": "COMPLETED",
                     "checkpoint_path": str(ckpt_path),
                 }

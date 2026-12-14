@@ -74,18 +74,18 @@ class NexusEvaluator:
             # Check JSON validity from raw generation using strict parser
             raw_gen = getattr(pred, "raw_output", None)
             if raw_gen:
-                is_v, _, _ = self.parser.parse_and_validate(raw_gen)
-                json_valid_flags.append(is_v)
+                parsed_ok, _, _ = self.parser.parse_and_validate(raw_gen)
+                json_valid_flags.append(bool(parsed_ok))
             else:
                 confidence = getattr(pred, "confidence", None)
                 is_v = getattr(pred, "is_valid", None)
                 json_valid_flags.append(bool(is_v) if is_v is not None else ((confidence or 0.0) > 0.0))
 
-            p_dict = {
-                "category": getattr(pred, "category", "unknown"),
-                "priority": getattr(pred, "priority", "unknown"),
-                "language": getattr(pred, "language", "unknown"),
-                "requires_human": getattr(pred, "requires_human", False),
+            p_dict: Dict[str, Any] = {
+                "category": str(getattr(pred, "category", "unknown")),
+                "priority": str(getattr(pred, "priority", "unknown")),
+                "language": str(getattr(pred, "language", "unknown")),
+                "requires_human": bool(getattr(pred, "requires_human", False)),
             }
             predictions.append(p_dict)
             ground_truths.append(rec)
@@ -96,8 +96,8 @@ class NexusEvaluator:
 
         # Compute Metrics
         # 1. Classification Metrics (Category)
-        y_true_cat = [r["category"] for r in ground_truths]
-        y_pred_cat = [p["category"] for p in predictions]
+        y_true_cat: List[str] = [str(r["category"]) for r in ground_truths]
+        y_pred_cat: List[str] = [str(p["category"]) for p in predictions]
         cat_metrics = EvaluationMetrics.calculate_classification_metrics(
             y_true=y_true_cat,
             y_pred=y_pred_cat,
@@ -106,13 +106,13 @@ class NexusEvaluator:
 
         # 2. Priority & Language & Human Classification Metrics
         prio_metrics = EvaluationMetrics.calculate_classification_metrics(
-            y_true=[r["priority"] for r in ground_truths],
-            y_pred=[p["priority"] for p in predictions],
+            y_true=[str(r["priority"]) for r in ground_truths],
+            y_pred=[str(p["priority"]) for p in predictions],
             labels=PRIORITIES,
         )
         lang_metrics = EvaluationMetrics.calculate_classification_metrics(
-            y_true=[r["language"] for r in ground_truths],
-            y_pred=[p["language"] for p in predictions],
+            y_true=[str(r["language"]) for r in ground_truths],
+            y_pred=[str(p["language"]) for p in predictions],
             labels=LANGUAGES,
         )
 

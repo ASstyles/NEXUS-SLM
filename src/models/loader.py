@@ -18,15 +18,29 @@ KNOWN_PINNED_HF_REVISIONS: Dict[str, str] = {
     "FacebookAI/xlm-roberta-base": "e73636d4f797dec63c3081bb6ed5c7b0bb3f2089",
 }
 
+KNOWN_PINNED_HF_DATASET_REVISIONS: Dict[str, str] = {
+    "PolyAI/banking77": "1846984189f2bc0ac51c6fc3a600fa9e1714e0c6",
+    "hpe-ai/customer-complaints": "e5fec64e1f0688e47699b9cf8c26fe4ed350123a",
+    "MohammadOthman/mo-customer-support-tweets-945k": "edd299bba12cb076030822ea97b4329d6041f218",
+    "ml-hub/flipkart-reviews": "2b7bf77a94b39334fc2fffab7491a3c18ebbf903",
+    "ai4bharat/IndicSentiment": "dc8f3f66886531c6897fedffca1e938a68fc5013",
+}
 
-def resolve_hf_revision(model_name_or_path: str, explicit_revision: Optional[str] = None) -> Optional[str]:
+
+def resolve_hf_revision(
+    model_name_or_path: str,
+    explicit_revision: Optional[str] = None,
+    *,
+    repo_type: str = "model",
+) -> Optional[str]:
     """Return explicit or pinned HF commit SHA for remote repos, or None for verified local directories."""
     if explicit_revision:
         return explicit_revision
     p = Path(model_name_or_path)
     if p.exists():
         return None
-    return KNOWN_PINNED_HF_REVISIONS.get(model_name_or_path)
+    mapping = KNOWN_PINNED_HF_DATASET_REVISIONS if repo_type == "dataset" else KNOWN_PINNED_HF_REVISIONS
+    return mapping.get(model_name_or_path)
 
 
 class ModelLoader:
@@ -139,26 +153,26 @@ class ModelLoader:
             p = Path(model_name_or_path)
             gguf_file = p if (p.is_file() and p.suffix == ".gguf") else next(p.glob("*.gguf"))
             logger.info(f"Loading GGUF quantized model from {gguf_file}...")
-            model = llama_cpp.Llama(
+            gguf_model: Any = llama_cpp.Llama(
                 model_path=str(gguf_file),
                 n_ctx=2048,
                 n_threads=8,
                 logits_all=False,
                 verbose=False,
             )
-            return model, tokenizer
+            return gguf_model, tokenizer
 
         if quantization == "onnx_int8" or (Path(model_name_or_path).is_dir() and (Path(model_name_or_path) / "model_quantized.onnx").exists()):
             from optimum.onnxruntime import ORTModelForCausalLM
             logger.info(f"Loading ONNX quantized model from {model_name_or_path}...")
-            model = ORTModelForCausalLM.from_pretrained(
+            ort_model: Any = ORTModelForCausalLM.from_pretrained(
                 model_name_or_path,
                 file_name="model_quantized.onnx",
                 trust_remote_code=trust_remote_code,
             )
-            return model, tokenizer
+            return ort_model, tokenizer
 
-        model = AutoModelForCausalLM.from_pretrained(
+        hf_model: Any = AutoModelForCausalLM.from_pretrained(
             model_name_or_path,
             revision=resolve_hf_revision(model_name_or_path, revision),
             **model_kwargs,
@@ -168,7 +182,7 @@ class ModelLoader:
         if adapter_path and Path(adapter_path).exists():
             from peft import PeftModel
             logger.info(f"Attaching LoRA adapter from {adapter_path}...")
-            model = PeftModel.from_pretrained(model, adapter_path)
-            model.eval()
+            hf_model = PeftModel.from_pretrained(hf_model, adapter_path)
+            hf_model.eval()
 
-        return model, tokenizer
+        return hf_model, tokenizer

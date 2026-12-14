@@ -238,15 +238,19 @@ class ClassifierInferenceEngine:
         tok_subdir = ckpt_dir / "tokenizer"
         if ablation_mode not in ("char_script_only", "char_only", "script_only"):
             from transformers import AutoConfig, AutoModel, AutoTokenizer
+            from src.models.loader import resolve_hf_revision
 
             enc_source = str(enc_subdir) if enc_subdir.exists() else str(cfg["encoder_repo"])
             local_only = enc_subdir.exists() or bool(cfg.get("local_files_only", True))
             tok_source = str(tok_subdir) if tok_subdir.exists() else enc_source
+            explicit_rev = cfg.get("hf_resolved_revision")
+            tok_rev = resolve_hf_revision(tok_source, explicit_revision=explicit_rev)
+            enc_rev = resolve_hf_revision(enc_source, explicit_revision=explicit_rev)
             tokenizer = AutoTokenizer.from_pretrained(
-                tok_source, local_files_only=local_only, trust_remote_code=False
+                tok_source, revision=tok_rev, local_files_only=local_only, trust_remote_code=False
             )
             enc_cfg = AutoConfig.from_pretrained(
-                enc_source, local_files_only=local_only, trust_remote_code=False
+                enc_source, revision=enc_rev, local_files_only=local_only, trust_remote_code=False
             )
             hidden_size = int(getattr(enc_cfg, "hidden_size", hidden_size))
             if cfg.get("init_encoder_from_config_only"):
@@ -254,6 +258,7 @@ class ClassifierInferenceEngine:
             else:
                 encoder = AutoModel.from_pretrained(
                     enc_source,
+                    revision=enc_rev,
                     local_files_only=local_only,
                     torch_dtype=torch.float32,
                     trust_remote_code=False,
@@ -302,7 +307,8 @@ class ClassifierInferenceEngine:
                     f"Unexpected keys in trainable_state_dict: {incompat.unexpected_keys[:5]}"
                 )
             if model.encoder is not None and hasattr(model.encoder, "merge_and_unload"):
-                model.encoder = model.encoder.merge_and_unload()
+                merge_fn = getattr(model.encoder, "merge_and_unload")
+                model.encoder = merge_fn()
             model_state = trainable_state
         else:
             model_state = state

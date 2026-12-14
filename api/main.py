@@ -228,22 +228,22 @@ def load_model_instance(version_name: str) -> Optional[Any]:
                 )
                 if tokenizer.pad_token is None:
                     tokenizer.pad_token = tokenizer.eos_token
-                model = llama_cpp.Llama(
+                gguf_model = llama_cpp.Llama(
                     model_path=str(gguf_files[0]),
                     n_ctx=2048,
                     n_threads=8,
                     logits_all=False,
                     verbose=False,
                 )
-                eng = InferenceEngine(
-                    model=model,
+                gguf_eng = InferenceEngine(
+                    model=gguf_model,
                     tokenizer=tokenizer,
                     model_version=version_name,
                     max_new_tokens=60,
                     temperature=0.0,
                 )
                 logger.info(f"NEXUS-SLM GGUF weights loaded successfully for {version_name}.")
-                return eng
+                return gguf_eng
             except Exception as e:
                 METRICS_COUNTERS["model_load_failures_total"] += 1
                 logger.warning(f"Could not load GGUF weights for {version_name}: {e}. Falling back.")
@@ -263,10 +263,10 @@ def load_model_instance(version_name: str) -> Optional[Any]:
                 )
                 if tokenizer.pad_token is None:
                     tokenizer.pad_token = tokenizer.eos_token
-                model = ORTModelForCausalLM.from_pretrained(str(cand), file_name="model_quantized.onnx", trust_remote_code=False)
-                eng = InferenceEngine(model=model, tokenizer=tokenizer, model_version=version_name)
+                onnx_model = ORTModelForCausalLM.from_pretrained(str(cand), file_name="model_quantized.onnx", trust_remote_code=False)
+                onnx_eng = InferenceEngine(model=onnx_model, tokenizer=tokenizer, model_version=version_name)
                 logger.info(f"NEXUS-SLM ONNX weights loaded successfully for {version_name}.")
-                return eng
+                return onnx_eng
             except Exception as e:
                 METRICS_COUNTERS["model_load_failures_total"] += 1
                 logger.warning(f"Could not load ONNX weights for {version_name}: {e}. Falling back.")
@@ -316,11 +316,11 @@ def load_model_instance(version_name: str) -> Optional[Any]:
                 low_cpu_mem_usage=True,
                 trust_remote_code=False,
             )
-            model = PeftModel.from_pretrained(base_model, str(adapter_path))
-            model.eval()
-            eng = InferenceEngine(model=model, tokenizer=tokenizer, model_version=version_name)
+            peft_model: Any = PeftModel.from_pretrained(base_model, str(adapter_path))
+            peft_model.eval()
+            lora_eng = InferenceEngine(model=peft_model, tokenizer=tokenizer, model_version=version_name)
             logger.info(f"NEXUS-SLM LoRA weights loaded successfully for {version_name}.")
-            return eng
+            return lora_eng
         except Exception as e:
             METRICS_COUNTERS["model_load_failures_total"] += 1
             logger.warning(f"Could not load weights for {version_name}: {e}. Falling back to heuristic engine.")
@@ -573,7 +573,11 @@ async def predict_ticket(req: PredictRequest, request: Request, response: Respon
             model_requires_human=model_req_human,
         )
         effective_cal_conf = cal_conf if cal_conf is not None else (model_cal_conf if (conf_is_valid and not is_parse_err) else None)
-        api_conf = round(float(raw_conf), 4) if (conf_is_valid and not is_parse_err) else None
+        api_conf = (
+            round(float(raw_conf), 4)
+            if (isinstance(raw_conf, (int, float)) and not isinstance(raw_conf, bool) and conf_is_valid and not is_parse_err)
+            else None
+        )
 
         # Map to valid Enums
         cat_enum = SupportCategory(cat_str)
@@ -621,8 +625,8 @@ async def predict_ticket(req: PredictRequest, request: Request, response: Respon
             language=resp.language.value,
             requires_human=resp.requires_human,
             confidence=resp.confidence,
-            latency_ms=resp.latency_ms,
-            model_version=resp.model_version,
+            latency_ms=float(resp.latency_ms or 0.0),
+            model_version=str(resp.model_version or active_ver),
             request_id=req_id,
             is_error=False,
             output_validity=(not is_parse_err and conf_is_valid),
@@ -833,7 +837,8 @@ async def get_metrics(request: Request, format: Optional[str] = None):
         esc_rate = stats.get("human_escalation_rate", stats.get("escalation_rate", 0.0))
         inf_mode = "neural" if active_eng is not None else "heuristic_fallback"
         redis_up = 1 if (rl.get("backend") == "redis" and rl.get("healthy")) else 0
-        rl_rejs = int(rl.get("rate_limit_rejections_total", 0) or 0)
+        raw_rl_rejs = rl.get("rate_limit_rejections_total", 0)
+        rl_rejs = int(raw_rl_rejs) if isinstance(raw_rl_rejs, (int, float, str)) else 0
         safe_ver = str(active_ver).replace('"', '\\"')
         lines = [
             "# HELP nexus_requests_total Total triage inference requests processed",
@@ -1160,7 +1165,8 @@ app.include_router(shadow_router, prefix="/api/v1")
 def start():
     """Entry point for CLI or pyproject scripts."""
     import uvicorn
-    uvicorn.run("api.main:app", host="0.0.0.0", port=8000, reload=False)
+    runtime_cfg = get_config()
+    uvicorn.run("api.main:app", host=runtime_cfg.host, port=runtime_cfg.port, reload=False)
 
 
 if __name__ == "__main__":
