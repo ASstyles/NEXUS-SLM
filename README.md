@@ -6,7 +6,8 @@
 > - **Default Runtime Tier:** `HumanEscalationPolicy V3.1` deterministic fallback (`1.628 ms` CPU P95 local benchmark; `2.27 ms` V5 batch; `confidence = null`, `confidence_status = "unavailable"`).  
 > - **Experimental Transformer Finalists:** **`12 / 20`** five-seed runs verified on Kaggle T4 (`[42, 1337, 2026]`); **`8 / 20` pending cloud GPU** (`[7, 99]`). **`0` neural models promoted** (`EXPERIMENTAL_NOT_PROMOTED`).  
 > - **CPU Latency Gate (`G6`, `P95 <= 150 ms`):** `dual_stream_gated_muril` measured **`155.644 ms` P95** on local laptop CPU (`n = 18`, `98.99%` forward pass) — **FAILED**; retained for GPU/async shadow paths only.  
-> - **Blind Human Evaluation:** Infrastructure verified (`v2.2.0` schema); **`0 / 300`** paired external human annotations collected (`PENDING_EXTERNAL_EVIDENCE`).  
+> - **Blind Human Evaluation (`GAP-02`):** `NOT_COMPLETED` — protocol frozen (`v2.2.1`), `300`-row PII-clean cohort & canonical blind store verified; **`0 / 300`** paired external human annotations collected (`BLOCKED_EXTERNAL_ANNOTATORS`).  
+> - **Automated Multi-Judge AI Track (`GAP-02A`):** Infrastructure & rubric (`v1.0.0`) complete under [`evaluation/ai_judge/`](evaluation/ai_judge/results.md); live run **`BLOCKED_EXTERNAL_AUTHORIZATION` / `BLOCKED_PROVIDER_CONFIGURATION`** (`0` API calls executed). Does not replace `GAP-02`.  
 > - **Shadow Pilot:** **`READY_FOR_AUTHORIZED_DEPLOYMENT`** (`10` synthetic local simulation tickets; **`0`** authorized staging tickets; **`0`** live production tickets).
 
 ---

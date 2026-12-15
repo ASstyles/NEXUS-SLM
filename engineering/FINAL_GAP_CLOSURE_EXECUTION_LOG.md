@@ -144,3 +144,15 @@
 - **Operational QA Roster & Pipeline Hardening:**
   - Created [`src/pilot/qa_roster.py`](../src/pilot/qa_roster.py) (`ShadowQARoster`, strictly separate from GAP-02 research annotators), exposed PII-free `/shadow/review/queue` and `/shadow/roster/{register,status}` in [`api/shadow.py`](../api/shadow.py), added `disagreement_reason`, `escalated_to_lead`, `authorized_requests`, and `unsupported_input_rate`, and fixed versioned prior-key webhook signature rotation (`v1=<hex>` under active `v2`) in [`src/pilot/shadow_pipeline.py`](../src/pilot/shadow_pipeline.py).
 - **Status & Next Authorized Step:** **`AUTHORIZATION_PENDING`** / **`READY_FOR_AUTHORIZED_DEPLOYMENT — EXTERNAL AUTHORIZATION REQUIRED`** (`LOCAL_SIMULATION = 10`, `AUTHORIZED_STAGING = 0`, `AUTHORIZED_PRODUCTION_SHADOW = 0`; `GAP-02` remains `BLOCKED_EXTERNAL_ANNOTATORS — 0/300`). Commit GAP-04 cleanly without pushing and **STOP**.
+
+---
+
+## Session 9 (`2026-12-15`) — `GAP-02A` (Multi-Judge AI Evaluation Framework)
+
+- **Baseline Commit:** `6f564cc942733ee5b69e51828774162ed92873db` (`feat/nexus-slm-final-evidence-closure`), preserving all runtime `.jsonl` logs and `v12`–`v19` Kaggle mirrors.
+- **Provenance & External Auth Audit:**
+  - Audited all `300` samples in `evaluation/annotation_dataset_template.csv` (`100` EN / `100` HI / `100` HG): `140` `deterministic_mapped_source_rubric_v5` + `160` internal author-curated (`83` `author_curated_rubric_v5` + `77` `author_curated_challenge_v5`) + **`0 / 300` verified external human gold labels** (`BLOCKED_REFERENCE_LABEL_PROVENANCE`).
+  - Confirmed `NEXUS_AI_JUDGE_EXTERNAL_PROCESSING_APPROVED` and external provider credentials (`OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`) are unset (`false`).
+- **Framework Built & Validated (`evaluation/ai_judge/`):**
+  - Built blind multi-provider architecture (`rubric.py`, `adapters.py`, `metrics.py`, `runner.py`, `cli.py`), strict `v1.0.0` rubric (`rubric.yaml`), example 3-family config (`judge_config.example.yaml`), fail-closed authorization & `PrivacyRedactor` outbound scrubbing, checkpointed resume, budget limits, per-task & per-cohort kappa/bootstrap CIs, unresolved 3-way disagreement tracking, and separated `VERIFIED_GOLD_REFERENCE` vs `MODEL_VS_LLM_JUDGE_AGREEMENT` 4-finalist comparisons.
+  - Executed `python evaluation/ai_judge/cli.py --dry-run` (`300` rows validated, `APIRequests = 0`, `CostUSD = 0.0`, `BLOCKED_EXTERNAL_AUTHORIZATION`), wrote all 12 `evaluation/ai_judge/` artifacts + `checksums.sha256`, and verified deterministic `TEST_FIXTURE` tests (`tests/test_gap02a_ai_judge.py`) + Phase 3 human eval tests (`GAP-02` remains `NOT_COMPLETED — 0/300`, `hing_roberta_cls` remains `EXPERIMENTAL_NOT_PROMOTED`).

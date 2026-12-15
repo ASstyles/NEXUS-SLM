@@ -17,7 +17,8 @@
 | **Promoted Neural Models** | **`0` promoted** (`EXPERIMENTAL_NOT_PROMOTED`) | `HumanEscalationPolicy V3.1` remains production CPU default |
 | **Neural CPU `G6` Gate (`<= 150 ms` P95)** | `dual_stream_gated_muril` CPU `P95 = 155.644 ms` (`n = 18`, `98.99%` forward pass) | **FAILED G6 (`155.644 ms > 150.0 ms`)** |
 | **Fallback Rule Engine (`G6` CPU Fast Tier)** | `P50 = 0.818 ms`, `P95 = 1.628 ms`, `1053.49 req/s` (`n = 150`) | **PASSES** separate fallback tier |
-| **Independent Human Evaluation** | Canonical blind store `v2.2.0` & IAA suite verified (`16` tests passed) | **`0 / 300`** paired external human annotations |
+| **Independent Human Evaluation (`GAP-02`)** | Canonical blind store `v2.2.1` & cohort tests verified; `300` clean rows | **`NOT_COMPLETED` (`0 / 300`** paired external human annotations) |
+| **Multi-Judge AI Evaluation (`GAP-02A`)** | Separate 3-judge blind framework & rubric (`evaluation/ai_judge/results.md`) | **`BLOCKED_EXTERNAL_AUTHORIZATION` / `BLOCKED_PROVIDER_CONFIGURATION`** (`0` live requests) |
 | **Shadow Pilot Deployment** | `READY_FOR_AUTHORIZED_DEPLOYMENT`; WAL backup `18.73 ms` (`40/40` restored) | **`10`** synthetic local; **`0`** staging; **`0`** production tickets |
 | **Security & Static Hygiene** | Bandit **`0` HIGH, `19` MEDIUM**; `57` pytest passed, `1` Redis skipped | `pip-audit` offline blocked (`403`); `15` pre-existing Mypy errors |
 

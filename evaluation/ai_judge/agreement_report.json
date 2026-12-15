@@ -1,0 +1,19 @@
+{
+  "status": "NO_JUDGE_EVALUATIONS_RECORDED",
+  "evaluated_samples": 0,
+  "tasks": {},
+  "by_cohort": {
+    "english": {
+      "evaluated_samples": 0,
+      "tasks": {}
+    },
+    "hindi": {
+      "evaluated_samples": 0,
+      "tasks": {}
+    },
+    "hinglish": {
+      "evaluated_samples": 0,
+      "tasks": {}
+    }
+  }
+}

@@ -336,6 +336,53 @@
       "external_dependencies": ["Written partner DPA/authorization, TLS 1.3 CA certs, live Vault/KMS/Redis staging env, QA reviewer staffing"],
       "remaining_blockers": ["AUTHORIZATION_PENDING: 0 authorized staging tickets; 0 authorized production tickets; 0 onboarded QA reviewers"],
       "verification_timestamp": "2026-12-15T20:26:00Z"
+    },
+    {
+      "gap_id": "GAP-02A",
+      "execution_order": 9,
+      "title": "Automated Multi-Judge AI Evaluation Framework",
+      "track": "AUTOMATED_AI_EVALUATION",
+      "status": "BLOCKED_EXTERNAL_AUTHORIZATION",
+      "secondary_status": "BLOCKED_PROVIDER_CONFIGURATION",
+      "implementation_complete": true,
+      "original_human_track_status": "GAP-02: NOT_COMPLETED (0/300)",
+      "primary_candidate_status": "hing_roberta_cls: EXPERIMENTAL_NOT_PROMOTED",
+      "provenance_audit": {
+        "total_samples": 300,
+        "verified_external_human_gold_labels": 0,
+        "author_curated_labels": 160,
+        "deterministic_source_mapped_labels": 140,
+        "reference_gate": "BLOCKED_REFERENCE_LABEL_PROVENANCE"
+      },
+      "live_execution": {
+        "samples_evaluated": 0,
+        "api_requests_made": 0,
+        "actual_cost_usd": 0.0,
+        "invalid_responses": 0
+      },
+      "evidence_paths": [
+        "evaluation/ai_judge/protocol.md",
+        "evaluation/ai_judge/rubric.yaml",
+        "evaluation/ai_judge/judge_config.example.yaml",
+        "evaluation/ai_judge/provenance_audit.md",
+        "evaluation/ai_judge/run_manifest.json",
+        "evaluation/ai_judge/judge_predictions.jsonl",
+        "evaluation/ai_judge/agreement_report.json",
+        "evaluation/ai_judge/disagreements.csv",
+        "evaluation/ai_judge/model_comparison.json",
+        "evaluation/ai_judge/results.md",
+        "evaluation/ai_judge/limitations.md",
+        "evaluation/ai_judge/checksums.sha256"
+      ],
+      "external_dependencies": [
+        "Explicit NEXUS_AI_JUDGE_EXTERNAL_PROCESSING_APPROVED=true authorization",
+        "External API credentials (OPENAI_API_KEY, ANTHROPIC_API_KEY, GEMINI_API_KEY)"
+      ],
+      "remaining_blockers": [
+        "BLOCKED_EXTERNAL_AUTHORIZATION and BLOCKED_PROVIDER_CONFIGURATION; 0 live API calls executed",
+        "GAP-02 human evaluation remains NOT_COMPLETED (0/300)"
+      ],
+      "verification_timestamp": "2026-12-15T20:34:00Z"
     }
   ]
 }

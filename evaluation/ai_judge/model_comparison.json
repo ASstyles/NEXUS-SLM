@@ -1,0 +1,82 @@
+{
+  "primary_candidate": "hing_roberta_cls",
+  "primary_candidate_status": "EXPERIMENTAL_NOT_PROMOTED",
+  "prediction_coverage": {
+    "hing_roberta_cls": {
+      "expected_samples": 300,
+      "present_predictions": 300,
+      "missing_predictions": 0
+    },
+    "muril_cls": {
+      "expected_samples": 300,
+      "present_predictions": 300,
+      "missing_predictions": 0
+    },
+    "dual_stream_gated_muril": {
+      "expected_samples": 300,
+      "present_predictions": 300,
+      "missing_predictions": 0
+    },
+    "dual_stream_concat_muril": {
+      "expected_samples": 300,
+      "present_predictions": 300,
+      "missing_predictions": 0
+    }
+  },
+  "vs_verified_original_reference": {
+    "status": "BLOCKED_REFERENCE_LABEL_PROVENANCE",
+    "models": {
+      "hing_roberta_cls": {
+        "status": "BLOCKED_REFERENCE_LABEL_PROVENANCE",
+        "comparison_label": "VERIFIED_GOLD_REFERENCE",
+        "evaluated_count": 0,
+        "reason": "Trusted independent human gold reference labels do not exist for the frozen 300-sample cohort (160 author-curated + 140 deterministic-mapped upstream V5 source labels; 0/300 GAP-02 human labels)."
+      },
+      "muril_cls": {
+        "status": "BLOCKED_REFERENCE_LABEL_PROVENANCE",
+        "comparison_label": "VERIFIED_GOLD_REFERENCE",
+        "evaluated_count": 0,
+        "reason": "Trusted independent human gold reference labels do not exist for the frozen 300-sample cohort (160 author-curated + 140 deterministic-mapped upstream V5 source labels; 0/300 GAP-02 human labels)."
+      },
+      "dual_stream_gated_muril": {
+        "status": "BLOCKED_REFERENCE_LABEL_PROVENANCE",
+        "comparison_label": "VERIFIED_GOLD_REFERENCE",
+        "evaluated_count": 0,
+        "reason": "Trusted independent human gold reference labels do not exist for the frozen 300-sample cohort (160 author-curated + 140 deterministic-mapped upstream V5 source labels; 0/300 GAP-02 human labels)."
+      },
+      "dual_stream_concat_muril": {
+        "status": "BLOCKED_REFERENCE_LABEL_PROVENANCE",
+        "comparison_label": "VERIFIED_GOLD_REFERENCE",
+        "evaluated_count": 0,
+        "reason": "Trusted independent human gold reference labels do not exist for the frozen 300-sample cohort (160 author-curated + 140 deterministic-mapped upstream V5 source labels; 0/300 GAP-02 human labels)."
+      }
+    }
+  },
+  "vs_llm_judge_majority": {
+    "label": "MODEL_VS_LLM_JUDGE_AGREEMENT",
+    "status": "PENDING_LIVE_AI_JUDGE_EXECUTION",
+    "models": {
+      "hing_roberta_cls": {
+        "status": "PENDING_LIVE_AI_JUDGE_EXECUTION",
+        "metric_type": "MODEL_VS_LLM_JUDGE_AGREEMENT",
+        "evaluated_count": 0
+      },
+      "muril_cls": {
+        "status": "PENDING_LIVE_AI_JUDGE_EXECUTION",
+        "metric_type": "MODEL_VS_LLM_JUDGE_AGREEMENT",
+        "evaluated_count": 0
+      },
+      "dual_stream_gated_muril": {
+        "status": "PENDING_LIVE_AI_JUDGE_EXECUTION",
+        "metric_type": "MODEL_VS_LLM_JUDGE_AGREEMENT",
+        "evaluated_count": 0
+      },
+      "dual_stream_concat_muril": {
+        "status": "PENDING_LIVE_AI_JUDGE_EXECUTION",
+        "metric_type": "MODEL_VS_LLM_JUDGE_AGREEMENT",
+        "evaluated_count": 0
+      }
+    },
+    "paired_bootstrap_category_accuracy_deltas": {}
+  }
+}

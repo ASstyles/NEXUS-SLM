@@ -235,7 +235,8 @@ All experimental neural models remain **`EXPERIMENTAL_NOT_PROMOTED`** until **G1
 | **G1–G2 Transfer & Accuracy (V5, `3/5` seeds)** | `hing_roberta_cls`: `0.8635` Nat / `0.8067` Unseen-Org; `dual_stream_gated_muril`: `0.8345` Nat / `0.7390` Unseen-Org vs `calibrated_linear_svm` `0.7977` | Partial (`[7, 99]` missing); `dual_stream_gated_muril` fails `G2` |
 | **G6 CPU P95 Latency (`<= 150.0 ms`)** | `dual_stream_gated_muril` measured **`155.644 ms` P95** (`n = 18`, `98.99%` forward pass, `+734.52 MB` RSS); Heuristic Fallback **`1.628 ms` P95** (`n = 150`) | **Neural FAILED `G6` (`155.644 ms > 150 ms`)**; Fallback PASSES fast tier |
 | **G7 Five-Seed Reproducibility (`[7, 42, 99, 1337, 2026]`)** | **`12 / 20`** transformer runs verified (`[42, 1337, 2026]`); **`8 / 20` (`[7, 99]`) BLOCKED** on cloud GPU | **BLOCKED_EXTERNAL_COMPUTE** |
-| **G8 Human Eval & Shadow Pilot** | **`0 / 300`** paired external human annotations; Shadow Pilot `READY_FOR_AUTHORIZED_DEPLOYMENT` (`10` local synthetic, `0` staging, `0` prod) | **PENDING_EXTERNAL_EVIDENCE** |
+| **G8 Human Eval & Shadow Pilot** | **`0 / 300`** paired external human annotations (`GAP-02: NOT_COMPLETED`); Shadow Pilot `READY_FOR_AUTHORIZED_DEPLOYMENT` (`10` local synthetic, `0` staging, `0` prod) | **PENDING_EXTERNAL_EVIDENCE** |
+| **GAP-02A Automated AI-Judge Track** | Separate 3-judge blind benchmark ([`evaluation/ai_judge/results.md`](../evaluation/ai_judge/results.md)); `0/300` external gold labels | **`BLOCKED_EXTERNAL_AUTHORIZATION`** (`0` live calls; does not replace `GAP-02`) |
 
 ### 4.2 Historical V2 Promotion Decision Archive (Qwen2.5-0.5B LoRA)
 - Historical V2 evaluation of `Qwen2.5-0.5B LoRA` (`69.17%` Category Accuracy, `0.6044` Macro-F1, `86.12%` Escalation Recall, `2,212.92 ms` CPU P95) resulted in formal **HOLD / EXPERIMENTAL ONLY** (`0.4298` Nat F1 on V5).
