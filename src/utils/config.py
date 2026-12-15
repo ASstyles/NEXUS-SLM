@@ -198,6 +198,14 @@ class AppConfig:
         default_factory=lambda: int(os.getenv("NEXUS_SHADOW_RETENTION_DAYS", "30"))
     )
 
+    # CPU Inference Runtime Tuning (GAP-03)
+    cpu_num_threads: int = field(
+        default_factory=lambda: int(os.getenv("NEXUS_CPU_THREADS", "4"))
+    )
+    prefer_onnx_runtime: bool = field(
+        default_factory=lambda: os.getenv("NEXUS_PREFER_ONNX_RUNTIME", "true").strip().lower() in ("true", "1", "yes")
+    )
+
     def __post_init__(self):
         # Fail-closed CORS in production if ALLOWED_ORIGINS is not explicitly configured
         if not os.getenv("ALLOWED_ORIGINS") and self.is_production() and self.allowed_origins == ["*"]:
@@ -222,6 +230,10 @@ class AppConfig:
         if self.pilot_retention_days < 1 or self.pilot_retention_days > 3650:
             raise ValueError(
                 f"Invalid NEXUS_SHADOW_RETENTION_DAYS={self.pilot_retention_days}. Must be between 1 and 3650."
+            )
+        if self.cpu_num_threads < 1 or self.cpu_num_threads > 256:
+            raise ValueError(
+                f"Invalid NEXUS_CPU_THREADS={self.cpu_num_threads}. Must be between 1 and 256."
             )
         if self.rate_limit_failure_mode not in ("degraded_local", "strict_reject"):
             raise ValueError(

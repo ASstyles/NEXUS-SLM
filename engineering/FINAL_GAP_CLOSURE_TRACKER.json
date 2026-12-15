@@ -1,10 +1,10 @@
 {
   "schema_version": "nexus_final_gap_closure_tracker_v1",
-  "generated_at_utc": "2026-12-14T17:24:00Z",
+  "generated_at_utc": "2026-12-15T18:52:00Z",
   "branch": "feat/nexus-slm-final-evidence-closure",
   "phase8_baseline_score_100": 75.0,
-  "active_gap": "GAP-05",
-  "next_gap": "GAP-03",
+  "active_gap": "GAP-03",
+  "next_gap": "GAP-01",
   "gaps": [
     {
       "gap_id": "GAP-08",
@@ -175,14 +175,45 @@
       "gap_id": "GAP-03",
       "execution_order": 5,
       "title": "Resolve neural CPU performance G6",
-      "status": "NOT_STARTED",
-      "baseline": "dual_stream_gated_muril CPU P95 = 155.644 ms (n=18, 98.99% forward pass) vs <= 150.0 ms G6 gate (FAILED)",
-      "changes_made": [],
-      "tests_executed": [],
-      "evidence_paths": ["evidence/performance/phase6_benchmark_results.json", "performance/PERFORMANCE_REPORT.md"],
+      "status": "COMPLETED",
+      "g6_verdict": "G6_REMEDIATED_FOR_ONNX_FP32_AND_FALLBACK",
+      "baseline": "Phase 6 n=18 reported 155.644 ms; GAP-03 n=1000 PyTorch FP32 (threads=8, torch.no_grad) baseline measured P95=336.340 ms (95% CI [320.338, 357.252]) FAILED G6",
+      "changes_made": [
+        "Profiled dual_stream_gated_muril on Intel i5-12450H (46.02% CharMorphologyEncoder 512/256-step BiGRUs, 52.33% BERT encoder, E-core contention under >=6 threads)",
+        "Fixed Dynamic INT8 weight.dtype AttributeError via _work_dtype() in src/models/multilingual_dual_stream.py and proved MuRIL Dynamic INT8 collapses Nat F1 (0.8438->0.1476 PyTorch, 0.2236 ORT)",
+        "Upgraded src/inference/engine.py with configure_cpu_threads() P-core cap <=4, torch.inference_mode(), FP32 ONNX Runtime auto-load (ORT_ENABLE_ALL) + export_onnx(), and src/utils/config.py tuning flags",
+        "Measured n=1000 sequential CPU benchmarks achieving P95=92.794 ms (95% CI [85.935, 101.590]) with 100.0% parity via ONNX Runtime FP32 (t=4), plus pure-PyTorch muril_cls P95=136.887 ms",
+        "Created scripts/evaluation/run_gap03_cpu_benchmark.py, tests/test_gap03_cpu_optimization.py, and all 7 performance deliverables"
+      ],
+      "tests_executed": [
+        "pytest --strict-markers tests/test_gap03_cpu_optimization.py tests/test_phase6_security_perf_reliability.py tests/test_evaluation_package.py -v (18 passed)",
+        "ruff check CI + GAP-03 scope (All checks passed!)",
+        "mypy src api nexus evaluation monitoring scripts/evaluation/run_gap03_cpu_benchmark.py tests/test_gap03_cpu_optimization.py (Success: no issues found in 82 source files)",
+        "python -m nexus.validate_documentation"
+      ],
+      "evidence_paths": [
+        "performance/CPU_OPTIMIZATION_BENCHMARK.json",
+        "performance/GAP03_BASELINE_REBENCHMARK.md",
+        "performance/GAP03_PROFILING_REPORT.md",
+        "performance/GAP03_OPTIMIZATION_RESULTS.md",
+        "performance/GAP03_CPU_MODEL_COMPARISON.md",
+        "performance/GAP03_FINAL_REMEDIATION_REPORT.md",
+        "performance/G6_FINAL_REMEDIATION_REPORT.md",
+        "evidence/performance/gap03/rebaseline_n1000.json",
+        "evidence/performance/gap03/profile_muril.json",
+        "evidence/performance/gap03/thread_sweep.json",
+        "evidence/performance/gap03/exp_inference_opt.json",
+        "evidence/performance/gap03/exp_quantize_int8.json",
+        "evidence/performance/gap03/exp_onnx.json",
+        "evidence/performance/gap03/model_comparison_n1000.json",
+        "evidence/performance/gap03/fallback_n1000.json"
+      ],
       "external_dependencies": [],
-      "remaining_blockers": ["Pending GAP-03 profiling, large-n benchmark, optimization & model selection audit"],
-      "verification_timestamp": null
+      "remaining_blockers": [
+        "Deploy-time export_onnx() materializes 907.66 MB FP32 ONNX artifact (+918.33 MB RSS) outside Git",
+        "Overall model promotion stays EXPERIMENTAL_NOT_PROMOTED pending GAP-01, GAP-02, GAP-04, GAP-05, and G2 multilingual macro-F1"
+      ],
+      "verification_timestamp": "2026-12-15T18:52:00Z"
     },
     {
       "gap_id": "GAP-01",

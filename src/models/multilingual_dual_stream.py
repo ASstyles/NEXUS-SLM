@@ -335,8 +335,15 @@ class ScriptAwareDualStreamClassifier(nn.Module):
         self.register_buffer("temperature_prio", torch.ones(1))
         self.last_stream_weights: Optional[torch.Tensor] = None
 
+    def _work_dtype(self) -> torch.dtype:
+        """Resolve working floating-point dtype safely for FP32, FP16, and dynamically quantized heads."""
+        cat_weight = getattr(self.cat_head, "weight", None)
+        if isinstance(cat_weight, torch.Tensor):
+            return cat_weight.dtype
+        return self.char_stream.embedding.weight.dtype
+
     def _pool_contextual(self, input_ids: torch.Tensor, attention_mask: torch.Tensor) -> torch.Tensor:
-        w_dtype = self.cat_head.weight.dtype
+        w_dtype = self._work_dtype()
         if self.encoder is None or self.ablation_mode in ("char_script_only", "char_only", "script_only"):
             return torch.zeros((input_ids.shape[0], self.proj_dim), device=input_ids.device, dtype=w_dtype)
         out = self.encoder(input_ids=input_ids, attention_mask=attention_mask)
@@ -369,7 +376,7 @@ class ScriptAwareDualStreamClassifier(nn.Module):
         else:
             char_vec = torch.zeros_like(ctx_vec)
         script_vec = (
-            self.script_proj(script_feats.to(self.cat_head.weight.dtype))
+            self.script_proj(script_feats.to(self._work_dtype()))
             if use_script
             else torch.zeros_like(ctx_vec)
         )

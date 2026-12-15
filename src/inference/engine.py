@@ -1,10 +1,13 @@
 """Inference engine for NEXUS-SLM with latency tracking and confidence scoring."""
 
+import inspect
 import json
 import math
+import os
 import time
 from pathlib import Path
-from typing import Any, Optional, Tuple
+from typing import Any, Dict, Optional, Tuple
+import numpy as np
 import torch
 from src.data.schemas import TriagePrediction
 from src.inference.parser import OutputParser
@@ -14,6 +17,23 @@ from src.utils.constants import CATEGORIES, PRIORITIES
 from src.utils.logger import get_logger
 
 logger = get_logger(__name__)
+
+
+def configure_cpu_threads(num_threads: Optional[int] = None) -> int:
+    """Configure PyTorch intra/inter-op CPU threads (defaulting to physical P-core cap <= 4)."""
+    if num_threads is None:
+        env_val = os.getenv("NEXUS_CPU_THREADS", "").strip()
+        if env_val:
+            num_threads = int(env_val)
+        else:
+            num_threads = min(4, max(1, os.cpu_count() or 1))
+    resolved = max(1, int(num_threads))
+    torch.set_num_threads(resolved)
+    try:
+        torch.set_num_interop_threads(1)
+    except RuntimeError:
+        pass
+    return resolved
 
 
 class InferenceEngine:
@@ -119,7 +139,7 @@ class InferenceEngine:
             prompt_length = inputs["input_ids"].shape[1]
 
             # 3. Model Generation
-            with torch.no_grad():
+            with torch.inference_mode():
                 output = model.generate(
                     **inputs,
                     max_new_tokens=self.max_new_tokens,
@@ -172,7 +192,7 @@ class InferenceEngine:
 
 
 class ClassifierInferenceEngine:
-    """Real PyTorch inference engine for ScriptAwareDualStreamClassifier checkpoints."""
+    """Real PyTorch / ONNX Runtime CPU inference engine for ScriptAwareDualStreamClassifier."""
 
     def __init__(
         self,
@@ -184,19 +204,48 @@ class ClassifierInferenceEngine:
         device: Optional[torch.device] = None,
         max_bytes: Optional[int] = None,
         max_chars: Optional[int] = None,
+        onnx_session: Optional[Any] = None,
+        temperature_cat: float = 1.0,
+        temperature_prio: float = 1.0,
+        cpu_threads: Optional[int] = None,
     ):
         self.model = model
         self.tokenizer = tokenizer
+        self.onnx_session = onnx_session
         self.model_version = model_version
         self.max_len = max(1, int(max_len))
         # Match MultilingualTicketDataset training defaults (max_len=128 -> max_bytes=512, max_chars=256)
         self.max_bytes = max(1, int(max_bytes)) if max_bytes is not None else max(512, self.max_len * 4)
         self.max_chars = max(1, int(max_chars)) if max_chars is not None else max(256, self.max_len * 2)
         self.abstain_threshold = abstain_threshold
+        self.temperature_cat = max(0.1, min(10.0, float(temperature_cat)))
+        self.temperature_prio = max(0.1, min(10.0, float(temperature_prio)))
         self.device = device or torch.device("cpu")
+        self.cpu_threads = configure_cpu_threads(cpu_threads) if cpu_threads is not None else None
         if self.model is not None:
             self.model.to(self.device)
             self.model.eval()
+            if hasattr(self.model, "get_buffer"):
+                try:
+                    self.temperature_cat = max(
+                        0.1, min(10.0, float(self.model.get_buffer("temperature_cat").item()))
+                    )
+                    self.temperature_prio = max(
+                        0.1, min(10.0, float(self.model.get_buffer("temperature_prio").item()))
+                    )
+                except Exception:
+                    pass
+
+    @staticmethod
+    def _create_ort_session(onnx_path: Path, cpu_threads: int = 4) -> Any:
+        """Create a tuned CPU ONNX Runtime InferenceSession (graph opt + P-core intra-op threads)."""
+        import onnxruntime as ort
+
+        opts = ort.SessionOptions()
+        opts.intra_op_num_threads = max(1, int(cpu_threads))
+        opts.inter_op_num_threads = 1
+        opts.graph_optimization_level = ort.GraphOptimizationLevel.ORT_ENABLE_ALL
+        return ort.InferenceSession(str(onnx_path), sess_options=opts, providers=["CPUExecutionProvider"])
 
     @classmethod
     def from_checkpoint(
@@ -205,22 +254,17 @@ class ClassifierInferenceEngine:
         version_name: str,
         max_model_bytes: int = 2 * 1024 * 1024 * 1024,
         device: Optional[torch.device] = None,
+        cpu_threads: Optional[int] = None,
+        prefer_onnx: Optional[bool] = None,
     ) -> "ClassifierInferenceEngine":
-        """Load ScriptAwareDualStreamClassifier weights + config + optional local encoder/tokenizer."""
+        """Load ScriptAwareDualStreamClassifier (ONNX Runtime FP32 if present, else tuned PyTorch)."""
         from src.models.multilingual_dual_stream import ScriptAwareDualStreamClassifier
 
         ckpt_dir = Path(checkpoint_dir)
         cfg_path = ckpt_dir / "classifier_config.json"
         weights_path = ckpt_dir / "classifier_checkpoint.pt"
-        if not cfg_path.exists() or not weights_path.exists():
-            raise FileNotFoundError(
-                f"Missing classifier_config.json or classifier_checkpoint.pt in {ckpt_dir}"
-            )
-        weight_size = weights_path.stat().st_size
-        if weight_size <= 0 or weight_size > max_model_bytes:
-            raise ValueError(
-                f"Classifier checkpoint size {weight_size} bytes outside allowed (1, {max_model_bytes}] bounds"
-            )
+        if not cfg_path.exists():
+            raise FileNotFoundError(f"Missing classifier_config.json in {ckpt_dir}")
 
         cfg = json.loads(cfg_path.read_text(encoding="utf-8"))
         encoder = None
@@ -234,21 +278,91 @@ class ClassifierInferenceEngine:
         max_chars = cfg.get("max_chars")
         abstain_threshold = float(cfg.get("abstain_threshold", 0.55))
 
+        if cpu_threads is None:
+            env_threads = os.getenv("NEXUS_CPU_THREADS", "").strip()
+            resolved_threads = int(env_threads) if env_threads else min(4, max(1, os.cpu_count() or 1))
+        else:
+            resolved_threads = max(1, int(cpu_threads))
+        use_onnx = (
+            os.getenv("NEXUS_PREFER_ONNX_RUNTIME", "true").strip().lower() in ("true", "1", "yes")
+            if prefer_onnx is None
+            else bool(prefer_onnx)
+        )
+
         enc_subdir = ckpt_dir / "encoder"
         tok_subdir = ckpt_dir / "tokenizer"
+        enc_source = str(enc_subdir) if enc_subdir.exists() else str(cfg.get("encoder_repo", ""))
+        local_only = enc_subdir.exists() or bool(cfg.get("local_files_only", True))
+        tok_source = str(tok_subdir) if tok_subdir.exists() else enc_source
+        explicit_rev = cfg.get("hf_resolved_revision")
+
         if ablation_mode not in ("char_script_only", "char_only", "script_only"):
-            from transformers import AutoConfig, AutoModel, AutoTokenizer
+            from transformers import AutoTokenizer
             from src.models.loader import resolve_hf_revision
 
-            enc_source = str(enc_subdir) if enc_subdir.exists() else str(cfg["encoder_repo"])
-            local_only = enc_subdir.exists() or bool(cfg.get("local_files_only", True))
-            tok_source = str(tok_subdir) if tok_subdir.exists() else enc_source
-            explicit_rev = cfg.get("hf_resolved_revision")
             tok_rev = resolve_hf_revision(tok_source, explicit_revision=explicit_rev)
-            enc_rev = resolve_hf_revision(enc_source, explicit_revision=explicit_rev)
             tokenizer = AutoTokenizer.from_pretrained(
                 tok_source, revision=tok_rev, local_files_only=local_only, trust_remote_code=False
             )
+
+        onnx_candidate = next(
+            (ckpt_dir / name for name in ("model_fp32.onnx", "model.onnx") if (ckpt_dir / name).exists()),
+            None,
+        )
+        if use_onnx and onnx_candidate is not None and (device is None or device.type == "cpu"):
+            onnx_size = onnx_candidate.stat().st_size
+            if onnx_size <= 0 or onnx_size > max_model_bytes:
+                raise ValueError(
+                    f"ONNX model size {onnx_size} bytes outside allowed (1, {max_model_bytes}] bounds"
+                )
+            t_cat = float(cfg.get("temperature_cat", 1.0))
+            t_prio = float(cfg.get("temperature_prio", 1.0))
+            calib_file = ckpt_dir / "calibration.json"
+            if calib_file.exists():
+                try:
+                    calib_data = json.loads(calib_file.read_text(encoding="utf-8"))
+                    t_cat = float(calib_data.get("temperature_cat", t_cat))
+                    t_prio = float(calib_data.get("temperature_prio", t_prio))
+                except Exception:
+                    pass
+            try:
+                ort_sess = cls._create_ort_session(onnx_candidate, cpu_threads=resolved_threads)
+                logger.info(
+                    f"Loaded tuned ONNX Runtime FP32 session from {onnx_candidate} "
+                    f"(intra_op_num_threads={resolved_threads})."
+                )
+                return cls(
+                    model=None,
+                    tokenizer=tokenizer,
+                    onnx_session=ort_sess,
+                    model_version=version_name,
+                    max_len=max_len,
+                    abstain_threshold=abstain_threshold,
+                    device=torch.device("cpu"),
+                    max_bytes=int(max_bytes) if max_bytes is not None else None,
+                    max_chars=int(max_chars) if max_chars is not None else None,
+                    temperature_cat=t_cat,
+                    temperature_prio=t_prio,
+                    cpu_threads=resolved_threads,
+                )
+            except Exception as ort_exc:
+                logger.warning(
+                    f"ONNX Runtime load failed for {onnx_candidate}; falling back to PyTorch checkpoint: {ort_exc}"
+                )
+
+        if not weights_path.exists():
+            raise FileNotFoundError(f"Missing classifier_checkpoint.pt in {ckpt_dir}")
+        weight_size = weights_path.stat().st_size
+        if weight_size <= 0 or weight_size > max_model_bytes:
+            raise ValueError(
+                f"Classifier checkpoint size {weight_size} bytes outside allowed (1, {max_model_bytes}] bounds"
+            )
+
+        if ablation_mode not in ("char_script_only", "char_only", "script_only"):
+            from transformers import AutoConfig, AutoModel
+            from src.models.loader import resolve_hf_revision
+
+            enc_rev = resolve_hf_revision(enc_source, explicit_revision=explicit_rev)
             enc_cfg = AutoConfig.from_pretrained(
                 enc_source, revision=enc_rev, local_files_only=local_only, trust_remote_code=False
             )
@@ -327,10 +441,178 @@ class ClassifierInferenceEngine:
             device=device,
             max_bytes=int(max_bytes) if max_bytes is not None else None,
             max_chars=int(max_chars) if max_chars is not None else None,
+            cpu_threads=resolved_threads if (device is None or device.type == "cpu") else None,
+        )
+
+    def export_onnx(self, output_path: Path | str, opset_version: int = 14) -> Path:
+        """Export the loaded PyTorch ScriptAwareDualStreamClassifier to FP32 ONNX format."""
+        from src.models.multilingual_dual_stream import (
+            encode_unicode_chars_batch,
+            encode_utf8_bytes_batch,
+            extract_script_linguistic_features,
+        )
+
+        if self.model is None:
+            raise RuntimeError("Cannot export ONNX without a loaded PyTorch model.")
+        dest = Path(output_path)
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        base_model = self.model
+        base_model.eval()
+
+        class _ExportWrapper(torch.nn.Module):
+            def __init__(self, inner: Any):
+                super().__init__()
+                self.inner = inner
+
+            def forward(
+                self,
+                input_ids: torch.Tensor,
+                attention_mask: torch.Tensor,
+                byte_ids: torch.Tensor,
+                byte_mask: torch.Tensor,
+                script_feats: torch.Tensor,
+                char_ids: torch.Tensor,
+                char_mask: torch.Tensor,
+            ) -> Tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
+                out = self.inner(input_ids, attention_mask, byte_ids, byte_mask, script_feats, char_ids, char_mask)
+                return out["cat_logits"], out["prio_logits"], out["risk_logit"]
+
+        wrapper = _ExportWrapper(base_model).cpu()
+        wrapper.eval()
+        sample = "Sample support ticket for ONNX export."
+        if self.tokenizer is not None:
+            enc = self.tokenizer([sample], padding=True, truncation=True, max_length=self.max_len, return_tensors="pt")
+            input_ids = enc["input_ids"]
+            attention_mask = enc["attention_mask"]
+        else:
+            input_ids = torch.zeros((1, 4), dtype=torch.long)
+            attention_mask = torch.ones((1, 4), dtype=torch.long)
+        byte_ids, byte_mask = encode_utf8_bytes_batch([sample], max_bytes=self.max_bytes)
+        char_ids, char_mask = encode_unicode_chars_batch([sample], max_chars=self.max_chars)
+        script_feats = torch.tensor(extract_script_linguistic_features([sample]), dtype=torch.float32)
+
+        kwargs: Dict[str, Any] = {
+            "input_names": ["input_ids", "attention_mask", "byte_ids", "byte_mask", "script_feats", "char_ids", "char_mask"],
+            "output_names": ["cat_logits", "prio_logits", "risk_logit"],
+            "dynamic_axes": {
+                "input_ids": {0: "batch", 1: "seq"},
+                "attention_mask": {0: "batch", 1: "seq"},
+                "byte_ids": {0: "batch"},
+                "byte_mask": {0: "batch"},
+                "script_feats": {0: "batch"},
+                "char_ids": {0: "batch"},
+                "char_mask": {0: "batch"},
+            },
+            "opset_version": opset_version,
+            "do_constant_folding": True,
+        }
+        if "dynamo" in inspect.signature(torch.onnx.export).parameters:
+            kwargs["dynamo"] = False
+
+        torch.onnx.export(
+            wrapper,
+            (input_ids, attention_mask, byte_ids, byte_mask, script_feats, char_ids, char_mask),
+            str(dest),
+            **kwargs,
+        )
+        return dest
+
+    def _build_calibrated_prediction(
+        self,
+        *,
+        text: str,
+        cat_logits_np: np.ndarray,
+        prio_logits_np: np.ndarray,
+        risk_logit_val: float,
+        t0: float,
+    ) -> TriagePrediction:
+        """Apply temperature scaling, finite checks, and structured output assembly."""
+        if not (
+            np.isfinite(cat_logits_np).all()
+            and np.isfinite(prio_logits_np).all()
+            and math.isfinite(risk_logit_val)
+        ):
+            latency_ms = round((time.perf_counter() - t0) * 1000, 2)
+            return TriagePrediction(
+                category="general_query",
+                priority="medium",
+                language=detect_language(text),
+                requires_human=True,
+                confidence=None,
+                latency_ms=latency_ms,
+                model_version=self.model_version,
+                raw_output="NON_FINITE_LOGITS",
+                is_valid=False,
+                error_message="Non-finite neural logits detected during inference.",
+            )
+
+        scaled_cat = cat_logits_np / self.temperature_cat
+        scaled_cat = scaled_cat - np.max(scaled_cat)
+        exp_cat = np.exp(scaled_cat)
+        cat_probs = exp_cat / np.sum(exp_cat)
+
+        scaled_prio = prio_logits_np / self.temperature_prio
+        scaled_prio = scaled_prio - np.max(scaled_prio)
+        exp_prio = np.exp(scaled_prio)
+        prio_probs = exp_prio / np.sum(exp_prio)
+
+        cat_idx = int(np.argmax(cat_probs))
+        prio_idx = int(np.argmax(prio_probs))
+        conf_val = float(np.max(cat_probs))
+        # Clamp exponent argument for numerical stability before sigmoid
+        clamped_risk = max(-60.0, min(60.0, float(risk_logit_val)))
+        risk_prob = 1.0 / (1.0 + math.exp(-clamped_risk))
+        abstain = bool(conf_val < self.abstain_threshold or risk_prob >= 0.5)
+
+        if not (math.isfinite(conf_val) and 0.0 <= conf_val <= 1.0 and math.isfinite(risk_prob)):
+            latency_ms = round((time.perf_counter() - t0) * 1000, 2)
+            return TriagePrediction(
+                category="general_query",
+                priority="medium",
+                language=detect_language(text),
+                requires_human=True,
+                confidence=None,
+                latency_ms=latency_ms,
+                model_version=self.model_version,
+                raw_output="INVALID_CALIBRATED_CONFIDENCE",
+                is_valid=False,
+                error_message="Non-finite calibrated probability produced.",
+            )
+
+        category = CATEGORIES[cat_idx] if 0 <= cat_idx < len(CATEGORIES) else "general_query"
+        priority = PRIORITIES[prio_idx] if 0 <= prio_idx < len(PRIORITIES) else "medium"
+        language = detect_language(text)
+        latency_ms = round((time.perf_counter() - t0) * 1000, 2)
+        rounded_conf = round(conf_val, 4)
+
+        raw_parsed = {
+            "category": category,
+            "priority": priority,
+            "language": language,
+            "requires_human": abstain,
+            "_raw_category": category,
+            "_raw_priority": priority,
+            "_raw_language": language,
+            "_calibrated_confidence": rounded_conf,
+            "_risk_prob": round(risk_prob, 4),
+        }
+        return TriagePrediction(
+            category=category,
+            priority=priority,
+            language=language,
+            requires_human=abstain,
+            confidence=rounded_conf,
+            latency_ms=latency_ms,
+            model_version=self.model_version,
+            raw_output=json.dumps(
+                {"category": category, "priority": priority, "language": language, "confidence": rounded_conf}
+            ),
+            is_valid=True,
+            raw_parsed=raw_parsed,
         )
 
     def predict(self, text: str) -> TriagePrediction:
-        """Execute deterministic neural classifier forward pass with finite-output validation."""
+        """Execute deterministic neural classifier forward pass (ORT FP32 or PyTorch inference_mode)."""
         from src.models.multilingual_dual_stream import (
             encode_unicode_chars_batch,
             encode_utf8_bytes_batch,
@@ -338,32 +620,71 @@ class ClassifierInferenceEngine:
         )
 
         model = self.model
+        ort_sess = self.onnx_session
         tokenizer = self.tokenizer
-        if model is None:
+        if model is None and ort_sess is None:
             raise RuntimeError("ClassifierInferenceEngine model is not loaded.")
 
         t0 = time.perf_counter()
+        byte_ids, byte_mask = encode_utf8_bytes_batch([text], max_bytes=self.max_bytes)
+        char_ids, char_mask = encode_unicode_chars_batch([text], max_chars=self.max_chars)
+        script_np = extract_script_linguistic_features([text])
+
+        if ort_sess is not None:
+            if tokenizer is not None:
+                enc = tokenizer(
+                    [text],
+                    padding=True,
+                    truncation=True,
+                    max_length=self.max_len,
+                    return_tensors="np",
+                )
+                in_ids_np = enc["input_ids"].astype(np.int64)
+                att_mask_np = enc["attention_mask"].astype(np.int64)
+            else:
+                in_ids_np = np.zeros((1, 1), dtype=np.int64)
+                att_mask_np = np.ones((1, 1), dtype=np.int64)
+            all_feeds = {
+                "input_ids": in_ids_np,
+                "attention_mask": att_mask_np,
+                "byte_ids": byte_ids.numpy().astype(np.int64),
+                "byte_mask": byte_mask.numpy().astype(np.float32),
+                "script_feats": np.asarray(script_np, dtype=np.float32),
+                "char_ids": char_ids.numpy().astype(np.int64),
+                "char_mask": char_mask.numpy().astype(np.float32),
+            }
+            if hasattr(ort_sess, "get_inputs"):
+                expected_inputs = {inp.name for inp in ort_sess.get_inputs()}
+                feed_dict = {k: v for k, v in all_feeds.items() if k in expected_inputs}
+            else:
+                feed_dict = all_feeds
+            c_log, p_log, r_log = ort_sess.run(None, feed_dict)
+            return self._build_calibrated_prediction(
+                text=text,
+                cat_logits_np=np.asarray(c_log, dtype=np.float64).reshape(-1),
+                prio_logits_np=np.asarray(p_log, dtype=np.float64).reshape(-1),
+                risk_logit_val=float(np.asarray(r_log).reshape(-1)[0]),
+                t0=t0,
+            )
+
+        assert model is not None
         if tokenizer is not None:
-            enc = tokenizer(
+            enc_pt = tokenizer(
                 [text],
                 padding=True,
                 truncation=True,
                 max_length=self.max_len,
                 return_tensors="pt",
             )
-            input_ids = enc["input_ids"].to(self.device)
-            attention_mask = enc["attention_mask"].to(self.device)
+            input_ids = enc_pt["input_ids"].to(self.device)
+            attention_mask = enc_pt["attention_mask"].to(self.device)
         else:
             input_ids = torch.zeros((1, 1), dtype=torch.long, device=self.device)
             attention_mask = torch.ones((1, 1), dtype=torch.long, device=self.device)
 
-        byte_ids, byte_mask = encode_utf8_bytes_batch([text], max_bytes=self.max_bytes)
-        char_ids, char_mask = encode_unicode_chars_batch([text], max_chars=self.max_chars)
-        script_feats = torch.tensor(
-            extract_script_linguistic_features([text]), dtype=torch.float32, device=self.device
-        )
+        script_feats = torch.tensor(script_np, dtype=torch.float32, device=self.device)
 
-        with torch.no_grad():
+        with torch.inference_mode():
             outputs = model(
                 input_ids=input_ids,
                 attention_mask=attention_mask,
@@ -451,6 +772,7 @@ class ClassifierInferenceEngine:
         )
 
     def close(self) -> None:
-        """Release model and tokenizer references deterministically during shutdown."""
+        """Release model, ONNX session, and tokenizer references deterministically during shutdown."""
         self.model = None
         self.tokenizer = None
+        self.onnx_session = None

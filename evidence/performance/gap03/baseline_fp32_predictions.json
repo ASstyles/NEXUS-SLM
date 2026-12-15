@@ -1,0 +1,7002 @@
+[
+  {
+    "category": "product_complaint",
+    "priority": "medium",
+    "confidence": 0.96481,
+    "risk_prob": 0.00527,
+    "requires_human": false
+  },
+  {
+    "category": "product_complaint",
+    "priority": "high",
+    "confidence": 0.93581,
+    "risk_prob": 0.10153,
+    "requires_human": false
+  },
+  {
+    "category": "product_complaint",
+    "priority": "high",
+    "confidence": 0.97327,
+    "risk_prob": 0.01289,
+    "requires_human": false
+  },
+  {
+    "category": "product_complaint",
+    "priority": "high",
+    "confidence": 0.91469,
+    "risk_prob": 0.12121,
+    "requires_human": false
+  },
+  {
+    "category": "delivery_issue",
+    "priority": "high",
+    "confidence": 0.38463,
+    "risk_prob": 0.13985,
+    "requires_human": true
+  },
+  {
+    "category": "payment_failure",
+    "priority": "high",
+    "confidence": 0.71248,
+    "risk_prob": 0.29757,
+    "requires_human": false
+  },
+  {
+    "category": "subscription",
+    "priority": "medium",
+    "confidence": 0.95389,
+    "risk_prob": 0.00578,
+    "requires_human": false
+  },
+  {
+    "category": "payment_failure",
+    "priority": "high",
+    "confidence": 0.78569,
+    "risk_prob": 0.43092,
+    "requires_human": false
+  },
+  {
+    "category": "billing",
+    "priority": "medium",
+    "confidence": 0.92717,
+    "risk_prob": 0.14481,
+    "requires_human": false
+  },
+  {
+    "category": "billing",
+    "priority": "medium",
+    "confidence": 0.95276,
+    "risk_prob": 0.26452,
+    "requires_human": false
+  },
+  {
+    "category": "billing",
+    "priority": "medium",
+    "confidence": 0.74325,
+    "risk_prob": 0.17765,
+    "requires_human": false
+  },
+  {
+    "category": "billing",
+    "priority": "medium",
+    "confidence": 0.91548,
+    "risk_prob": 0.08557,
+    "requires_human": false
+  },
+  {
+    "category": "billing",
+    "priority": "medium",
+    "confidence": 0.8891,
+    "risk_prob": 0.27392,
+    "requires_human": false
+  },
+  {
+    "category": "billing",
+    "priority": "medium",
+    "confidence": 0.89268,
+    "risk_prob": 0.11535,
+    "requires_human": false
+  },
+  {
+    "category": "billing",
+    "priority": "medium",
+    "confidence": 0.93578,
+    "risk_prob": 0.22981,
+    "requires_human": false
+  },
+  {
+    "category": "billing",
+    "priority": "medium",
+    "confidence": 0.88402,
+    "risk_prob": 0.48776,
+    "requires_human": false
+  },
+  {
+    "category": "subscription",
+    "priority": "medium",
+    "confidence": 0.96044,
+    "risk_prob": 0.00524,
+    "requires_human": false
+  },
+  {
+    "category": "subscription",
+    "priority": "medium",
+    "confidence": 0.96888,
+    "risk_prob": 0.00655,
+    "requires_human": false
+  },
+  {
+    "category": "subscription",
+    "priority": "medium",
+    "confidence": 0.96472,
+    "risk_prob": 0.00519,
+    "requires_human": false
+  },
+  {
+    "category": "subscription",
+    "priority": "medium",
+    "confidence": 0.96074,
+    "risk_prob": 0.00431,
+    "requires_human": false
+  },
+  {
+    "category": "general_query",
+    "priority": "low",
+    "confidence": 0.9226,
+    "risk_prob": 0.00509,
+    "requires_human": false
+  },
+  {
+    "category": "general_query",
+    "priority": "low",
+    "confidence": 0.93129,
+    "risk_prob": 0.00456,
+    "requires_human": false
+  },
+  {
+    "category": "general_query",
+    "priority": "low",
+    "confidence": 0.91587,
+    "risk_prob": 0.00699,
+    "requires_human": false
+  },
+  {
+    "category": "refund_request",
+    "priority": "low",
+    "confidence": 0.46233,
+    "risk_prob": 0.0027,
+    "requires_human": true
+  },
+  {
+    "category": "product_complaint",
+    "priority": "high",
+    "confidence": 0.95539,
+    "risk_prob": 0.04636,
+    "requires_human": false
+  },
+  {
+    "category": "product_complaint",
+    "priority": "high",
+    "confidence": 0.87657,
+    "risk_prob": 0.04316,
+    "requires_human": false
+  },
+  {
+    "category": "product_complaint",
+    "priority": "medium",
+    "confidence": 0.87045,
+    "risk_prob": 0.00363,
+    "requires_human": false
+  },
+  {
+    "category": "product_complaint",
+    "priority": "high",
+    "confidence": 0.93681,
+    "risk_prob": 0.03139,
+    "requires_human": false
+  },
+  {
+    "category": "fraud_report",
+    "priority": "critical",
+    "confidence": 0.95956,
+    "risk_prob": 0.98867,
+    "requires_human": true
+  },
+  {
+    "category": "fraud_report",
+    "priority": "critical",
+    "confidence": 0.96417,
+    "risk_prob": 0.99248,
+    "requires_human": true
+  },
+  {
+    "category": "fraud_report",
+    "priority": "critical",
+    "confidence": 0.96282,
+    "risk_prob": 0.99269,
+    "requires_human": true
+  },
+  {
+    "category": "fraud_report",
+    "priority": "critical",
+    "confidence": 0.95882,
+    "risk_prob": 0.99168,
+    "requires_human": true
+  },
+  {
+    "category": "order_tracking",
+    "priority": "medium",
+    "confidence": 0.94195,
+    "risk_prob": 0.01084,
+    "requires_human": false
+  },
+  {
+    "category": "order_tracking",
+    "priority": "medium",
+    "confidence": 0.93765,
+    "risk_prob": 0.011,
+    "requires_human": false
+  },
+  {
+    "category": "order_tracking",
+    "priority": "medium",
+    "confidence": 0.92953,
+    "risk_prob": 0.01429,
+    "requires_human": false
+  },
+  {
+    "category": "order_tracking",
+    "priority": "medium",
+    "confidence": 0.92988,
+    "risk_prob": 0.01056,
+    "requires_human": false
+  },
+  {
+    "category": "account_closure",
+    "priority": "high",
+    "confidence": 0.96215,
+    "risk_prob": 0.98719,
+    "requires_human": true
+  },
+  {
+    "category": "account_closure",
+    "priority": "high",
+    "confidence": 0.94865,
+    "risk_prob": 0.98509,
+    "requires_human": true
+  },
+  {
+    "category": "account_closure",
+    "priority": "high",
+    "confidence": 0.95541,
+    "risk_prob": 0.98583,
+    "requires_human": true
+  },
+  {
+    "category": "account_closure",
+    "priority": "high",
+    "confidence": 0.85138,
+    "risk_prob": 0.76612,
+    "requires_human": true
+  },
+  {
+    "category": "account_access",
+    "priority": "high",
+    "confidence": 0.94977,
+    "risk_prob": 0.96598,
+    "requires_human": true
+  },
+  {
+    "category": "account_access",
+    "priority": "high",
+    "confidence": 0.83047,
+    "risk_prob": 0.90378,
+    "requires_human": true
+  },
+  {
+    "category": "account_access",
+    "priority": "high",
+    "confidence": 0.95431,
+    "risk_prob": 0.95478,
+    "requires_human": true
+  },
+  {
+    "category": "account_access",
+    "priority": "high",
+    "confidence": 0.96243,
+    "risk_prob": 0.95631,
+    "requires_human": true
+  },
+  {
+    "category": "order_cancel",
+    "priority": "medium",
+    "confidence": 0.94911,
+    "risk_prob": 0.00771,
+    "requires_human": false
+  },
+  {
+    "category": "order_cancel",
+    "priority": "medium",
+    "confidence": 0.95859,
+    "risk_prob": 0.00669,
+    "requires_human": false
+  },
+  {
+    "category": "order_cancel",
+    "priority": "medium",
+    "confidence": 0.95826,
+    "risk_prob": 0.00805,
+    "requires_human": false
+  },
+  {
+    "category": "order_cancel",
+    "priority": "medium",
+    "confidence": 0.95721,
+    "risk_prob": 0.00652,
+    "requires_human": false
+  },
+  {
+    "category": "order_tracking",
+    "priority": "medium",
+    "confidence": 0.87797,
+    "risk_prob": 0.01152,
+    "requires_human": false
+  },
+  {
+    "category": "order_tracking",
+    "priority": "medium",
+    "confidence": 0.94766,
+    "risk_prob": 0.01047,
+    "requires_human": false
+  },
+  {
+    "category": "order_tracking",
+    "priority": "medium",
+    "confidence": 0.93823,
+    "risk_prob": 0.01022,
+    "requires_human": false
+  },
+  {
+    "category": "order_tracking",
+    "priority": "medium",
+    "confidence": 0.94256,
+    "risk_prob": 0.01138,
+    "requires_human": false
+  },
+  {
+    "category": "password_reset",
+    "priority": "medium",
+    "confidence": 0.941,
+    "risk_prob": 0.00817,
+    "requires_human": false
+  },
+  {
+    "category": "password_reset",
+    "priority": "medium",
+    "confidence": 0.9411,
+    "risk_prob": 0.00848,
+    "requires_human": false
+  },
+  {
+    "category": "password_reset",
+    "priority": "medium",
+    "confidence": 0.93895,
+    "risk_prob": 0.00834,
+    "requires_human": false
+  },
+  {
+    "category": "password_reset",
+    "priority": "medium",
+    "confidence": 0.93991,
+    "risk_prob": 0.00882,
+    "requires_human": false
+  },
+  {
+    "category": "refund_request",
+    "priority": "high",
+    "confidence": 0.96038,
+    "risk_prob": 0.01453,
+    "requires_human": false
+  },
+  {
+    "category": "refund_request",
+    "priority": "high",
+    "confidence": 0.94369,
+    "risk_prob": 0.03491,
+    "requires_human": false
+  },
+  {
+    "category": "refund_request",
+    "priority": "high",
+    "confidence": 0.93201,
+    "risk_prob": 0.02045,
+    "requires_human": false
+  },
+  {
+    "category": "refund_request",
+    "priority": "high",
+    "confidence": 0.9319,
+    "risk_prob": 0.01725,
+    "requires_human": false
+  },
+  {
+    "category": "product_complaint",
+    "priority": "medium",
+    "confidence": 0.93226,
+    "risk_prob": 0.00296,
+    "requires_human": false
+  },
+  {
+    "category": "billing",
+    "priority": "medium",
+    "confidence": 0.35556,
+    "risk_prob": 0.19078,
+    "requires_human": true
+  },
+  {
+    "category": "product_complaint",
+    "priority": "medium",
+    "confidence": 0.92776,
+    "risk_prob": 0.00207,
+    "requires_human": false
+  },
+  {
+    "category": "product_complaint",
+    "priority": "medium",
+    "confidence": 0.88589,
+    "risk_prob": 0.00325,
+    "requires_human": false
+  },
+  {
+    "category": "order_cancel",
+    "priority": "medium",
+    "confidence": 0.94711,
+    "risk_prob": 0.00584,
+    "requires_human": false
+  },
+  {
+    "category": "order_cancel",
+    "priority": "medium",
+    "confidence": 0.95211,
+    "risk_prob": 0.00614,
+    "requires_human": false
+  },
+  {
+    "category": "order_cancel",
+    "priority": "medium",
+    "confidence": 0.9547,
+    "risk_prob": 0.00602,
+    "requires_human": false
+  },
+  {
+    "category": "order_cancel",
+    "priority": "medium",
+    "confidence": 0.96325,
+    "risk_prob": 0.0079,
+    "requires_human": false
+  },
+  {
+    "category": "subscription",
+    "priority": "low",
+    "confidence": 0.9175,
+    "risk_prob": 0.01033,
+    "requires_human": false
+  },
+  {
+    "category": "subscription",
+    "priority": "low",
+    "confidence": 0.90553,
+    "risk_prob": 0.00652,
+    "requires_human": false
+  },
+  {
+    "category": "subscription",
+    "priority": "low",
+    "confidence": 0.96074,
+    "risk_prob": 0.00852,
+    "requires_human": false
+  },
+  {
+    "category": "subscription",
+    "priority": "low",
+    "confidence": 0.95089,
+    "risk_prob": 0.01092,
+    "requires_human": false
+  },
+  {
+    "category": "billing",
+    "priority": "high",
+    "confidence": 0.94077,
+    "risk_prob": 0.96184,
+    "requires_human": true
+  },
+  {
+    "category": "billing",
+    "priority": "high",
+    "confidence": 0.93518,
+    "risk_prob": 0.97578,
+    "requires_human": true
+  },
+  {
+    "category": "billing",
+    "priority": "high",
+    "confidence": 0.95464,
+    "risk_prob": 0.94641,
+    "requires_human": true
+  },
+  {
+    "category": "billing",
+    "priority": "high",
+    "confidence": 0.91628,
+    "risk_prob": 0.97047,
+    "requires_human": true
+  },
+  {
+    "category": "account_access",
+    "priority": "high",
+    "confidence": 0.94873,
+    "risk_prob": 0.95872,
+    "requires_human": true
+  },
+  {
+    "category": "account_access",
+    "priority": "high",
+    "confidence": 0.93754,
+    "risk_prob": 0.95036,
+    "requires_human": true
+  },
+  {
+    "category": "account_access",
+    "priority": "high",
+    "confidence": 0.90187,
+    "risk_prob": 0.9607,
+    "requires_human": true
+  },
+  {
+    "category": "account_closure",
+    "priority": "high",
+    "confidence": 0.96244,
+    "risk_prob": 0.98534,
+    "requires_human": true
+  },
+  {
+    "category": "account_closure",
+    "priority": "high",
+    "confidence": 0.9627,
+    "risk_prob": 0.98885,
+    "requires_human": true
+  },
+  {
+    "category": "account_closure",
+    "priority": "high",
+    "confidence": 0.96533,
+    "risk_prob": 0.98768,
+    "requires_human": true
+  },
+  {
+    "category": "account_access",
+    "priority": "medium",
+    "confidence": 0.94964,
+    "risk_prob": 0.35652,
+    "requires_human": false
+  },
+  {
+    "category": "account_access",
+    "priority": "low",
+    "confidence": 0.79807,
+    "risk_prob": 0.09962,
+    "requires_human": false
+  },
+  {
+    "category": "account_access",
+    "priority": "low",
+    "confidence": 0.7415,
+    "risk_prob": 0.06818,
+    "requires_human": false
+  },
+  {
+    "category": "order_cancel",
+    "priority": "medium",
+    "confidence": 0.86995,
+    "risk_prob": 0.08701,
+    "requires_human": false
+  },
+  {
+    "category": "order_cancel",
+    "priority": "high",
+    "confidence": 0.71806,
+    "risk_prob": 0.05506,
+    "requires_human": false
+  },
+  {
+    "category": "order_cancel",
+    "priority": "medium",
+    "confidence": 0.94035,
+    "risk_prob": 0.0064,
+    "requires_human": false
+  },
+  {
+    "category": "billing",
+    "priority": "medium",
+    "confidence": 0.96115,
+    "risk_prob": 0.32536,
+    "requires_human": false
+  },
+  {
+    "category": "billing",
+    "priority": "medium",
+    "confidence": 0.94674,
+    "risk_prob": 0.10626,
+    "requires_human": false
+  },
+  {
+    "category": "billing",
+    "priority": "high",
+    "confidence": 0.96271,
+    "risk_prob": 0.78867,
+    "requires_human": true
+  },
+  {
+    "category": "password_reset",
+    "priority": "medium",
+    "confidence": 0.94308,
+    "risk_prob": 0.00841,
+    "requires_human": false
+  },
+  {
+    "category": "password_reset",
+    "priority": "medium",
+    "confidence": 0.94092,
+    "risk_prob": 0.0085,
+    "requires_human": false
+  },
+  {
+    "category": "password_reset",
+    "priority": "medium",
+    "confidence": 0.94181,
+    "risk_prob": 0.00958,
+    "requires_human": false
+  },
+  {
+    "category": "billing",
+    "priority": "high",
+    "confidence": 0.78167,
+    "risk_prob": 0.54946,
+    "requires_human": true
+  },
+  {
+    "category": "billing",
+    "priority": "medium",
+    "confidence": 0.71052,
+    "risk_prob": 0.12427,
+    "requires_human": false
+  },
+  {
+    "category": "billing",
+    "priority": "medium",
+    "confidence": 0.73324,
+    "risk_prob": 0.11728,
+    "requires_human": false
+  },
+  {
+    "category": "subscription",
+    "priority": "low",
+    "confidence": 0.94468,
+    "risk_prob": 0.01122,
+    "requires_human": false
+  },
+  {
+    "category": "subscription",
+    "priority": "low",
+    "confidence": 0.95187,
+    "risk_prob": 0.0096,
+    "requires_human": false
+  },
+  {
+    "category": "subscription",
+    "priority": "low",
+    "confidence": 0.84499,
+    "risk_prob": 0.01304,
+    "requires_human": false
+  },
+  {
+    "category": "delivery_issue",
+    "priority": "high",
+    "confidence": 0.93893,
+    "risk_prob": 0.03743,
+    "requires_human": false
+  },
+  {
+    "category": "delivery_issue",
+    "priority": "high",
+    "confidence": 0.94353,
+    "risk_prob": 0.05721,
+    "requires_human": false
+  },
+  {
+    "category": "delivery_issue",
+    "priority": "high",
+    "confidence": 0.92249,
+    "risk_prob": 0.02326,
+    "requires_human": false
+  },
+  {
+    "category": "account_closure",
+    "priority": "high",
+    "confidence": 0.95899,
+    "risk_prob": 0.98677,
+    "requires_human": true
+  },
+  {
+    "category": "general_query",
+    "priority": "low",
+    "confidence": 0.80224,
+    "risk_prob": 0.00518,
+    "requires_human": false
+  },
+  {
+    "category": "account_closure",
+    "priority": "high",
+    "confidence": 0.96201,
+    "risk_prob": 0.98808,
+    "requires_human": true
+  },
+  {
+    "category": "product_complaint",
+    "priority": "high",
+    "confidence": 0.96302,
+    "risk_prob": 0.00868,
+    "requires_human": false
+  },
+  {
+    "category": "product_complaint",
+    "priority": "high",
+    "confidence": 0.94933,
+    "risk_prob": 0.0719,
+    "requires_human": false
+  },
+  {
+    "category": "product_complaint",
+    "priority": "high",
+    "confidence": 0.9682,
+    "risk_prob": 0.03505,
+    "requires_human": false
+  },
+  {
+    "category": "subscription",
+    "priority": "low",
+    "confidence": 0.95138,
+    "risk_prob": 0.01056,
+    "requires_human": false
+  },
+  {
+    "category": "subscription",
+    "priority": "low",
+    "confidence": 0.95143,
+    "risk_prob": 0.0065,
+    "requires_human": false
+  },
+  {
+    "category": "subscription",
+    "priority": "low",
+    "confidence": 0.94608,
+    "risk_prob": 0.01134,
+    "requires_human": false
+  },
+  {
+    "category": "subscription",
+    "priority": "low",
+    "confidence": 0.964,
+    "risk_prob": 0.00895,
+    "requires_human": false
+  },
+  {
+    "category": "general_query",
+    "priority": "low",
+    "confidence": 0.84366,
+    "risk_prob": 0.01562,
+    "requires_human": false
+  },
+  {
+    "category": "subscription",
+    "priority": "low",
+    "confidence": 0.88166,
+    "risk_prob": 0.00781,
+    "requires_human": false
+  },
+  {
+    "category": "product_complaint",
+    "priority": "medium",
+    "confidence": 0.53144,
+    "risk_prob": 0.00896,
+    "requires_human": true
+  },
+  {
+    "category": "billing",
+    "priority": "medium",
+    "confidence": 0.38385,
+    "risk_prob": 0.04369,
+    "requires_human": true
+  },
+  {
+    "category": "product_complaint",
+    "priority": "medium",
+    "confidence": 0.83297,
+    "risk_prob": 0.00146,
+    "requires_human": false
+  },
+  {
+    "category": "technical_issue",
+    "priority": "medium",
+    "confidence": 0.96042,
+    "risk_prob": 0.01094,
+    "requires_human": false
+  },
+  {
+    "category": "technical_issue",
+    "priority": "medium",
+    "confidence": 0.95373,
+    "risk_prob": 0.01459,
+    "requires_human": false
+  },
+  {
+    "category": "technical_issue",
+    "priority": "medium",
+    "confidence": 0.95588,
+    "risk_prob": 0.01167,
+    "requires_human": false
+  },
+  {
+    "category": "product_complaint",
+    "priority": "medium",
+    "confidence": 0.96092,
+    "risk_prob": 0.0049,
+    "requires_human": false
+  },
+  {
+    "category": "refund_request",
+    "priority": "high",
+    "confidence": 0.95986,
+    "risk_prob": 0.01081,
+    "requires_human": false
+  },
+  {
+    "category": "refund_request",
+    "priority": "high",
+    "confidence": 0.95893,
+    "risk_prob": 0.00973,
+    "requires_human": false
+  },
+  {
+    "category": "fraud_report",
+    "priority": "critical",
+    "confidence": 0.84605,
+    "risk_prob": 0.99557,
+    "requires_human": true
+  },
+  {
+    "category": "account_access",
+    "priority": "high",
+    "confidence": 0.94226,
+    "risk_prob": 0.9685,
+    "requires_human": true
+  },
+  {
+    "category": "account_access",
+    "priority": "high",
+    "confidence": 0.9574,
+    "risk_prob": 0.9617,
+    "requires_human": true
+  },
+  {
+    "category": "refund_request",
+    "priority": "high",
+    "confidence": 0.95454,
+    "risk_prob": 0.02481,
+    "requires_human": false
+  },
+  {
+    "category": "refund_request",
+    "priority": "high",
+    "confidence": 0.95728,
+    "risk_prob": 0.00805,
+    "requires_human": false
+  },
+  {
+    "category": "refund_request",
+    "priority": "high",
+    "confidence": 0.95382,
+    "risk_prob": 0.02259,
+    "requires_human": false
+  },
+  {
+    "category": "billing",
+    "priority": "medium",
+    "confidence": 0.95254,
+    "risk_prob": 0.215,
+    "requires_human": false
+  },
+  {
+    "category": "billing",
+    "priority": "medium",
+    "confidence": 0.95403,
+    "risk_prob": 0.26959,
+    "requires_human": false
+  },
+  {
+    "category": "billing",
+    "priority": "medium",
+    "confidence": 0.9429,
+    "risk_prob": 0.20246,
+    "requires_human": false
+  },
+  {
+    "category": "billing",
+    "priority": "medium",
+    "confidence": 0.92283,
+    "risk_prob": 0.30613,
+    "requires_human": false
+  },
+  {
+    "category": "billing",
+    "priority": "medium",
+    "confidence": 0.94873,
+    "risk_prob": 0.34063,
+    "requires_human": false
+  },
+  {
+    "category": "billing",
+    "priority": "medium",
+    "confidence": 0.94752,
+    "risk_prob": 0.20198,
+    "requires_human": false
+  },
+  {
+    "category": "billing",
+    "priority": "medium",
+    "confidence": 0.92571,
+    "risk_prob": 0.24126,
+    "requires_human": false
+  },
+  {
+    "category": "billing",
+    "priority": "medium",
+    "confidence": 0.95322,
+    "risk_prob": 0.18476,
+    "requires_human": false
+  },
+  {
+    "category": "billing",
+    "priority": "medium",
+    "confidence": 0.95993,
+    "risk_prob": 0.35621,
+    "requires_human": false
+  },
+  {
+    "category": "account_closure",
+    "priority": "high",
+    "confidence": 0.96159,
+    "risk_prob": 0.98614,
+    "requires_human": true
+  },
+  {
+    "category": "account_closure",
+    "priority": "high",
+    "confidence": 0.95848,
+    "risk_prob": 0.99029,
+    "requires_human": true
+  },
+  {
+    "category": "account_closure",
+    "priority": "high",
+    "confidence": 0.95192,
+    "risk_prob": 0.98957,
+    "requires_human": true
+  },
+  {
+    "category": "delivery_issue",
+    "priority": "high",
+    "confidence": 0.94814,
+    "risk_prob": 0.07152,
+    "requires_human": false
+  },
+  {
+    "category": "delivery_issue",
+    "priority": "high",
+    "confidence": 0.83953,
+    "risk_prob": 0.03123,
+    "requires_human": false
+  },
+  {
+    "category": "delivery_issue",
+    "priority": "high",
+    "confidence": 0.94529,
+    "risk_prob": 0.03272,
+    "requires_human": false
+  },
+  {
+    "category": "delivery_issue",
+    "priority": "high",
+    "confidence": 0.94542,
+    "risk_prob": 0.03258,
+    "requires_human": false
+  },
+  {
+    "category": "delivery_issue",
+    "priority": "high",
+    "confidence": 0.94806,
+    "risk_prob": 0.03298,
+    "requires_human": false
+  },
+  {
+    "category": "delivery_issue",
+    "priority": "high",
+    "confidence": 0.85533,
+    "risk_prob": 0.03798,
+    "requires_human": false
+  },
+  {
+    "category": "delivery_issue",
+    "priority": "medium",
+    "confidence": 0.45919,
+    "risk_prob": 0.00339,
+    "requires_human": true
+  },
+  {
+    "category": "delivery_issue",
+    "priority": "medium",
+    "confidence": 0.36707,
+    "risk_prob": 0.01994,
+    "requires_human": true
+  },
+  {
+    "category": "delivery_issue",
+    "priority": "medium",
+    "confidence": 0.49422,
+    "risk_prob": 0.02138,
+    "requires_human": true
+  },
+  {
+    "category": "account_closure",
+    "priority": "high",
+    "confidence": 0.95186,
+    "risk_prob": 0.98443,
+    "requires_human": true
+  },
+  {
+    "category": "account_closure",
+    "priority": "high",
+    "confidence": 0.9647,
+    "risk_prob": 0.98762,
+    "requires_human": true
+  },
+  {
+    "category": "account_closure",
+    "priority": "high",
+    "confidence": 0.95962,
+    "risk_prob": 0.98786,
+    "requires_human": true
+  },
+  {
+    "category": "subscription",
+    "priority": "low",
+    "confidence": 0.95118,
+    "risk_prob": 0.00593,
+    "requires_human": false
+  },
+  {
+    "category": "payment_failure",
+    "priority": "high",
+    "confidence": 0.32351,
+    "risk_prob": 0.16114,
+    "requires_human": true
+  },
+  {
+    "category": "subscription",
+    "priority": "low",
+    "confidence": 0.93221,
+    "risk_prob": 0.00774,
+    "requires_human": false
+  },
+  {
+    "category": "subscription",
+    "priority": "low",
+    "confidence": 0.9425,
+    "risk_prob": 0.00577,
+    "requires_human": false
+  },
+  {
+    "category": "subscription",
+    "priority": "low",
+    "confidence": 0.9272,
+    "risk_prob": 0.01066,
+    "requires_human": false
+  },
+  {
+    "category": "subscription",
+    "priority": "low",
+    "confidence": 0.92187,
+    "risk_prob": 0.00775,
+    "requires_human": false
+  },
+  {
+    "category": "order_cancel",
+    "priority": "medium",
+    "confidence": 0.92723,
+    "risk_prob": 0.00603,
+    "requires_human": false
+  },
+  {
+    "category": "order_cancel",
+    "priority": "high",
+    "confidence": 0.31786,
+    "risk_prob": 0.33864,
+    "requires_human": true
+  },
+  {
+    "category": "order_cancel",
+    "priority": "medium",
+    "confidence": 0.92645,
+    "risk_prob": 0.00516,
+    "requires_human": false
+  },
+  {
+    "category": "billing",
+    "priority": "medium",
+    "confidence": 0.60321,
+    "risk_prob": 0.23017,
+    "requires_human": false
+  },
+  {
+    "category": "billing",
+    "priority": "medium",
+    "confidence": 0.89963,
+    "risk_prob": 0.09321,
+    "requires_human": false
+  },
+  {
+    "category": "billing",
+    "priority": "high",
+    "confidence": 0.93652,
+    "risk_prob": 0.60547,
+    "requires_human": true
+  },
+  {
+    "category": "order_cancel",
+    "priority": "medium",
+    "confidence": 0.92232,
+    "risk_prob": 0.00486,
+    "requires_human": false
+  },
+  {
+    "category": "order_cancel",
+    "priority": "medium",
+    "confidence": 0.92641,
+    "risk_prob": 0.00647,
+    "requires_human": false
+  },
+  {
+    "category": "order_cancel",
+    "priority": "medium",
+    "confidence": 0.92903,
+    "risk_prob": 0.00587,
+    "requires_human": false
+  },
+  {
+    "category": "account_closure",
+    "priority": "high",
+    "confidence": 0.96406,
+    "risk_prob": 0.98662,
+    "requires_human": true
+  },
+  {
+    "category": "account_closure",
+    "priority": "high",
+    "confidence": 0.95228,
+    "risk_prob": 0.98118,
+    "requires_human": true
+  },
+  {
+    "category": "account_closure",
+    "priority": "high",
+    "confidence": 0.92565,
+    "risk_prob": 0.98761,
+    "requires_human": true
+  },
+  {
+    "category": "password_reset",
+    "priority": "medium",
+    "confidence": 0.94276,
+    "risk_prob": 0.00845,
+    "requires_human": false
+  },
+  {
+    "category": "password_reset",
+    "priority": "medium",
+    "confidence": 0.87226,
+    "risk_prob": 0.10377,
+    "requires_human": false
+  },
+  {
+    "category": "password_reset",
+    "priority": "medium",
+    "confidence": 0.94327,
+    "risk_prob": 0.01025,
+    "requires_human": false
+  },
+  {
+    "category": "order_cancel",
+    "priority": "medium",
+    "confidence": 0.92647,
+    "risk_prob": 0.0054,
+    "requires_human": false
+  },
+  {
+    "category": "order_cancel",
+    "priority": "medium",
+    "confidence": 0.92814,
+    "risk_prob": 0.00543,
+    "requires_human": false
+  },
+  {
+    "category": "order_cancel",
+    "priority": "medium",
+    "confidence": 0.92412,
+    "risk_prob": 0.00477,
+    "requires_human": false
+  },
+  {
+    "category": "account_closure",
+    "priority": "high",
+    "confidence": 0.95339,
+    "risk_prob": 0.98777,
+    "requires_human": true
+  },
+  {
+    "category": "account_closure",
+    "priority": "high",
+    "confidence": 0.96221,
+    "risk_prob": 0.99089,
+    "requires_human": true
+  },
+  {
+    "category": "account_closure",
+    "priority": "high",
+    "confidence": 0.96045,
+    "risk_prob": 0.99191,
+    "requires_human": true
+  },
+  {
+    "category": "password_reset",
+    "priority": "medium",
+    "confidence": 0.94405,
+    "risk_prob": 0.00857,
+    "requires_human": false
+  },
+  {
+    "category": "password_reset",
+    "priority": "medium",
+    "confidence": 0.93868,
+    "risk_prob": 0.008,
+    "requires_human": false
+  },
+  {
+    "category": "password_reset",
+    "priority": "medium",
+    "confidence": 0.94151,
+    "risk_prob": 0.00822,
+    "requires_human": false
+  },
+  {
+    "category": "technical_issue",
+    "priority": "medium",
+    "confidence": 0.95305,
+    "risk_prob": 0.01537,
+    "requires_human": false
+  },
+  {
+    "category": "technical_issue",
+    "priority": "medium",
+    "confidence": 0.96345,
+    "risk_prob": 0.01437,
+    "requires_human": false
+  },
+  {
+    "category": "technical_issue",
+    "priority": "medium",
+    "confidence": 0.95926,
+    "risk_prob": 0.01522,
+    "requires_human": false
+  },
+  {
+    "category": "subscription",
+    "priority": "medium",
+    "confidence": 0.94674,
+    "risk_prob": 0.0049,
+    "requires_human": false
+  },
+  {
+    "category": "subscription",
+    "priority": "medium",
+    "confidence": 0.95881,
+    "risk_prob": 0.00567,
+    "requires_human": false
+  },
+  {
+    "category": "subscription",
+    "priority": "medium",
+    "confidence": 0.9455,
+    "risk_prob": 0.00451,
+    "requires_human": false
+  },
+  {
+    "category": "general_query",
+    "priority": "low",
+    "confidence": 0.9266,
+    "risk_prob": 0.00542,
+    "requires_human": false
+  },
+  {
+    "category": "general_query",
+    "priority": "low",
+    "confidence": 0.92756,
+    "risk_prob": 0.00476,
+    "requires_human": false
+  },
+  {
+    "category": "general_query",
+    "priority": "low",
+    "confidence": 0.8727,
+    "risk_prob": 0.00703,
+    "requires_human": false
+  },
+  {
+    "category": "subscription",
+    "priority": "low",
+    "confidence": 0.92386,
+    "risk_prob": 0.00572,
+    "requires_human": false
+  },
+  {
+    "category": "subscription",
+    "priority": "low",
+    "confidence": 0.92744,
+    "risk_prob": 0.00794,
+    "requires_human": false
+  },
+  {
+    "category": "subscription",
+    "priority": "low",
+    "confidence": 0.93979,
+    "risk_prob": 0.00773,
+    "requires_human": false
+  },
+  {
+    "category": "order_cancel",
+    "priority": "medium",
+    "confidence": 0.66923,
+    "risk_prob": 0.03968,
+    "requires_human": false
+  },
+  {
+    "category": "payment_failure",
+    "priority": "high",
+    "confidence": 0.76009,
+    "risk_prob": 0.11254,
+    "requires_human": false
+  },
+  {
+    "category": "order_cancel",
+    "priority": "medium",
+    "confidence": 0.88036,
+    "risk_prob": 0.0582,
+    "requires_human": false
+  },
+  {
+    "category": "technical_issue",
+    "priority": "medium",
+    "confidence": 0.96208,
+    "risk_prob": 0.01363,
+    "requires_human": false
+  },
+  {
+    "category": "technical_issue",
+    "priority": "medium",
+    "confidence": 0.96232,
+    "risk_prob": 0.01734,
+    "requires_human": false
+  },
+  {
+    "category": "technical_issue",
+    "priority": "medium",
+    "confidence": 0.96443,
+    "risk_prob": 0.01936,
+    "requires_human": false
+  },
+  {
+    "category": "order_cancel",
+    "priority": "medium",
+    "confidence": 0.42029,
+    "risk_prob": 0.01306,
+    "requires_human": true
+  },
+  {
+    "category": "order_cancel",
+    "priority": "medium",
+    "confidence": 0.92342,
+    "risk_prob": 0.0067,
+    "requires_human": false
+  },
+  {
+    "category": "order_cancel",
+    "priority": "medium",
+    "confidence": 0.93248,
+    "risk_prob": 0.00741,
+    "requires_human": false
+  },
+  {
+    "category": "password_reset",
+    "priority": "low",
+    "confidence": 0.89191,
+    "risk_prob": 0.05103,
+    "requires_human": false
+  },
+  {
+    "category": "general_query",
+    "priority": "low",
+    "confidence": 0.53556,
+    "risk_prob": 0.03335,
+    "requires_human": true
+  },
+  {
+    "category": "password_reset",
+    "priority": "low",
+    "confidence": 0.91116,
+    "risk_prob": 0.06217,
+    "requires_human": false
+  },
+  {
+    "category": "account_access",
+    "priority": "low",
+    "confidence": 0.78453,
+    "risk_prob": 0.22904,
+    "requires_human": false
+  },
+  {
+    "category": "billing",
+    "priority": "high",
+    "confidence": 0.39663,
+    "risk_prob": 0.79629,
+    "requires_human": true
+  },
+  {
+    "category": "account_access",
+    "priority": "low",
+    "confidence": 0.64036,
+    "risk_prob": 0.10799,
+    "requires_human": false
+  },
+  {
+    "category": "fraud_report",
+    "priority": "critical",
+    "confidence": 0.96236,
+    "risk_prob": 0.99177,
+    "requires_human": true
+  },
+  {
+    "category": "fraud_report",
+    "priority": "critical",
+    "confidence": 0.96318,
+    "risk_prob": 0.9937,
+    "requires_human": true
+  },
+  {
+    "category": "fraud_report",
+    "priority": "critical",
+    "confidence": 0.96681,
+    "risk_prob": 0.99003,
+    "requires_human": true
+  },
+  {
+    "category": "account_access",
+    "priority": "high",
+    "confidence": 0.46688,
+    "risk_prob": 0.96599,
+    "requires_human": true
+  },
+  {
+    "category": "account_closure",
+    "priority": "high",
+    "confidence": 0.9605,
+    "risk_prob": 0.98975,
+    "requires_human": true
+  },
+  {
+    "category": "account_closure",
+    "priority": "high",
+    "confidence": 0.96192,
+    "risk_prob": 0.98758,
+    "requires_human": true
+  },
+  {
+    "category": "account_access",
+    "priority": "medium",
+    "confidence": 0.93134,
+    "risk_prob": 0.29577,
+    "requires_human": false
+  },
+  {
+    "category": "account_access",
+    "priority": "high",
+    "confidence": 0.94859,
+    "risk_prob": 0.67431,
+    "requires_human": true
+  },
+  {
+    "category": "account_access",
+    "priority": "high",
+    "confidence": 0.82562,
+    "risk_prob": 0.30049,
+    "requires_human": false
+  },
+  {
+    "category": "account_closure",
+    "priority": "high",
+    "confidence": 0.95378,
+    "risk_prob": 0.9912,
+    "requires_human": true
+  },
+  {
+    "category": "account_closure",
+    "priority": "high",
+    "confidence": 0.9515,
+    "risk_prob": 0.9862,
+    "requires_human": true
+  },
+  {
+    "category": "account_closure",
+    "priority": "high",
+    "confidence": 0.96103,
+    "risk_prob": 0.98849,
+    "requires_human": true
+  },
+  {
+    "category": "account_closure",
+    "priority": "high",
+    "confidence": 0.96438,
+    "risk_prob": 0.98737,
+    "requires_human": true
+  },
+  {
+    "category": "account_closure",
+    "priority": "high",
+    "confidence": 0.96328,
+    "risk_prob": 0.99032,
+    "requires_human": true
+  },
+  {
+    "category": "account_closure",
+    "priority": "high",
+    "confidence": 0.9653,
+    "risk_prob": 0.99111,
+    "requires_human": true
+  },
+  {
+    "category": "refund_request",
+    "priority": "high",
+    "confidence": 0.95519,
+    "risk_prob": 0.02134,
+    "requires_human": false
+  },
+  {
+    "category": "refund_request",
+    "priority": "high",
+    "confidence": 0.93259,
+    "risk_prob": 0.0394,
+    "requires_human": false
+  },
+  {
+    "category": "refund_request",
+    "priority": "high",
+    "confidence": 0.9559,
+    "risk_prob": 0.01674,
+    "requires_human": false
+  },
+  {
+    "category": "technical_issue",
+    "priority": "medium",
+    "confidence": 0.92045,
+    "risk_prob": 0.00943,
+    "requires_human": false
+  },
+  {
+    "category": "technical_issue",
+    "priority": "medium",
+    "confidence": 0.96592,
+    "risk_prob": 0.01203,
+    "requires_human": false
+  },
+  {
+    "category": "technical_issue",
+    "priority": "medium",
+    "confidence": 0.9553,
+    "risk_prob": 0.00757,
+    "requires_human": false
+  },
+  {
+    "category": "order_cancel",
+    "priority": "medium",
+    "confidence": 0.94099,
+    "risk_prob": 0.00532,
+    "requires_human": false
+  },
+  {
+    "category": "order_cancel",
+    "priority": "medium",
+    "confidence": 0.95676,
+    "risk_prob": 0.00728,
+    "requires_human": false
+  },
+  {
+    "category": "order_cancel",
+    "priority": "medium",
+    "confidence": 0.95565,
+    "risk_prob": 0.00664,
+    "requires_human": false
+  },
+  {
+    "category": "refund_request",
+    "priority": "high",
+    "confidence": 0.95742,
+    "risk_prob": 0.02051,
+    "requires_human": false
+  },
+  {
+    "category": "refund_request",
+    "priority": "high",
+    "confidence": 0.95981,
+    "risk_prob": 0.00845,
+    "requires_human": false
+  },
+  {
+    "category": "refund_request",
+    "priority": "high",
+    "confidence": 0.96197,
+    "risk_prob": 0.01231,
+    "requires_human": false
+  },
+  {
+    "category": "delivery_issue",
+    "priority": "high",
+    "confidence": 0.94989,
+    "risk_prob": 0.05112,
+    "requires_human": false
+  },
+  {
+    "category": "product_complaint",
+    "priority": "medium",
+    "confidence": 0.95238,
+    "risk_prob": 0.00237,
+    "requires_human": false
+  },
+  {
+    "category": "delivery_issue",
+    "priority": "high",
+    "confidence": 0.94107,
+    "risk_prob": 0.02179,
+    "requires_human": false
+  },
+  {
+    "category": "general_query",
+    "priority": "low",
+    "confidence": 0.90537,
+    "risk_prob": 0.00384,
+    "requires_human": false
+  },
+  {
+    "category": "delivery_issue",
+    "priority": "high",
+    "confidence": 0.94195,
+    "risk_prob": 0.01956,
+    "requires_human": false
+  },
+  {
+    "category": "fraud_report",
+    "priority": "medium",
+    "confidence": 0.28857,
+    "risk_prob": 0.38262,
+    "requires_human": true
+  },
+  {
+    "category": "order_cancel",
+    "priority": "medium",
+    "confidence": 0.96133,
+    "risk_prob": 0.00763,
+    "requires_human": false
+  },
+  {
+    "category": "order_cancel",
+    "priority": "medium",
+    "confidence": 0.9562,
+    "risk_prob": 0.00662,
+    "requires_human": false
+  },
+  {
+    "category": "order_cancel",
+    "priority": "medium",
+    "confidence": 0.95079,
+    "risk_prob": 0.00597,
+    "requires_human": false
+  },
+  {
+    "category": "order_cancel",
+    "priority": "medium",
+    "confidence": 0.92918,
+    "risk_prob": 0.006,
+    "requires_human": false
+  },
+  {
+    "category": "order_cancel",
+    "priority": "medium",
+    "confidence": 0.92743,
+    "risk_prob": 0.00602,
+    "requires_human": false
+  },
+  {
+    "category": "order_cancel",
+    "priority": "medium",
+    "confidence": 0.9453,
+    "risk_prob": 0.01772,
+    "requires_human": false
+  },
+  {
+    "category": "password_reset",
+    "priority": "medium",
+    "confidence": 0.95857,
+    "risk_prob": 0.02287,
+    "requires_human": false
+  },
+  {
+    "category": "password_reset",
+    "priority": "low",
+    "confidence": 0.89299,
+    "risk_prob": 0.04648,
+    "requires_human": false
+  },
+  {
+    "category": "password_reset",
+    "priority": "low",
+    "confidence": 0.92349,
+    "risk_prob": 0.06101,
+    "requires_human": false
+  },
+  {
+    "category": "billing",
+    "priority": "medium",
+    "confidence": 0.83354,
+    "risk_prob": 0.17306,
+    "requires_human": false
+  },
+  {
+    "category": "billing",
+    "priority": "medium",
+    "confidence": 0.6858,
+    "risk_prob": 0.20472,
+    "requires_human": false
+  },
+  {
+    "category": "billing",
+    "priority": "medium",
+    "confidence": 0.95159,
+    "risk_prob": 0.34314,
+    "requires_human": false
+  },
+  {
+    "category": "delivery_issue",
+    "priority": "high",
+    "confidence": 0.96078,
+    "risk_prob": 0.04053,
+    "requires_human": false
+  },
+  {
+    "category": "delivery_issue",
+    "priority": "high",
+    "confidence": 0.92912,
+    "risk_prob": 0.0619,
+    "requires_human": false
+  },
+  {
+    "category": "delivery_issue",
+    "priority": "high",
+    "confidence": 0.9458,
+    "risk_prob": 0.0302,
+    "requires_human": false
+  },
+  {
+    "category": "order_cancel",
+    "priority": "medium",
+    "confidence": 0.95499,
+    "risk_prob": 0.00794,
+    "requires_human": false
+  },
+  {
+    "category": "order_cancel",
+    "priority": "medium",
+    "confidence": 0.93233,
+    "risk_prob": 0.00492,
+    "requires_human": false
+  },
+  {
+    "category": "order_cancel",
+    "priority": "medium",
+    "confidence": 0.798,
+    "risk_prob": 0.01171,
+    "requires_human": false
+  },
+  {
+    "category": "billing",
+    "priority": "high",
+    "confidence": 0.78686,
+    "risk_prob": 0.92066,
+    "requires_human": true
+  },
+  {
+    "category": "billing",
+    "priority": "medium",
+    "confidence": 0.92577,
+    "risk_prob": 0.34683,
+    "requires_human": false
+  },
+  {
+    "category": "billing",
+    "priority": "medium",
+    "confidence": 0.94423,
+    "risk_prob": 0.16393,
+    "requires_human": false
+  },
+  {
+    "category": "technical_issue",
+    "priority": "medium",
+    "confidence": 0.94976,
+    "risk_prob": 0.00676,
+    "requires_human": false
+  },
+  {
+    "category": "technical_issue",
+    "priority": "medium",
+    "confidence": 0.93219,
+    "risk_prob": 0.006,
+    "requires_human": false
+  },
+  {
+    "category": "technical_issue",
+    "priority": "medium",
+    "confidence": 0.94079,
+    "risk_prob": 0.00922,
+    "requires_human": false
+  },
+  {
+    "category": "technical_issue",
+    "priority": "medium",
+    "confidence": 0.94768,
+    "risk_prob": 0.0063,
+    "requires_human": false
+  },
+  {
+    "category": "technical_issue",
+    "priority": "medium",
+    "confidence": 0.95649,
+    "risk_prob": 0.00611,
+    "requires_human": false
+  },
+  {
+    "category": "technical_issue",
+    "priority": "medium",
+    "confidence": 0.97281,
+    "risk_prob": 0.01213,
+    "requires_human": false
+  },
+  {
+    "category": "billing",
+    "priority": "high",
+    "confidence": 0.72685,
+    "risk_prob": 0.90449,
+    "requires_human": true
+  },
+  {
+    "category": "billing",
+    "priority": "high",
+    "confidence": 0.94589,
+    "risk_prob": 0.95245,
+    "requires_human": true
+  },
+  {
+    "category": "delivery_issue",
+    "priority": "high",
+    "confidence": 0.68993,
+    "risk_prob": 0.05857,
+    "requires_human": false
+  },
+  {
+    "category": "delivery_issue",
+    "priority": "high",
+    "confidence": 0.83203,
+    "risk_prob": 0.02345,
+    "requires_human": false
+  },
+  {
+    "category": "order_tracking",
+    "priority": "medium",
+    "confidence": 0.36643,
+    "risk_prob": 0.0133,
+    "requires_human": true
+  },
+  {
+    "category": "delivery_issue",
+    "priority": "high",
+    "confidence": 0.84663,
+    "risk_prob": 0.17094,
+    "requires_human": false
+  },
+  {
+    "category": "order_cancel",
+    "priority": "medium",
+    "confidence": 0.95168,
+    "risk_prob": 0.00791,
+    "requires_human": false
+  },
+  {
+    "category": "order_cancel",
+    "priority": "medium",
+    "confidence": 0.90173,
+    "risk_prob": 0.0043,
+    "requires_human": false
+  },
+  {
+    "category": "password_reset",
+    "priority": "high",
+    "confidence": 0.87918,
+    "risk_prob": 0.11917,
+    "requires_human": false
+  },
+  {
+    "category": "password_reset",
+    "priority": "high",
+    "confidence": 0.89378,
+    "risk_prob": 0.07972,
+    "requires_human": false
+  },
+  {
+    "category": "order_cancel",
+    "priority": "medium",
+    "confidence": 0.78217,
+    "risk_prob": 0.04409,
+    "requires_human": false
+  },
+  {
+    "category": "order_cancel",
+    "priority": "medium",
+    "confidence": 0.91726,
+    "risk_prob": 0.00478,
+    "requires_human": false
+  },
+  {
+    "category": "password_reset",
+    "priority": "medium",
+    "confidence": 0.93781,
+    "risk_prob": 0.0087,
+    "requires_human": false
+  },
+  {
+    "category": "password_reset",
+    "priority": "medium",
+    "confidence": 0.91075,
+    "risk_prob": 0.00879,
+    "requires_human": false
+  },
+  {
+    "category": "refund_request",
+    "priority": "high",
+    "confidence": 0.95727,
+    "risk_prob": 0.0073,
+    "requires_human": false
+  },
+  {
+    "category": "order_cancel",
+    "priority": "medium",
+    "confidence": 0.68186,
+    "risk_prob": 0.00256,
+    "requires_human": false
+  },
+  {
+    "category": "refund_request",
+    "priority": "high",
+    "confidence": 0.95659,
+    "risk_prob": 0.02157,
+    "requires_human": false
+  },
+  {
+    "category": "refund_request",
+    "priority": "high",
+    "confidence": 0.95695,
+    "risk_prob": 0.01942,
+    "requires_human": false
+  },
+  {
+    "category": "technical_issue",
+    "priority": "low",
+    "confidence": 0.81684,
+    "risk_prob": 0.04039,
+    "requires_human": false
+  },
+  {
+    "category": "technical_issue",
+    "priority": "low",
+    "confidence": 0.93732,
+    "risk_prob": 0.04112,
+    "requires_human": false
+  },
+  {
+    "category": "refund_request",
+    "priority": "high",
+    "confidence": 0.95481,
+    "risk_prob": 0.01563,
+    "requires_human": false
+  },
+  {
+    "category": "refund_request",
+    "priority": "high",
+    "confidence": 0.96156,
+    "risk_prob": 0.01612,
+    "requires_human": false
+  },
+  {
+    "category": "general_query",
+    "priority": "low",
+    "confidence": 0.55158,
+    "risk_prob": 0.03344,
+    "requires_human": false
+  },
+  {
+    "category": "general_query",
+    "priority": "low",
+    "confidence": 0.8389,
+    "risk_prob": 0.01202,
+    "requires_human": false
+  },
+  {
+    "category": "product_complaint",
+    "priority": "high",
+    "confidence": 0.95031,
+    "risk_prob": 0.08192,
+    "requires_human": false
+  },
+  {
+    "category": "product_complaint",
+    "priority": "medium",
+    "confidence": 0.97059,
+    "risk_prob": 0.00394,
+    "requires_human": false
+  },
+  {
+    "category": "billing",
+    "priority": "high",
+    "confidence": 0.93774,
+    "risk_prob": 0.97251,
+    "requires_human": true
+  },
+  {
+    "category": "billing",
+    "priority": "high",
+    "confidence": 0.92958,
+    "risk_prob": 0.96965,
+    "requires_human": true
+  },
+  {
+    "category": "delivery_issue",
+    "priority": "high",
+    "confidence": 0.90009,
+    "risk_prob": 0.03189,
+    "requires_human": false
+  },
+  {
+    "category": "order_tracking",
+    "priority": "medium",
+    "confidence": 0.80895,
+    "risk_prob": 0.01129,
+    "requires_human": false
+  },
+  {
+    "category": "billing",
+    "priority": "high",
+    "confidence": 0.56918,
+    "risk_prob": 0.17223,
+    "requires_human": false
+  },
+  {
+    "category": "delivery_issue",
+    "priority": "high",
+    "confidence": 0.28215,
+    "risk_prob": 0.43071,
+    "requires_human": true
+  },
+  {
+    "category": "delivery_issue",
+    "priority": "high",
+    "confidence": 0.9544,
+    "risk_prob": 0.06377,
+    "requires_human": false
+  },
+  {
+    "category": "delivery_issue",
+    "priority": "high",
+    "confidence": 0.96237,
+    "risk_prob": 0.03642,
+    "requires_human": false
+  },
+  {
+    "category": "order_tracking",
+    "priority": "medium",
+    "confidence": 0.83113,
+    "risk_prob": 0.0126,
+    "requires_human": false
+  },
+  {
+    "category": "delivery_issue",
+    "priority": "high",
+    "confidence": 0.96189,
+    "risk_prob": 0.02663,
+    "requires_human": false
+  },
+  {
+    "category": "account_closure",
+    "priority": "high",
+    "confidence": 0.95253,
+    "risk_prob": 0.99074,
+    "requires_human": true
+  },
+  {
+    "category": "account_closure",
+    "priority": "high",
+    "confidence": 0.96391,
+    "risk_prob": 0.98419,
+    "requires_human": true
+  },
+  {
+    "category": "subscription",
+    "priority": "medium",
+    "confidence": 0.97658,
+    "risk_prob": 0.00392,
+    "requires_human": false
+  },
+  {
+    "category": "subscription",
+    "priority": "medium",
+    "confidence": 0.96613,
+    "risk_prob": 0.00705,
+    "requires_human": false
+  },
+  {
+    "category": "delivery_issue",
+    "priority": "medium",
+    "confidence": 0.61269,
+    "risk_prob": 0.01942,
+    "requires_human": false
+  },
+  {
+    "category": "general_query",
+    "priority": "low",
+    "confidence": 0.54732,
+    "risk_prob": 0.00901,
+    "requires_human": true
+  },
+  {
+    "category": "billing",
+    "priority": "medium",
+    "confidence": 0.94067,
+    "risk_prob": 0.08911,
+    "requires_human": false
+  },
+  {
+    "category": "billing",
+    "priority": "medium",
+    "confidence": 0.8803,
+    "risk_prob": 0.02927,
+    "requires_human": false
+  },
+  {
+    "category": "payment_failure",
+    "priority": "high",
+    "confidence": 0.52313,
+    "risk_prob": 0.13769,
+    "requires_human": true
+  },
+  {
+    "category": "payment_failure",
+    "priority": "medium",
+    "confidence": 0.38997,
+    "risk_prob": 0.03397,
+    "requires_human": true
+  },
+  {
+    "category": "billing",
+    "priority": "medium",
+    "confidence": 0.94683,
+    "risk_prob": 0.11724,
+    "requires_human": false
+  },
+  {
+    "category": "billing",
+    "priority": "medium",
+    "confidence": 0.71566,
+    "risk_prob": 0.60152,
+    "requires_human": true
+  },
+  {
+    "category": "fraud_report",
+    "priority": "critical",
+    "confidence": 0.74826,
+    "risk_prob": 0.70503,
+    "requires_human": true
+  },
+  {
+    "category": "fraud_report",
+    "priority": "critical",
+    "confidence": 0.95482,
+    "risk_prob": 0.97871,
+    "requires_human": true
+  },
+  {
+    "category": "subscription",
+    "priority": "medium",
+    "confidence": 0.48669,
+    "risk_prob": 0.14513,
+    "requires_human": true
+  },
+  {
+    "category": "technical_issue",
+    "priority": "medium",
+    "confidence": 0.96423,
+    "risk_prob": 0.03327,
+    "requires_human": false
+  },
+  {
+    "category": "refund_request",
+    "priority": "high",
+    "confidence": 0.90439,
+    "risk_prob": 0.0278,
+    "requires_human": false
+  },
+  {
+    "category": "product_complaint",
+    "priority": "high",
+    "confidence": 0.60651,
+    "risk_prob": 0.09477,
+    "requires_human": false
+  },
+  {
+    "category": "technical_issue",
+    "priority": "medium",
+    "confidence": 0.9534,
+    "risk_prob": 0.00676,
+    "requires_human": false
+  },
+  {
+    "category": "technical_issue",
+    "priority": "medium",
+    "confidence": 0.51291,
+    "risk_prob": 0.03783,
+    "requires_human": true
+  },
+  {
+    "category": "fraud_report",
+    "priority": "critical",
+    "confidence": 0.8815,
+    "risk_prob": 0.84648,
+    "requires_human": true
+  },
+  {
+    "category": "fraud_report",
+    "priority": "critical",
+    "confidence": 0.8716,
+    "risk_prob": 0.83106,
+    "requires_human": true
+  },
+  {
+    "category": "order_tracking",
+    "priority": "high",
+    "confidence": 0.60115,
+    "risk_prob": 0.06267,
+    "requires_human": false
+  },
+  {
+    "category": "delivery_issue",
+    "priority": "high",
+    "confidence": 0.95018,
+    "risk_prob": 0.02965,
+    "requires_human": false
+  },
+  {
+    "category": "password_reset",
+    "priority": "low",
+    "confidence": 0.9051,
+    "risk_prob": 0.05365,
+    "requires_human": false
+  },
+  {
+    "category": "password_reset",
+    "priority": "low",
+    "confidence": 0.88888,
+    "risk_prob": 0.05145,
+    "requires_human": false
+  },
+  {
+    "category": "password_reset",
+    "priority": "low",
+    "confidence": 0.93854,
+    "risk_prob": 0.0328,
+    "requires_human": false
+  },
+  {
+    "category": "password_reset",
+    "priority": "low",
+    "confidence": 0.91132,
+    "risk_prob": 0.04886,
+    "requires_human": false
+  },
+  {
+    "category": "refund_request",
+    "priority": "high",
+    "confidence": 0.82274,
+    "risk_prob": 0.01039,
+    "requires_human": false
+  },
+  {
+    "category": "refund_request",
+    "priority": "high",
+    "confidence": 0.9411,
+    "risk_prob": 0.0045,
+    "requires_human": false
+  },
+  {
+    "category": "technical_issue",
+    "priority": "low",
+    "confidence": 0.92704,
+    "risk_prob": 0.01955,
+    "requires_human": false
+  },
+  {
+    "category": "technical_issue",
+    "priority": "low",
+    "confidence": 0.93988,
+    "risk_prob": 0.05452,
+    "requires_human": false
+  },
+  {
+    "category": "password_reset",
+    "priority": "high",
+    "confidence": 0.92223,
+    "risk_prob": 0.0712,
+    "requires_human": false
+  },
+  {
+    "category": "password_reset",
+    "priority": "high",
+    "confidence": 0.92271,
+    "risk_prob": 0.14579,
+    "requires_human": false
+  },
+  {
+    "category": "technical_issue",
+    "priority": "medium",
+    "confidence": 0.3879,
+    "risk_prob": 0.03728,
+    "requires_human": true
+  },
+  {
+    "category": "technical_issue",
+    "priority": "medium",
+    "confidence": 0.90312,
+    "risk_prob": 0.01068,
+    "requires_human": false
+  },
+  {
+    "category": "billing",
+    "priority": "high",
+    "confidence": 0.95982,
+    "risk_prob": 0.78053,
+    "requires_human": true
+  },
+  {
+    "category": "billing",
+    "priority": "high",
+    "confidence": 0.91028,
+    "risk_prob": 0.93645,
+    "requires_human": true
+  },
+  {
+    "category": "billing",
+    "priority": "medium",
+    "confidence": 0.89219,
+    "risk_prob": 0.07847,
+    "requires_human": false
+  },
+  {
+    "category": "billing",
+    "priority": "medium",
+    "confidence": 0.89973,
+    "risk_prob": 0.13476,
+    "requires_human": false
+  },
+  {
+    "category": "order_tracking",
+    "priority": "medium",
+    "confidence": 0.38999,
+    "risk_prob": 0.01022,
+    "requires_human": true
+  },
+  {
+    "category": "order_tracking",
+    "priority": "medium",
+    "confidence": 0.94226,
+    "risk_prob": 0.01115,
+    "requires_human": false
+  },
+  {
+    "category": "order_tracking",
+    "priority": "low",
+    "confidence": 0.7977,
+    "risk_prob": 0.0075,
+    "requires_human": false
+  },
+  {
+    "category": "delivery_issue",
+    "priority": "high",
+    "confidence": 0.67669,
+    "risk_prob": 0.01195,
+    "requires_human": false
+  },
+  {
+    "category": "refund_request",
+    "priority": "high",
+    "confidence": 0.95794,
+    "risk_prob": 0.01517,
+    "requires_human": false
+  },
+  {
+    "category": "order_cancel",
+    "priority": "medium",
+    "confidence": 0.9236,
+    "risk_prob": 0.00389,
+    "requires_human": false
+  },
+  {
+    "category": "billing",
+    "priority": "medium",
+    "confidence": 0.75809,
+    "risk_prob": 0.369,
+    "requires_human": false
+  },
+  {
+    "category": "billing",
+    "priority": "medium",
+    "confidence": 0.96257,
+    "risk_prob": 0.25551,
+    "requires_human": false
+  },
+  {
+    "category": "technical_issue",
+    "priority": "low",
+    "confidence": 0.88564,
+    "risk_prob": 0.05164,
+    "requires_human": false
+  },
+  {
+    "category": "technical_issue",
+    "priority": "low",
+    "confidence": 0.92576,
+    "risk_prob": 0.05636,
+    "requires_human": false
+  },
+  {
+    "category": "product_complaint",
+    "priority": "high",
+    "confidence": 0.94948,
+    "risk_prob": 0.05387,
+    "requires_human": false
+  },
+  {
+    "category": "product_complaint",
+    "priority": "high",
+    "confidence": 0.95169,
+    "risk_prob": 0.04713,
+    "requires_human": false
+  },
+  {
+    "category": "billing",
+    "priority": "medium",
+    "confidence": 0.93397,
+    "risk_prob": 0.26754,
+    "requires_human": false
+  },
+  {
+    "category": "billing",
+    "priority": "medium",
+    "confidence": 0.90771,
+    "risk_prob": 0.05646,
+    "requires_human": false
+  },
+  {
+    "category": "product_complaint",
+    "priority": "medium",
+    "confidence": 0.94072,
+    "risk_prob": 0.00253,
+    "requires_human": false
+  },
+  {
+    "category": "product_complaint",
+    "priority": "medium",
+    "confidence": 0.93454,
+    "risk_prob": 0.00293,
+    "requires_human": false
+  },
+  {
+    "category": "product_complaint",
+    "priority": "high",
+    "confidence": 0.93985,
+    "risk_prob": 0.08275,
+    "requires_human": false
+  },
+  {
+    "category": "product_complaint",
+    "priority": "high",
+    "confidence": 0.96278,
+    "risk_prob": 0.01075,
+    "requires_human": false
+  },
+  {
+    "category": "account_access",
+    "priority": "high",
+    "confidence": 0.9448,
+    "risk_prob": 0.48641,
+    "requires_human": false
+  },
+  {
+    "category": "account_access",
+    "priority": "high",
+    "confidence": 0.73247,
+    "risk_prob": 0.32042,
+    "requires_human": false
+  },
+  {
+    "category": "payment_failure",
+    "priority": "high",
+    "confidence": 0.5512,
+    "risk_prob": 0.01667,
+    "requires_human": false
+  },
+  {
+    "category": "payment_failure",
+    "priority": "medium",
+    "confidence": 0.59834,
+    "risk_prob": 0.01689,
+    "requires_human": false
+  },
+  {
+    "category": "delivery_issue",
+    "priority": "high",
+    "confidence": 0.94649,
+    "risk_prob": 0.01854,
+    "requires_human": false
+  },
+  {
+    "category": "general_query",
+    "priority": "low",
+    "confidence": 0.70423,
+    "risk_prob": 0.0709,
+    "requires_human": false
+  },
+  {
+    "category": "general_query",
+    "priority": "low",
+    "confidence": 0.51663,
+    "risk_prob": 0.0419,
+    "requires_human": true
+  },
+  {
+    "category": "product_complaint",
+    "priority": "high",
+    "confidence": 0.94069,
+    "risk_prob": 0.02681,
+    "requires_human": false
+  },
+  {
+    "category": "product_complaint",
+    "priority": "high",
+    "confidence": 0.9575,
+    "risk_prob": 0.01718,
+    "requires_human": false
+  },
+  {
+    "category": "refund_request",
+    "priority": "high",
+    "confidence": 0.95478,
+    "risk_prob": 0.01815,
+    "requires_human": false
+  },
+  {
+    "category": "refund_request",
+    "priority": "high",
+    "confidence": 0.95965,
+    "risk_prob": 0.01427,
+    "requires_human": false
+  },
+  {
+    "category": "billing",
+    "priority": "medium",
+    "confidence": 0.8274,
+    "risk_prob": 0.11563,
+    "requires_human": false
+  },
+  {
+    "category": "billing",
+    "priority": "medium",
+    "confidence": 0.55521,
+    "risk_prob": 0.24138,
+    "requires_human": false
+  },
+  {
+    "category": "fraud_report",
+    "priority": "critical",
+    "confidence": 0.95148,
+    "risk_prob": 0.98924,
+    "requires_human": true
+  },
+  {
+    "category": "account_access",
+    "priority": "medium",
+    "confidence": 0.94817,
+    "risk_prob": 0.37655,
+    "requires_human": false
+  },
+  {
+    "category": "account_access",
+    "priority": "high",
+    "confidence": 0.93302,
+    "risk_prob": 0.94521,
+    "requires_human": true
+  },
+  {
+    "category": "account_access",
+    "priority": "high",
+    "confidence": 0.93809,
+    "risk_prob": 0.97386,
+    "requires_human": true
+  },
+  {
+    "category": "delivery_issue",
+    "priority": "medium",
+    "confidence": 0.38888,
+    "risk_prob": 0.04307,
+    "requires_human": true
+  },
+  {
+    "category": "order_tracking",
+    "priority": "medium",
+    "confidence": 0.50037,
+    "risk_prob": 0.00801,
+    "requires_human": true
+  },
+  {
+    "category": "password_reset",
+    "priority": "low",
+    "confidence": 0.92213,
+    "risk_prob": 0.06062,
+    "requires_human": false
+  },
+  {
+    "category": "password_reset",
+    "priority": "low",
+    "confidence": 0.90702,
+    "risk_prob": 0.05036,
+    "requires_human": false
+  },
+  {
+    "category": "subscription",
+    "priority": "low",
+    "confidence": 0.45724,
+    "risk_prob": 0.00456,
+    "requires_human": true
+  },
+  {
+    "category": "subscription",
+    "priority": "low",
+    "confidence": 0.95459,
+    "risk_prob": 0.00637,
+    "requires_human": false
+  },
+  {
+    "category": "technical_issue",
+    "priority": "medium",
+    "confidence": 0.96535,
+    "risk_prob": 0.0153,
+    "requires_human": false
+  },
+  {
+    "category": "technical_issue",
+    "priority": "medium",
+    "confidence": 0.96372,
+    "risk_prob": 0.01672,
+    "requires_human": false
+  },
+  {
+    "category": "password_reset",
+    "priority": "low",
+    "confidence": 0.42813,
+    "risk_prob": 0.04105,
+    "requires_human": true
+  },
+  {
+    "category": "password_reset",
+    "priority": "low",
+    "confidence": 0.93868,
+    "risk_prob": 0.0369,
+    "requires_human": false
+  },
+  {
+    "category": "order_tracking",
+    "priority": "high",
+    "confidence": 0.51441,
+    "risk_prob": 0.05497,
+    "requires_human": true
+  },
+  {
+    "category": "delivery_issue",
+    "priority": "high",
+    "confidence": 0.79512,
+    "risk_prob": 0.09063,
+    "requires_human": false
+  },
+  {
+    "category": "general_query",
+    "priority": "medium",
+    "confidence": 0.28307,
+    "risk_prob": 0.00642,
+    "requires_human": true
+  },
+  {
+    "category": "account_access",
+    "priority": "medium",
+    "confidence": 0.63635,
+    "risk_prob": 0.02923,
+    "requires_human": false
+  },
+  {
+    "category": "payment_failure",
+    "priority": "medium",
+    "confidence": 0.28653,
+    "risk_prob": 0.12149,
+    "requires_human": true
+  },
+  {
+    "category": "delivery_issue",
+    "priority": "medium",
+    "confidence": 0.62832,
+    "risk_prob": 0.01558,
+    "requires_human": false
+  },
+  {
+    "category": "general_query",
+    "priority": "low",
+    "confidence": 0.92942,
+    "risk_prob": 0.01265,
+    "requires_human": false
+  },
+  {
+    "category": "general_query",
+    "priority": "low",
+    "confidence": 0.887,
+    "risk_prob": 0.01041,
+    "requires_human": false
+  },
+  {
+    "category": "general_query",
+    "priority": "low",
+    "confidence": 0.90134,
+    "risk_prob": 0.01357,
+    "requires_human": false
+  },
+  {
+    "category": "general_query",
+    "priority": "low",
+    "confidence": 0.89283,
+    "risk_prob": 0.0103,
+    "requires_human": false
+  },
+  {
+    "category": "technical_issue",
+    "priority": "low",
+    "confidence": 0.92495,
+    "risk_prob": 0.01222,
+    "requires_human": false
+  },
+  {
+    "category": "technical_issue",
+    "priority": "low",
+    "confidence": 0.91633,
+    "risk_prob": 0.04136,
+    "requires_human": false
+  },
+  {
+    "category": "technical_issue",
+    "priority": "low",
+    "confidence": 0.94323,
+    "risk_prob": 0.03629,
+    "requires_human": false
+  },
+  {
+    "category": "technical_issue",
+    "priority": "low",
+    "confidence": 0.91096,
+    "risk_prob": 0.07099,
+    "requires_human": false
+  },
+  {
+    "category": "subscription",
+    "priority": "medium",
+    "confidence": 0.82963,
+    "risk_prob": 0.00459,
+    "requires_human": false
+  },
+  {
+    "category": "order_cancel",
+    "priority": "medium",
+    "confidence": 0.90632,
+    "risk_prob": 0.00961,
+    "requires_human": false
+  },
+  {
+    "category": "billing",
+    "priority": "medium",
+    "confidence": 0.62366,
+    "risk_prob": 0.28803,
+    "requires_human": false
+  },
+  {
+    "category": "billing",
+    "priority": "medium",
+    "confidence": 0.91457,
+    "risk_prob": 0.13302,
+    "requires_human": false
+  },
+  {
+    "category": "payment_failure",
+    "priority": "high",
+    "confidence": 0.86751,
+    "risk_prob": 0.08113,
+    "requires_human": false
+  },
+  {
+    "category": "payment_failure",
+    "priority": "high",
+    "confidence": 0.8751,
+    "risk_prob": 0.16213,
+    "requires_human": false
+  },
+  {
+    "category": "delivery_issue",
+    "priority": "medium",
+    "confidence": 0.43223,
+    "risk_prob": 0.0329,
+    "requires_human": true
+  },
+  {
+    "category": "delivery_issue",
+    "priority": "high",
+    "confidence": 0.9533,
+    "risk_prob": 0.03583,
+    "requires_human": false
+  },
+  {
+    "category": "account_access",
+    "priority": "high",
+    "confidence": 0.95723,
+    "risk_prob": 0.54259,
+    "requires_human": true
+  },
+  {
+    "category": "account_access",
+    "priority": "high",
+    "confidence": 0.96253,
+    "risk_prob": 0.73231,
+    "requires_human": true
+  },
+  {
+    "category": "fraud_report",
+    "priority": "critical",
+    "confidence": 0.95793,
+    "risk_prob": 0.97319,
+    "requires_human": true
+  },
+  {
+    "category": "fraud_report",
+    "priority": "medium",
+    "confidence": 0.45089,
+    "risk_prob": 0.31691,
+    "requires_human": true
+  },
+  {
+    "category": "product_complaint",
+    "priority": "high",
+    "confidence": 0.93728,
+    "risk_prob": 0.06221,
+    "requires_human": false
+  },
+  {
+    "category": "product_complaint",
+    "priority": "high",
+    "confidence": 0.97361,
+    "risk_prob": 0.01304,
+    "requires_human": false
+  },
+  {
+    "category": "order_tracking",
+    "priority": "high",
+    "confidence": 0.4019,
+    "risk_prob": 0.07822,
+    "requires_human": true
+  },
+  {
+    "category": "order_tracking",
+    "priority": "medium",
+    "confidence": 0.90628,
+    "risk_prob": 0.0081,
+    "requires_human": false
+  },
+  {
+    "category": "product_complaint",
+    "priority": "high",
+    "confidence": 0.94538,
+    "risk_prob": 0.09725,
+    "requires_human": false
+  },
+  {
+    "category": "product_complaint",
+    "priority": "high",
+    "confidence": 0.92162,
+    "risk_prob": 0.03769,
+    "requires_human": false
+  },
+  {
+    "category": "account_closure",
+    "priority": "high",
+    "confidence": 0.96082,
+    "risk_prob": 0.99126,
+    "requires_human": true
+  },
+  {
+    "category": "billing",
+    "priority": "medium",
+    "confidence": 0.92153,
+    "risk_prob": 0.52395,
+    "requires_human": true
+  },
+  {
+    "category": "billing",
+    "priority": "medium",
+    "confidence": 0.92388,
+    "risk_prob": 0.13899,
+    "requires_human": false
+  },
+  {
+    "category": "delivery_issue",
+    "priority": "high",
+    "confidence": 0.94242,
+    "risk_prob": 0.02587,
+    "requires_human": false
+  },
+  {
+    "category": "general_query",
+    "priority": "low",
+    "confidence": 0.91621,
+    "risk_prob": 0.00492,
+    "requires_human": false
+  },
+  {
+    "category": "account_access",
+    "priority": "medium",
+    "confidence": 0.83039,
+    "risk_prob": 0.07915,
+    "requires_human": false
+  },
+  {
+    "category": "account_access",
+    "priority": "medium",
+    "confidence": 0.78188,
+    "risk_prob": 0.07834,
+    "requires_human": false
+  },
+  {
+    "category": "billing",
+    "priority": "high",
+    "confidence": 0.70259,
+    "risk_prob": 0.81414,
+    "requires_human": true
+  },
+  {
+    "category": "billing",
+    "priority": "medium",
+    "confidence": 0.95159,
+    "risk_prob": 0.17223,
+    "requires_human": false
+  },
+  {
+    "category": "fraud_report",
+    "priority": "critical",
+    "confidence": 0.92078,
+    "risk_prob": 0.95067,
+    "requires_human": true
+  },
+  {
+    "category": "billing",
+    "priority": "medium",
+    "confidence": 0.89304,
+    "risk_prob": 0.05125,
+    "requires_human": false
+  },
+  {
+    "category": "fraud_report",
+    "priority": "critical",
+    "confidence": 0.9474,
+    "risk_prob": 0.96945,
+    "requires_human": true
+  },
+  {
+    "category": "billing",
+    "priority": "medium",
+    "confidence": 0.95749,
+    "risk_prob": 0.17157,
+    "requires_human": false
+  },
+  {
+    "category": "product_complaint",
+    "priority": "high",
+    "confidence": 0.95916,
+    "risk_prob": 0.04859,
+    "requires_human": false
+  },
+  {
+    "category": "product_complaint",
+    "priority": "high",
+    "confidence": 0.93901,
+    "risk_prob": 0.10338,
+    "requires_human": false
+  },
+  {
+    "category": "billing",
+    "priority": "medium",
+    "confidence": 0.88116,
+    "risk_prob": 0.02835,
+    "requires_human": false
+  },
+  {
+    "category": "billing",
+    "priority": "high",
+    "confidence": 0.96639,
+    "risk_prob": 0.56785,
+    "requires_human": true
+  },
+  {
+    "category": "subscription",
+    "priority": "low",
+    "confidence": 0.95265,
+    "risk_prob": 0.00852,
+    "requires_human": false
+  },
+  {
+    "category": "subscription",
+    "priority": "low",
+    "confidence": 0.95194,
+    "risk_prob": 0.00719,
+    "requires_human": false
+  },
+  {
+    "category": "technical_issue",
+    "priority": "medium",
+    "confidence": 0.95144,
+    "risk_prob": 0.01353,
+    "requires_human": false
+  },
+  {
+    "category": "fraud_report",
+    "priority": "critical",
+    "confidence": 0.75154,
+    "risk_prob": 0.64858,
+    "requires_human": true
+  },
+  {
+    "category": "subscription",
+    "priority": "low",
+    "confidence": 0.96197,
+    "risk_prob": 0.00722,
+    "requires_human": false
+  },
+  {
+    "category": "subscription",
+    "priority": "low",
+    "confidence": 0.92564,
+    "risk_prob": 0.01071,
+    "requires_human": false
+  },
+  {
+    "category": "product_complaint",
+    "priority": "high",
+    "confidence": 0.94051,
+    "risk_prob": 0.01806,
+    "requires_human": false
+  },
+  {
+    "category": "product_complaint",
+    "priority": "high",
+    "confidence": 0.9432,
+    "risk_prob": 0.07974,
+    "requires_human": false
+  },
+  {
+    "category": "delivery_issue",
+    "priority": "medium",
+    "confidence": 0.6193,
+    "risk_prob": 0.01117,
+    "requires_human": false
+  },
+  {
+    "category": "delivery_issue",
+    "priority": "high",
+    "confidence": 0.95999,
+    "risk_prob": 0.0273,
+    "requires_human": false
+  },
+  {
+    "category": "delivery_issue",
+    "priority": "medium",
+    "confidence": 0.63353,
+    "risk_prob": 0.0155,
+    "requires_human": false
+  },
+  {
+    "category": "technical_issue",
+    "priority": "medium",
+    "confidence": 0.50241,
+    "risk_prob": 0.00568,
+    "requires_human": true
+  },
+  {
+    "category": "product_complaint",
+    "priority": "medium",
+    "confidence": 0.97246,
+    "risk_prob": 0.0049,
+    "requires_human": false
+  },
+  {
+    "category": "product_complaint",
+    "priority": "high",
+    "confidence": 0.94742,
+    "risk_prob": 0.05589,
+    "requires_human": false
+  },
+  {
+    "category": "delivery_issue",
+    "priority": "high",
+    "confidence": 0.95106,
+    "risk_prob": 0.01467,
+    "requires_human": false
+  },
+  {
+    "category": "delivery_issue",
+    "priority": "medium",
+    "confidence": 0.25161,
+    "risk_prob": 0.02013,
+    "requires_human": true
+  },
+  {
+    "category": "billing",
+    "priority": "medium",
+    "confidence": 0.93916,
+    "risk_prob": 0.28012,
+    "requires_human": false
+  },
+  {
+    "category": "billing",
+    "priority": "medium",
+    "confidence": 0.87269,
+    "risk_prob": 0.14343,
+    "requires_human": false
+  },
+  {
+    "category": "payment_failure",
+    "priority": "high",
+    "confidence": 0.81312,
+    "risk_prob": 0.43015,
+    "requires_human": false
+  },
+  {
+    "category": "payment_failure",
+    "priority": "high",
+    "confidence": 0.40708,
+    "risk_prob": 0.57106,
+    "requires_human": true
+  },
+  {
+    "category": "order_cancel",
+    "priority": "medium",
+    "confidence": 0.93098,
+    "risk_prob": 0.00773,
+    "requires_human": false
+  },
+  {
+    "category": "order_cancel",
+    "priority": "medium",
+    "confidence": 0.92893,
+    "risk_prob": 0.00504,
+    "requires_human": false
+  },
+  {
+    "category": "billing",
+    "priority": "high",
+    "confidence": 0.95799,
+    "risk_prob": 0.95013,
+    "requires_human": true
+  },
+  {
+    "category": "billing",
+    "priority": "medium",
+    "confidence": 0.91752,
+    "risk_prob": 0.06011,
+    "requires_human": false
+  },
+  {
+    "category": "delivery_issue",
+    "priority": "medium",
+    "confidence": 0.91528,
+    "risk_prob": 0.01486,
+    "requires_human": false
+  },
+  {
+    "category": "delivery_issue",
+    "priority": "medium",
+    "confidence": 0.88837,
+    "risk_prob": 0.01422,
+    "requires_human": false
+  },
+  {
+    "category": "order_tracking",
+    "priority": "medium",
+    "confidence": 0.93461,
+    "risk_prob": 0.00962,
+    "requires_human": false
+  },
+  {
+    "category": "order_tracking",
+    "priority": "medium",
+    "confidence": 0.941,
+    "risk_prob": 0.01086,
+    "requires_human": false
+  },
+  {
+    "category": "payment_failure",
+    "priority": "high",
+    "confidence": 0.45774,
+    "risk_prob": 0.10292,
+    "requires_human": true
+  },
+  {
+    "category": "password_reset",
+    "priority": "high",
+    "confidence": 0.91739,
+    "risk_prob": 0.06916,
+    "requires_human": false
+  },
+  {
+    "category": "billing",
+    "priority": "high",
+    "confidence": 0.42755,
+    "risk_prob": 0.94178,
+    "requires_human": true
+  },
+  {
+    "category": "billing",
+    "priority": "medium",
+    "confidence": 0.96026,
+    "risk_prob": 0.33379,
+    "requires_human": false
+  },
+  {
+    "category": "billing",
+    "priority": "medium",
+    "confidence": 0.95696,
+    "risk_prob": 0.17836,
+    "requires_human": false
+  },
+  {
+    "category": "billing",
+    "priority": "medium",
+    "confidence": 0.94251,
+    "risk_prob": 0.18071,
+    "requires_human": false
+  },
+  {
+    "category": "refund_request",
+    "priority": "medium",
+    "confidence": 0.61358,
+    "risk_prob": 0.0042,
+    "requires_human": false
+  },
+  {
+    "category": "refund_request",
+    "priority": "medium",
+    "confidence": 0.89351,
+    "risk_prob": 0.00385,
+    "requires_human": false
+  },
+  {
+    "category": "billing",
+    "priority": "medium",
+    "confidence": 0.9475,
+    "risk_prob": 0.15074,
+    "requires_human": false
+  },
+  {
+    "category": "billing",
+    "priority": "medium",
+    "confidence": 0.90363,
+    "risk_prob": 0.13369,
+    "requires_human": false
+  },
+  {
+    "category": "delivery_issue",
+    "priority": "high",
+    "confidence": 0.65829,
+    "risk_prob": 0.48144,
+    "requires_human": false
+  },
+  {
+    "category": "order_cancel",
+    "priority": "medium",
+    "confidence": 0.67561,
+    "risk_prob": 0.05692,
+    "requires_human": false
+  },
+  {
+    "category": "technical_issue",
+    "priority": "medium",
+    "confidence": 0.96814,
+    "risk_prob": 0.0091,
+    "requires_human": false
+  },
+  {
+    "category": "technical_issue",
+    "priority": "medium",
+    "confidence": 0.95857,
+    "risk_prob": 0.00741,
+    "requires_human": false
+  },
+  {
+    "category": "billing",
+    "priority": "medium",
+    "confidence": 0.96223,
+    "risk_prob": 0.25709,
+    "requires_human": false
+  },
+  {
+    "category": "account_closure",
+    "priority": "high",
+    "confidence": 0.37211,
+    "risk_prob": 0.88453,
+    "requires_human": true
+  },
+  {
+    "category": "password_reset",
+    "priority": "high",
+    "confidence": 0.89554,
+    "risk_prob": 0.07232,
+    "requires_human": false
+  },
+  {
+    "category": "order_tracking",
+    "priority": "medium",
+    "confidence": 0.93594,
+    "risk_prob": 0.01534,
+    "requires_human": false
+  },
+  {
+    "category": "billing",
+    "priority": "medium",
+    "confidence": 0.91151,
+    "risk_prob": 0.08535,
+    "requires_human": false
+  },
+  {
+    "category": "password_reset",
+    "priority": "medium",
+    "confidence": 0.94553,
+    "risk_prob": 0.00956,
+    "requires_human": false
+  },
+  {
+    "category": "account_access",
+    "priority": "high",
+    "confidence": 0.92066,
+    "risk_prob": 0.68777,
+    "requires_human": true
+  },
+  {
+    "category": "refund_request",
+    "priority": "high",
+    "confidence": 0.95589,
+    "risk_prob": 0.01901,
+    "requires_human": false
+  },
+  {
+    "category": "refund_request",
+    "priority": "high",
+    "confidence": 0.95955,
+    "risk_prob": 0.01785,
+    "requires_human": false
+  },
+  {
+    "category": "refund_request",
+    "priority": "high",
+    "confidence": 0.38315,
+    "risk_prob": 0.26777,
+    "requires_human": true
+  },
+  {
+    "category": "refund_request",
+    "priority": "high",
+    "confidence": 0.95447,
+    "risk_prob": 0.02471,
+    "requires_human": false
+  },
+  {
+    "category": "account_closure",
+    "priority": "high",
+    "confidence": 0.95895,
+    "risk_prob": 0.98916,
+    "requires_human": true
+  },
+  {
+    "category": "account_closure",
+    "priority": "high",
+    "confidence": 0.95937,
+    "risk_prob": 0.98791,
+    "requires_human": true
+  },
+  {
+    "category": "account_closure",
+    "priority": "high",
+    "confidence": 0.95998,
+    "risk_prob": 0.9891,
+    "requires_human": true
+  },
+  {
+    "category": "order_cancel",
+    "priority": "medium",
+    "confidence": 0.92661,
+    "risk_prob": 0.00674,
+    "requires_human": false
+  },
+  {
+    "category": "order_cancel",
+    "priority": "medium",
+    "confidence": 0.79935,
+    "risk_prob": 0.0406,
+    "requires_human": false
+  },
+  {
+    "category": "product_complaint",
+    "priority": "high",
+    "confidence": 0.95652,
+    "risk_prob": 0.05866,
+    "requires_human": false
+  },
+  {
+    "category": "product_complaint",
+    "priority": "high",
+    "confidence": 0.95808,
+    "risk_prob": 0.02978,
+    "requires_human": false
+  },
+  {
+    "category": "payment_failure",
+    "priority": "high",
+    "confidence": 0.88237,
+    "risk_prob": 0.24098,
+    "requires_human": false
+  },
+  {
+    "category": "payment_failure",
+    "priority": "high",
+    "confidence": 0.8,
+    "risk_prob": 0.51674,
+    "requires_human": true
+  },
+  {
+    "category": "refund_request",
+    "priority": "high",
+    "confidence": 0.95747,
+    "risk_prob": 0.0131,
+    "requires_human": false
+  },
+  {
+    "category": "order_cancel",
+    "priority": "medium",
+    "confidence": 0.6992,
+    "risk_prob": 0.00269,
+    "requires_human": false
+  },
+  {
+    "category": "account_access",
+    "priority": "low",
+    "confidence": 0.7675,
+    "risk_prob": 0.14133,
+    "requires_human": false
+  },
+  {
+    "category": "account_access",
+    "priority": "low",
+    "confidence": 0.73932,
+    "risk_prob": 0.31739,
+    "requires_human": false
+  },
+  {
+    "category": "refund_request",
+    "priority": "high",
+    "confidence": 0.96078,
+    "risk_prob": 0.01202,
+    "requires_human": false
+  },
+  {
+    "category": "refund_request",
+    "priority": "high",
+    "confidence": 0.96145,
+    "risk_prob": 0.01353,
+    "requires_human": false
+  },
+  {
+    "category": "fraud_report",
+    "priority": "critical",
+    "confidence": 0.94844,
+    "risk_prob": 0.96358,
+    "requires_human": true
+  },
+  {
+    "category": "account_closure",
+    "priority": "high",
+    "confidence": 0.96151,
+    "risk_prob": 0.98893,
+    "requires_human": true
+  },
+  {
+    "category": "payment_failure",
+    "priority": "high",
+    "confidence": 0.83804,
+    "risk_prob": 0.41216,
+    "requires_human": false
+  },
+  {
+    "category": "technical_issue",
+    "priority": "medium",
+    "confidence": 0.84021,
+    "risk_prob": 0.01757,
+    "requires_human": false
+  },
+  {
+    "category": "subscription",
+    "priority": "low",
+    "confidence": 0.45676,
+    "risk_prob": 0.0115,
+    "requires_human": true
+  },
+  {
+    "category": "order_cancel",
+    "priority": "medium",
+    "confidence": 0.5588,
+    "risk_prob": 0.35138,
+    "requires_human": false
+  },
+  {
+    "category": "fraud_report",
+    "priority": "critical",
+    "confidence": 0.96118,
+    "risk_prob": 0.99112,
+    "requires_human": true
+  },
+  {
+    "category": "product_complaint",
+    "priority": "high",
+    "confidence": 0.96995,
+    "risk_prob": 0.02923,
+    "requires_human": false
+  },
+  {
+    "category": "general_query",
+    "priority": "low",
+    "confidence": 0.88269,
+    "risk_prob": 0.00668,
+    "requires_human": false
+  },
+  {
+    "category": "technical_issue",
+    "priority": "medium",
+    "confidence": 0.48978,
+    "risk_prob": 0.17168,
+    "requires_human": true
+  },
+  {
+    "category": "billing",
+    "priority": "high",
+    "confidence": 0.52383,
+    "risk_prob": 0.70904,
+    "requires_human": true
+  },
+  {
+    "category": "product_complaint",
+    "priority": "medium",
+    "confidence": 0.97067,
+    "risk_prob": 0.00461,
+    "requires_human": false
+  },
+  {
+    "category": "account_access",
+    "priority": "medium",
+    "confidence": 0.94766,
+    "risk_prob": 0.36943,
+    "requires_human": false
+  },
+  {
+    "category": "delivery_issue",
+    "priority": "medium",
+    "confidence": 0.56768,
+    "risk_prob": 0.01339,
+    "requires_human": false
+  },
+  {
+    "category": "product_complaint",
+    "priority": "high",
+    "confidence": 0.97105,
+    "risk_prob": 0.02084,
+    "requires_human": false
+  },
+  {
+    "category": "payment_failure",
+    "priority": "high",
+    "confidence": 0.29725,
+    "risk_prob": 0.09366,
+    "requires_human": true
+  },
+  {
+    "category": "account_access",
+    "priority": "medium",
+    "confidence": 0.69604,
+    "risk_prob": 0.03157,
+    "requires_human": false
+  },
+  {
+    "category": "general_query",
+    "priority": "low",
+    "confidence": 0.56395,
+    "risk_prob": 0.00934,
+    "requires_human": false
+  },
+  {
+    "category": "fraud_report",
+    "priority": "critical",
+    "confidence": 0.95396,
+    "risk_prob": 0.98737,
+    "requires_human": true
+  },
+  {
+    "category": "product_complaint",
+    "priority": "high",
+    "confidence": 0.93765,
+    "risk_prob": 0.10298,
+    "requires_human": false
+  },
+  {
+    "category": "general_query",
+    "priority": "low",
+    "confidence": 0.87113,
+    "risk_prob": 0.0126,
+    "requires_human": false
+  },
+  {
+    "category": "general_query",
+    "priority": "low",
+    "confidence": 0.88944,
+    "risk_prob": 0.00537,
+    "requires_human": false
+  },
+  {
+    "category": "general_query",
+    "priority": "low",
+    "confidence": 0.43326,
+    "risk_prob": 0.02126,
+    "requires_human": true
+  },
+  {
+    "category": "billing",
+    "priority": "medium",
+    "confidence": 0.76057,
+    "risk_prob": 0.01987,
+    "requires_human": false
+  },
+  {
+    "category": "subscription",
+    "priority": "low",
+    "confidence": 0.9335,
+    "risk_prob": 0.0076,
+    "requires_human": false
+  },
+  {
+    "category": "fraud_report",
+    "priority": "critical",
+    "confidence": 0.96143,
+    "risk_prob": 0.98231,
+    "requires_human": true
+  },
+  {
+    "category": "password_reset",
+    "priority": "low",
+    "confidence": 0.90685,
+    "risk_prob": 0.06063,
+    "requires_human": false
+  },
+  {
+    "category": "delivery_issue",
+    "priority": "high",
+    "confidence": 0.91685,
+    "risk_prob": 0.03876,
+    "requires_human": false
+  },
+  {
+    "category": "technical_issue",
+    "priority": "medium",
+    "confidence": 0.85318,
+    "risk_prob": 0.01257,
+    "requires_human": false
+  },
+  {
+    "category": "billing",
+    "priority": "medium",
+    "confidence": 0.92218,
+    "risk_prob": 0.0479,
+    "requires_human": false
+  },
+  {
+    "category": "billing",
+    "priority": "medium",
+    "confidence": 0.92462,
+    "risk_prob": 0.1305,
+    "requires_human": false
+  },
+  {
+    "category": "payment_failure",
+    "priority": "medium",
+    "confidence": 0.63646,
+    "risk_prob": 0.00713,
+    "requires_human": false
+  },
+  {
+    "category": "delivery_issue",
+    "priority": "high",
+    "confidence": 0.84919,
+    "risk_prob": 0.1552,
+    "requires_human": false
+  },
+  {
+    "category": "refund_request",
+    "priority": "high",
+    "confidence": 0.95642,
+    "risk_prob": 0.02537,
+    "requires_human": false
+  },
+  {
+    "category": "billing",
+    "priority": "medium",
+    "confidence": 0.94693,
+    "risk_prob": 0.10622,
+    "requires_human": false
+  },
+  {
+    "category": "general_query",
+    "priority": "low",
+    "confidence": 0.58132,
+    "risk_prob": 0.06993,
+    "requires_human": false
+  },
+  {
+    "category": "subscription",
+    "priority": "medium",
+    "confidence": 0.40637,
+    "risk_prob": 0.03093,
+    "requires_human": true
+  },
+  {
+    "category": "fraud_report",
+    "priority": "critical",
+    "confidence": 0.958,
+    "risk_prob": 0.97616,
+    "requires_human": true
+  },
+  {
+    "category": "general_query",
+    "priority": "low",
+    "confidence": 0.92527,
+    "risk_prob": 0.00998,
+    "requires_human": false
+  },
+  {
+    "category": "billing",
+    "priority": "medium",
+    "confidence": 0.89305,
+    "risk_prob": 0.07494,
+    "requires_human": false
+  },
+  {
+    "category": "billing",
+    "priority": "medium",
+    "confidence": 0.72109,
+    "risk_prob": 0.04836,
+    "requires_human": false
+  },
+  {
+    "category": "general_query",
+    "priority": "low",
+    "confidence": 0.45148,
+    "risk_prob": 0.03095,
+    "requires_human": true
+  },
+  {
+    "category": "fraud_report",
+    "priority": "critical",
+    "confidence": 0.96733,
+    "risk_prob": 0.99014,
+    "requires_human": true
+  },
+  {
+    "category": "fraud_report",
+    "priority": "critical",
+    "confidence": 0.80052,
+    "risk_prob": 0.84294,
+    "requires_human": true
+  },
+  {
+    "category": "product_complaint",
+    "priority": "high",
+    "confidence": 0.97728,
+    "risk_prob": 0.01849,
+    "requires_human": false
+  },
+  {
+    "category": "billing",
+    "priority": "low",
+    "confidence": 0.45975,
+    "risk_prob": 0.01362,
+    "requires_human": true
+  },
+  {
+    "category": "fraud_report",
+    "priority": "critical",
+    "confidence": 0.96916,
+    "risk_prob": 0.99081,
+    "requires_human": true
+  },
+  {
+    "category": "payment_failure",
+    "priority": "high",
+    "confidence": 0.38168,
+    "risk_prob": 0.11302,
+    "requires_human": true
+  },
+  {
+    "category": "payment_failure",
+    "priority": "high",
+    "confidence": 0.50739,
+    "risk_prob": 0.08265,
+    "requires_human": true
+  },
+  {
+    "category": "fraud_report",
+    "priority": "high",
+    "confidence": 0.2997,
+    "risk_prob": 0.56345,
+    "requires_human": true
+  },
+  {
+    "category": "refund_request",
+    "priority": "high",
+    "confidence": 0.95956,
+    "risk_prob": 0.01478,
+    "requires_human": false
+  },
+  {
+    "category": "fraud_report",
+    "priority": "critical",
+    "confidence": 0.6423,
+    "risk_prob": 0.6578,
+    "requires_human": true
+  },
+  {
+    "category": "refund_request",
+    "priority": "low",
+    "confidence": 0.55669,
+    "risk_prob": 0.00286,
+    "requires_human": false
+  },
+  {
+    "category": "billing",
+    "priority": "medium",
+    "confidence": 0.92444,
+    "risk_prob": 0.06245,
+    "requires_human": false
+  },
+  {
+    "category": "product_complaint",
+    "priority": "high",
+    "confidence": 0.94606,
+    "risk_prob": 0.03517,
+    "requires_human": false
+  },
+  {
+    "category": "delivery_issue",
+    "priority": "high",
+    "confidence": 0.89578,
+    "risk_prob": 0.0928,
+    "requires_human": false
+  },
+  {
+    "category": "general_query",
+    "priority": "low",
+    "confidence": 0.80906,
+    "risk_prob": 0.04232,
+    "requires_human": false
+  },
+  {
+    "category": "account_access",
+    "priority": "medium",
+    "confidence": 0.84298,
+    "risk_prob": 0.07444,
+    "requires_human": false
+  },
+  {
+    "category": "account_access",
+    "priority": "low",
+    "confidence": 0.92464,
+    "risk_prob": 0.34421,
+    "requires_human": false
+  },
+  {
+    "category": "password_reset",
+    "priority": "low",
+    "confidence": 0.92846,
+    "risk_prob": 0.05544,
+    "requires_human": false
+  },
+  {
+    "category": "delivery_issue",
+    "priority": "medium",
+    "confidence": 0.26278,
+    "risk_prob": 0.00541,
+    "requires_human": true
+  },
+  {
+    "category": "account_access",
+    "priority": "low",
+    "confidence": 0.62505,
+    "risk_prob": 0.07008,
+    "requires_human": false
+  },
+  {
+    "category": "billing",
+    "priority": "medium",
+    "confidence": 0.66882,
+    "risk_prob": 0.26303,
+    "requires_human": false
+  },
+  {
+    "category": "general_query",
+    "priority": "low",
+    "confidence": 0.74905,
+    "risk_prob": 0.04402,
+    "requires_human": false
+  },
+  {
+    "category": "payment_failure",
+    "priority": "medium",
+    "confidence": 0.30629,
+    "risk_prob": 0.03949,
+    "requires_human": true
+  },
+  {
+    "category": "fraud_report",
+    "priority": "medium",
+    "confidence": 0.62064,
+    "risk_prob": 0.33779,
+    "requires_human": false
+  },
+  {
+    "category": "password_reset",
+    "priority": "medium",
+    "confidence": 0.95011,
+    "risk_prob": 0.00932,
+    "requires_human": false
+  },
+  {
+    "category": "product_complaint",
+    "priority": "medium",
+    "confidence": 0.96521,
+    "risk_prob": 0.00433,
+    "requires_human": false
+  },
+  {
+    "category": "billing",
+    "priority": "medium",
+    "confidence": 0.95271,
+    "risk_prob": 0.39855,
+    "requires_human": false
+  },
+  {
+    "category": "refund_request",
+    "priority": "high",
+    "confidence": 0.89825,
+    "risk_prob": 0.04422,
+    "requires_human": false
+  },
+  {
+    "category": "account_access",
+    "priority": "low",
+    "confidence": 0.86735,
+    "risk_prob": 0.24718,
+    "requires_human": false
+  },
+  {
+    "category": "password_reset",
+    "priority": "high",
+    "confidence": 0.87541,
+    "risk_prob": 0.30128,
+    "requires_human": false
+  },
+  {
+    "category": "order_tracking",
+    "priority": "medium",
+    "confidence": 0.52524,
+    "risk_prob": 0.07846,
+    "requires_human": true
+  },
+  {
+    "category": "account_access",
+    "priority": "low",
+    "confidence": 0.78709,
+    "risk_prob": 0.09611,
+    "requires_human": false
+  },
+  {
+    "category": "technical_issue",
+    "priority": "medium",
+    "confidence": 0.96395,
+    "risk_prob": 0.00937,
+    "requires_human": false
+  },
+  {
+    "category": "product_complaint",
+    "priority": "high",
+    "confidence": 0.9518,
+    "risk_prob": 0.06973,
+    "requires_human": false
+  },
+  {
+    "category": "technical_issue",
+    "priority": "medium",
+    "confidence": 0.95491,
+    "risk_prob": 0.01307,
+    "requires_human": false
+  },
+  {
+    "category": "account_access",
+    "priority": "low",
+    "confidence": 0.80432,
+    "risk_prob": 0.11078,
+    "requires_human": false
+  },
+  {
+    "category": "account_access",
+    "priority": "medium",
+    "confidence": 0.93142,
+    "risk_prob": 0.33929,
+    "requires_human": false
+  },
+  {
+    "category": "fraud_report",
+    "priority": "critical",
+    "confidence": 0.74733,
+    "risk_prob": 0.8729,
+    "requires_human": true
+  },
+  {
+    "category": "product_complaint",
+    "priority": "high",
+    "confidence": 0.55325,
+    "risk_prob": 0.6042,
+    "requires_human": true
+  },
+  {
+    "category": "fraud_report",
+    "priority": "critical",
+    "confidence": 0.96491,
+    "risk_prob": 0.99047,
+    "requires_human": true
+  },
+  {
+    "category": "general_query",
+    "priority": "low",
+    "confidence": 0.5254,
+    "risk_prob": 0.01264,
+    "requires_human": true
+  },
+  {
+    "category": "general_query",
+    "priority": "low",
+    "confidence": 0.73498,
+    "risk_prob": 0.00672,
+    "requires_human": false
+  },
+  {
+    "category": "delivery_issue",
+    "priority": "high",
+    "confidence": 0.93851,
+    "risk_prob": 0.038,
+    "requires_human": false
+  },
+  {
+    "category": "product_complaint",
+    "priority": "medium",
+    "confidence": 0.96166,
+    "risk_prob": 0.00513,
+    "requires_human": false
+  },
+  {
+    "category": "payment_failure",
+    "priority": "high",
+    "confidence": 0.32289,
+    "risk_prob": 0.45899,
+    "requires_human": true
+  },
+  {
+    "category": "technical_issue",
+    "priority": "medium",
+    "confidence": 0.95517,
+    "risk_prob": 0.01852,
+    "requires_human": false
+  },
+  {
+    "category": "fraud_report",
+    "priority": "critical",
+    "confidence": 0.95621,
+    "risk_prob": 0.98191,
+    "requires_human": true
+  },
+  {
+    "category": "fraud_report",
+    "priority": "critical",
+    "confidence": 0.96643,
+    "risk_prob": 0.98979,
+    "requires_human": true
+  },
+  {
+    "category": "order_tracking",
+    "priority": "medium",
+    "confidence": 0.9233,
+    "risk_prob": 0.00629,
+    "requires_human": false
+  },
+  {
+    "category": "account_access",
+    "priority": "medium",
+    "confidence": 0.49499,
+    "risk_prob": 0.22487,
+    "requires_human": true
+  },
+  {
+    "category": "fraud_report",
+    "priority": "critical",
+    "confidence": 0.93618,
+    "risk_prob": 0.95911,
+    "requires_human": true
+  },
+  {
+    "category": "payment_failure",
+    "priority": "high",
+    "confidence": 0.68089,
+    "risk_prob": 0.08543,
+    "requires_human": false
+  },
+  {
+    "category": "technical_issue",
+    "priority": "medium",
+    "confidence": 0.94866,
+    "risk_prob": 0.00758,
+    "requires_human": false
+  },
+  {
+    "category": "account_access",
+    "priority": "high",
+    "confidence": 0.3734,
+    "risk_prob": 0.32479,
+    "requires_human": true
+  },
+  {
+    "category": "billing",
+    "priority": "medium",
+    "confidence": 0.86485,
+    "risk_prob": 0.02973,
+    "requires_human": false
+  },
+  {
+    "category": "password_reset",
+    "priority": "low",
+    "confidence": 0.93618,
+    "risk_prob": 0.04325,
+    "requires_human": false
+  },
+  {
+    "category": "delivery_issue",
+    "priority": "high",
+    "confidence": 0.63313,
+    "risk_prob": 0.01991,
+    "requires_human": false
+  },
+  {
+    "category": "billing",
+    "priority": "medium",
+    "confidence": 0.77299,
+    "risk_prob": 0.11853,
+    "requires_human": false
+  },
+  {
+    "category": "subscription",
+    "priority": "low",
+    "confidence": 0.73449,
+    "risk_prob": 0.01115,
+    "requires_human": false
+  },
+  {
+    "category": "fraud_report",
+    "priority": "critical",
+    "confidence": 0.96562,
+    "risk_prob": 0.99423,
+    "requires_human": true
+  },
+  {
+    "category": "technical_issue",
+    "priority": "medium",
+    "confidence": 0.96617,
+    "risk_prob": 0.01691,
+    "requires_human": false
+  },
+  {
+    "category": "delivery_issue",
+    "priority": "high",
+    "confidence": 0.72026,
+    "risk_prob": 0.13657,
+    "requires_human": false
+  },
+  {
+    "category": "billing",
+    "priority": "medium",
+    "confidence": 0.7287,
+    "risk_prob": 0.05683,
+    "requires_human": false
+  },
+  {
+    "category": "billing",
+    "priority": "medium",
+    "confidence": 0.95265,
+    "risk_prob": 0.35236,
+    "requires_human": false
+  },
+  {
+    "category": "product_complaint",
+    "priority": "high",
+    "confidence": 0.92095,
+    "risk_prob": 0.15844,
+    "requires_human": false
+  },
+  {
+    "category": "general_query",
+    "priority": "low",
+    "confidence": 0.38652,
+    "risk_prob": 0.01071,
+    "requires_human": true
+  },
+  {
+    "category": "general_query",
+    "priority": "low",
+    "confidence": 0.92899,
+    "risk_prob": 0.00664,
+    "requires_human": false
+  },
+  {
+    "category": "billing",
+    "priority": "medium",
+    "confidence": 0.89599,
+    "risk_prob": 0.12814,
+    "requires_human": false
+  },
+  {
+    "category": "account_access",
+    "priority": "low",
+    "confidence": 0.37253,
+    "risk_prob": 0.02276,
+    "requires_human": true
+  },
+  {
+    "category": "account_access",
+    "priority": "high",
+    "confidence": 0.73458,
+    "risk_prob": 0.96637,
+    "requires_human": true
+  },
+  {
+    "category": "fraud_report",
+    "priority": "critical",
+    "confidence": 0.89516,
+    "risk_prob": 0.95427,
+    "requires_human": true
+  },
+  {
+    "category": "payment_failure",
+    "priority": "medium",
+    "confidence": 0.55959,
+    "risk_prob": 0.04897,
+    "requires_human": false
+  },
+  {
+    "category": "order_tracking",
+    "priority": "medium",
+    "confidence": 0.88874,
+    "risk_prob": 0.00666,
+    "requires_human": false
+  },
+  {
+    "category": "billing",
+    "priority": "medium",
+    "confidence": 0.91883,
+    "risk_prob": 0.04972,
+    "requires_human": false
+  },
+  {
+    "category": "technical_issue",
+    "priority": "low",
+    "confidence": 0.89989,
+    "risk_prob": 0.05565,
+    "requires_human": false
+  },
+  {
+    "category": "billing",
+    "priority": "medium",
+    "confidence": 0.94666,
+    "risk_prob": 0.12123,
+    "requires_human": false
+  },
+  {
+    "category": "refund_request",
+    "priority": "high",
+    "confidence": 0.96072,
+    "risk_prob": 0.01032,
+    "requires_human": false
+  },
+  {
+    "category": "payment_failure",
+    "priority": "high",
+    "confidence": 0.83106,
+    "risk_prob": 0.06685,
+    "requires_human": false
+  },
+  {
+    "category": "order_tracking",
+    "priority": "low",
+    "confidence": 0.71501,
+    "risk_prob": 0.00606,
+    "requires_human": false
+  },
+  {
+    "category": "billing",
+    "priority": "medium",
+    "confidence": 0.9084,
+    "risk_prob": 0.33124,
+    "requires_human": false
+  },
+  {
+    "category": "product_complaint",
+    "priority": "high",
+    "confidence": 0.96714,
+    "risk_prob": 0.03802,
+    "requires_human": false
+  },
+  {
+    "category": "general_query",
+    "priority": "low",
+    "confidence": 0.67322,
+    "risk_prob": 0.00286,
+    "requires_human": false
+  },
+  {
+    "category": "fraud_report",
+    "priority": "critical",
+    "confidence": 0.94271,
+    "risk_prob": 0.95005,
+    "requires_human": true
+  },
+  {
+    "category": "product_complaint",
+    "priority": "high",
+    "confidence": 0.91726,
+    "risk_prob": 0.05241,
+    "requires_human": false
+  },
+  {
+    "category": "account_access",
+    "priority": "medium",
+    "confidence": 0.91331,
+    "risk_prob": 0.18979,
+    "requires_human": false
+  },
+  {
+    "category": "order_tracking",
+    "priority": "medium",
+    "confidence": 0.91089,
+    "risk_prob": 0.01227,
+    "requires_human": false
+  },
+  {
+    "category": "account_closure",
+    "priority": "high",
+    "confidence": 0.96426,
+    "risk_prob": 0.98893,
+    "requires_human": true
+  },
+  {
+    "category": "payment_failure",
+    "priority": "high",
+    "confidence": 0.75017,
+    "risk_prob": 0.53866,
+    "requires_human": true
+  },
+  {
+    "category": "billing",
+    "priority": "high",
+    "confidence": 0.49024,
+    "risk_prob": 0.73479,
+    "requires_human": true
+  },
+  {
+    "category": "general_query",
+    "priority": "low",
+    "confidence": 0.93936,
+    "risk_prob": 0.01046,
+    "requires_human": false
+  },
+  {
+    "category": "fraud_report",
+    "priority": "critical",
+    "confidence": 0.96599,
+    "risk_prob": 0.98663,
+    "requires_human": true
+  },
+  {
+    "category": "delivery_issue",
+    "priority": "medium",
+    "confidence": 0.5769,
+    "risk_prob": 0.01465,
+    "requires_human": false
+  },
+  {
+    "category": "password_reset",
+    "priority": "low",
+    "confidence": 0.90806,
+    "risk_prob": 0.04337,
+    "requires_human": false
+  },
+  {
+    "category": "product_complaint",
+    "priority": "medium",
+    "confidence": 0.39955,
+    "risk_prob": 0.00921,
+    "requires_human": true
+  },
+  {
+    "category": "order_tracking",
+    "priority": "medium",
+    "confidence": 0.92693,
+    "risk_prob": 0.0066,
+    "requires_human": false
+  },
+  {
+    "category": "fraud_report",
+    "priority": "critical",
+    "confidence": 0.93701,
+    "risk_prob": 0.97212,
+    "requires_human": true
+  },
+  {
+    "category": "billing",
+    "priority": "medium",
+    "confidence": 0.91017,
+    "risk_prob": 0.10654,
+    "requires_human": false
+  },
+  {
+    "category": "general_query",
+    "priority": "low",
+    "confidence": 0.84929,
+    "risk_prob": 0.00404,
+    "requires_human": false
+  },
+  {
+    "category": "account_access",
+    "priority": "medium",
+    "confidence": 0.7957,
+    "risk_prob": 0.05029,
+    "requires_human": false
+  },
+  {
+    "category": "order_tracking",
+    "priority": "medium",
+    "confidence": 0.95019,
+    "risk_prob": 0.00985,
+    "requires_human": false
+  },
+  {
+    "category": "general_query",
+    "priority": "medium",
+    "confidence": 0.45686,
+    "risk_prob": 0.0109,
+    "requires_human": true
+  },
+  {
+    "category": "fraud_report",
+    "priority": "critical",
+    "confidence": 0.96265,
+    "risk_prob": 0.99339,
+    "requires_human": true
+  },
+  {
+    "category": "order_tracking",
+    "priority": "medium",
+    "confidence": 0.93591,
+    "risk_prob": 0.00948,
+    "requires_human": false
+  },
+  {
+    "category": "account_access",
+    "priority": "medium",
+    "confidence": 0.26047,
+    "risk_prob": 0.12744,
+    "requires_human": true
+  },
+  {
+    "category": "payment_failure",
+    "priority": "high",
+    "confidence": 0.88883,
+    "risk_prob": 0.17508,
+    "requires_human": false
+  },
+  {
+    "category": "billing",
+    "priority": "high",
+    "confidence": 0.95185,
+    "risk_prob": 0.9426,
+    "requires_human": true
+  },
+  {
+    "category": "general_query",
+    "priority": "low",
+    "confidence": 0.88412,
+    "risk_prob": 0.01176,
+    "requires_human": false
+  },
+  {
+    "category": "refund_request",
+    "priority": "high",
+    "confidence": 0.9586,
+    "risk_prob": 0.00971,
+    "requires_human": false
+  },
+  {
+    "category": "account_access",
+    "priority": "high",
+    "confidence": 0.93041,
+    "risk_prob": 0.78404,
+    "requires_human": true
+  },
+  {
+    "category": "general_query",
+    "priority": "medium",
+    "confidence": 0.39393,
+    "risk_prob": 0.05508,
+    "requires_human": true
+  },
+  {
+    "category": "password_reset",
+    "priority": "medium",
+    "confidence": 0.93648,
+    "risk_prob": 0.00847,
+    "requires_human": false
+  },
+  {
+    "category": "product_complaint",
+    "priority": "high",
+    "confidence": 0.94818,
+    "risk_prob": 0.0543,
+    "requires_human": false
+  },
+  {
+    "category": "account_access",
+    "priority": "medium",
+    "confidence": 0.7745,
+    "risk_prob": 0.04032,
+    "requires_human": false
+  },
+  {
+    "category": "billing",
+    "priority": "high",
+    "confidence": 0.58441,
+    "risk_prob": 0.90796,
+    "requires_human": true
+  },
+  {
+    "category": "payment_failure",
+    "priority": "high",
+    "confidence": 0.77102,
+    "risk_prob": 0.13898,
+    "requires_human": false
+  },
+  {
+    "category": "product_complaint",
+    "priority": "high",
+    "confidence": 0.94346,
+    "risk_prob": 0.07623,
+    "requires_human": false
+  },
+  {
+    "category": "general_query",
+    "priority": "low",
+    "confidence": 0.9191,
+    "risk_prob": 0.00512,
+    "requires_human": false
+  },
+  {
+    "category": "account_access",
+    "priority": "medium",
+    "confidence": 0.42906,
+    "risk_prob": 0.08199,
+    "requires_human": true
+  },
+  {
+    "category": "billing",
+    "priority": "high",
+    "confidence": 0.9391,
+    "risk_prob": 0.22807,
+    "requires_human": false
+  },
+  {
+    "category": "billing",
+    "priority": "medium",
+    "confidence": 0.81235,
+    "risk_prob": 0.0259,
+    "requires_human": false
+  },
+  {
+    "category": "fraud_report",
+    "priority": "critical",
+    "confidence": 0.96605,
+    "risk_prob": 0.98729,
+    "requires_human": true
+  },
+  {
+    "category": "billing",
+    "priority": "medium",
+    "confidence": 0.8638,
+    "risk_prob": 0.13378,
+    "requires_human": false
+  },
+  {
+    "category": "fraud_report",
+    "priority": "critical",
+    "confidence": 0.8996,
+    "risk_prob": 0.91475,
+    "requires_human": true
+  },
+  {
+    "category": "delivery_issue",
+    "priority": "high",
+    "confidence": 0.67308,
+    "risk_prob": 0.01159,
+    "requires_human": false
+  },
+  {
+    "category": "account_access",
+    "priority": "high",
+    "confidence": 0.94646,
+    "risk_prob": 0.96519,
+    "requires_human": true
+  },
+  {
+    "category": "billing",
+    "priority": "medium",
+    "confidence": 0.8351,
+    "risk_prob": 0.10464,
+    "requires_human": false
+  },
+  {
+    "category": "fraud_report",
+    "priority": "medium",
+    "confidence": 0.69101,
+    "risk_prob": 0.49199,
+    "requires_human": false
+  },
+  {
+    "category": "fraud_report",
+    "priority": "critical",
+    "confidence": 0.55312,
+    "risk_prob": 0.6242,
+    "requires_human": true
+  },
+  {
+    "category": "refund_request",
+    "priority": "high",
+    "confidence": 0.88625,
+    "risk_prob": 0.00669,
+    "requires_human": false
+  },
+  {
+    "category": "password_reset",
+    "priority": "high",
+    "confidence": 0.93632,
+    "risk_prob": 0.03257,
+    "requires_human": false
+  },
+  {
+    "category": "general_query",
+    "priority": "low",
+    "confidence": 0.66557,
+    "risk_prob": 0.00658,
+    "requires_human": false
+  },
+  {
+    "category": "refund_request",
+    "priority": "high",
+    "confidence": 0.51891,
+    "risk_prob": 0.05273,
+    "requires_human": true
+  },
+  {
+    "category": "product_complaint",
+    "priority": "high",
+    "confidence": 0.95784,
+    "risk_prob": 0.03748,
+    "requires_human": false
+  },
+  {
+    "category": "fraud_report",
+    "priority": "critical",
+    "confidence": 0.9533,
+    "risk_prob": 0.97203,
+    "requires_human": true
+  },
+  {
+    "category": "fraud_report",
+    "priority": "medium",
+    "confidence": 0.48334,
+    "risk_prob": 0.50554,
+    "requires_human": true
+  },
+  {
+    "category": "billing",
+    "priority": "medium",
+    "confidence": 0.51491,
+    "risk_prob": 0.18771,
+    "requires_human": true
+  },
+  {
+    "category": "billing",
+    "priority": "medium",
+    "confidence": 0.91182,
+    "risk_prob": 0.08671,
+    "requires_human": false
+  },
+  {
+    "category": "fraud_report",
+    "priority": "critical",
+    "confidence": 0.57162,
+    "risk_prob": 0.98437,
+    "requires_human": true
+  },
+  {
+    "category": "billing",
+    "priority": "medium",
+    "confidence": 0.77665,
+    "risk_prob": 0.10485,
+    "requires_human": false
+  },
+  {
+    "category": "order_tracking",
+    "priority": "medium",
+    "confidence": 0.60893,
+    "risk_prob": 0.01518,
+    "requires_human": false
+  },
+  {
+    "category": "billing",
+    "priority": "medium",
+    "confidence": 0.78824,
+    "risk_prob": 0.24499,
+    "requires_human": false
+  },
+  {
+    "category": "technical_issue",
+    "priority": "low",
+    "confidence": 0.95526,
+    "risk_prob": 0.03969,
+    "requires_human": false
+  },
+  {
+    "category": "fraud_report",
+    "priority": "critical",
+    "confidence": 0.87306,
+    "risk_prob": 0.9303,
+    "requires_human": true
+  },
+  {
+    "category": "account_access",
+    "priority": "low",
+    "confidence": 0.48258,
+    "risk_prob": 0.02859,
+    "requires_human": true
+  },
+  {
+    "category": "account_access",
+    "priority": "high",
+    "confidence": 0.94295,
+    "risk_prob": 0.37888,
+    "requires_human": false
+  },
+  {
+    "category": "billing",
+    "priority": "medium",
+    "confidence": 0.92181,
+    "risk_prob": 0.38142,
+    "requires_human": false
+  },
+  {
+    "category": "billing",
+    "priority": "high",
+    "confidence": 0.90194,
+    "risk_prob": 0.91615,
+    "requires_human": true
+  },
+  {
+    "category": "order_tracking",
+    "priority": "medium",
+    "confidence": 0.91388,
+    "risk_prob": 0.01206,
+    "requires_human": false
+  },
+  {
+    "category": "order_tracking",
+    "priority": "medium",
+    "confidence": 0.57067,
+    "risk_prob": 0.22586,
+    "requires_human": false
+  },
+  {
+    "category": "password_reset",
+    "priority": "high",
+    "confidence": 0.95601,
+    "risk_prob": 0.04348,
+    "requires_human": false
+  },
+  {
+    "category": "refund_request",
+    "priority": "medium",
+    "confidence": 0.91269,
+    "risk_prob": 0.00483,
+    "requires_human": false
+  },
+  {
+    "category": "technical_issue",
+    "priority": "low",
+    "confidence": 0.86744,
+    "risk_prob": 0.01718,
+    "requires_human": false
+  },
+  {
+    "category": "billing",
+    "priority": "medium",
+    "confidence": 0.9535,
+    "risk_prob": 0.21095,
+    "requires_human": false
+  },
+  {
+    "category": "product_complaint",
+    "priority": "high",
+    "confidence": 0.96015,
+    "risk_prob": 0.0242,
+    "requires_human": false
+  },
+  {
+    "category": "billing",
+    "priority": "critical",
+    "confidence": 0.53999,
+    "risk_prob": 0.8464,
+    "requires_human": true
+  },
+  {
+    "category": "billing",
+    "priority": "high",
+    "confidence": 0.95565,
+    "risk_prob": 0.94401,
+    "requires_human": true
+  },
+  {
+    "category": "payment_failure",
+    "priority": "high",
+    "confidence": 0.9264,
+    "risk_prob": 0.1571,
+    "requires_human": false
+  },
+  {
+    "category": "general_query",
+    "priority": "low",
+    "confidence": 0.56674,
+    "risk_prob": 0.09783,
+    "requires_human": false
+  },
+  {
+    "category": "billing",
+    "priority": "medium",
+    "confidence": 0.9298,
+    "risk_prob": 0.15438,
+    "requires_human": false
+  },
+  {
+    "category": "account_access",
+    "priority": "high",
+    "confidence": 0.81664,
+    "risk_prob": 0.3444,
+    "requires_human": false
+  },
+  {
+    "category": "password_reset",
+    "priority": "medium",
+    "confidence": 0.62561,
+    "risk_prob": 0.00946,
+    "requires_human": false
+  },
+  {
+    "category": "order_tracking",
+    "priority": "medium",
+    "confidence": 0.66221,
+    "risk_prob": 0.02343,
+    "requires_human": false
+  },
+  {
+    "category": "delivery_issue",
+    "priority": "high",
+    "confidence": 0.89872,
+    "risk_prob": 0.08323,
+    "requires_human": false
+  },
+  {
+    "category": "password_reset",
+    "priority": "medium",
+    "confidence": 0.94826,
+    "risk_prob": 0.02215,
+    "requires_human": false
+  },
+  {
+    "category": "fraud_report",
+    "priority": "critical",
+    "confidence": 0.9612,
+    "risk_prob": 0.97917,
+    "requires_human": true
+  },
+  {
+    "category": "order_cancel",
+    "priority": "medium",
+    "confidence": 0.90783,
+    "risk_prob": 0.00582,
+    "requires_human": false
+  },
+  {
+    "category": "general_query",
+    "priority": "low",
+    "confidence": 0.60599,
+    "risk_prob": 0.02927,
+    "requires_human": false
+  },
+  {
+    "category": "order_tracking",
+    "priority": "medium",
+    "confidence": 0.8266,
+    "risk_prob": 0.01794,
+    "requires_human": false
+  },
+  {
+    "category": "billing",
+    "priority": "medium",
+    "confidence": 0.78482,
+    "risk_prob": 0.2194,
+    "requires_human": false
+  },
+  {
+    "category": "billing",
+    "priority": "medium",
+    "confidence": 0.93337,
+    "risk_prob": 0.09303,
+    "requires_human": false
+  },
+  {
+    "category": "delivery_issue",
+    "priority": "medium",
+    "confidence": 0.77905,
+    "risk_prob": 0.01512,
+    "requires_human": false
+  },
+  {
+    "category": "account_access",
+    "priority": "high",
+    "confidence": 0.95143,
+    "risk_prob": 0.95872,
+    "requires_human": true
+  },
+  {
+    "category": "fraud_report",
+    "priority": "high",
+    "confidence": 0.45452,
+    "risk_prob": 0.74214,
+    "requires_human": true
+  },
+  {
+    "category": "billing",
+    "priority": "medium",
+    "confidence": 0.89102,
+    "risk_prob": 0.16087,
+    "requires_human": false
+  },
+  {
+    "category": "order_cancel",
+    "priority": "medium",
+    "confidence": 0.93151,
+    "risk_prob": 0.00829,
+    "requires_human": false
+  },
+  {
+    "category": "subscription",
+    "priority": "medium",
+    "confidence": 0.96149,
+    "risk_prob": 0.00539,
+    "requires_human": false
+  },
+  {
+    "category": "payment_failure",
+    "priority": "high",
+    "confidence": 0.75861,
+    "risk_prob": 0.03736,
+    "requires_human": false
+  },
+  {
+    "category": "billing",
+    "priority": "medium",
+    "confidence": 0.95125,
+    "risk_prob": 0.14327,
+    "requires_human": false
+  },
+  {
+    "category": "order_cancel",
+    "priority": "medium",
+    "confidence": 0.95393,
+    "risk_prob": 0.00585,
+    "requires_human": false
+  },
+  {
+    "category": "order_tracking",
+    "priority": "medium",
+    "confidence": 0.33053,
+    "risk_prob": 0.14192,
+    "requires_human": true
+  },
+  {
+    "category": "product_complaint",
+    "priority": "high",
+    "confidence": 0.96795,
+    "risk_prob": 0.02397,
+    "requires_human": false
+  },
+  {
+    "category": "billing",
+    "priority": "medium",
+    "confidence": 0.9132,
+    "risk_prob": 0.12352,
+    "requires_human": false
+  },
+  {
+    "category": "order_tracking",
+    "priority": "medium",
+    "confidence": 0.67737,
+    "risk_prob": 0.01026,
+    "requires_human": false
+  },
+  {
+    "category": "account_access",
+    "priority": "high",
+    "confidence": 0.94757,
+    "risk_prob": 0.49924,
+    "requires_human": false
+  },
+  {
+    "category": "product_complaint",
+    "priority": "high",
+    "confidence": 0.97495,
+    "risk_prob": 0.01574,
+    "requires_human": false
+  },
+  {
+    "category": "product_complaint",
+    "priority": "high",
+    "confidence": 0.96853,
+    "risk_prob": 0.01413,
+    "requires_human": false
+  },
+  {
+    "category": "general_query",
+    "priority": "low",
+    "confidence": 0.87643,
+    "risk_prob": 0.00925,
+    "requires_human": false
+  },
+  {
+    "category": "delivery_issue",
+    "priority": "high",
+    "confidence": 0.74931,
+    "risk_prob": 0.25281,
+    "requires_human": false
+  },
+  {
+    "category": "general_query",
+    "priority": "low",
+    "confidence": 0.8715,
+    "risk_prob": 0.01569,
+    "requires_human": false
+  },
+  {
+    "category": "billing",
+    "priority": "critical",
+    "confidence": 0.50511,
+    "risk_prob": 0.72557,
+    "requires_human": true
+  },
+  {
+    "category": "technical_issue",
+    "priority": "low",
+    "confidence": 0.85586,
+    "risk_prob": 0.07178,
+    "requires_human": false
+  },
+  {
+    "category": "technical_issue",
+    "priority": "medium",
+    "confidence": 0.78695,
+    "risk_prob": 0.0169,
+    "requires_human": false
+  },
+  {
+    "category": "billing",
+    "priority": "medium",
+    "confidence": 0.9392,
+    "risk_prob": 0.18575,
+    "requires_human": false
+  },
+  {
+    "category": "general_query",
+    "priority": "low",
+    "confidence": 0.86881,
+    "risk_prob": 0.00648,
+    "requires_human": false
+  },
+  {
+    "category": "product_complaint",
+    "priority": "medium",
+    "confidence": 0.96141,
+    "risk_prob": 0.00388,
+    "requires_human": false
+  },
+  {
+    "category": "refund_request",
+    "priority": "high",
+    "confidence": 0.95775,
+    "risk_prob": 0.02125,
+    "requires_human": false
+  },
+  {
+    "category": "refund_request",
+    "priority": "high",
+    "confidence": 0.95877,
+    "risk_prob": 0.00827,
+    "requires_human": false
+  },
+  {
+    "category": "billing",
+    "priority": "medium",
+    "confidence": 0.55589,
+    "risk_prob": 0.28281,
+    "requires_human": false
+  },
+  {
+    "category": "order_tracking",
+    "priority": "medium",
+    "confidence": 0.87434,
+    "risk_prob": 0.00568,
+    "requires_human": false
+  },
+  {
+    "category": "payment_failure",
+    "priority": "high",
+    "confidence": 0.8663,
+    "risk_prob": 0.16176,
+    "requires_human": false
+  },
+  {
+    "category": "technical_issue",
+    "priority": "medium",
+    "confidence": 0.96889,
+    "risk_prob": 0.01582,
+    "requires_human": false
+  },
+  {
+    "category": "password_reset",
+    "priority": "medium",
+    "confidence": 0.49762,
+    "risk_prob": 0.01915,
+    "requires_human": true
+  },
+  {
+    "category": "general_query",
+    "priority": "low",
+    "confidence": 0.52305,
+    "risk_prob": 0.01196,
+    "requires_human": true
+  },
+  {
+    "category": "technical_issue",
+    "priority": "medium",
+    "confidence": 0.94851,
+    "risk_prob": 0.00843,
+    "requires_human": false
+  },
+  {
+    "category": "account_closure",
+    "priority": "high",
+    "confidence": 0.94015,
+    "risk_prob": 0.98899,
+    "requires_human": true
+  },
+  {
+    "category": "password_reset",
+    "priority": "medium",
+    "confidence": 0.93332,
+    "risk_prob": 0.01029,
+    "requires_human": false
+  },
+  {
+    "category": "general_query",
+    "priority": "low",
+    "confidence": 0.92486,
+    "risk_prob": 0.00651,
+    "requires_human": false
+  },
+  {
+    "category": "subscription",
+    "priority": "medium",
+    "confidence": 0.96982,
+    "risk_prob": 0.00562,
+    "requires_human": false
+  },
+  {
+    "category": "password_reset",
+    "priority": "high",
+    "confidence": 0.89299,
+    "risk_prob": 0.02442,
+    "requires_human": false
+  },
+  {
+    "category": "account_closure",
+    "priority": "high",
+    "confidence": 0.96133,
+    "risk_prob": 0.99155,
+    "requires_human": true
+  },
+  {
+    "category": "technical_issue",
+    "priority": "low",
+    "confidence": 0.58054,
+    "risk_prob": 0.00562,
+    "requires_human": false
+  },
+  {
+    "category": "fraud_report",
+    "priority": "critical",
+    "confidence": 0.88492,
+    "risk_prob": 0.98696,
+    "requires_human": true
+  },
+  {
+    "category": "general_query",
+    "priority": "low",
+    "confidence": 0.81973,
+    "risk_prob": 0.00327,
+    "requires_human": false
+  },
+  {
+    "category": "technical_issue",
+    "priority": "medium",
+    "confidence": 0.59219,
+    "risk_prob": 0.01836,
+    "requires_human": false
+  },
+  {
+    "category": "fraud_report",
+    "priority": "critical",
+    "confidence": 0.9675,
+    "risk_prob": 0.99088,
+    "requires_human": true
+  },
+  {
+    "category": "subscription",
+    "priority": "medium",
+    "confidence": 0.96945,
+    "risk_prob": 0.01305,
+    "requires_human": false
+  },
+  {
+    "category": "account_closure",
+    "priority": "high",
+    "confidence": 0.93695,
+    "risk_prob": 0.9709,
+    "requires_human": true
+  },
+  {
+    "category": "technical_issue",
+    "priority": "medium",
+    "confidence": 0.63451,
+    "risk_prob": 0.09893,
+    "requires_human": false
+  },
+  {
+    "category": "product_complaint",
+    "priority": "medium",
+    "confidence": 0.95867,
+    "risk_prob": 0.00481,
+    "requires_human": false
+  },
+  {
+    "category": "product_complaint",
+    "priority": "medium",
+    "confidence": 0.88913,
+    "risk_prob": 0.01294,
+    "requires_human": false
+  },
+  {
+    "category": "technical_issue",
+    "priority": "medium",
+    "confidence": 0.92368,
+    "risk_prob": 0.00509,
+    "requires_human": false
+  },
+  {
+    "category": "password_reset",
+    "priority": "low",
+    "confidence": 0.78948,
+    "risk_prob": 0.03177,
+    "requires_human": false
+  },
+  {
+    "category": "order_tracking",
+    "priority": "medium",
+    "confidence": 0.47555,
+    "risk_prob": 0.00337,
+    "requires_human": true
+  },
+  {
+    "category": "account_access",
+    "priority": "high",
+    "confidence": 0.78301,
+    "risk_prob": 0.60118,
+    "requires_human": true
+  },
+  {
+    "category": "order_tracking",
+    "priority": "medium",
+    "confidence": 0.92176,
+    "risk_prob": 0.00852,
+    "requires_human": false
+  },
+  {
+    "category": "product_complaint",
+    "priority": "medium",
+    "confidence": 0.93899,
+    "risk_prob": 0.00703,
+    "requires_human": false
+  },
+  {
+    "category": "general_query",
+    "priority": "low",
+    "confidence": 0.87231,
+    "risk_prob": 0.00987,
+    "requires_human": false
+  },
+  {
+    "category": "password_reset",
+    "priority": "medium",
+    "confidence": 0.90291,
+    "risk_prob": 0.013,
+    "requires_human": false
+  },
+  {
+    "category": "technical_issue",
+    "priority": "medium",
+    "confidence": 0.91341,
+    "risk_prob": 0.01296,
+    "requires_human": false
+  },
+  {
+    "category": "technical_issue",
+    "priority": "medium",
+    "confidence": 0.94203,
+    "risk_prob": 0.00964,
+    "requires_human": false
+  },
+  {
+    "category": "general_query",
+    "priority": "low",
+    "confidence": 0.77601,
+    "risk_prob": 0.00352,
+    "requires_human": false
+  },
+  {
+    "category": "product_complaint",
+    "priority": "medium",
+    "confidence": 0.94007,
+    "risk_prob": 0.007,
+    "requires_human": false
+  },
+  {
+    "category": "subscription",
+    "priority": "medium",
+    "confidence": 0.29606,
+    "risk_prob": 0.00187,
+    "requires_human": true
+  },
+  {
+    "category": "billing",
+    "priority": "medium",
+    "confidence": 0.92324,
+    "risk_prob": 0.12462,
+    "requires_human": false
+  },
+  {
+    "category": "delivery_issue",
+    "priority": "high",
+    "confidence": 0.91361,
+    "risk_prob": 0.01886,
+    "requires_human": false
+  },
+  {
+    "category": "fraud_report",
+    "priority": "critical",
+    "confidence": 0.96098,
+    "risk_prob": 0.97921,
+    "requires_human": true
+  },
+  {
+    "category": "technical_issue",
+    "priority": "medium",
+    "confidence": 0.84514,
+    "risk_prob": 0.00921,
+    "requires_human": false
+  },
+  {
+    "category": "product_complaint",
+    "priority": "medium",
+    "confidence": 0.96577,
+    "risk_prob": 0.01467,
+    "requires_human": false
+  },
+  {
+    "category": "order_cancel",
+    "priority": "medium",
+    "confidence": 0.9267,
+    "risk_prob": 0.00934,
+    "requires_human": false
+  },
+  {
+    "category": "payment_failure",
+    "priority": "medium",
+    "confidence": 0.57071,
+    "risk_prob": 0.01647,
+    "requires_human": false
+  },
+  {
+    "category": "technical_issue",
+    "priority": "medium",
+    "confidence": 0.93903,
+    "risk_prob": 0.02259,
+    "requires_human": false
+  },
+  {
+    "category": "payment_failure",
+    "priority": "high",
+    "confidence": 0.76513,
+    "risk_prob": 0.0431,
+    "requires_human": false
+  },
+  {
+    "category": "fraud_report",
+    "priority": "critical",
+    "confidence": 0.96224,
+    "risk_prob": 0.98851,
+    "requires_human": true
+  },
+  {
+    "category": "billing",
+    "priority": "medium",
+    "confidence": 0.60175,
+    "risk_prob": 0.02304,
+    "requires_human": false
+  },
+  {
+    "category": "product_complaint",
+    "priority": "medium",
+    "confidence": 0.83916,
+    "risk_prob": 0.00579,
+    "requires_human": false
+  },
+  {
+    "category": "product_complaint",
+    "priority": "medium",
+    "confidence": 0.88772,
+    "risk_prob": 0.00532,
+    "requires_human": false
+  },
+  {
+    "category": "product_complaint",
+    "priority": "medium",
+    "confidence": 0.93009,
+    "risk_prob": 0.00733,
+    "requires_human": false
+  },
+  {
+    "category": "fraud_report",
+    "priority": "critical",
+    "confidence": 0.58594,
+    "risk_prob": 0.85114,
+    "requires_human": true
+  },
+  {
+    "category": "product_complaint",
+    "priority": "medium",
+    "confidence": 0.82306,
+    "risk_prob": 0.01128,
+    "requires_human": false
+  },
+  {
+    "category": "product_complaint",
+    "priority": "medium",
+    "confidence": 0.93337,
+    "risk_prob": 0.00759,
+    "requires_human": false
+  },
+  {
+    "category": "product_complaint",
+    "priority": "medium",
+    "confidence": 0.50362,
+    "risk_prob": 0.00267,
+    "requires_human": true
+  },
+  {
+    "category": "billing",
+    "priority": "high",
+    "confidence": 0.54998,
+    "risk_prob": 0.4377,
+    "requires_human": true
+  },
+  {
+    "category": "billing",
+    "priority": "high",
+    "confidence": 0.81904,
+    "risk_prob": 0.32827,
+    "requires_human": false
+  },
+  {
+    "category": "subscription",
+    "priority": "medium",
+    "confidence": 0.91989,
+    "risk_prob": 0.00801,
+    "requires_human": false
+  },
+  {
+    "category": "delivery_issue",
+    "priority": "medium",
+    "confidence": 0.48065,
+    "risk_prob": 0.01668,
+    "requires_human": true
+  },
+  {
+    "category": "delivery_issue",
+    "priority": "medium",
+    "confidence": 0.36265,
+    "risk_prob": 0.26029,
+    "requires_human": true
+  },
+  {
+    "category": "refund_request",
+    "priority": "high",
+    "confidence": 0.47634,
+    "risk_prob": 0.31434,
+    "requires_human": true
+  },
+  {
+    "category": "product_complaint",
+    "priority": "medium",
+    "confidence": 0.84741,
+    "risk_prob": 0.00393,
+    "requires_human": false
+  },
+  {
+    "category": "account_closure",
+    "priority": "high",
+    "confidence": 0.86919,
+    "risk_prob": 0.9034,
+    "requires_human": true
+  },
+  {
+    "category": "product_complaint",
+    "priority": "medium",
+    "confidence": 0.49197,
+    "risk_prob": 0.00511,
+    "requires_human": true
+  },
+  {
+    "category": "technical_issue",
+    "priority": "medium",
+    "confidence": 0.51873,
+    "risk_prob": 0.00793,
+    "requires_human": true
+  },
+  {
+    "category": "technical_issue",
+    "priority": "medium",
+    "confidence": 0.91876,
+    "risk_prob": 0.00686,
+    "requires_human": false
+  },
+  {
+    "category": "technical_issue",
+    "priority": "medium",
+    "confidence": 0.89812,
+    "risk_prob": 0.00913,
+    "requires_human": false
+  },
+  {
+    "category": "account_closure",
+    "priority": "high",
+    "confidence": 0.95877,
+    "risk_prob": 0.98815,
+    "requires_human": true
+  },
+  {
+    "category": "technical_issue",
+    "priority": "medium",
+    "confidence": 0.90322,
+    "risk_prob": 0.01695,
+    "requires_human": false
+  },
+  {
+    "category": "password_reset",
+    "priority": "low",
+    "confidence": 0.91641,
+    "risk_prob": 0.06137,
+    "requires_human": false
+  },
+  {
+    "category": "account_closure",
+    "priority": "high",
+    "confidence": 0.95218,
+    "risk_prob": 0.99136,
+    "requires_human": true
+  },
+  {
+    "category": "general_query",
+    "priority": "low",
+    "confidence": 0.93531,
+    "risk_prob": 0.00627,
+    "requires_human": false
+  },
+  {
+    "category": "payment_failure",
+    "priority": "high",
+    "confidence": 0.75192,
+    "risk_prob": 0.03488,
+    "requires_human": false
+  },
+  {
+    "category": "technical_issue",
+    "priority": "medium",
+    "confidence": 0.84126,
+    "risk_prob": 0.01774,
+    "requires_human": false
+  },
+  {
+    "category": "refund_request",
+    "priority": "high",
+    "confidence": 0.83912,
+    "risk_prob": 0.00778,
+    "requires_human": false
+  },
+  {
+    "category": "delivery_issue",
+    "priority": "high",
+    "confidence": 0.82996,
+    "risk_prob": 0.02959,
+    "requires_human": false
+  },
+  {
+    "category": "technical_issue",
+    "priority": "medium",
+    "confidence": 0.89692,
+    "risk_prob": 0.01005,
+    "requires_human": false
+  },
+  {
+    "category": "payment_failure",
+    "priority": "high",
+    "confidence": 0.33944,
+    "risk_prob": 0.04896,
+    "requires_human": true
+  },
+  {
+    "category": "product_complaint",
+    "priority": "medium",
+    "confidence": 0.35306,
+    "risk_prob": 0.07573,
+    "requires_human": true
+  },
+  {
+    "category": "product_complaint",
+    "priority": "medium",
+    "confidence": 0.88477,
+    "risk_prob": 0.00804,
+    "requires_human": false
+  },
+  {
+    "category": "subscription",
+    "priority": "medium",
+    "confidence": 0.9057,
+    "risk_prob": 0.01962,
+    "requires_human": false
+  },
+  {
+    "category": "order_tracking",
+    "priority": "medium",
+    "confidence": 0.44401,
+    "risk_prob": 0.02333,
+    "requires_human": true
+  },
+  {
+    "category": "delivery_issue",
+    "priority": "medium",
+    "confidence": 0.30551,
+    "risk_prob": 0.0435,
+    "requires_human": true
+  },
+  {
+    "category": "payment_failure",
+    "priority": "high",
+    "confidence": 0.61639,
+    "risk_prob": 0.08181,
+    "requires_human": false
+  },
+  {
+    "category": "product_complaint",
+    "priority": "medium",
+    "confidence": 0.9496,
+    "risk_prob": 0.00265,
+    "requires_human": false
+  },
+  {
+    "category": "order_tracking",
+    "priority": "medium",
+    "confidence": 0.89853,
+    "risk_prob": 0.01012,
+    "requires_human": false
+  },
+  {
+    "category": "product_complaint",
+    "priority": "medium",
+    "confidence": 0.94219,
+    "risk_prob": 0.00371,
+    "requires_human": false
+  },
+  {
+    "category": "payment_failure",
+    "priority": "medium",
+    "confidence": 0.26471,
+    "risk_prob": 0.08365,
+    "requires_human": true
+  },
+  {
+    "category": "delivery_issue",
+    "priority": "high",
+    "confidence": 0.93244,
+    "risk_prob": 0.02987,
+    "requires_human": false
+  },
+  {
+    "category": "technical_issue",
+    "priority": "medium",
+    "confidence": 0.93246,
+    "risk_prob": 0.00776,
+    "requires_human": false
+  },
+  {
+    "category": "product_complaint",
+    "priority": "medium",
+    "confidence": 0.94906,
+    "risk_prob": 0.00469,
+    "requires_human": false
+  },
+  {
+    "category": "fraud_report",
+    "priority": "critical",
+    "confidence": 0.65843,
+    "risk_prob": 0.58892,
+    "requires_human": true
+  },
+  {
+    "category": "refund_request",
+    "priority": "high",
+    "confidence": 0.75714,
+    "risk_prob": 0.00427,
+    "requires_human": false
+  },
+  {
+    "category": "general_query",
+    "priority": "low",
+    "confidence": 0.71205,
+    "risk_prob": 0.00424,
+    "requires_human": false
+  },
+  {
+    "category": "subscription",
+    "priority": "medium",
+    "confidence": 0.37164,
+    "risk_prob": 0.03615,
+    "requires_human": true
+  },
+  {
+    "category": "technical_issue",
+    "priority": "medium",
+    "confidence": 0.91129,
+    "risk_prob": 0.00698,
+    "requires_human": false
+  },
+  {
+    "category": "payment_failure",
+    "priority": "high",
+    "confidence": 0.77559,
+    "risk_prob": 0.41119,
+    "requires_human": false
+  },
+  {
+    "category": "subscription",
+    "priority": "medium",
+    "confidence": 0.9519,
+    "risk_prob": 0.00347,
+    "requires_human": false
+  },
+  {
+    "category": "product_complaint",
+    "priority": "medium",
+    "confidence": 0.94811,
+    "risk_prob": 0.00334,
+    "requires_human": false
+  },
+  {
+    "category": "password_reset",
+    "priority": "high",
+    "confidence": 0.41205,
+    "risk_prob": 0.40699,
+    "requires_human": true
+  },
+  {
+    "category": "product_complaint",
+    "priority": "medium",
+    "confidence": 0.90096,
+    "risk_prob": 0.0054,
+    "requires_human": false
+  },
+  {
+    "category": "payment_failure",
+    "priority": "medium",
+    "confidence": 0.39233,
+    "risk_prob": 0.0272,
+    "requires_human": true
+  },
+  {
+    "category": "billing",
+    "priority": "medium",
+    "confidence": 0.69135,
+    "risk_prob": 0.01915,
+    "requires_human": false
+  },
+  {
+    "category": "general_query",
+    "priority": "low",
+    "confidence": 0.57324,
+    "risk_prob": 0.00724,
+    "requires_human": false
+  },
+  {
+    "category": "technical_issue",
+    "priority": "medium",
+    "confidence": 0.27761,
+    "risk_prob": 0.0112,
+    "requires_human": true
+  },
+  {
+    "category": "general_query",
+    "priority": "low",
+    "confidence": 0.93657,
+    "risk_prob": 0.00597,
+    "requires_human": false
+  },
+  {
+    "category": "technical_issue",
+    "priority": "medium",
+    "confidence": 0.93973,
+    "risk_prob": 0.01607,
+    "requires_human": false
+  },
+  {
+    "category": "product_complaint",
+    "priority": "high",
+    "confidence": 0.96042,
+    "risk_prob": 0.00827,
+    "requires_human": false
+  },
+  {
+    "category": "order_cancel",
+    "priority": "medium",
+    "confidence": 0.59633,
+    "risk_prob": 0.00234,
+    "requires_human": false
+  },
+  {
+    "category": "billing",
+    "priority": "medium",
+    "confidence": 0.43244,
+    "risk_prob": 0.03197,
+    "requires_human": true
+  },
+  {
+    "category": "technical_issue",
+    "priority": "medium",
+    "confidence": 0.96289,
+    "risk_prob": 0.0085,
+    "requires_human": false
+  },
+  {
+    "category": "password_reset",
+    "priority": "medium",
+    "confidence": 0.80814,
+    "risk_prob": 0.14647,
+    "requires_human": false
+  },
+  {
+    "category": "payment_failure",
+    "priority": "high",
+    "confidence": 0.61268,
+    "risk_prob": 0.16214,
+    "requires_human": false
+  },
+  {
+    "category": "order_cancel",
+    "priority": "medium",
+    "confidence": 0.22869,
+    "risk_prob": 0.00432,
+    "requires_human": true
+  },
+  {
+    "category": "billing",
+    "priority": "medium",
+    "confidence": 0.87843,
+    "risk_prob": 0.13971,
+    "requires_human": false
+  },
+  {
+    "category": "product_complaint",
+    "priority": "medium",
+    "confidence": 0.96179,
+    "risk_prob": 0.00742,
+    "requires_human": false
+  },
+  {
+    "category": "account_access",
+    "priority": "high",
+    "confidence": 0.33497,
+    "risk_prob": 0.0769,
+    "requires_human": true
+  },
+  {
+    "category": "technical_issue",
+    "priority": "medium",
+    "confidence": 0.90579,
+    "risk_prob": 0.00368,
+    "requires_human": false
+  },
+  {
+    "category": "general_query",
+    "priority": "low",
+    "confidence": 0.93325,
+    "risk_prob": 0.00538,
+    "requires_human": false
+  },
+  {
+    "category": "refund_request",
+    "priority": "medium",
+    "confidence": 0.42907,
+    "risk_prob": 0.00211,
+    "requires_human": true
+  },
+  {
+    "category": "fraud_report",
+    "priority": "critical",
+    "confidence": 0.96124,
+    "risk_prob": 0.98077,
+    "requires_human": true
+  },
+  {
+    "category": "general_query",
+    "priority": "low",
+    "confidence": 0.90472,
+    "risk_prob": 0.0055,
+    "requires_human": false
+  },
+  {
+    "category": "billing",
+    "priority": "medium",
+    "confidence": 0.95044,
+    "risk_prob": 0.17978,
+    "requires_human": false
+  },
+  {
+    "category": "technical_issue",
+    "priority": "medium",
+    "confidence": 0.95201,
+    "risk_prob": 0.00598,
+    "requires_human": false
+  },
+  {
+    "category": "general_query",
+    "priority": "low",
+    "confidence": 0.83019,
+    "risk_prob": 0.01039,
+    "requires_human": false
+  },
+  {
+    "category": "general_query",
+    "priority": "low",
+    "confidence": 0.60544,
+    "risk_prob": 0.00777,
+    "requires_human": false
+  },
+  {
+    "category": "password_reset",
+    "priority": "medium",
+    "confidence": 0.93445,
+    "risk_prob": 0.027,
+    "requires_human": false
+  },
+  {
+    "category": "general_query",
+    "priority": "low",
+    "confidence": 0.69401,
+    "risk_prob": 0.0036,
+    "requires_human": false
+  },
+  {
+    "category": "order_tracking",
+    "priority": "medium",
+    "confidence": 0.63919,
+    "risk_prob": 0.00472,
+    "requires_human": false
+  },
+  {
+    "category": "password_reset",
+    "priority": "medium",
+    "confidence": 0.79579,
+    "risk_prob": 0.00652,
+    "requires_human": false
+  },
+  {
+    "category": "general_query",
+    "priority": "low",
+    "confidence": 0.56662,
+    "risk_prob": 0.00869,
+    "requires_human": false
+  },
+  {
+    "category": "refund_request",
+    "priority": "high",
+    "confidence": 0.68992,
+    "risk_prob": 0.02685,
+    "requires_human": false
+  },
+  {
+    "category": "refund_request",
+    "priority": "high",
+    "confidence": 0.84717,
+    "risk_prob": 0.02138,
+    "requires_human": false
+  },
+  {
+    "category": "product_complaint",
+    "priority": "medium",
+    "confidence": 0.96491,
+    "risk_prob": 0.00704,
+    "requires_human": false
+  },
+  {
+    "category": "subscription",
+    "priority": "medium",
+    "confidence": 0.7504,
+    "risk_prob": 0.01026,
+    "requires_human": false
+  },
+  {
+    "category": "account_access",
+    "priority": "low",
+    "confidence": 0.47771,
+    "risk_prob": 0.02794,
+    "requires_human": true
+  },
+  {
+    "category": "delivery_issue",
+    "priority": "high",
+    "confidence": 0.92923,
+    "risk_prob": 0.01574,
+    "requires_human": false
+  },
+  {
+    "category": "password_reset",
+    "priority": "medium",
+    "confidence": 0.94899,
+    "risk_prob": 0.01236,
+    "requires_human": false
+  },
+  {
+    "category": "fraud_report",
+    "priority": "critical",
+    "confidence": 0.96382,
+    "risk_prob": 0.98819,
+    "requires_human": true
+  },
+  {
+    "category": "technical_issue",
+    "priority": "medium",
+    "confidence": 0.94145,
+    "risk_prob": 0.00955,
+    "requires_human": false
+  },
+  {
+    "category": "product_complaint",
+    "priority": "medium",
+    "confidence": 0.68313,
+    "risk_prob": 0.0682,
+    "requires_human": false
+  },
+  {
+    "category": "delivery_issue",
+    "priority": "medium",
+    "confidence": 0.51542,
+    "risk_prob": 0.01723,
+    "requires_human": true
+  },
+  {
+    "category": "fraud_report",
+    "priority": "critical",
+    "confidence": 0.9619,
+    "risk_prob": 0.98512,
+    "requires_human": true
+  },
+  {
+    "category": "password_reset",
+    "priority": "high",
+    "confidence": 0.30326,
+    "risk_prob": 0.80373,
+    "requires_human": true
+  },
+  {
+    "category": "order_tracking",
+    "priority": "medium",
+    "confidence": 0.62835,
+    "risk_prob": 0.01674,
+    "requires_human": false
+  },
+  {
+    "category": "account_access",
+    "priority": "high",
+    "confidence": 0.71514,
+    "risk_prob": 0.82705,
+    "requires_human": true
+  },
+  {
+    "category": "product_complaint",
+    "priority": "medium",
+    "confidence": 0.96926,
+    "risk_prob": 0.00483,
+    "requires_human": false
+  },
+  {
+    "category": "product_complaint",
+    "priority": "low",
+    "confidence": 0.44034,
+    "risk_prob": 0.00184,
+    "requires_human": true
+  },
+  {
+    "category": "password_reset",
+    "priority": "medium",
+    "confidence": 0.53663,
+    "risk_prob": 0.01038,
+    "requires_human": true
+  },
+  {
+    "category": "technical_issue",
+    "priority": "medium",
+    "confidence": 0.94625,
+    "risk_prob": 0.0079,
+    "requires_human": false
+  },
+  {
+    "category": "order_cancel",
+    "priority": "high",
+    "confidence": 0.38254,
+    "risk_prob": 0.11476,
+    "requires_human": true
+  },
+  {
+    "category": "technical_issue",
+    "priority": "medium",
+    "confidence": 0.94549,
+    "risk_prob": 0.02228,
+    "requires_human": false
+  },
+  {
+    "category": "technical_issue",
+    "priority": "medium",
+    "confidence": 0.7676,
+    "risk_prob": 0.00814,
+    "requires_human": false
+  },
+  {
+    "category": "technical_issue",
+    "priority": "medium",
+    "confidence": 0.88485,
+    "risk_prob": 0.00808,
+    "requires_human": false
+  },
+  {
+    "category": "account_closure",
+    "priority": "high",
+    "confidence": 0.94676,
+    "risk_prob": 0.98916,
+    "requires_human": true
+  },
+  {
+    "category": "order_cancel",
+    "priority": "medium",
+    "confidence": 0.49682,
+    "risk_prob": 0.00261,
+    "requires_human": true
+  },
+  {
+    "category": "product_complaint",
+    "priority": "medium",
+    "confidence": 0.74894,
+    "risk_prob": 0.02846,
+    "requires_human": false
+  },
+  {
+    "category": "technical_issue",
+    "priority": "medium",
+    "confidence": 0.46606,
+    "risk_prob": 0.00612,
+    "requires_human": true
+  },
+  {
+    "category": "technical_issue",
+    "priority": "medium",
+    "confidence": 0.92141,
+    "risk_prob": 0.00866,
+    "requires_human": false
+  },
+  {
+    "category": "product_complaint",
+    "priority": "medium",
+    "confidence": 0.62384,
+    "risk_prob": 0.02299,
+    "requires_human": false
+  },
+  {
+    "category": "product_complaint",
+    "priority": "medium",
+    "confidence": 0.94157,
+    "risk_prob": 0.00746,
+    "requires_human": false
+  },
+  {
+    "category": "product_complaint",
+    "priority": "medium",
+    "confidence": 0.94914,
+    "risk_prob": 0.0037,
+    "requires_human": false
+  },
+  {
+    "category": "subscription",
+    "priority": "medium",
+    "confidence": 0.89183,
+    "risk_prob": 0.00594,
+    "requires_human": false
+  },
+  {
+    "category": "billing",
+    "priority": "medium",
+    "confidence": 0.84124,
+    "risk_prob": 0.05261,
+    "requires_human": false
+  },
+  {
+    "category": "order_cancel",
+    "priority": "medium",
+    "confidence": 0.68931,
+    "risk_prob": 0.00474,
+    "requires_human": false
+  },
+  {
+    "category": "account_access",
+    "priority": "high",
+    "confidence": 0.85974,
+    "risk_prob": 0.8673,
+    "requires_human": true
+  },
+  {
+    "category": "product_complaint",
+    "priority": "medium",
+    "confidence": 0.4607,
+    "risk_prob": 0.02327,
+    "requires_human": true
+  },
+  {
+    "category": "delivery_issue",
+    "priority": "high",
+    "confidence": 0.45019,
+    "risk_prob": 0.12494,
+    "requires_human": true
+  },
+  {
+    "category": "billing",
+    "priority": "medium",
+    "confidence": 0.72275,
+    "risk_prob": 0.07875,
+    "requires_human": false
+  },
+  {
+    "category": "billing",
+    "priority": "medium",
+    "confidence": 0.91532,
+    "risk_prob": 0.05126,
+    "requires_human": false
+  },
+  {
+    "category": "subscription",
+    "priority": "medium",
+    "confidence": 0.61878,
+    "risk_prob": 0.00596,
+    "requires_human": false
+  },
+  {
+    "category": "technical_issue",
+    "priority": "medium",
+    "confidence": 0.51398,
+    "risk_prob": 0.01197,
+    "requires_human": true
+  },
+  {
+    "category": "subscription",
+    "priority": "medium",
+    "confidence": 0.59093,
+    "risk_prob": 0.04076,
+    "requires_human": false
+  },
+  {
+    "category": "technical_issue",
+    "priority": "medium",
+    "confidence": 0.84139,
+    "risk_prob": 0.06732,
+    "requires_human": false
+  },
+  {
+    "category": "delivery_issue",
+    "priority": "high",
+    "confidence": 0.86711,
+    "risk_prob": 0.05038,
+    "requires_human": false
+  },
+  {
+    "category": "password_reset",
+    "priority": "medium",
+    "confidence": 0.5295,
+    "risk_prob": 0.03645,
+    "requires_human": true
+  },
+  {
+    "category": "billing",
+    "priority": "medium",
+    "confidence": 0.95482,
+    "risk_prob": 0.14695,
+    "requires_human": false
+  },
+  {
+    "category": "technical_issue",
+    "priority": "medium",
+    "confidence": 0.82108,
+    "risk_prob": 0.0553,
+    "requires_human": false
+  },
+  {
+    "category": "product_complaint",
+    "priority": "high",
+    "confidence": 0.50315,
+    "risk_prob": 0.02519,
+    "requires_human": true
+  },
+  {
+    "category": "account_closure",
+    "priority": "high",
+    "confidence": 0.92901,
+    "risk_prob": 0.94056,
+    "requires_human": true
+  },
+  {
+    "category": "account_access",
+    "priority": "high",
+    "confidence": 0.93709,
+    "risk_prob": 0.90764,
+    "requires_human": true
+  },
+  {
+    "category": "product_complaint",
+    "priority": "medium",
+    "confidence": 0.96699,
+    "risk_prob": 0.00417,
+    "requires_human": false
+  },
+  {
+    "category": "order_cancel",
+    "priority": "medium",
+    "confidence": 0.6943,
+    "risk_prob": 0.00249,
+    "requires_human": false
+  },
+  {
+    "category": "general_query",
+    "priority": "low",
+    "confidence": 0.88998,
+    "risk_prob": 0.0066,
+    "requires_human": false
+  },
+  {
+    "category": "payment_failure",
+    "priority": "high",
+    "confidence": 0.30021,
+    "risk_prob": 0.09623,
+    "requires_human": true
+  },
+  {
+    "category": "payment_failure",
+    "priority": "high",
+    "confidence": 0.78997,
+    "risk_prob": 0.05718,
+    "requires_human": false
+  },
+  {
+    "category": "account_access",
+    "priority": "medium",
+    "confidence": 0.5742,
+    "risk_prob": 0.15131,
+    "requires_human": false
+  },
+  {
+    "category": "billing",
+    "priority": "high",
+    "confidence": 0.94036,
+    "risk_prob": 0.97197,
+    "requires_human": true
+  },
+  {
+    "category": "billing",
+    "priority": "medium",
+    "confidence": 0.93499,
+    "risk_prob": 0.06305,
+    "requires_human": false
+  },
+  {
+    "category": "general_query",
+    "priority": "low",
+    "confidence": 0.93668,
+    "risk_prob": 0.00717,
+    "requires_human": false
+  },
+  {
+    "category": "fraud_report",
+    "priority": "high",
+    "confidence": 0.38428,
+    "risk_prob": 0.6563,
+    "requires_human": true
+  },
+  {
+    "category": "password_reset",
+    "priority": "medium",
+    "confidence": 0.93033,
+    "risk_prob": 0.00738,
+    "requires_human": false
+  },
+  {
+    "category": "order_tracking",
+    "priority": "medium",
+    "confidence": 0.73613,
+    "risk_prob": 0.01129,
+    "requires_human": false
+  },
+  {
+    "category": "subscription",
+    "priority": "medium",
+    "confidence": 0.28767,
+    "risk_prob": 0.24819,
+    "requires_human": true
+  },
+  {
+    "category": "technical_issue",
+    "priority": "medium",
+    "confidence": 0.82087,
+    "risk_prob": 0.05629,
+    "requires_human": false
+  },
+  {
+    "category": "technical_issue",
+    "priority": "medium",
+    "confidence": 0.96849,
+    "risk_prob": 0.01272,
+    "requires_human": false
+  },
+  {
+    "category": "billing",
+    "priority": "medium",
+    "confidence": 0.94301,
+    "risk_prob": 0.18678,
+    "requires_human": false
+  },
+  {
+    "category": "billing",
+    "priority": "medium",
+    "confidence": 0.52219,
+    "risk_prob": 0.07203,
+    "requires_human": true
+  },
+  {
+    "category": "password_reset",
+    "priority": "medium",
+    "confidence": 0.41961,
+    "risk_prob": 0.00529,
+    "requires_human": true
+  },
+  {
+    "category": "billing",
+    "priority": "medium",
+    "confidence": 0.80574,
+    "risk_prob": 0.06039,
+    "requires_human": false
+  },
+  {
+    "category": "technical_issue",
+    "priority": "medium",
+    "confidence": 0.95579,
+    "risk_prob": 0.01331,
+    "requires_human": false
+  },
+  {
+    "category": "billing",
+    "priority": "medium",
+    "confidence": 0.86396,
+    "risk_prob": 0.1526,
+    "requires_human": false
+  },
+  {
+    "category": "billing",
+    "priority": "medium",
+    "confidence": 0.92604,
+    "risk_prob": 0.15589,
+    "requires_human": false
+  },
+  {
+    "category": "billing",
+    "priority": "high",
+    "confidence": 0.96004,
+    "risk_prob": 0.58637,
+    "requires_human": true
+  },
+  {
+    "category": "password_reset",
+    "priority": "high",
+    "confidence": 0.91454,
+    "risk_prob": 0.05192,
+    "requires_human": false
+  },
+  {
+    "category": "technical_issue",
+    "priority": "medium",
+    "confidence": 0.87769,
+    "risk_prob": 0.00659,
+    "requires_human": false
+  },
+  {
+    "category": "billing",
+    "priority": "medium",
+    "confidence": 0.93898,
+    "risk_prob": 0.27304,
+    "requires_human": false
+  },
+  {
+    "category": "password_reset",
+    "priority": "medium",
+    "confidence": 0.94218,
+    "risk_prob": 0.00919,
+    "requires_human": false
+  },
+  {
+    "category": "password_reset",
+    "priority": "medium",
+    "confidence": 0.93409,
+    "risk_prob": 0.03449,
+    "requires_human": false
+  },
+  {
+    "category": "billing",
+    "priority": "high",
+    "confidence": 0.95106,
+    "risk_prob": 0.93862,
+    "requires_human": true
+  },
+  {
+    "category": "billing",
+    "priority": "medium",
+    "confidence": 0.84871,
+    "risk_prob": 0.09149,
+    "requires_human": false
+  },
+  {
+    "category": "fraud_report",
+    "priority": "critical",
+    "confidence": 0.96399,
+    "risk_prob": 0.99354,
+    "requires_human": true
+  },
+  {
+    "category": "subscription",
+    "priority": "medium",
+    "confidence": 0.96982,
+    "risk_prob": 0.00666,
+    "requires_human": false
+  },
+  {
+    "category": "fraud_report",
+    "priority": "critical",
+    "confidence": 0.96465,
+    "risk_prob": 0.99374,
+    "requires_human": true
+  },
+  {
+    "category": "subscription",
+    "priority": "medium",
+    "confidence": 0.96528,
+    "risk_prob": 0.0108,
+    "requires_human": false
+  },
+  {
+    "category": "password_reset",
+    "priority": "medium",
+    "confidence": 0.9344,
+    "risk_prob": 0.00839,
+    "requires_human": false
+  },
+  {
+    "category": "account_access",
+    "priority": "high",
+    "confidence": 0.96643,
+    "risk_prob": 0.93967,
+    "requires_human": true
+  },
+  {
+    "category": "fraud_report",
+    "priority": "critical",
+    "confidence": 0.95176,
+    "risk_prob": 0.99582,
+    "requires_human": true
+  },
+  {
+    "category": "order_cancel",
+    "priority": "medium",
+    "confidence": 0.95564,
+    "risk_prob": 0.00659,
+    "requires_human": false
+  },
+  {
+    "category": "billing",
+    "priority": "high",
+    "confidence": 0.95647,
+    "risk_prob": 0.83031,
+    "requires_human": true
+  },
+  {
+    "category": "account_access",
+    "priority": "high",
+    "confidence": 0.92699,
+    "risk_prob": 0.95152,
+    "requires_human": true
+  },
+  {
+    "category": "subscription",
+    "priority": "medium",
+    "confidence": 0.96604,
+    "risk_prob": 0.0091,
+    "requires_human": false
+  },
+  {
+    "category": "account_access",
+    "priority": "high",
+    "confidence": 0.95165,
+    "risk_prob": 0.96343,
+    "requires_human": true
+  },
+  {
+    "category": "billing",
+    "priority": "high",
+    "confidence": 0.94349,
+    "risk_prob": 0.97227,
+    "requires_human": true
+  },
+  {
+    "category": "billing",
+    "priority": "high",
+    "confidence": 0.94342,
+    "risk_prob": 0.97255,
+    "requires_human": true
+  },
+  {
+    "category": "account_access",
+    "priority": "high",
+    "confidence": 0.46312,
+    "risk_prob": 0.36526,
+    "requires_human": true
+  },
+  {
+    "category": "billing",
+    "priority": "high",
+    "confidence": 0.95471,
+    "risk_prob": 0.87444,
+    "requires_human": true
+  },
+  {
+    "category": "billing",
+    "priority": "medium",
+    "confidence": 0.92854,
+    "risk_prob": 0.18422,
+    "requires_human": false
+  },
+  {
+    "category": "billing",
+    "priority": "medium",
+    "confidence": 0.32571,
+    "risk_prob": 0.00492,
+    "requires_human": true
+  },
+  {
+    "category": "account_access",
+    "priority": "high",
+    "confidence": 0.36152,
+    "risk_prob": 0.76009,
+    "requires_human": true
+  },
+  {
+    "category": "fraud_report",
+    "priority": "critical",
+    "confidence": 0.96717,
+    "risk_prob": 0.98775,
+    "requires_human": true
+  },
+  {
+    "category": "fraud_report",
+    "priority": "critical",
+    "confidence": 0.9628,
+    "risk_prob": 0.99388,
+    "requires_human": true
+  },
+  {
+    "category": "account_access",
+    "priority": "high",
+    "confidence": 0.94432,
+    "risk_prob": 0.97036,
+    "requires_human": true
+  },
+  {
+    "category": "subscription",
+    "priority": "medium",
+    "confidence": 0.94942,
+    "risk_prob": 0.00495,
+    "requires_human": false
+  },
+  {
+    "category": "fraud_report",
+    "priority": "medium",
+    "confidence": 0.43318,
+    "risk_prob": 0.74668,
+    "requires_human": true
+  },
+  {
+    "category": "account_closure",
+    "priority": "high",
+    "confidence": 0.96449,
+    "risk_prob": 0.99042,
+    "requires_human": true
+  },
+  {
+    "category": "billing",
+    "priority": "medium",
+    "confidence": 0.92394,
+    "risk_prob": 0.21647,
+    "requires_human": false
+  },
+  {
+    "category": "fraud_report",
+    "priority": "high",
+    "confidence": 0.3171,
+    "risk_prob": 0.57425,
+    "requires_human": true
+  },
+  {
+    "category": "billing",
+    "priority": "medium",
+    "confidence": 0.92121,
+    "risk_prob": 0.20799,
+    "requires_human": false
+  },
+  {
+    "category": "fraud_report",
+    "priority": "critical",
+    "confidence": 0.95114,
+    "risk_prob": 0.9736,
+    "requires_human": true
+  },
+  {
+    "category": "fraud_report",
+    "priority": "critical",
+    "confidence": 0.96716,
+    "risk_prob": 0.98877,
+    "requires_human": true
+  },
+  {
+    "category": "general_query",
+    "priority": "low",
+    "confidence": 0.94223,
+    "risk_prob": 0.00622,
+    "requires_human": false
+  },
+  {
+    "category": "billing",
+    "priority": "medium",
+    "confidence": 0.62844,
+    "risk_prob": 0.15397,
+    "requires_human": false
+  },
+  {
+    "category": "billing",
+    "priority": "medium",
+    "confidence": 0.69001,
+    "risk_prob": 0.10162,
+    "requires_human": false
+  },
+  {
+    "category": "fraud_report",
+    "priority": "critical",
+    "confidence": 0.96888,
+    "risk_prob": 0.99055,
+    "requires_human": true
+  },
+  {
+    "category": "account_access",
+    "priority": "high",
+    "confidence": 0.9103,
+    "risk_prob": 0.92215,
+    "requires_human": true
+  },
+  {
+    "category": "billing",
+    "priority": "high",
+    "confidence": 0.93834,
+    "risk_prob": 0.95953,
+    "requires_human": true
+  },
+  {
+    "category": "account_access",
+    "priority": "high",
+    "confidence": 0.86946,
+    "risk_prob": 0.97617,
+    "requires_human": true
+  },
+  {
+    "category": "billing",
+    "priority": "medium",
+    "confidence": 0.96891,
+    "risk_prob": 0.32245,
+    "requires_human": false
+  },
+  {
+    "category": "technical_issue",
+    "priority": "medium",
+    "confidence": 0.96435,
+    "risk_prob": 0.00997,
+    "requires_human": false
+  },
+  {
+    "category": "fraud_report",
+    "priority": "critical",
+    "confidence": 0.95934,
+    "risk_prob": 0.99336,
+    "requires_human": true
+  },
+  {
+    "category": "account_access",
+    "priority": "high",
+    "confidence": 0.95534,
+    "risk_prob": 0.96039,
+    "requires_human": true
+  },
+  {
+    "category": "technical_issue",
+    "priority": "medium",
+    "confidence": 0.95521,
+    "risk_prob": 0.01139,
+    "requires_human": false
+  }
+]

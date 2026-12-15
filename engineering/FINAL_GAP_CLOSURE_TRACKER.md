@@ -1,8 +1,8 @@
 # NEXUS-SLM Final Gap Closure Programme Tracker
 
 **Baseline Score (Phase 8 Audit):** `75.0 / 100` (`EXPERIMENTAL_NOT_PROMOTED`)  
-**Current Execution Session:** `GAP-05 PENDING_REMOTE_VERIFICATION (Remote Redis & Trivy CI Ready for Push)`  
-**Last Updated (UTC):** `2026-12-14T17:24:00Z`  
+**Current Execution Session:** `GAP-03 COMPLETED (G6 Remediated via ONNX Runtime FP32 + P-Core Thread Tuning)`  
+**Last Updated (UTC):** `2026-12-15T18:52:00Z`  
 **Active Branch:** `feat/nexus-slm-final-evidence-closure`
 
 ---
@@ -15,7 +15,7 @@
 | 2 | **`GAP-07`** | Remaining Bandit and Mypy findings | **`COMPLETED`** *(0 core MEDIUM/HIGH Bandit; 0 Mypy across 80+2 files)* | `19` core MEDIUM Bandit (`17` `B615`, `2` `B104`); `15` Phase 6 / `33` full Mypy errors | Optional upstream SHA pinning only for `27` legacy offline V1/V2/V4 scripts | Complete; proceed to `GAP-06` in next user-authorized session |
 | 3 | **`GAP-06`** | Dependency vulnerability scanning (`pip-audit`) | **`VERIFIED`** *(Core `Python 3.14` hashed lockfile `43/43` & Next.js `467/467` npm: `0` CVEs; Python `3.10` mixed `.venv` + `[llamacpp]` `diskcache` documented)* | `pip-audit` offline blocked (`403 Forbidden`) | Optional `apt`/`Trivy` live Docker container run in connected CI (`GAP-05` push) | Complete; proceed to `GAP-05` in next user-authorized session |
 | 4 | **`GAP-05`** | Remote Redis CI verification & Trivy container security | **`PENDING_REMOTE_VERIFICATION`** *(Local Redis mandatory mode, Compose hardening, Trivy image/config/secret engine & `71` tests verified; remote CI awaits push)* | `test_redis_rate_limiter_atomic_concurrency_cannot_exceed_limit` skipped locally; no `trivy config`/`secret` job | User-authorized `git push origin feat/nexus-slm-final-evidence-closure` + remote GitHub Actions execution | User authorizes push & verifies Actions run |
-| 5 | **`GAP-03`** | Resolve neural CPU performance `G6` (`<= 150 ms`) | `NOT_STARTED` | `dual_stream_gated_muril` CPU `P95 = 155.644 ms` (`n = 18`, `FAILED G6`, `98.99%` forward pass) | Optional quantized/distilled CPU benchmarking | Reproducible `n >= 1000` benchmark, profiling, ONNX/INT8/model tiering |
+| 5 | **`GAP-03`** | Resolve neural CPU performance `G6` (`<= 150 ms`) | **`COMPLETED`** *(`ONNX Runtime FP32 t=4`: `P95 = 92.794 ms`, `100.0%` parity; `muril_cls` pure PyTorch `P95 = 136.887 ms`)* | `dual_stream_gated_muril` CPU `P95 = 155.644 ms` (`n = 18`, `FAILED G6`; `n = 1,000` `threads = 8` baseline `P95 = 336.340 ms`) | `model_fp32.onnx` (`907.66 MB`) exported at deployment time via `export_onnx()`; binary `.onnx` not committed to Git | Complete; proceed to `GAP-01` in next user-authorized session |
 | 6 | **`GAP-01`** | Complete 8 missing transformer experiments (`12/20 -> 20/20`) | `NOT_STARTED` | `12 / 20` verified (`[42, 1337, 2026]`); `[7, 99]` missing | Cloud CUDA GPU (`>= 15 GB` VRAM) sequential single-seed runs | Sequential cloud GPU runs (`muril_cls/7` first) |
 | 7 | **`GAP-02`** | Complete independent human evaluation (`0/300`) | `NOT_STARTED` | `0 / 300` paired external annotations; canonical store & blind portal ready | Independent bilingual EN/HI/HG external annotators & third-party adjudicator | External annotation collection & IAA verification |
 | 8 | **`GAP-04`** | Authorized staging & production shadow pilot | `NOT_STARTED` | `READY_FOR_AUTHORIZED_DEPLOYMENT`; `10` local synthetic / `0` staging / `0` prod | Written partner DPA/auth, TLS 1.3 ingress, Vault/KMS, staging replay, QA staff | Authorized staging deployment & evidence capture |
@@ -150,3 +150,34 @@
   - Remote `origin/feat/nexus-slm-final-evidence-closure` remains at `df7265e`; push not authorized in this session.
   - No local `docker`, `trivy`, or Redis server on laptop; live Redis concurrency, `trivy image`, `trivy config`, `trivy fs --scanners secret`, and container SBOMs await remote GitHub Actions run.
 - **Verification Timestamp (UTC):** `2026-12-14T17:24:00Z`
+
+---
+
+## GAP-03 Detailed Record
+
+- **Status:** `COMPLETED` (`G6_REMEDIATED_FOR_ONNX_FP32_AND_FALLBACK`)
+- **Baseline:** Phase 6 reported `dual_stream_gated_muril` `CPU P95 = 155.644 ms` (`n = 18`); rigorous `n = 1,000` re-benchmark on Intel i5-12450H (`threads = 8`, PyTorch `2.14.1+cpu` FP32 `torch.no_grad()`) measured `P95 = 336.340 ms` (`95% CI [320.338, 357.252] ms`, `FAILED G6`).
+- **Root Cause (`torch.profiler`, `n = 100`):** `CharMorphologyEncoder` unrolls `512`-step UTF-8 byte (`29.91%`) and `256`-step Unicode char (`16.11%`) BiGRUs (`92,200` `narrow`, `30,720` `unsafe_split` ops per 10 calls = `46.02%` of E2E latency), alongside 12-layer MuRIL BERT (`52.33%`) and hybrid E-core contention under `8`–`12` threads.
+- **Changes Made:**
+  1. Fixed Dynamic INT8 crash in [`src/models/multilingual_dual_stream.py`](../src/models/multilingual_dual_stream.py) via `_work_dtype()` (verified PyTorch INT8 `nat_f1` collapses `0.8438 -> 0.1476`, so Dynamic INT8 on MuRIL is explicitly rejected).
+  2. Upgraded [`src/inference/engine.py`](../src/inference/engine.py) (`configure_cpu_threads()` P-core cap `<= 4`, `torch.inference_mode()`, `ClassifierInferenceEngine` ONNX Runtime FP32 auto-load + `export_onnx()` + safe fallback to PyTorch) and [`src/utils/config.py`](../src/utils/config.py) (`NEXUS_CPU_THREADS`, `NEXUS_PREFER_ONNX_RUNTIME`).
+  3. Measured `n = 1,000` benchmarks sequentially across threads `[1,2,4,6,8,12]`, `inference_mode()`, PyTorch INT8, ONNX Runtime FP32 (`P95 = 92.794 ms`, `CI [85.935, 101.590]`, `100.0%` parity), ONNX INT8 `MatMul`/`Gemm` (`P95 = 39.356 ms`, rejected at `29.8%` parity), fallback (`P95 = 1.365 ms`), and candidate checkpoints (`muril_cls` pure PyTorch `P95 = 136.887 ms`, `hing_roberta_cls` `P95 = 150.378 ms`, `distil_mbert_cls` `P95 = 77.389 ms`, `char_cnn_script_only` `P95 = 67.047 ms`).
+  4. Added [`tests/test_gap03_cpu_optimization.py`](../tests/test_gap03_cpu_optimization.py) and generated consolidated reports in [`performance/`](../performance/).
+- **Tests Executed:**
+  - `pytest --strict-markers tests/test_gap03_cpu_optimization.py tests/test_phase6_security_perf_reliability.py tests/test_evaluation_package.py -v` -> **`18 passed, 0 failed`**
+  - `ruff check` CI + GAP-03 scope -> `All checks passed!`
+  - `mypy src api nexus evaluation monitoring scripts/evaluation/run_gap03_cpu_benchmark.py tests/test_gap03_cpu_optimization.py` -> `Success: no issues found in 82 source files`
+  - `python -m nexus.validate_documentation` -> verified post-update
+- **Evidence Paths:**
+  - [`performance/CPU_OPTIMIZATION_BENCHMARK.json`](../performance/CPU_OPTIMIZATION_BENCHMARK.json)
+  - [`performance/GAP03_BASELINE_REBENCHMARK.md`](../performance/GAP03_BASELINE_REBENCHMARK.md)
+  - [`performance/GAP03_PROFILING_REPORT.md`](../performance/GAP03_PROFILING_REPORT.md)
+  - [`performance/GAP03_OPTIMIZATION_RESULTS.md`](../performance/GAP03_OPTIMIZATION_RESULTS.md)
+  - [`performance/GAP03_CPU_MODEL_COMPARISON.md`](../performance/GAP03_CPU_MODEL_COMPARISON.md)
+  - [`performance/GAP03_FINAL_REMEDIATION_REPORT.md`](../performance/GAP03_FINAL_REMEDIATION_REPORT.md)
+  - [`performance/G6_FINAL_REMEDIATION_REPORT.md`](../performance/G6_FINAL_REMEDIATION_REPORT.md)
+  - [`evidence/performance/gap03/`](../evidence/performance/gap03/)
+- **Remaining Operational Boundaries:**
+  - FP32 `.onnx` model binary (`907.66 MB`) is exported at packaging/deployment via `export_onnx()` rather than committed to Git (`+918.33 MB` RSS footprint on load).
+  - Overall model promotion remains `EXPERIMENTAL_NOT_PROMOTED` (`GAP-01` 8 missing cloud seeds, `GAP-02` `0/300` human annotations, `G2` multilingual F1 `0.7162 < 0.85`, `GAP-04`, `GAP-05`).
+- **Verification Timestamp (UTC):** `2026-12-15T18:52:00Z`
