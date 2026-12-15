@@ -782,12 +782,22 @@ def _render_five_seed_markdown(payload: Dict[str, Any], matrix_payload: Dict[str
         row_cells = [cell_lookup.get((mk, sd), "NOT_STARTED") for sd in CANONICAL_FIVE_SEEDS]
         lines.append(f"| `{mk}` | " + " | ".join(row_cells) + " |")
 
+    hing_agg = payload["aggregated_summary"].get("hing_roberta_cls", {})
+    hing_nat = ((hing_agg.get("splits") or {}).get("v5_natural_test") or {}).get("macro_f1") or {}
+    hing_org = ((hing_agg.get("splits") or {}).get("v5_unseen_org") or {}).get("macro_f1") or {}
+    ds_agg = payload["aggregated_summary"].get("dual_stream_gated_muril", {})
+    ds_org = ((ds_agg.get("splits") or {}).get("v5_unseen_org") or {}).get("macro_f1") or {}
+    ds_ml = ((ds_agg.get("splits") or {}).get("v5_multilingual_test") or {}).get("macro_f1") or {}
+    hing_seeds = hing_agg.get("verified_seeds") or payload.get("completed_seeds", [])
+    n_verified = payload.get("target_matrix_verified", 0)
+    n_total = payload.get("target_matrix_total", 20)
     lines.extend([
         "",
         "## 5. Promotion Gate Assessment (`docs/MODEL_PROMOTION_POLICY.md`)",
         "",
-        "- **Best Overall Performer (`v5_natural_test` & `v5_unseen_org`):** `hing_roberta_cls` leads on Natural (`0.8635 +/- 0.0043` across `[42, 1337, 2026]`) and Unseen-Org (`0.8067 +/- 0.0324`).",
-        "- **`dual_stream_gated_muril` Status (`EXPERIMENTAL_NOT_PROMOTED`):** Currently clears neither `G2` (`v5_unseen_org` mean `0.7390` vs `calibrated_linear_svm` `0.7977`), `G6` (`CPU P95 = 176.73 ms > 150 ms` on seed=42), `G7` (`3/5` seeds), nor `>= 0.80` uncoupled `escalation_recall` on all seeds (`seed=1337` = `0.7987`).",
+        f"- **Best Overall Performer (`v5_natural_test` & `v5_unseen_org`):** `hing_roberta_cls` leads on Natural (`{hing_nat.get('mean', 0.0):.4f} +/- {hing_nat.get('std', 0.0):.4f}` across `{hing_seeds}`) and Unseen-Org (`{hing_org.get('mean', 0.0):.4f} +/- {hing_org.get('std', 0.0):.4f}`).",
+        f"- **Five-Seed Reproducibility Gate (`G7`):** `{n_verified} / {n_total}` target transformer experiments VERIFIED (`{'PASS' if payload['all_five_seeds_complete'] else 'PENDING'}`).",
+        f"- **`dual_stream_gated_muril` Status (`EXPERIMENTAL_NOT_PROMOTED`):** `v5_unseen_org` mean `{ds_org.get('mean', 0.0):.4f}` (`v5_multilingual_test` mean `{ds_ml.get('mean', 0.0):.4f}` < `0.85` `G2` threshold); `G6` CPU latency (`<= 150 ms`) is satisfied via `GAP-03` ONNX Runtime FP32 (`P95 = 92.794 ms` on local `n = 1,000` CPU cohort) while `G5` external human evaluation (`0 / 300`) and `GAP-04` authorized staging/production pilot remain pending.",
         "",
         "## 6. Machine-Readable Artifacts & Checksums",
         "",

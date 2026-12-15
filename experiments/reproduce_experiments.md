@@ -1,17 +1,19 @@
 # NEXUS-SLM Five-Seed Experiment Reproduction Guide
 
-This guide documents how to independently verify the completed V5 experiments (`[42, 1337, 2026]`) locally on CPU and how to execute each missing cloud GPU experiment (`[7, 99]`) sequentially, one `(model, seed)` job at a time.
+This guide documents how to independently verify all `20 / 20` completed V5 transformer finalist experiments (`[7, 42, 99, 1337, 2026]` × `4` finalists) locally on CPU and how each remote Kaggle T4 job (`v8`, `v11`, and sequential `v12`–`v19`) was executed.
 
 ---
 
-## 1. Local Verification of Existing Evidence (No Training / CPU-Safe)
+## 1. Local Verification of Completed 20/20 Evidence (No Training / CPU-Safe)
 
 ```bash
 # 1. Verify V5 dataset SHA-256 locks and remote config plan
 python scripts/training/run_remote_research_v5.py --validate-only
 
-# 2. Recompile 5-seed results, matrix, manifest, CSV, and markdown report from saved artifacts
+# 2. Verify all 20/20 transformer checkpoints, SHA-256 hashes, and 7-split evaluations
 python scripts/experiments/compile_five_seed_report.py
+python -m nexus.mlops verify-experiments
+python -m nexus.statistical_postprocess --research-dir experiments/artifacts/research_v5
 
 # 3. Verify classical baselines deterministically from scratch (EXACT_MATCH)
 python -m nexus reproduce --suite v5 --model calibrated_linear_svm --verify
@@ -20,53 +22,22 @@ python -m nexus reproduce --suite v5 --model tfidf_word_char_lr --verify
 
 ---
 
-## 2. Sequential Cloud GPU Execution Queue (Seeds `7` and `99`)
+## 2. Sequential Cloud GPU Execution Ledger (Seeds `7` and `99` — `8 / 8` Verified)
 
-**Strict Rules:**
-- **Never train transformers on the local laptop.**
-- **Run strictly ONE `(model_key, seed)` job at a time.**
-- **Target hardware:** `>= 15 GB VRAM` CUDA GPU (e.g., Kaggle `NvidiaTeslaT4` `sm_75`, Google Colab T4/L4/A100, or Hugging Face Jobs).
-- **Precision policy (`--precision-mode auto`):** Automatically selects `bf16` only on Ampere+ (`compute_major >= 8` with `torch.cuda.is_bf16_supported()`), `fp16_gradscaler` on Turing/Volta (`sm_75` T4), and `fp32` fallback if overflow or CPU. Never assume T4 supports native `bf16`.
+**Executed Hardware:** Kaggle `NvidiaTeslaT4` (`Tesla T4`, `cuda:0`, `torch.float16` `GradScaler`, `precision_mode=auto`)  
+**Methodological Invariants:** Exact Dataset V5 splits (`dataset_manifest_sha256: 955436759b2b570689d0b2bb862c57210dbae53448fc9df9083ee8fe795d5d5c`), `configs/training/research_v5_remote_gpu.yaml` (`training_config_sha256: 1e7ed678ae5ce6b6a440dd223fcc257df16c45dbeda0a2be8a543d3aa9dac5cc`), `LoRA r=16`, `max_len=128`, `epochs=6`, `batch_size=16`, `rw=0.20`.
 
-### Sequential Queue (8 Remaining Transformer Runs)
+| Order | `model_key` | `seed` | Kaggle Version | Status | Exact Command Used |
+|---:|---|---:|---|---|---|
+| 1 | `muril_cls` | `7` | `v12` | `VERIFIED` | `python scripts/training/submit_kaggle_research_v5.py --stage multiseed --best-backbone muril --model-subset muril_cls --seed-subset 7 --resume-artifacts-dir experiments/artifacts/research_v5 --machine-shape NvidiaTeslaT4 --timeout-sec 1800` |
+| 2 | `hing_roberta_cls` | `7` | `v13` | `VERIFIED` | `python scripts/training/submit_kaggle_research_v5.py --stage multiseed --best-backbone muril --model-subset hing_roberta_cls --seed-subset 7 --resume-artifacts-dir experiments/artifacts/research_v5 --machine-shape NvidiaTeslaT4 --timeout-sec 1800` |
+| 3 | `dual_stream_gated_muril` | `7` | `v14` | `VERIFIED` | `python scripts/training/submit_kaggle_research_v5.py --stage multiseed --best-backbone muril --model-subset dual_stream_gated_muril --seed-subset 7 --resume-artifacts-dir experiments/artifacts/research_v5 --machine-shape NvidiaTeslaT4 --timeout-sec 1800` |
+| 4 | `dual_stream_concat_muril` | `7` | `v15` | `VERIFIED` | `python scripts/training/submit_kaggle_research_v5.py --stage multiseed --best-backbone muril --model-subset dual_stream_concat_muril --seed-subset 7 --resume-artifacts-dir experiments/artifacts/research_v5 --machine-shape NvidiaTeslaT4 --timeout-sec 1800` |
+| 5 | `muril_cls` | `99` | `v16` | `VERIFIED` | `python scripts/training/submit_kaggle_research_v5.py --stage multiseed --best-backbone muril --model-subset muril_cls --seed-subset 99 --resume-artifacts-dir experiments/artifacts/research_v5 --machine-shape NvidiaTeslaT4 --timeout-sec 1800` |
+| 6 | `hing_roberta_cls` | `99` | `v17` | `VERIFIED` | `python scripts/training/submit_kaggle_research_v5.py --stage multiseed --best-backbone muril --model-subset hing_roberta_cls --seed-subset 99 --resume-artifacts-dir experiments/artifacts/research_v5 --machine-shape NvidiaTeslaT4 --timeout-sec 1800` |
+| 7 | `dual_stream_gated_muril` | `99` | `v18` | `VERIFIED` | `python scripts/training/submit_kaggle_research_v5.py --stage multiseed --best-backbone muril --model-subset dual_stream_gated_muril --seed-subset 99 --resume-artifacts-dir experiments/artifacts/research_v5 --machine-shape NvidiaTeslaT4 --timeout-sec 1800` |
+| 8 | `dual_stream_concat_muril` | `99` | `v19` | `VERIFIED` | `python scripts/training/submit_kaggle_research_v5.py --stage multiseed --best-backbone muril --model-subset dual_stream_concat_muril --seed-subset 99 --resume-artifacts-dir experiments/artifacts/research_v5 --machine-shape NvidiaTeslaT4 --timeout-sec 1800` |
 
-| Order | `model_key` | `seed` | Status | Command / Notebook Parameters |
-|---:|---|---:|---|---|
-| 1 | `muril_cls` | `7` | `BLOCKED_EXTERNAL_COMPUTE` | `--stage multiseed --best-backbone muril --model-subset muril_cls --seed-subset 7 --precision-mode auto` |
-| 2 | `hing_roberta_cls` | `7` | `BLOCKED_EXTERNAL_COMPUTE` | `--stage multiseed --best-backbone muril --model-subset hing_roberta_cls --seed-subset 7 --precision-mode auto` |
-| 3 | `dual_stream_gated_muril` | `7` | `BLOCKED_EXTERNAL_COMPUTE` | `--stage multiseed --best-backbone muril --model-subset dual_stream_gated_muril --seed-subset 7 --precision-mode auto` |
-| 4 | `dual_stream_concat_muril` | `7` | `BLOCKED_EXTERNAL_COMPUTE` | `--stage multiseed --best-backbone muril --model-subset dual_stream_concat_muril --seed-subset 7 --precision-mode auto` |
-| 5 | `muril_cls` | `99` | `BLOCKED_EXTERNAL_COMPUTE` | `--stage multiseed --best-backbone muril --model-subset muril_cls --seed-subset 99 --precision-mode auto` |
-| 6 | `hing_roberta_cls` | `99` | `BLOCKED_EXTERNAL_COMPUTE` | `--stage multiseed --best-backbone muril --model-subset hing_roberta_cls --seed-subset 99 --precision-mode auto` |
-| 7 | `dual_stream_gated_muril` | `99` | `BLOCKED_EXTERNAL_COMPUTE` | `--stage multiseed --best-backbone muril --model-subset dual_stream_gated_muril --seed-subset 99 --precision-mode auto` |
-| 8 | `dual_stream_concat_muril` | `99` | `BLOCKED_EXTERNAL_COMPUTE` | `--stage multiseed --best-backbone muril --model-subset dual_stream_concat_muril --seed-subset 99 --precision-mode auto` |
+## 3. Standalone Cloud Notebook Reference
 
----
-
-## 3. Option A — Kaggle CLI Submission (Single `(model, seed)` Job)
-
-```bash
-# Dry-run bundle verification locally (no credentials or GPU required):
-python scripts/training/submit_kaggle_research_v5.py --prepare-only --stage multiseed --best-backbone muril --model-subset muril_cls --seed-subset 7
-
-# Submit single remote Kaggle T4 job (requires ~/.kaggle/access_token and available GPU quota):
-python scripts/training/submit_kaggle_research_v5.py --stage multiseed --best-backbone muril --model-subset muril_cls --seed-subset 7 --resume-artifacts-dir experiments/artifacts/research_v5 --machine-shape NvidiaTeslaT4 --timeout-sec 1800
-
-# Retrieve and atomically merge outputs without overwriting [42, 1337, 2026]:
-python scripts/training/submit_kaggle_research_v5.py --retrieve-only
-```
-
-## 4. Option B — Google Colab / Remote Linux GPU Notebook
-
-Open [`notebooks/phase2_single_seed_cloud_gpu.ipynb`](../notebooks/phase2_single_seed_cloud_gpu.ipynb), set `MODEL_KEY` and `SEED` to the next pending pair, execute all cells, download the resulting `nexus_v5_<model>_s<seed>_bundle.tar.gz`, copy the checkpoint/log into `experiments/artifacts/research_v5/`, and merge `multiseed_runs.json` via `_merge_multiseed_payload`.
-
----
-
-## 5. Post-Run Validation & Report Regeneration
-
-After each retrieved cloud run is merged:
-
-```bash
-python scripts/experiments/compile_five_seed_report.py
-python -m nexus.statistical_postprocess --research-dir experiments/artifacts/research_v5
-```
+[`notebooks/phase2_single_seed_cloud_gpu.ipynb`](../notebooks/phase2_single_seed_cloud_gpu.ipynb) supports re-executing any single `(MODEL_KEY, SEED)` cell on Google Colab or remote Linux CUDA runtimes with identical parameters and atomic `_merge_multiseed_payload` consolidation.

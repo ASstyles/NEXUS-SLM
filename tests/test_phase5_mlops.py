@@ -26,9 +26,9 @@ def test_experiment_index_preserves_provenance_and_matrix_counts():
     assert idx["schema_version"] == "nexus_experiment_index_v1"
     matrix = idx["target_finalist_matrix"]
     assert matrix["total"] == 20
-    assert matrix["verified"] == 12
-    assert matrix["blocked_or_pending"] == 8
-    assert matrix["status"] == "BLOCKED_CLOUD_COMPUTE"
+    assert matrix["verified"] == 20
+    assert matrix["blocked_or_pending"] == 0
+    assert matrix["status"] == "VERIFIED"
 
     required_keys = {
         "experiment_id",
@@ -140,13 +140,19 @@ def test_model_registry_lifecycle_and_promotion_gate_enforcement(tmp_path: Path)
 @pytest.mark.inference
 def test_regression_report_separates_floors_from_promotion_gates():
     rep = build_model_regression_report()
-    assert rep["all_observed_regression_floors_pass"] is True
     assert rep["any_neural_model_promoted"] is False
     assert len(rep["models"]) == 4
+    by_model = {row["model"]: row for row in rep["models"]}
     for row in rep["models"]:
-        assert row["seed_count_verified"] == 3
-        assert row["promotion_gates"]["G7_five_seed_complete"] is False
+        assert row["seed_count_verified"] == 5
+        assert row["promotion_gates"]["G7_five_seed_complete"] is True
         assert row["promotion_eligible"] is False
+    assert by_model["hing_roberta_cls"]["observed_regression_floors_pass"] is True
+    assert by_model["muril_cls"]["observed_regression_floors_pass"] is True
+    assert by_model["dual_stream_gated_muril"]["observed_regression_floors_pass"] is True
+    # Preserve strict >= 0.68 per-seed multilingual floor: dual_stream_concat_muril seed=99 scored 0.6640
+    assert by_model["dual_stream_concat_muril"]["observed_regression_floors_pass"] is False
+    assert rep["all_observed_regression_floors_pass"] is False
 
 
 @pytest.mark.unit

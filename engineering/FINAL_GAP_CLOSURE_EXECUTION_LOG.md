@@ -95,3 +95,25 @@
 - **Production Integration & Verification:**
   - Integrated `configure_cpu_threads()`, `torch.inference_mode()`, ONNX Runtime FP32 auto-load + `export_onnx()` into `src/inference/engine.py`, config options into `src/utils/config.py`, and regression tests in `tests/test_gap03_cpu_optimization.py` (`18 passed`, Ruff `All checks passed!`, Mypy `82` files `0` issues).
 - **Status & Next Authorized Step:** **`GAP-03 COMPLETED` (`G6_REMEDIATED_FOR_ONNX_FP32_AND_FALLBACK`)**. Commit GAP-03 cleanly (preserving the 3 runtime `.jsonl` files unstaged, without pushing) and **STOP**; user may continue with `GAP-01` (cloud GPU missing seeds) in the next session.
+
+---
+
+## Session 6 (`2026-12-15`) — `GAP-01` (`20 / 20` Five-Seed Transformer Experimental Validation)
+
+- **Baseline Commit:** `bcf71d826bb42a6642ea10f0063318e811ac2dfe` (`feat/nexus-slm-final-evidence-closure`), preserving the `3` unstaged `.jsonl` runtime logs (`shadow_escalations.jsonl`, `shadow_predictions.jsonl`, `monitoring/telemetry.jsonl`).
+- **Pre-Run Matrix & Credential Verification:**
+  - Confirmed `12 / 12` baseline finalist checkpoints (`[42, 1337, 2026]`) existed on disk with matching SHA-256 digests (`0` missing).
+  - Hardened `retrieve_v5_outputs()` in `scripts/training/submit_kaggle_research_v5.py` so partial single-seed retrievals atomically merge `multiseed_runs.json` without overwriting existing complete summary JSONs, fixed `pending_seeds=[]` truthiness bug in `nexus/mlops.py`, and updated dynamic summary rendering in `scripts/experiments/compile_five_seed_report.py`.
+- **Sequential Cloud GPU Execution (Kaggle `NvidiaTeslaT4`, `cuda:0`, `fp16_gradscaler`, Versions `v12`–`v19`):**
+  1. `muril_cls` seed `7` (`v12`): `96.39 s`, `1622.0 MB`, Nat F1 `0.8525`, Multi F1 `0.7398`, SHA-256 `2930a501...`
+  2. `hing_roberta_cls` seed `7` (`v13`): `98.90 s`, `1702.5 MB`, Nat F1 `0.8722`, Multi F1 `0.7517`, SHA-256 `a879a803...`
+  3. `dual_stream_gated_muril` seed `7` (`v14`): `119.35 s`, `1626.9 MB`, Nat F1 `0.8268`, Multi F1 `0.7097`, SHA-256 `9bef47f0...`
+  4. `dual_stream_concat_muril` seed `7` (`v15`): `116.34 s`, `1627.7 MB`, Nat F1 `0.8490`, Multi F1 `0.7529`, SHA-256 `a6c22cd7...`
+  5. `muril_cls` seed `99` (`v16`): `93.61 s`, `1616.5 MB`, Nat F1 `0.8408`, Multi F1 `0.7447`, SHA-256 `c3059063...`
+  6. `hing_roberta_cls` seed `99` (`v17`): `95.99 s`, `1698.5 MB`, Nat F1 `0.8657`, Multi F1 `0.7521`, SHA-256 `9972a120...`
+  7. `dual_stream_gated_muril` seed `99` (`v18`): `121.25 s`, `1620.9 MB`, Nat F1 `0.8438`, Multi F1 `0.7144`, SHA-256 `2acaf1b1...`
+  8. `dual_stream_concat_muril` seed `99` (`v19`): `117.41 s`, `1621.7 MB`, Nat F1 `0.8246`, Multi F1 `0.6640`, SHA-256 `cfbaaec2...`
+- **Five-Seed Statistical Findings (`n = 5` across `[7, 42, 99, 1337, 2026]`):**
+  - `hing_roberta_cls` leads Natural (`0.8657 +/- 0.0049`, CI `[0.8596, 0.8717]`), Unseen-Org (`0.8054 +/- 0.0404`), Multilingual (`0.7347 +/- 0.0160`), and is the sole finalist passing Holm-Bonferroni adjusted McNemar significance over `calibrated_linear_svm` on both Natural (`p = 0.0335`) and Multilingual (`p = 0.0120`).
+  - `muril_cls` (`0.8431 +/- 0.0080` Nat, `0.7322 +/- 0.0179` ML), `dual_stream_concat_muril` (`0.8385 +/- 0.0091` Nat, `0.7177 +/- 0.0362` ML), and `dual_stream_gated_muril` (`0.8348 +/- 0.0102` Nat, `0.7160 +/- 0.0205` ML) follow. All finalists remain `< 0.85` on `v5_multilingual_test`.
+- **Status & Next Authorized Step:** **`GAP-01 VERIFIED` (`20 / 20`)**. Commit GAP-01 cleanly (without `.pt` weights, preserving the 3 `.jsonl` files unstaged, without pushing) and **STOP**; user may continue with `GAP-02` (independent external human evaluation) in the next session.

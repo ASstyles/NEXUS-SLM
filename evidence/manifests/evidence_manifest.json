@@ -1,6 +1,6 @@
 {
   "schema_version": "nexus_evidence_manifest_v2",
-  "generated_at_utc": "2026-12-14T15:14:05.717174+00:00",
+  "generated_at_utc": "2026-12-15T20:00:49.258136+00:00",
   "artifact_count": 46,
   "records": [
     {
@@ -57,68 +57,68 @@
     },
     {
       "evidence_id": "EV-EXP-001",
-      "description": "4 transformer finalists x 5 target seeds reconciliation ledger (12 VERIFIED, 8 BLOCKED).",
+      "description": "4 transformer finalists x 5 target seeds reconciliation ledger (20 VERIFIED, 0 BLOCKED).",
       "evidence_category": "experiments",
       "file_path": "evidence/experiments/experiment_matrix.json",
-      "sha256": "6330ce60cc38e3ded76a29d11e4d154b4e8b03e79eb1c85e816a50973af68476",
-      "byte_size": 12471,
+      "sha256": "6f16349beacd2ef4fd9d7e3a2c67cd6c8cff2f18df60728e3751f8181906a5d8",
+      "byte_size": 14313,
       "associated_phase": "Phase 2",
       "verification_method": "matrix_reconciliation",
       "verification_status": "VERIFIED",
-      "generated_at_utc": "2026-12-14T15:14:05.717174+00:00",
-      "milestone": "M2_PARTIAL_12_OF_20_TRANSFORMER_RUNS"
+      "generated_at_utc": "2026-12-15T19:58:13.302730+00:00",
+      "milestone": "M2_COMPLETE_20_OF_20_TRANSFORMER_RUNS"
     },
     {
       "evidence_id": "EV-EXP-002",
-      "description": "Verified experiments evidence artifact (experiment_status.json).",
+      "description": "Completed V5 experiment suite status manifest (20/20 verified).",
       "evidence_category": "experiments",
       "file_path": "evidence/experiments/experiment_status.json",
-      "sha256": "5080366c884ba8f1154b5dc1ec010f59d94fbc69e64c705177c0a480e7112064",
-      "byte_size": 3997,
+      "sha256": "abac0282c7b086907ba951f963f5ecadabf64a3183135165adf9e374dbda5a3a",
+      "byte_size": 3804,
       "associated_phase": "Phase 2",
       "verification_method": "sha256_file_verification",
       "verification_status": "VERIFIED",
-      "generated_at_utc": "2026-12-14T15:14:05.717174+00:00",
-      "milestone": "PHASE_2_EXPERIMENTS"
+      "generated_at_utc": "2026-12-15T19:58:13.302730+00:00",
+      "milestone": "M2_COMPLETE_20_OF_20_TRANSFORMER_RUNS"
     },
     {
       "evidence_id": "EV-EXP-003",
-      "description": "Seed-by-seed CSV comparison across V5 evaluation cohorts.",
+      "description": "Seed-by-seed CSV comparison across V5 evaluation cohorts (20/20 verified).",
       "evidence_category": "experiments",
       "file_path": "evidence/experiments/five_seed_comparison.csv",
-      "sha256": "20672060d417025a8291b1cea355e48c0e75d0d91803598e981d25ba8314c7c3",
-      "byte_size": 10546,
+      "sha256": "ababee7e15259c50a24ba396abbf0eb9dd56e64d5ae17073bac399ff783da0fd",
+      "byte_size": 15123,
       "associated_phase": "Phase 2",
       "verification_method": "compiled_from_multiseed_runs",
       "verification_status": "VERIFIED",
-      "generated_at_utc": "2026-12-14T15:14:05.717174+00:00",
-      "milestone": "M2_PARTIAL_12_OF_20_TRANSFORMER_RUNS"
+      "generated_at_utc": "2026-12-15T19:58:13.302730+00:00",
+      "milestone": "M2_COMPLETE_20_OF_20_TRANSFORMER_RUNS"
     },
     {
       "evidence_id": "EV-EXP-004",
-      "description": "Five-seed reproducibility & promotion gate markdown synthesis.",
+      "description": "Five-seed reproducibility & promotion gate markdown synthesis (20/20 verified).",
       "evidence_category": "experiments",
       "file_path": "evidence/experiments/five_seed_report.md",
-      "sha256": "2a244391d4e32ac5a3ce93b027c336635c7d71b87dc0ce396485b86d91bc9667",
-      "byte_size": 8061,
+      "sha256": "061fff0d70271df0c2990921e12f772b5321a2933573336dbafc7d687e819d1d",
+      "byte_size": 9114,
       "associated_phase": "Phase 2",
       "verification_method": "compiled_from_five_seed_results",
       "verification_status": "VERIFIED",
-      "generated_at_utc": "2026-12-14T15:14:05.717174+00:00",
-      "milestone": "M2_PARTIAL_12_OF_20_TRANSFORMER_RUNS"
+      "generated_at_utc": "2026-12-15T19:58:13.302730+00:00",
+      "milestone": "M2_COMPLETE_20_OF_20_TRANSFORMER_RUNS"
     },
     {
       "evidence_id": "EV-EXP-005",
-      "description": "Aggregated & per-seed V5 metrics (12/20 verified seeds [42,1337,2026]; [7,99] blocked on cloud GPU).",
+      "description": "Aggregated & per-seed V5 metrics across all 5 seeds [7,42,99,1337,2026] (20/20 verified).",
       "evidence_category": "experiments",
       "file_path": "evidence/experiments/five_seed_results.json",
-      "sha256": "38bbe6b48887964c329146b96e02dc5aae84f9ba7944994243750c52081c7eac",
-      "byte_size": 4421991,
+      "sha256": "2d546e5650a236c0c924fa35231c5d0e54b86750de59327be13797acfe6a3b49",
+      "byte_size": 6152433,
       "associated_phase": "Phase 2",
       "verification_method": "cloud_t4_logs_and_checkpoint_sha256",
       "verification_status": "VERIFIED",
-      "generated_at_utc": "2026-12-14T15:14:05.717174+00:00",
-      "milestone": "M2_PARTIAL_12_OF_20_TRANSFORMER_RUNS"
+      "generated_at_utc": "2026-12-15T19:58:13.302730+00:00",
+      "milestone": "M2_COMPLETE_20_OF_20_TRANSFORMER_RUNS"
     },
     {
       "evidence_id": "EV-EXP-006",
@@ -161,29 +161,29 @@
     },
     {
       "evidence_id": "EV-EXP-009",
-      "description": "Per-run checkpoint SHA-256 checksums, hardware/precision metadata, and V5 split hashes.",
+      "description": "Complete 5-seed manifest, dataset/config SHA-256 locks & checkpoint checksums (pending_seeds=[]).",
       "evidence_category": "experiments",
       "file_path": "evidence/experiments/seed_manifest.json",
-      "sha256": "37b54121503cc9a580fbd2dc33028e40b7798243fc5c8183411e3674683d7d3c",
-      "byte_size": 16535,
+      "sha256": "3c88f9413904f915c71fc7cf9252f26f8ef963fc3c0f8559cc0f86f0c6f96834",
+      "byte_size": 25401,
       "associated_phase": "Phase 2",
       "verification_method": "sha256_checkpoint_and_split_lock",
       "verification_status": "VERIFIED",
-      "generated_at_utc": "2026-12-14T15:14:05.717174+00:00",
-      "milestone": "M2_PARTIAL_12_OF_20_TRANSFORMER_RUNS"
+      "generated_at_utc": "2026-12-15T19:58:13.302730+00:00",
+      "milestone": "M2_COMPLETE_20_OF_20_TRANSFORMER_RUNS"
     },
     {
       "evidence_id": "EV-EXP-010",
-      "description": "Verified experiments evidence artifact (statistical_validation_report.json).",
+      "description": "Statistical pairwise McNemar & Holm-Bonferroni synthesis across complete 5-seed V5 runs.",
       "evidence_category": "experiments",
       "file_path": "evidence/experiments/statistical_validation_report.json",
-      "sha256": "97c8ee9b97e023987e1cbf2e4a670f9045063ff67d2fbfb7498ade8a19cbb8f8",
-      "byte_size": 374250,
+      "sha256": "c7fc57e974bcd808d19b9810354d3fe16fee69ecca7381d21e20b8850ef88191",
+      "byte_size": 374246,
       "associated_phase": "Phase 2",
       "verification_method": "sha256_file_verification",
       "verification_status": "VERIFIED",
-      "generated_at_utc": "2026-12-14T15:14:05.717174+00:00",
-      "milestone": "PHASE_2_EXPERIMENTS"
+      "generated_at_utc": "2026-12-15T19:58:13.302730+00:00",
+      "milestone": "M2_COMPLETE_20_OF_20_TRANSFORMER_RUNS"
     },
     {
       "evidence_id": "EV-HE-001",

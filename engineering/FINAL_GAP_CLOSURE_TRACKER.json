@@ -1,10 +1,10 @@
 {
   "schema_version": "nexus_final_gap_closure_tracker_v1",
-  "generated_at_utc": "2026-12-15T18:52:00Z",
+  "generated_at_utc": "2026-12-15T19:56:00Z",
   "branch": "feat/nexus-slm-final-evidence-closure",
   "phase8_baseline_score_100": 75.0,
-  "active_gap": "GAP-03",
-  "next_gap": "GAP-01",
+  "active_gap": "GAP-01",
+  "next_gap": "GAP-02",
   "gaps": [
     {
       "gap_id": "GAP-08",
@@ -219,14 +219,41 @@
       "gap_id": "GAP-01",
       "execution_order": 6,
       "title": "Complete the eight missing transformer experiments",
-      "status": "NOT_STARTED",
+      "status": "VERIFIED",
+      "matrix_verified": 20,
+      "matrix_total": 20,
       "baseline": "12/20 verified ([42, 1337, 2026]); seeds [7, 99] x 4 finalists BLOCKED_EXTERNAL_COMPUTE",
-      "changes_made": [],
-      "tests_executed": [],
-      "evidence_paths": ["experiments/experiment_matrix.json", "experiments/seed_manifest.json"],
-      "external_dependencies": ["Cloud CUDA GPU (>= 15 GB VRAM) sequential single-seed runs"],
-      "remaining_blockers": ["8 missing cloud GPU experiments"],
-      "verification_timestamp": null
+      "changes_made": [
+        "Verified all 12/12 existing transformer checkpoints and SHA-256 digests prior to cloud submission",
+        "Guarded submit_kaggle_research_v5.py partial retrieval against overwriting upstream summary JSONs and fixed empty pending_seeds=[] fallback in nexus/mlops.py",
+        "Executed all 8 remaining (model, seed) jobs sequentially on Kaggle NvidiaTeslaT4 (v12 through v19, cuda:0 fp16_gradscaler): muril_cls/7, hing_roberta_cls/7, dual_stream_gated_muril/7, dual_stream_concat_muril/7, muril_cls/99, hing_roberta_cls/99, dual_stream_gated_muril/99, dual_stream_concat_muril/99",
+        "Verified 8/8 new checkpoints (SHA-256), execution logs, and 7-split evaluations; recompiled 20/20 five_seed_results.json, seed_manifest.json, experiment_matrix.json, experiment_index.json, and statistical_validation_report.json",
+        "Created tests/test_gap01_five_seed_matrix.py, evidence/experiments/gap01/gap01_verification_audit.json, and engineering/GAP01_* reports"
+      ],
+      "tests_executed": [
+        "python scripts/experiments/compile_five_seed_report.py (Completed=[7, 42, 99, 1337, 2026], Pending=[], AllComplete=True)",
+        "python -m nexus.mlops verify-experiments (total=20, verified=20, blocked_or_pending=0, pending_seeds=[])",
+        "python -m nexus.statistical_postprocess --research-dir experiments/artifacts/research_v5",
+        "Post-edit pytest, ruff, mypy, and validate_documentation verification"
+      ],
+      "evidence_paths": [
+        "experiments/experiment_matrix.json",
+        "experiments/seed_manifest.json",
+        "experiments/experiment_index.json",
+        "experiments/five_seed_results.json",
+        "experiments/five_seed_comparison.csv",
+        "experiments/five_seed_report.md",
+        "experiments/reproduce_experiments.md",
+        "evidence/experiments/gap01/gap01_verification_audit.json",
+        "engineering/GAP01_EXECUTION_REPORT.md",
+        "engineering/GAP01_MODEL_COMPARISON.md",
+        "engineering/GAP01_REPRODUCIBILITY_REPORT.md"
+      ],
+      "external_dependencies": [],
+      "remaining_blockers": [
+        "Overall model promotion remains EXPERIMENTAL_NOT_PROMOTED pending GAP-02 (0/300 human eval), GAP-04 (authorized pilot), GAP-05 (remote CI), and G2 0.85 multilingual threshold"
+      ],
+      "verification_timestamp": "2026-12-15T19:56:00Z"
     },
     {
       "gap_id": "GAP-02",

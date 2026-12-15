@@ -371,7 +371,7 @@ def build_evidence_package() -> Dict[str, Any]:
     five_seed_ok = bool(fs_data.get("all_five_seeds_complete"))
     five_seed_verified_cells = int(fs_data.get("target_matrix_verified", 12))
     five_seed_total_cells = int(fs_data.get("target_matrix_total", 20))
-    five_seed_pending = list(fs_data.get("pending_seeds") or [7, 99])
+    five_seed_pending = list(fs_data["pending_seeds"]) if "pending_seeds" in fs_data else [7, 99]
 
     iaa_data = _load_json("evaluation/iaa_summary.json")
     human_paired = int(iaa_data.get("paired_independent_annotations", 0))

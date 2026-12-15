@@ -1,0 +1,9 @@
+{
+  "checkpoints/dual_stream_concat_muril_concat_full_lora_r16_len128_rw20_s99.pt": "cfbaaec2c0c9d7ec0334c79259fb3654ba43f56da7e256a04bcdabce43b4ff48",
+  "kaggle_execution.log": "a0095814d5ddd2eab94b070b3e3a24eeadad2f7f567cdfca098fc9f74ddea5d5",
+  "logs/dual_stream_concat_muril_concat_full_lora_r16_len128_rw20_s99.log": "773067bd45179d2ac8460dfd1beaadb0d2184feca4a260b68f8b188c606f124b",
+  "model_ladder_neural.json": "2a9c56a2d6df9c107e674ba6bb78b3d606b411de10dab638243dd3b2f75e478f",
+  "multiseed_runs.json": "db4ae26d97250aac7afd32ad2177d92d8d5153c626d7e7046f5c92d0177d78dc",
+  "research_index.json": "76cdc125e3f465f305d74863a214b292459a756e0404f7ee8dd990cfc35b6265",
+  "tokenizer_study.json": "768c2bf33f8954cb0275eb1b863413df3480dca2d149f0c75f9b7343c2a959ca"
+}

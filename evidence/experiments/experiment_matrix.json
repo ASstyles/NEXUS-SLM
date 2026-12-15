@@ -1,6 +1,6 @@
 {
   "schema_version": "nexus_experiment_matrix_v1",
-  "generated_at_utc": "2026-12-14T09:50:35.055937+00:00",
+  "generated_at_utc": "2026-12-15T19:53:03.032367+00:00",
   "target_transformer_finalists": [
     "muril_cls",
     "hing_roberta_cls",
@@ -15,8 +15,8 @@
     2026
   ],
   "total_target_experiments": 20,
-  "verified_target_experiments": 12,
-  "blocked_or_pending_experiments": 8,
+  "verified_target_experiments": 20,
+  "blocked_or_pending_experiments": 0,
   "non_finalist_references": {
     "calibrated_linear_svm": {
       "completed_seeds": [
@@ -42,17 +42,15 @@
       "model_key": "muril_cls",
       "seed": 7,
       "target_role": "transformer_finalist",
-      "status": "BLOCKED_EXTERNAL_COMPUTE",
-      "device_used": null,
-      "mixed_precision": null,
-      "checkpoint_path": null,
-      "checkpoint_sha256": null,
-      "log_path": null,
-      "v5_natural_macro_f1": null,
-      "v5_multilingual_macro_f1": null,
-      "issues": [
-        "training_not_executed"
-      ]
+      "status": "VERIFIED",
+      "device_used": "cuda:0",
+      "mixed_precision": "fp16_gradscaler",
+      "checkpoint_path": "experiments/artifacts/research_v5/checkpoints/muril_cls_concat_encoder_only_lora_r16_len128_rw20_s7.pt",
+      "checkpoint_sha256": "2930a501fce57517ac8d06372bf54dd5dea14e859f7f08b7d1c643eb7060763f",
+      "log_path": "experiments/artifacts/research_v5/logs/muril_cls_concat_encoder_only_lora_r16_len128_rw20_s7.log",
+      "v5_natural_macro_f1": 0.8525,
+      "v5_multilingual_macro_f1": 0.7398,
+      "issues": []
     },
     {
       "model_key": "muril_cls",
@@ -72,17 +70,15 @@
       "model_key": "muril_cls",
       "seed": 99,
       "target_role": "transformer_finalist",
-      "status": "BLOCKED_EXTERNAL_COMPUTE",
-      "device_used": null,
-      "mixed_precision": null,
-      "checkpoint_path": null,
-      "checkpoint_sha256": null,
-      "log_path": null,
-      "v5_natural_macro_f1": null,
-      "v5_multilingual_macro_f1": null,
-      "issues": [
-        "training_not_executed"
-      ]
+      "status": "VERIFIED",
+      "device_used": "cuda:0",
+      "mixed_precision": "fp16_gradscaler",
+      "checkpoint_path": "experiments/artifacts/research_v5/checkpoints/muril_cls_concat_encoder_only_lora_r16_len128_rw20_s99.pt",
+      "checkpoint_sha256": "c30590634ecf83b5a134a0bae42c10e12436e1ca78e27b4368e2c3864cc7a239",
+      "log_path": "experiments/artifacts/research_v5/logs/muril_cls_concat_encoder_only_lora_r16_len128_rw20_s99.log",
+      "v5_natural_macro_f1": 0.8408,
+      "v5_multilingual_macro_f1": 0.7447,
+      "issues": []
     },
     {
       "model_key": "muril_cls",
@@ -116,17 +112,15 @@
       "model_key": "hing_roberta_cls",
       "seed": 7,
       "target_role": "transformer_finalist",
-      "status": "BLOCKED_EXTERNAL_COMPUTE",
-      "device_used": null,
-      "mixed_precision": null,
-      "checkpoint_path": null,
-      "checkpoint_sha256": null,
-      "log_path": null,
-      "v5_natural_macro_f1": null,
-      "v5_multilingual_macro_f1": null,
-      "issues": [
-        "training_not_executed"
-      ]
+      "status": "VERIFIED",
+      "device_used": "cuda:0",
+      "mixed_precision": "fp16_gradscaler",
+      "checkpoint_path": "experiments/artifacts/research_v5/checkpoints/hing_roberta_cls_concat_encoder_only_lora_r16_len128_rw20_s7.pt",
+      "checkpoint_sha256": "a879a80352e414377e00fbf9680f88921250cb6bd7d1b0dc0adb40f2469daeba",
+      "log_path": "experiments/artifacts/research_v5/logs/hing_roberta_cls_concat_encoder_only_lora_r16_len128_rw20_s7.log",
+      "v5_natural_macro_f1": 0.8722,
+      "v5_multilingual_macro_f1": 0.7517,
+      "issues": []
     },
     {
       "model_key": "hing_roberta_cls",
@@ -146,17 +140,15 @@
       "model_key": "hing_roberta_cls",
       "seed": 99,
       "target_role": "transformer_finalist",
-      "status": "BLOCKED_EXTERNAL_COMPUTE",
-      "device_used": null,
-      "mixed_precision": null,
-      "checkpoint_path": null,
-      "checkpoint_sha256": null,
-      "log_path": null,
-      "v5_natural_macro_f1": null,
-      "v5_multilingual_macro_f1": null,
-      "issues": [
-        "training_not_executed"
-      ]
+      "status": "VERIFIED",
+      "device_used": "cuda:0",
+      "mixed_precision": "fp16_gradscaler",
+      "checkpoint_path": "experiments/artifacts/research_v5/checkpoints/hing_roberta_cls_concat_encoder_only_lora_r16_len128_rw20_s99.pt",
+      "checkpoint_sha256": "9972a12070270bcdc98484b4539a2fb4faa35f43345e3d55b6de35e350b9aac5",
+      "log_path": "experiments/artifacts/research_v5/logs/hing_roberta_cls_concat_encoder_only_lora_r16_len128_rw20_s99.log",
+      "v5_natural_macro_f1": 0.8657,
+      "v5_multilingual_macro_f1": 0.7521,
+      "issues": []
     },
     {
       "model_key": "hing_roberta_cls",
@@ -190,17 +182,15 @@
       "model_key": "dual_stream_gated_muril",
       "seed": 7,
       "target_role": "transformer_finalist",
-      "status": "BLOCKED_EXTERNAL_COMPUTE",
-      "device_used": null,
-      "mixed_precision": null,
-      "checkpoint_path": null,
-      "checkpoint_sha256": null,
-      "log_path": null,
-      "v5_natural_macro_f1": null,
-      "v5_multilingual_macro_f1": null,
-      "issues": [
-        "training_not_executed"
-      ]
+      "status": "VERIFIED",
+      "device_used": "cuda:0",
+      "mixed_precision": "fp16_gradscaler",
+      "checkpoint_path": "experiments/artifacts/research_v5/checkpoints/dual_stream_gated_muril_gated_full_lora_r16_len128_rw20_s7.pt",
+      "checkpoint_sha256": "9bef47f01f20fb10c1ce5649fe2d775c68998938b3562a1cacc1d0be5ca015e1",
+      "log_path": "experiments/artifacts/research_v5/logs/dual_stream_gated_muril_gated_full_lora_r16_len128_rw20_s7.log",
+      "v5_natural_macro_f1": 0.8268,
+      "v5_multilingual_macro_f1": 0.7097,
+      "issues": []
     },
     {
       "model_key": "dual_stream_gated_muril",
@@ -220,17 +210,15 @@
       "model_key": "dual_stream_gated_muril",
       "seed": 99,
       "target_role": "transformer_finalist",
-      "status": "BLOCKED_EXTERNAL_COMPUTE",
-      "device_used": null,
-      "mixed_precision": null,
-      "checkpoint_path": null,
-      "checkpoint_sha256": null,
-      "log_path": null,
-      "v5_natural_macro_f1": null,
-      "v5_multilingual_macro_f1": null,
-      "issues": [
-        "training_not_executed"
-      ]
+      "status": "VERIFIED",
+      "device_used": "cuda:0",
+      "mixed_precision": "fp16_gradscaler",
+      "checkpoint_path": "experiments/artifacts/research_v5/checkpoints/dual_stream_gated_muril_gated_full_lora_r16_len128_rw20_s99.pt",
+      "checkpoint_sha256": "2acaf1b13023538570a9717dbe736f9c437fe75792614a616d8e62324119017b",
+      "log_path": "experiments/artifacts/research_v5/logs/dual_stream_gated_muril_gated_full_lora_r16_len128_rw20_s99.log",
+      "v5_natural_macro_f1": 0.8438,
+      "v5_multilingual_macro_f1": 0.7144,
+      "issues": []
     },
     {
       "model_key": "dual_stream_gated_muril",
@@ -264,17 +252,15 @@
       "model_key": "dual_stream_concat_muril",
       "seed": 7,
       "target_role": "transformer_finalist",
-      "status": "BLOCKED_EXTERNAL_COMPUTE",
-      "device_used": null,
-      "mixed_precision": null,
-      "checkpoint_path": null,
-      "checkpoint_sha256": null,
-      "log_path": null,
-      "v5_natural_macro_f1": null,
-      "v5_multilingual_macro_f1": null,
-      "issues": [
-        "training_not_executed"
-      ]
+      "status": "VERIFIED",
+      "device_used": "cuda:0",
+      "mixed_precision": "fp16_gradscaler",
+      "checkpoint_path": "experiments/artifacts/research_v5/checkpoints/dual_stream_concat_muril_concat_full_lora_r16_len128_rw20_s7.pt",
+      "checkpoint_sha256": "a6c22cd7a94f553c7ce0499fc74091439b2f4df573c738c928bf182b0c2b3e0b",
+      "log_path": "experiments/artifacts/research_v5/logs/dual_stream_concat_muril_concat_full_lora_r16_len128_rw20_s7.log",
+      "v5_natural_macro_f1": 0.849,
+      "v5_multilingual_macro_f1": 0.7529,
+      "issues": []
     },
     {
       "model_key": "dual_stream_concat_muril",
@@ -294,17 +280,15 @@
       "model_key": "dual_stream_concat_muril",
       "seed": 99,
       "target_role": "transformer_finalist",
-      "status": "BLOCKED_EXTERNAL_COMPUTE",
-      "device_used": null,
-      "mixed_precision": null,
-      "checkpoint_path": null,
-      "checkpoint_sha256": null,
-      "log_path": null,
-      "v5_natural_macro_f1": null,
-      "v5_multilingual_macro_f1": null,
-      "issues": [
-        "training_not_executed"
-      ]
+      "status": "VERIFIED",
+      "device_used": "cuda:0",
+      "mixed_precision": "fp16_gradscaler",
+      "checkpoint_path": "experiments/artifacts/research_v5/checkpoints/dual_stream_concat_muril_concat_full_lora_r16_len128_rw20_s99.pt",
+      "checkpoint_sha256": "cfbaaec2c0c9d7ec0334c79259fb3654ba43f56da7e256a04bcdabce43b4ff48",
+      "log_path": "experiments/artifacts/research_v5/logs/dual_stream_concat_muril_concat_full_lora_r16_len128_rw20_s99.log",
+      "v5_natural_macro_f1": 0.8246,
+      "v5_multilingual_macro_f1": 0.664,
+      "issues": []
     },
     {
       "model_key": "dual_stream_concat_muril",

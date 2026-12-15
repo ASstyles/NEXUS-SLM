@@ -1,0 +1,9 @@
+{
+  "checkpoints/hing_roberta_cls_concat_encoder_only_lora_r16_len128_rw20_s99.pt": "9972a12070270bcdc98484b4539a2fb4faa35f43345e3d55b6de35e350b9aac5",
+  "kaggle_execution.log": "c7fb2188e0bbff82a1252f1ff6b6f4daebad6d9abede7cefb3676e4ddaf587a1",
+  "logs/hing_roberta_cls_concat_encoder_only_lora_r16_len128_rw20_s99.log": "7ce628704a3d18844efde16507bf4a599bf412efd7137d009812f4d8df8cc902",
+  "model_ladder_neural.json": "2a9c56a2d6df9c107e674ba6bb78b3d606b411de10dab638243dd3b2f75e478f",
+  "multiseed_runs.json": "a93d61683c78935571ec11ec35949562954193d17b004bcf163857af7af04083",
+  "research_index.json": "5293f7198074b9adb63dce4ddc1cff9b80d01bbc86e20878e834b54d31d66b49",
+  "tokenizer_study.json": "768c2bf33f8954cb0275eb1b863413df3480dca2d149f0c75f9b7343c2a959ca"
+}

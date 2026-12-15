@@ -1,0 +1,10 @@
+experiment_id=muril_cls_concat_encoder_only_lora_r16_len128_rw20_s7
+seed_config={"seed": 7, "deterministic_cudnn": true, "use_deterministic_algorithms": true, "warn_only": true, "cublas_workspace_config": ":4096:8", "python_hash_seed": "7", "cuda_available": true, "cuda_device_count": 2}
+device=cuda:0 amp_dtype=torch.float16 precision_mode=auto
+[muril_cls s=7] ep=1/6 loss=2.9413 val_cat=0.5217 val_prio=0.5810 skips=0
+[muril_cls s=7] ep=2/6 loss=1.2289 val_cat=0.6897 val_prio=0.6300 skips=0
+[muril_cls s=7] ep=3/6 loss=0.8013 val_cat=0.7277 val_prio=0.7065 skips=0
+[muril_cls s=7] ep=4/6 loss=0.5604 val_cat=0.7228 val_prio=0.7276 skips=0
+[muril_cls s=7] ep=5/6 loss=0.4499 val_cat=0.7273 val_prio=0.7267 skips=0
+[muril_cls s=7] ep=6/6 loss=0.3888 val_cat=0.7397 val_prio=0.7485 skips=0
+[muril_cls seed=7] done in 96.39s | best_ep=6/6 | val_f1=0.7428 | vram=1622.0MB | disk=909.81MB

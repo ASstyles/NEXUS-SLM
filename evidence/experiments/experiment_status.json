@@ -1,15 +1,12 @@
 {
   "suite": "research_v5",
-  "campaign_classification": "RESEARCH CAMPAIGN PARTIALLY COMPLETE",
-  "hardware_execution": "Kaggle NvidiaTeslaT4 (2x Tesla T4 sm_75, 14.56 GB VRAM/device, primary cuda:0 FP16 AMP; CUDA 13.0, PyTorch 2.11.0+cu130, Transformers 4.57.6, PEFT 0.21.2)",
+  "campaign_classification": "FIVE_SEED_TRANSFORMER_MATRIX_COMPLETE (20/20 VERIFIED)",
+  "hardware_execution": "Kaggle NvidiaTeslaT4 (Tesla T4 sm_75, cuda:0 FP16 GradScaler; v6/v8/v9/v11 and sequential v12-v19)",
   "kaggle_kernel_id": "aviralsangal12/nexus-slm-research-v5-remote-gpu",
   "kaggle_quota_status": {
-    "time_used_sec": 22737.179,
-    "total_time_allowed_sec": 21600,
-    "time_reserved_sec": 0,
-    "remaining_sec": 0.0,
-    "quota_refresh_utc": "2026-12-12T00:00:00.000Z",
-    "note": "Weekly free GPU quota exhausted after completing Stage 1 (v6), Stage 2+3 (v8), Stage 4 ablations (v9), and Stage 5 multiseed batch [42, 1337, 2026] (v11). Remaining seeds [7, 99] are strictly PENDING quota reset."
+    "latest_completed_versions": "v12-v19 (2026-12-15, 8/8 sequential single-seed runs COMPLETE)",
+    "pending_transformer_runs": 0,
+    "note": "Quota reset enabled sequential execution of all 8 remaining transformer seeds [7, 99] on 2026-12-15 (v12 through v19), completing 20/20 target transformer experiments."
   },
   "artifacts": {
     "tokenizer_study.json": "COMPLETED (Kaggle v6)",
@@ -17,25 +14,25 @@
     "qwen_hybrid_v5.json": "COMPLETED (historical baseline comparison)",
     "model_ladder_neural.json": "COMPLETED (Kaggle v8 — 12/12 neural models at seed=42, 12/12 checkpoints)",
     "ablations_and_curves.json": "COMPLETED (Kaggle v9 — fusion/component/adaptation/risk_head/seq_len/learning_curve, 25/25 checkpoints)",
-    "multiseed_runs.json": "PARTIAL (3/5 seeds [42, 1337, 2026] COMPLETED on Kaggle T4 via v8+v11 across 6 models; seeds [7, 99] PENDING quota refresh 2026-12-12T00:00:00.000Z)",
-    "statistical_validation_report.json": "COMPLETED (synthesized over Stages 1-4 and 3/5 seeds [42, 1337, 2026]; full 5-seed update PENDING [7, 99])"
+    "multiseed_runs.json": "COMPLETED (20/20 target transformer runs [7, 42, 99, 1337, 2026] VERIFIED via Kaggle T4 v8+v11+v12..v19; plus calibrated_linear_svm & char_cnn_script_only reference baselines)",
+    "statistical_validation_report.json": "COMPLETED (synthesized over Stages 1-4 and complete 5-seed [7, 42, 99, 1337, 2026] transformer matrix)"
   },
   "models": {
     "production_heuristic_v3_1": {"status": "COMPLETED", "seed": 42, "v5_natural_macro_f1": 0.4010},
     "tfidf_word_lr": {"status": "COMPLETED", "seed": 42, "v5_natural_macro_f1": 0.8126},
     "tfidf_char_lr": {"status": "COMPLETED", "seed": 42, "v5_natural_macro_f1": 0.8243},
     "tfidf_word_char_lr": {"status": "COMPLETED", "seed": 42, "v5_natural_macro_f1": 0.8413},
-    "calibrated_linear_svm": {"status": "COMPLETED", "seeds_done": [42, 1337, 2026], "seeds_pending": [7, 99], "v5_natural_macro_f1_mean": 0.8332},
+    "calibrated_linear_svm": {"status": "COMPLETED", "seeds_done": [7, 42, 1337, 2026], "note": "Deterministic reference (seed 99 omitted intentionally)", "v5_natural_macro_f1_mean": 0.8332},
     "qwen25_05b_hybrid_v2": {"status": "COMPLETED", "seed": 42, "v5_natural_macro_f1": 0.4298},
-    "char_cnn_script_only": {"status": "COMPLETED", "seeds_done": [42, 1337, 2026], "seeds_pending": [7, 99], "v5_natural_macro_f1_3seed_mean": 0.7345},
+    "char_cnn_script_only": {"status": "COMPLETED", "seeds_done": [7, 42, 1337, 2026], "v5_natural_macro_f1_4seed_mean": 0.7395},
     "distil_mbert_cls": {"status": "COMPLETED", "seed": 42, "val_combined_score": 0.6640, "v5_natural_macro_f1": 0.7914},
     "mbert_cls": {"status": "COMPLETED", "seed": 42, "val_combined_score": 0.7026, "v5_natural_macro_f1": 0.8307},
-    "hing_roberta_cls": {"status": "COMPLETED", "seeds_done": [42, 1337, 2026], "seeds_pending": [7, 99], "val_combined_score": 0.7321, "v5_natural_macro_f1_3seed_mean": 0.8635},
-    "muril_cls": {"status": "COMPLETED", "seeds_done": [42, 1337, 2026], "seeds_pending": [7, 99], "val_combined_score": 0.7505, "v5_natural_macro_f1_3seed_mean": 0.8407},
+    "hing_roberta_cls": {"status": "COMPLETED", "seeds_done": [7, 42, 99, 1337, 2026], "seeds_pending": [], "v5_natural_macro_f1_5seed_mean": 0.8657},
+    "muril_cls": {"status": "COMPLETED", "seeds_done": [7, 42, 99, 1337, 2026], "seeds_pending": [], "v5_natural_macro_f1_5seed_mean": 0.8431},
     "indicbert_v2_cls": {"status": "COMPLETED", "seed": 42, "val_combined_score": 0.7642, "v5_natural_macro_f1": 0.8647},
     "xlmr_cls": {"status": "COMPLETED", "seed": 42, "val_combined_score": 0.7195, "v5_natural_macro_f1": 0.8642},
-    "dual_stream_gated_muril": {"status": "COMPLETED", "seeds_done": [42, 1337, 2026], "seeds_pending": [7, 99], "val_combined_score": 0.7427, "v5_natural_macro_f1_3seed_mean": 0.8345},
-    "dual_stream_concat_muril": {"status": "COMPLETED", "seeds_done": [42, 1337, 2026], "seeds_pending": [7, 99], "val_combined_score": 0.7165, "v5_natural_macro_f1_3seed_mean": 0.8396},
+    "dual_stream_gated_muril": {"status": "COMPLETED", "seeds_done": [7, 42, 99, 1337, 2026], "seeds_pending": [], "v5_natural_macro_f1_5seed_mean": 0.8348},
+    "dual_stream_concat_muril": {"status": "COMPLETED", "seeds_done": [7, 42, 99, 1337, 2026], "seeds_pending": [], "v5_natural_macro_f1_5seed_mean": 0.8385},
     "dual_stream_gated_indicbert_v2": {"status": "COMPLETED", "seed": 42, "val_combined_score": 0.7351, "v5_natural_macro_f1": 0.8627, "v5_multilingual_macro_f1": 0.7386},
     "dual_stream_gated_xlmr": {"status": "COMPLETED", "seed": 42, "val_combined_score": 0.7398, "v5_natural_macro_f1": 0.8561},
     "dual_stream_gated_hing_roberta": {"status": "COMPLETED", "seed": 42, "val_combined_score": 0.7214, "v5_natural_macro_f1": 0.8547}

@@ -1,8 +1,8 @@
 # NEXUS-SLM Final Gap Closure Programme Tracker
 
 **Baseline Score (Phase 8 Audit):** `75.0 / 100` (`EXPERIMENTAL_NOT_PROMOTED`)  
-**Current Execution Session:** `GAP-03 COMPLETED (G6 Remediated via ONNX Runtime FP32 + P-Core Thread Tuning)`  
-**Last Updated (UTC):** `2026-12-15T18:52:00Z`  
+**Current Execution Session:** `GAP-01 VERIFIED (20 / 20 Five-Seed Transformer Matrix Complete on Kaggle Tesla T4)`  
+**Last Updated (UTC):** `2026-12-15T19:56:00Z`  
 **Active Branch:** `feat/nexus-slm-final-evidence-closure`
 
 ---
@@ -16,7 +16,7 @@
 | 3 | **`GAP-06`** | Dependency vulnerability scanning (`pip-audit`) | **`VERIFIED`** *(Core `Python 3.14` hashed lockfile `43/43` & Next.js `467/467` npm: `0` CVEs; Python `3.10` mixed `.venv` + `[llamacpp]` `diskcache` documented)* | `pip-audit` offline blocked (`403 Forbidden`) | Optional `apt`/`Trivy` live Docker container run in connected CI (`GAP-05` push) | Complete; proceed to `GAP-05` in next user-authorized session |
 | 4 | **`GAP-05`** | Remote Redis CI verification & Trivy container security | **`PENDING_REMOTE_VERIFICATION`** *(Local Redis mandatory mode, Compose hardening, Trivy image/config/secret engine & `71` tests verified; remote CI awaits push)* | `test_redis_rate_limiter_atomic_concurrency_cannot_exceed_limit` skipped locally; no `trivy config`/`secret` job | User-authorized `git push origin feat/nexus-slm-final-evidence-closure` + remote GitHub Actions execution | User authorizes push & verifies Actions run |
 | 5 | **`GAP-03`** | Resolve neural CPU performance `G6` (`<= 150 ms`) | **`COMPLETED`** *(`ONNX Runtime FP32 t=4`: `P95 = 92.794 ms`, `100.0%` parity; `muril_cls` pure PyTorch `P95 = 136.887 ms`)* | `dual_stream_gated_muril` CPU `P95 = 155.644 ms` (`n = 18`, `FAILED G6`; `n = 1,000` `threads = 8` baseline `P95 = 336.340 ms`) | `model_fp32.onnx` (`907.66 MB`) exported at deployment time via `export_onnx()`; binary `.onnx` not committed to Git | Complete; proceed to `GAP-01` in next user-authorized session |
-| 6 | **`GAP-01`** | Complete 8 missing transformer experiments (`12/20 -> 20/20`) | `NOT_STARTED` | `12 / 20` verified (`[42, 1337, 2026]`); `[7, 99]` missing | Cloud CUDA GPU (`>= 15 GB` VRAM) sequential single-seed runs | Sequential cloud GPU runs (`muril_cls/7` first) |
+| 6 | **`GAP-01`** | Complete 8 missing transformer experiments (`12/20 -> 20/20`) | **`VERIFIED`** *(`20 / 20` transformer finalist runs verified across `[7, 42, 99, 1337, 2026]` on Kaggle `Tesla T4` `v12`–`v19`)* | `12 / 20` verified (`[42, 1337, 2026]`); `[7, 99]` missing | Complete; `.pt` checkpoints verified locally (`SHA-256`) and retained gitignored | Proceed to `GAP-02` in next user-authorized session |
 | 7 | **`GAP-02`** | Complete independent human evaluation (`0/300`) | `NOT_STARTED` | `0 / 300` paired external annotations; canonical store & blind portal ready | Independent bilingual EN/HI/HG external annotators & third-party adjudicator | External annotation collection & IAA verification |
 | 8 | **`GAP-04`** | Authorized staging & production shadow pilot | `NOT_STARTED` | `READY_FOR_AUTHORIZED_DEPLOYMENT`; `10` local synthetic / `0` staging / `0` prod | Written partner DPA/auth, TLS 1.3 ingress, Vault/KMS, staging replay, QA staff | Authorized staging deployment & evidence capture |
 
@@ -181,3 +181,24 @@
   - FP32 `.onnx` model binary (`907.66 MB`) is exported at packaging/deployment via `export_onnx()` rather than committed to Git (`+918.33 MB` RSS footprint on load).
   - Overall model promotion remains `EXPERIMENTAL_NOT_PROMOTED` (`GAP-01` 8 missing cloud seeds, `GAP-02` `0/300` human annotations, `G2` multilingual F1 `0.7162 < 0.85`, `GAP-04`, `GAP-05`).
 - **Verification Timestamp (UTC):** `2026-12-15T18:52:00Z`
+
+---
+
+## GAP-01 Detailed Record
+
+- **Status:** `VERIFIED` (`20 / 20` target transformer runs verified across `[7, 42, 99, 1337, 2026]`)
+- **Baseline:** `12 / 20` verified transformer runs (`[42, 1337, 2026]` via Kaggle `v8` + `v11`); `[7, 99]` across `muril_cls`, `hing_roberta_cls`, `dual_stream_gated_muril`, and `dual_stream_concat_muril` were `BLOCKED_EXTERNAL_COMPUTE`.
+- **Changes Made:**
+  1. Verified all `12 / 12` baseline checkpoints on disk (`SHA-256` match, `7/7` splits) before launching cloud work.
+  2. Guarded `retrieve_v5_outputs()` in [`scripts/training/submit_kaggle_research_v5.py`](../scripts/training/submit_kaggle_research_v5.py) against overwriting complete summary JSONs during partial single-seed retrievals, fixed empty `pending_seeds=[]` truthiness fallback in [`nexus/mlops.py`](../nexus/mlops.py), and updated dynamic summary rendering in [`scripts/experiments/compile_five_seed_report.py`](../scripts/experiments/compile_five_seed_report.py).
+  3. Executed all `8` missing runs sequentially on Kaggle free `NvidiaTeslaT4` (`cuda:0`, `fp16_gradscaler`): `muril_cls/7` (`v12`), `hing_roberta_cls/7` (`v13`), `dual_stream_gated_muril/7` (`v14`), `dual_stream_concat_muril/7` (`v15`), `muril_cls/99` (`v16`), `hing_roberta_cls/99` (`v17`), `dual_stream_gated_muril/99` (`v18`), and `dual_stream_concat_muril/99` (`v19`).
+  4. Verified `8 / 8` new checkpoints (`SHA-256`), execution logs, and `7/7` V5 evaluation splits, then recompiled `five_seed_results.json`, `five_seed_comparison.csv`, `five_seed_report.md`, `seed_manifest.json`, `experiment_matrix.json`, `experiment_index.json`, and `statistical_validation_report.json`.
+  5. Created [`tests/test_gap01_five_seed_matrix.py`](../tests/test_gap01_five_seed_matrix.py), [`evidence/experiments/gap01/gap01_verification_audit.json`](../evidence/experiments/gap01/gap01_verification_audit.json), [`engineering/GAP01_EXECUTION_REPORT.md`](GAP01_EXECUTION_REPORT.md), [`engineering/GAP01_MODEL_COMPARISON.md`](GAP01_MODEL_COMPARISON.md), and [`engineering/GAP01_REPRODUCIBILITY_REPORT.md`](GAP01_REPRODUCIBILITY_REPORT.md).
+- **Tests Executed:**
+  - `python scripts/experiments/compile_five_seed_report.py` -> `Completed=[7, 42, 99, 1337, 2026] | Pending=[] | AllComplete=True`
+  - `python -m nexus.mlops verify-experiments` -> `{"total_records": 28, "matrix": {"total": 20, "verified": 20, "blocked_or_pending": 0, "pending_seeds": [], "status": "VERIFIED"}}`
+  - Verified post-edit `pytest`, `ruff`, `mypy`, and `validate_documentation` (recorded after final edit).
+- **Remaining Boundaries:**
+  - `G7` five-seed gate now `PASSES` (`20 / 20`), and `hing_roberta_cls` leads (`0.8657 +/- 0.0049` Nat F1, `0.8054 +/- 0.0404` Unseen-Org, `0.7347 +/- 0.0160` Multilingual, Holm-Bonferroni McNemar `p = 0.0335` on Natural & `p = 0.0120` on Multilingual vs SVM).
+  - Overall promotion remains `EXPERIMENTAL_NOT_PROMOTED` (`G2` multilingual target `0.85` unmet across all finalists; `GAP-02` `0 / 300` human evaluation; `GAP-04` authorized pilot; `GAP-05` remote CI).
+- **Verification Timestamp (UTC):** `2026-12-15T19:56:00Z`

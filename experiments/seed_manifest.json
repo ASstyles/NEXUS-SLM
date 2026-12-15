@@ -1,6 +1,6 @@
 {
   "schema_version": "nexus_seed_manifest_v1",
-  "generated_at_utc": "2026-12-14T09:50:35.048932+00:00",
+  "generated_at_utc": "2026-12-15T19:53:03.026911+00:00",
   "target_transformer_finalists": [
     "muril_cls",
     "hing_roberta_cls",
@@ -15,20 +15,19 @@
     2026
   ],
   "completed_seeds": [
+    7,
     42,
+    99,
     1337,
     2026
   ],
-  "pending_seeds": [
-    7,
-    99
-  ],
+  "pending_seeds": [],
   "shared_invariants": {
     "dataset_version": "v5",
     "dataset_manifest_sha256": "955436759b2b570689d0b2bb862c57210dbae53448fc9df9083ee8fe795d5d5c",
     "training_config_path": "configs/training/research_v5_remote_gpu.yaml",
     "training_config_sha256": "1e7ed678ae5ce6b6a440dd223fcc257df16c45dbeda0a2be8a543d3aa9dac5cc",
-    "pyproject_sha256": "08ef675ed73cae612d67b7cbf653b812674b413c117b4a48629946964d33f126",
+    "pyproject_sha256": "f9538d9cc6467fa14a10a167cbc213817ee7446aaea6d3331af8d035bf15566a",
     "deterministic_seeding_module": "src/utils/seeding.py",
     "hyperparameters": {
       "max_len": 128,
@@ -191,6 +190,32 @@
     },
     {
       "model_key": "muril_cls",
+      "seed": 7,
+      "experiment_id": "muril_cls_concat_encoder_only_lora_r16_len128_rw20_s7",
+      "status": "COMPLETED",
+      "verification_status": "VERIFIED",
+      "verification_issues": [],
+      "device_used": "cuda:0",
+      "gpu_name": "Tesla T4",
+      "mixed_precision": "fp16_gradscaler",
+      "seed_config": {
+        "seed": 7,
+        "deterministic_cudnn": true,
+        "use_deterministic_algorithms": true,
+        "warn_only": true,
+        "cublas_workspace_config": ":4096:8",
+        "python_hash_seed": "7",
+        "cuda_available": true,
+        "cuda_device_count": 2
+      },
+      "checkpoint_path": "experiments/artifacts/research_v5/checkpoints/muril_cls_concat_encoder_only_lora_r16_len128_rw20_s7.pt",
+      "checkpoint_sha256": "2930a501fce57517ac8d06372bf54dd5dea14e859f7f08b7d1c643eb7060763f",
+      "log_path": "experiments/artifacts/research_v5/logs/muril_cls_concat_encoder_only_lora_r16_len128_rw20_s7.log",
+      "train_seconds": 96.39,
+      "peak_vram_mb": 1622.0
+    },
+    {
+      "model_key": "muril_cls",
       "seed": 42,
       "experiment_id": "muril_cls_concat_encoder_only_lora_r16_len128_rw20_s42",
       "status": "COMPLETED",
@@ -205,6 +230,32 @@
       "log_path": "experiments/artifacts/research_v5/versions/v8/kaggle_execution.log",
       "train_seconds": 60.57,
       "peak_vram_mb": 1566.0
+    },
+    {
+      "model_key": "muril_cls",
+      "seed": 99,
+      "experiment_id": "muril_cls_concat_encoder_only_lora_r16_len128_rw20_s99",
+      "status": "COMPLETED",
+      "verification_status": "VERIFIED",
+      "verification_issues": [],
+      "device_used": "cuda:0",
+      "gpu_name": "Tesla T4",
+      "mixed_precision": "fp16_gradscaler",
+      "seed_config": {
+        "seed": 99,
+        "deterministic_cudnn": true,
+        "use_deterministic_algorithms": true,
+        "warn_only": true,
+        "cublas_workspace_config": ":4096:8",
+        "python_hash_seed": "99",
+        "cuda_available": true,
+        "cuda_device_count": 2
+      },
+      "checkpoint_path": "experiments/artifacts/research_v5/checkpoints/muril_cls_concat_encoder_only_lora_r16_len128_rw20_s99.pt",
+      "checkpoint_sha256": "c30590634ecf83b5a134a0bae42c10e12436e1ca78e27b4368e2c3864cc7a239",
+      "log_path": "experiments/artifacts/research_v5/logs/muril_cls_concat_encoder_only_lora_r16_len128_rw20_s99.log",
+      "train_seconds": 93.61,
+      "peak_vram_mb": 1616.5
     },
     {
       "model_key": "muril_cls",
@@ -242,6 +293,32 @@
     },
     {
       "model_key": "hing_roberta_cls",
+      "seed": 7,
+      "experiment_id": "hing_roberta_cls_concat_encoder_only_lora_r16_len128_rw20_s7",
+      "status": "COMPLETED",
+      "verification_status": "VERIFIED",
+      "verification_issues": [],
+      "device_used": "cuda:0",
+      "gpu_name": "Tesla T4",
+      "mixed_precision": "fp16_gradscaler",
+      "seed_config": {
+        "seed": 7,
+        "deterministic_cudnn": true,
+        "use_deterministic_algorithms": true,
+        "warn_only": true,
+        "cublas_workspace_config": ":4096:8",
+        "python_hash_seed": "7",
+        "cuda_available": true,
+        "cuda_device_count": 2
+      },
+      "checkpoint_path": "experiments/artifacts/research_v5/checkpoints/hing_roberta_cls_concat_encoder_only_lora_r16_len128_rw20_s7.pt",
+      "checkpoint_sha256": "a879a80352e414377e00fbf9680f88921250cb6bd7d1b0dc0adb40f2469daeba",
+      "log_path": "experiments/artifacts/research_v5/logs/hing_roberta_cls_concat_encoder_only_lora_r16_len128_rw20_s7.log",
+      "train_seconds": 98.9,
+      "peak_vram_mb": 1702.5
+    },
+    {
+      "model_key": "hing_roberta_cls",
       "seed": 42,
       "experiment_id": "hing_roberta_cls_concat_encoder_only_lora_r16_len128_rw20_s42",
       "status": "COMPLETED",
@@ -256,6 +333,32 @@
       "log_path": "experiments/artifacts/research_v5/versions/v8/kaggle_execution.log",
       "train_seconds": 66.08,
       "peak_vram_mb": 1644.5
+    },
+    {
+      "model_key": "hing_roberta_cls",
+      "seed": 99,
+      "experiment_id": "hing_roberta_cls_concat_encoder_only_lora_r16_len128_rw20_s99",
+      "status": "COMPLETED",
+      "verification_status": "VERIFIED",
+      "verification_issues": [],
+      "device_used": "cuda:0",
+      "gpu_name": "Tesla T4",
+      "mixed_precision": "fp16_gradscaler",
+      "seed_config": {
+        "seed": 99,
+        "deterministic_cudnn": true,
+        "use_deterministic_algorithms": true,
+        "warn_only": true,
+        "cublas_workspace_config": ":4096:8",
+        "python_hash_seed": "99",
+        "cuda_available": true,
+        "cuda_device_count": 2
+      },
+      "checkpoint_path": "experiments/artifacts/research_v5/checkpoints/hing_roberta_cls_concat_encoder_only_lora_r16_len128_rw20_s99.pt",
+      "checkpoint_sha256": "9972a12070270bcdc98484b4539a2fb4faa35f43345e3d55b6de35e350b9aac5",
+      "log_path": "experiments/artifacts/research_v5/logs/hing_roberta_cls_concat_encoder_only_lora_r16_len128_rw20_s99.log",
+      "train_seconds": 95.99,
+      "peak_vram_mb": 1698.5
     },
     {
       "model_key": "hing_roberta_cls",
@@ -293,6 +396,32 @@
     },
     {
       "model_key": "dual_stream_gated_muril",
+      "seed": 7,
+      "experiment_id": "dual_stream_gated_muril_gated_full_lora_r16_len128_rw20_s7",
+      "status": "COMPLETED",
+      "verification_status": "VERIFIED",
+      "verification_issues": [],
+      "device_used": "cuda:0",
+      "gpu_name": "Tesla T4",
+      "mixed_precision": "fp16_gradscaler",
+      "seed_config": {
+        "seed": 7,
+        "deterministic_cudnn": true,
+        "use_deterministic_algorithms": true,
+        "warn_only": true,
+        "cublas_workspace_config": ":4096:8",
+        "python_hash_seed": "7",
+        "cuda_available": true,
+        "cuda_device_count": 2
+      },
+      "checkpoint_path": "experiments/artifacts/research_v5/checkpoints/dual_stream_gated_muril_gated_full_lora_r16_len128_rw20_s7.pt",
+      "checkpoint_sha256": "9bef47f01f20fb10c1ce5649fe2d775c68998938b3562a1cacc1d0be5ca015e1",
+      "log_path": "experiments/artifacts/research_v5/logs/dual_stream_gated_muril_gated_full_lora_r16_len128_rw20_s7.log",
+      "train_seconds": 119.35,
+      "peak_vram_mb": 1626.9
+    },
+    {
+      "model_key": "dual_stream_gated_muril",
       "seed": 42,
       "experiment_id": "dual_stream_gated_muril_gated_full_lora_r16_len128_rw20_s42",
       "status": "COMPLETED",
@@ -307,6 +436,32 @@
       "log_path": "experiments/artifacts/research_v5/versions/v8/kaggle_execution.log",
       "train_seconds": 74.07,
       "peak_vram_mb": 1568.9
+    },
+    {
+      "model_key": "dual_stream_gated_muril",
+      "seed": 99,
+      "experiment_id": "dual_stream_gated_muril_gated_full_lora_r16_len128_rw20_s99",
+      "status": "COMPLETED",
+      "verification_status": "VERIFIED",
+      "verification_issues": [],
+      "device_used": "cuda:0",
+      "gpu_name": "Tesla T4",
+      "mixed_precision": "fp16_gradscaler",
+      "seed_config": {
+        "seed": 99,
+        "deterministic_cudnn": true,
+        "use_deterministic_algorithms": true,
+        "warn_only": true,
+        "cublas_workspace_config": ":4096:8",
+        "python_hash_seed": "99",
+        "cuda_available": true,
+        "cuda_device_count": 2
+      },
+      "checkpoint_path": "experiments/artifacts/research_v5/checkpoints/dual_stream_gated_muril_gated_full_lora_r16_len128_rw20_s99.pt",
+      "checkpoint_sha256": "2acaf1b13023538570a9717dbe736f9c437fe75792614a616d8e62324119017b",
+      "log_path": "experiments/artifacts/research_v5/logs/dual_stream_gated_muril_gated_full_lora_r16_len128_rw20_s99.log",
+      "train_seconds": 121.25,
+      "peak_vram_mb": 1620.9
     },
     {
       "model_key": "dual_stream_gated_muril",
@@ -344,6 +499,32 @@
     },
     {
       "model_key": "dual_stream_concat_muril",
+      "seed": 7,
+      "experiment_id": "dual_stream_concat_muril_concat_full_lora_r16_len128_rw20_s7",
+      "status": "COMPLETED",
+      "verification_status": "VERIFIED",
+      "verification_issues": [],
+      "device_used": "cuda:0",
+      "gpu_name": "Tesla T4",
+      "mixed_precision": "fp16_gradscaler",
+      "seed_config": {
+        "seed": 7,
+        "deterministic_cudnn": true,
+        "use_deterministic_algorithms": true,
+        "warn_only": true,
+        "cublas_workspace_config": ":4096:8",
+        "python_hash_seed": "7",
+        "cuda_available": true,
+        "cuda_device_count": 2
+      },
+      "checkpoint_path": "experiments/artifacts/research_v5/checkpoints/dual_stream_concat_muril_concat_full_lora_r16_len128_rw20_s7.pt",
+      "checkpoint_sha256": "a6c22cd7a94f553c7ce0499fc74091439b2f4df573c738c928bf182b0c2b3e0b",
+      "log_path": "experiments/artifacts/research_v5/logs/dual_stream_concat_muril_concat_full_lora_r16_len128_rw20_s7.log",
+      "train_seconds": 116.34,
+      "peak_vram_mb": 1627.7
+    },
+    {
+      "model_key": "dual_stream_concat_muril",
       "seed": 42,
       "experiment_id": "dual_stream_concat_muril_concat_full_lora_r16_len128_rw20_s42",
       "status": "COMPLETED",
@@ -358,6 +539,32 @@
       "log_path": "experiments/artifacts/research_v5/versions/v8/kaggle_execution.log",
       "train_seconds": 76.32,
       "peak_vram_mb": 1569.7
+    },
+    {
+      "model_key": "dual_stream_concat_muril",
+      "seed": 99,
+      "experiment_id": "dual_stream_concat_muril_concat_full_lora_r16_len128_rw20_s99",
+      "status": "COMPLETED",
+      "verification_status": "VERIFIED",
+      "verification_issues": [],
+      "device_used": "cuda:0",
+      "gpu_name": "Tesla T4",
+      "mixed_precision": "fp16_gradscaler",
+      "seed_config": {
+        "seed": 99,
+        "deterministic_cudnn": true,
+        "use_deterministic_algorithms": true,
+        "warn_only": true,
+        "cublas_workspace_config": ":4096:8",
+        "python_hash_seed": "99",
+        "cuda_available": true,
+        "cuda_device_count": 2
+      },
+      "checkpoint_path": "experiments/artifacts/research_v5/checkpoints/dual_stream_concat_muril_concat_full_lora_r16_len128_rw20_s99.pt",
+      "checkpoint_sha256": "cfbaaec2c0c9d7ec0334c79259fb3654ba43f56da7e256a04bcdabce43b4ff48",
+      "log_path": "experiments/artifacts/research_v5/logs/dual_stream_concat_muril_concat_full_lora_r16_len128_rw20_s99.log",
+      "train_seconds": 117.41,
+      "peak_vram_mb": 1621.7
     },
     {
       "model_key": "dual_stream_concat_muril",

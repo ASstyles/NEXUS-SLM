@@ -167,7 +167,7 @@ def build_normalized_experiment_index(
 
     finalists_total = int(matrix_data.get("total_target_experiments", 20))
     finalists_verified = int(matrix_data.get("verified_target_experiments", 0))
-    pending_seeds = list(seed_man.get("pending_seeds") or [7, 99])
+    pending_seeds = list(seed_man["pending_seeds"]) if "pending_seeds" in seed_man else [7, 99]
 
     index_payload: Dict[str, Any] = {
         "schema_version": "nexus_experiment_index_v1",

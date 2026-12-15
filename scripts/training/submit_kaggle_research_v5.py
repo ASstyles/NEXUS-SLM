@@ -705,6 +705,14 @@ def retrieve_v5_outputs(
                 tmp_dest = c_dest.with_suffix(".json.tmp")
                 tmp_dest.write_text(json.dumps(merged_obj, indent=2) + "\n", encoding="utf-8")
                 os.replace(tmp_dest, c_dest)
+            elif (
+                clean_rel.parent == Path(".")
+                and clean_rel.suffix == ".json"
+                and clean_rel.name != "multiseed_runs.json"
+                and c_dest.exists()
+            ):
+                # Preserve existing complete canonical summary JSONs when retrieving partial single-seed batches
+                pass
             else:
                 c_dest.write_bytes(src_bytes)
             extracted.append(clean_rel.as_posix())

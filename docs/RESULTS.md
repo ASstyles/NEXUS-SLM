@@ -158,7 +158,7 @@ Formal evaluation was executed under identical environment conditions:
 
 ### Dataset V5 Benchmark Summary (`data/v5/`, $N=4144$ Unique: Natural 3363 + Multilingual 577 + Challenge 204)
 
-> **Remote GPU Evaluation (`best_backbone=muril` — Stages 1–4 Complete; Multi-Seed 3/5 Completed Across Transformer Finalists):** Natural (`N=3,363`) is 100% public human data (`real_public_*`); `multilingual/test.jsonl` (`N=190`) is explicitly reported both overall and disaggregated (`real_public_only` $n=73$ vs. `curated_stress` $n=117$). Verified transformer finalist seeds: `[42, 1337, 2026]`; remaining seeds `[7, 99]` are **PENDING** remote cloud GPU execution.
+> **Complete Five-Seed GPU Evaluation (`best_backbone=muril`):** Natural (`N=3,363`) is 100% public human data (`real_public_*`); `multilingual/test.jsonl` (`N=190`) is explicitly reported both overall and disaggregated (`real_public_only` $n=73$ vs. `curated_stress` $n=117$). Classical linear solvers are deterministic references; all 4 transformer finalists span 5 verified training seeds (`[42, 1337, 2026, 7, 99]`) executed on `Tesla T4 (fp16_gradscaler), cuda:0 (fp16_gradscaler)` under locked V5 splits.
 
 | Model / Engine | Status | Nat F1 | Unseen Org F1 | Future Time Acc / F1* | ML Overall F1 (Real / Curated) | Nat ECE / AURC | CPU P95 (ms) |
 |---|---|---:|---:|---:|---:|---:|---:|
@@ -181,16 +181,16 @@ Formal evaluation was executed under identical environment conditions:
 | **ScriptAwareDualStream (gated: muril)** | COMPLETED | 0.8438 | 0.7401 | 78.17% / 0.3704 | 0.7162 (0.742 / 0.699) | 0.036 / 0.040 | 176.73 |
 | **ScriptAwareDualStream (gated: xlmr)** | COMPLETED | 0.8561 | 0.8074 | 81.73% / 0.4325 | 0.6543 (0.590 / 0.685) | 0.037 / 0.043 | 187.56 |
 
-### Dataset V5 Multi-Seed Stability (3/5 Executed: `[42, 1337, 2026]`; Pending: `[7, 99]`)
+### Dataset V5 Five-Seed Stability (`[42, 1337, 2026, 7, 99]`)
 
 | Model | Stochastic Init? | `N` Seeds | Nat Test Macro-F1 (Mean ± Std) | Unseen-Org Macro-F1 (Mean ± Std) | ML Test Macro-F1 (Mean ± Std) | Nat ECE / AURC |
 |---|:---:|---:|---:|---:|---:|---:|
-| **calibrated_linear_svm** | No (Convex Solver CV) | 3 | 0.8332 ± 0.0000 | 0.7977 ± 0.0000 | 0.6023 ± 0.0000 | 0.033 / 0.042 |
-| **char_cnn_script_only** | Yes (Neural) | 3 | 0.7345 ± 0.0104 | 0.6979 ± 0.0475 | 0.4908 ± 0.0392 | 0.048 / 0.084 |
-| **muril_cls** | Yes (Neural) | 3 | 0.8407 ± 0.0086 | 0.7389 ± 0.0416 | 0.7256 ± 0.0217 | 0.033 / 0.041 |
-| **hing_roberta_cls** | Yes (Neural) | 3 | 0.8635 ± 0.0043 | 0.8067 ± 0.0324 | 0.7232 ± 0.0041 | 0.031 / 0.036 |
-| **dual_stream_gated_muril** | Yes (Neural) | 3 | 0.8345 ± 0.0117 | 0.7390 ± 0.0191 | 0.7187 ± 0.0284 | 0.037 / 0.045 |
-| **dual_stream_concat_muril** | Yes (Neural) | 3 | 0.8396 ± 0.0034 | 0.7715 ± 0.0331 | 0.7239 ± 0.0226 | 0.043 / 0.044 |
+| **calibrated_linear_svm** | No (Convex Solver CV) | 4 | 0.8332 ± 0.0000 | 0.7977 ± 0.0000 | 0.6023 ± 0.0000 | 0.033 / 0.042 |
+| **char_cnn_script_only** | Yes (Neural) | 4 | 0.7395 ± 0.0131 | 0.7012 ± 0.0393 | 0.4800 ± 0.0387 | 0.049 / 0.082 |
+| **muril_cls** | Yes (Neural) | 5 | 0.8431 ± 0.0080 | 0.7463 ± 0.0345 | 0.7322 ± 0.0179 | 0.032 / 0.040 |
+| **hing_roberta_cls** | Yes (Neural) | 5 | 0.8657 ± 0.0049 | 0.8054 ± 0.0404 | 0.7347 ± 0.0160 | 0.031 / 0.036 |
+| **dual_stream_gated_muril** | Yes (Neural) | 5 | 0.8348 ± 0.0102 | 0.7395 ± 0.0201 | 0.7160 ± 0.0205 | 0.040 / 0.044 |
+| **dual_stream_concat_muril** | Yes (Neural) | 5 | 0.8385 ± 0.0091 | 0.7820 ± 0.0311 | 0.7177 ± 0.0362 | 0.042 / 0.043 |
 
 *Note on `v5_future_time` (`N=197`):* Composed 100% of post-2023-07-01 CFPB complaints covering 5 of 14 categories (`billing=129`, `fraud_report=52`, `account_access=9`, `payment_failure=4`, `account_closure=3`), so unweighted Macro-F1 penalizes sparse 3–4 row tail classes regardless of binary/top accuracy.
 <!-- SYNC:RESULTS_SUMMARY:END -->
