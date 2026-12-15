@@ -1,0 +1,82 @@
+{
+  "schema_version": "gap02_onboarding_checklist_v1",
+  "protocol_version": "v2.2.1",
+  "status": "BLOCKED_EXTERNAL_ANNOTATORS",
+  "target_paired_samples": 300,
+  "target_individual_submissions": 600,
+  "cohorts": {
+    "english": {
+      "samples": 100,
+      "minimum_independent_annotators": 2,
+      "required_language_tag": "english"
+    },
+    "hindi": {
+      "samples": 100,
+      "minimum_independent_annotators": 2,
+      "required_language_tag": "hindi"
+    },
+    "hinglish": {
+      "samples": 100,
+      "minimum_independent_annotators": 2,
+      "required_language_tag": "hinglish"
+    }
+  },
+  "adjudicator_requirements": {
+    "minimum_third_party_adjudicators": 1,
+    "conflict_of_interest_rule": "Adjudicator ID must never match annotator_a_id or annotator_b_id on the adjudicated sample."
+  },
+  "onboarding_template": [
+    {
+      "slot_role": "annotator_a",
+      "suggested_id_pattern": "ext_en_01",
+      "required_consent_acknowledged": true,
+      "qualified_languages": ["english"],
+      "onboarded": false
+    },
+    {
+      "slot_role": "annotator_b",
+      "suggested_id_pattern": "ext_en_02",
+      "required_consent_acknowledged": true,
+      "qualified_languages": ["english"],
+      "onboarded": false
+    },
+    {
+      "slot_role": "annotator_a",
+      "suggested_id_pattern": "ext_hi_01",
+      "required_consent_acknowledged": true,
+      "qualified_languages": ["hindi"],
+      "onboarded": false
+    },
+    {
+      "slot_role": "annotator_b",
+      "suggested_id_pattern": "ext_hi_02",
+      "required_consent_acknowledged": true,
+      "qualified_languages": ["hindi"],
+      "onboarded": false
+    },
+    {
+      "slot_role": "annotator_a",
+      "suggested_id_pattern": "ext_hg_01",
+      "required_consent_acknowledged": true,
+      "qualified_languages": ["hinglish"],
+      "onboarded": false
+    },
+    {
+      "slot_role": "annotator_b",
+      "suggested_id_pattern": "ext_hg_02",
+      "required_consent_acknowledged": true,
+      "qualified_languages": ["hinglish"],
+      "onboarded": false
+    },
+    {
+      "slot_role": "adjudicator",
+      "suggested_id_pattern": "ext_adj_01",
+      "required_consent_acknowledged": true,
+      "qualified_languages": ["english", "hindi", "hinglish"],
+      "onboarded": false
+    }
+  ],
+  "actual_onboarded_reviewers": 0,
+  "launch_command": "python -m evaluation.annotation_dashboard --csv evaluation/annotation_dataset_template.csv --port 8510 --require-auth",
+  "balanced_assignment_endpoint": "POST /api/admin/assign/balanced"
+}

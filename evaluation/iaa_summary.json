@@ -1,11 +1,14 @@
 {
-  "generated_at_utc": "2026-12-14T10:05:15.870291+00:00",
+  "generated_at_utc": "2026-12-15T20:13:20.183211+00:00",
   "csv_path": "evaluation/annotation_dataset_template.csv",
   "status": "PENDING \u2014 INDEPENDENT HUMAN ANNOTATION REQUIRED",
+  "pre_registered_primary_model": "hing_roberta_cls",
+  "pre_registered_primary_seed": 42,
   "required_annotations": 300,
   "template_row_count": 300,
   "assignments_created": 0,
   "samples_assigned": 0,
+  "assignments_accepted": 0,
   "started_annotations_count": 0,
   "first_annotations_completed": 0,
   "paired_independent_annotations": 0,
@@ -17,6 +20,26 @@
   "pending_adjudication_count": 0,
   "provenance_error_count": 0,
   "provenance_errors": [],
+  "cohort_progress": {
+    "english": {
+      "template_rows": 100,
+      "first_annotations": 0,
+      "paired_annotations": 0,
+      "finalized": 0
+    },
+    "hindi": {
+      "template_rows": 100,
+      "first_annotations": 0,
+      "paired_annotations": 0,
+      "finalized": 0
+    },
+    "hinglish": {
+      "template_rows": 100,
+      "first_annotations": 0,
+      "paired_annotations": 0,
+      "finalized": 0
+    }
+  },
   "milestones": {
     "annotation_infrastructure_completed": true,
     "annotation_collection_started": false,
@@ -29,10 +52,38 @@
     "cohen_kappa": null,
     "fleiss_kappa": null,
     "krippendorff_alpha": null,
-    "disagreement_rate": null
+    "observed_agreement": null,
+    "disagreement_rate": null,
+    "by_cohort": {
+      "english": {
+        "paired_count": 0,
+        "cohen_kappa": null,
+        "fleiss_kappa": null,
+        "krippendorff_alpha": null,
+        "observed_agreement": null,
+        "disagreement_rate": null
+      },
+      "hindi": {
+        "paired_count": 0,
+        "cohen_kappa": null,
+        "fleiss_kappa": null,
+        "krippendorff_alpha": null,
+        "observed_agreement": null,
+        "disagreement_rate": null
+      },
+      "hinglish": {
+        "paired_count": 0,
+        "cohen_kappa": null,
+        "fleiss_kappa": null,
+        "krippendorff_alpha": null,
+        "observed_agreement": null,
+        "disagreement_rate": null
+      }
+    }
   },
   "model_vs_human": {
-    "evaluated_count": 0
+    "evaluated_count": 0,
+    "primary_model": "hing_roberta_cls_s42"
   },
   "sentiment_model_disclosure": "NEXUS-SLM models do not currently include a trained sentiment head; human sentiment labels establish benchmark ground truth alongside category, priority, language, and requires_human."
 }

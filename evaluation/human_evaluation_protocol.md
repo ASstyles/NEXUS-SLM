@@ -1,8 +1,9 @@
 # NEXUS-SLM Independent Human Evaluation Protocol (N = 300)
 
-**Protocol Status:** `IMPLEMENTED — AWAITING INDEPENDENT EXTERNAL ANNOTATORS`  
-**Methodology Status:** `FROZEN_FOR_COLLECTION (v2.2.0)`  
+**Protocol Status:** `BLOCKED_EXTERNAL_ANNOTATORS — READY FOR COLLECTION (0 / 300)`  
+**Methodology Status:** `FROZEN_FOR_COLLECTION (v2.2.1)`  
 **Infrastructure Version:** `human_eval_v2.2` (`evaluation/annotation_schema.json`, `evaluation/canonical_store.py`)  
+**Pre-Registered Primary Model:** `hing_roberta_cls` (`seed=42`, selected following GAP-01 20/20 5-seed validation; secondary comparisons archived offline)  
 **Current Verified Paired Human Annotations:** `0 / 300` (`0 / 600` individual dual-blind annotations)
 
 ---
@@ -49,9 +50,10 @@ Before Phase 3 consolidation, two disconnected annotation paths existed: the Fas
 The evaluation set (`evaluation/annotation_dataset_template.csv`) is deterministically constructed (`seed=42`) from held-out V5 splits (`data/v5/natural/test.jsonl`, `data/v5/natural/test_unseen_org.jsonl`, `data/v5/natural/test_future_time.jsonl`, `data/v5/multilingual/test.jsonl`) and scrubbed through `PrivacyRedactor` (`src/pilot/privacy_redactor.py`):
 
 - **English cohort:** `100` anonymized tickets (`hindi = 100`, `hinglish = 100`, total `300`).
-- **PII Removal:** Emails, payment cards, UPI VPAs, phone numbers, and street/account tokens are redacted (`[REDACTED_*]`) before entry into the template CSV or blind dashboard.
-- **No Train/Val Contamination:** Zero samples come from `train`, `val`, or `cal` splits.
-- **Blind Isolation:** `nexus_slm_pred_*` (generated offline from `muril_base_dual_stream` seed `42` on those splits) and `ground_truth_*` fields stored in the sealed CSV template are **strictly stripped** by `evaluation/annotation_dashboard.py` when serving blind annotation packets.
+- **PII Removal (Phase 4 PrivacyRedactor Verified):** Emails, payment cards, UPI VPAs, phone numbers, names, and street/account tokens are redacted (`[REDACTED_*]`) before entry into the template CSV or blind dashboard (`0 / 300` remaining `PrivacyRedactor` triggers after v2.2.1 pre-collection re-scrub; template SHA-256 recorded in `evidence/human_evaluation/gap02/sample_selection_manifest.json`).
+- **No Train/Val Contamination:** Zero samples come from `train`, `val`, or `cal` splits (zero shared IDs, zero text overlap, and zero `train` `group_id` overlap across V5 splits; two upstream Flipkart `group_id` tags present in `natural/val` and `natural/cal` were audited and verified to belong to non-overlapping reviews).
+- **Blind Isolation:** `nexus_slm_pred_*` (populated strictly for offline post-adjudication evaluation of pre-registered primary candidate `hing_roberta_cls` `seed=42`; secondary finalists `muril_cls`, `dual_stream_gated_muril`, `dual_stream_concat_muril` archived separately in `evidence/human_evaluation/gap02/frozen_model_predictions.json`) and `ground_truth_*` fields stored in the sealed CSV template are **strictly stripped** by `evaluation/annotation_dashboard.py` and `evaluation/canonical_store.py` when serving blind annotation packets.
+- **Balanced Dual-Blind Cohort Assignment:** `CanonicalAnnotationStore.assign_balanced_cohort()` randomizes sample assignment order (seed `42`), pairs qualified reviewers matching the sample's `cohort` (`english`, `hindi`, `hinglish`), prevents self-pairing (`annotator_a != annotator_b`), balances workload across qualified annotators, and supports explicit acceptance (`POST /api/assignments/accept`).
 
 ---
 
@@ -126,8 +128,8 @@ The script calculates:
 - **Cohen's Kappa ($\kappa$):** Unweighted for nominal fields (`category`, `language`, `sentiment`, `requires_human`); **linear-weighted** and **quadratic-weighted** $\kappa$ for ordinal `priority`.
 - **Fleiss' Kappa ($\kappa_F$):** General multi-rater agreement coefficient for $\ge 2$ raters per item.
 - **Krippendorff's Alpha ($\alpha$):** Nominal & ordinal reliability coefficient tolerant of missing ratings / unbalanced rater assignments.
-- **Observed Agreement & Disagreement Breakdown:** Observed percentage agreement ($P_o$) and `per_label_disagreement_counts` across all five annotated fields, reporting exact sample denominators (`n_items`) and skipping incomplete records without imputation.
-- **Post-Adjudication Model Evaluation:** Computed strictly over finalized `reference_labels` (`completed_final`), reporting accuracy, macro precision/recall/F1, weighted F1, per-class metrics, confusion matrix, per-category agreement, and human-model disagreement counts. Model predictions are never treated as a second human rater in IAA.
+- **Observed Agreement & Disagreement Breakdown:** Observed percentage agreement ($P_o$) and `per_label_disagreement_counts` across all five annotated fields, computed **both overall (`N <= 300`) and per language cohort** (`english`, `hindi`, `hinglish`), reporting exact sample denominators (`n_items`), asymptotic 95% confidence intervals, and skipping incomplete records without imputation.
+- **Post-Adjudication Model Evaluation:** Computed strictly over finalized `reference_labels` (`completed_final`), reporting overall and **per-cohort** accuracy, macro precision/recall/F1, weighted F1, per-class metrics, confusion matrix, per-category agreement, and human-model disagreement counts for both the pre-registered primary candidate (`hing_roberta_cls` `seed=42`) and the three frozen secondary candidates (`muril_cls`, `dual_stream_gated_muril`, `dual_stream_concat_muril`). Model predictions are never treated as a second human rater in IAA.
 
 Target acceptance threshold for sealing a final 300-sample release: `N >= 300` complete dual-annotated & adjudicated items AND Category $\kappa \ge 0.80$ AND Ordinal Linear Priority $\kappa \ge 0.80$.
 

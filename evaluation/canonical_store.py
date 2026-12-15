@@ -14,13 +14,14 @@ import hashlib
 import hmac
 import json
 import os
+import random
 import secrets
 import sqlite3
 import uuid
 from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Dict, Iterator, List, Optional
+from typing import Any, Dict, Iterator, List, Optional, Sequence
 
 from evaluation.inter_annotator_agreement import (
     CSV_COLUMNS,
@@ -281,7 +282,7 @@ class CanonicalAnnotationStore:
                         r.get("split", "natural_test"),
                         r.get("cohort", ""),
                         json.dumps(meta),
-                        "dual_stream_gated_muril_s42",
+                        "hing_roberta_cls_s42",
                         json.dumps(gt),
                         json.dumps(pred),
                         status,
@@ -503,6 +504,133 @@ class CanonicalAnnotationStore:
                 raise ValueError(f"Assignment conflict for {sample_id} ({slot} / {annotator_id}): {exc}") from exc
             self._append_audit(conn, "study_admin", "ASSIGN_SAMPLE", sample_id, {"annotator_id": annotator_id, "slot": slot})
         return {"assignment_id": aid, "sample_id": sample_id, "annotator_id": annotator_id, "slot": slot, "assigned_at": now}
+
+    def accept_assignment(self, *, sample_id: str, annotator_id: str) -> Dict[str, Any]:
+        """Explicitly acknowledge acceptance of an assigned blind sample before drafting/submitting."""
+        ok, msg = validate_annotator_provenance(annotator_id)
+        if not ok:
+            raise PermissionError(msg)
+        with self._connect() as conn:
+            asgn = conn.execute(
+                "SELECT assignment_id, slot, status FROM assignments WHERE sample_id = ? AND annotator_pseudonymous_id = ?",
+                (sample_id, annotator_id),
+            ).fetchone()
+            if asgn is None:
+                raise KeyError(f"No assignment exists for sample '{sample_id}' and annotator '{annotator_id}'.")
+            new_status = "ACCEPTED" if asgn["status"] == "ASSIGNED" else asgn["status"]
+            if new_status != asgn["status"]:
+                conn.execute(
+                    "UPDATE assignments SET status = ? WHERE assignment_id = ?",
+                    (new_status, asgn["assignment_id"]),
+                )
+            self._append_audit(
+                conn,
+                annotator_id,
+                "ACCEPT_ASSIGNMENT",
+                sample_id,
+                {"assignment_id": asgn["assignment_id"], "slot": asgn["slot"], "status": new_status},
+            )
+        return {
+            "assignment_id": asgn["assignment_id"],
+            "sample_id": sample_id,
+            "annotator_id": annotator_id,
+            "slot": asgn["slot"],
+            "status": new_status,
+        }
+
+    def assign_balanced_cohort(
+        self,
+        *,
+        seed: int = 42,
+        target_cohorts: Optional[Sequence[str]] = None,
+    ) -> Dict[str, Any]:
+        """Assign unassigned blind slots across qualified annotators with randomized sample order and workload balance."""
+        rng = random.Random(int(seed))
+        cohorts_filter = {c.strip().lower() for c in target_cohorts} if target_cohorts else None
+
+        with self._connect() as conn:
+            revs = conn.execute("SELECT annotator_pseudonymous_id, role, languages_json FROM reviewers").fetchall()
+            samples = conn.execute("SELECT sample_id, cohort FROM samples ORDER BY rowid ASC").fetchall()
+            existing_asgn = conn.execute("SELECT sample_id, slot, annotator_pseudonymous_id FROM assignments").fetchall()
+            existing_anns = conn.execute("SELECT sample_id, slot, annotator_pseudonymous_id FROM independent_annotations").fetchall()
+            existing_counts_rows = conn.execute(
+                "SELECT annotator_pseudonymous_id, COUNT(*) AS c FROM assignments GROUP BY annotator_pseudonymous_id"
+            ).fetchall()
+
+            load: Dict[str, int] = {r["annotator_pseudonymous_id"]: 0 for r in revs}
+            for cr in existing_counts_rows:
+                load[cr["annotator_pseudonymous_id"]] = int(cr["c"] or 0)
+
+            qual_by_id: Dict[str, set[str]] = {}
+            role_by_id: Dict[str, str] = {}
+            for r in revs:
+                rid = r["annotator_pseudonymous_id"]
+                role_by_id[rid] = r["role"]
+                qual_by_id[rid] = {str(x).strip().lower() for x in json.loads(r["languages_json"] or "[]")}
+
+            occupied_slot: Dict[tuple[str, str], str] = {}
+            for row in list(existing_asgn) + list(existing_anns):
+                occupied_slot[(row["sample_id"], row["slot"])] = row["annotator_pseudonymous_id"]
+
+            sample_list = [
+                (s["sample_id"], str(s["cohort"] or "").strip().lower())
+                for s in samples
+                if not cohorts_filter or str(s["cohort"] or "").strip().lower() in cohorts_filter
+            ]
+            rng.shuffle(sample_list)
+
+            assigned_slots = 0
+            samples_touched: set[str] = set()
+            unassignable_samples: List[str] = []
+            now = _utc_now()
+
+            for sid, cohort in sample_list:
+                # Qualified annotators can serve either role if they hold annotator_a/annotator_b role and cohort qualification
+                for slot in ("annotator_a", "annotator_b"):
+                    if (sid, slot) in occupied_slot:
+                        continue
+                    other = "annotator_b" if slot == "annotator_a" else "annotator_a"
+                    other_id = occupied_slot.get((sid, other))
+                    candidates = [
+                        rid
+                        for rid, rrole in role_by_id.items()
+                        if rrole in {"annotator_a", "annotator_b"}
+                        and rid != other_id
+                        and (cohort in qual_by_id.get(rid, set()) or "all" in qual_by_id.get(rid, set()))
+                    ]
+                    if not candidates:
+                        unassignable_samples.append(f"{sid}:{slot}")
+                        continue
+                    # Prefer role matching slot on tie, lowest workload first
+                    candidates.sort(key=lambda rid: (load.get(rid, 0), 0 if role_by_id.get(rid) == slot else 1, rid))
+                    chosen = candidates[0]
+                    aid = f"asgn_{uuid.uuid4().hex[:12]}"
+                    conn.execute(
+                        """
+                        INSERT INTO assignments (assignment_id, sample_id, annotator_pseudonymous_id, slot, assigned_at, status)
+                        VALUES (?, ?, ?, ?, ?, 'ASSIGNED')
+                        """,
+                        (aid, sid, chosen, slot, now),
+                    )
+                    occupied_slot[(sid, slot)] = chosen
+                    load[chosen] = load.get(chosen, 0) + 1
+                    assigned_slots += 1
+                    samples_touched.add(sid)
+
+            self._append_audit(
+                conn,
+                "study_admin",
+                "ASSIGN_BALANCED_COHORT",
+                None,
+                {"seed": seed, "assigned_slots": assigned_slots, "samples_touched": len(samples_touched)},
+            )
+        return {
+            "seed": seed,
+            "assigned_slots": assigned_slots,
+            "samples_touched": len(samples_touched),
+            "unassignable_slots": unassignable_samples,
+            "workload_by_reviewer": load,
+        }
 
     @staticmethod
     def _redact_blind_sample(row: sqlite3.Row, slot: str, draft: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
@@ -1042,6 +1170,9 @@ class CanonicalAnnotationStore:
         with self._connect() as conn:
             asgn_total = conn.execute("SELECT COUNT(*) AS c FROM assignments").fetchone()["c"]
             samples_asgn = conn.execute("SELECT COUNT(DISTINCT sample_id) AS c FROM assignments").fetchone()["c"]
+            asgn_accepted = conn.execute(
+                "SELECT COUNT(*) AS c FROM assignments WHERE status IN ('ACCEPTED', 'DRAFT', 'SUBMITTED')"
+            ).fetchone()["c"]
             first_anns = conn.execute(
                 "SELECT COUNT(DISTINCT sample_id) AS c FROM independent_annotations"
             ).fetchone()["c"]
@@ -1051,6 +1182,7 @@ class CanonicalAnnotationStore:
             ).fetchone()["c"]
         summary["assignments_created"] = asgn_total
         summary["samples_assigned"] = samples_asgn
+        summary["assignments_accepted"] = asgn_accepted
         summary["first_annotations_completed"] = first_anns
         summary["adjudications_completed"] = adj_completed
         summary["flagged_questionable_count"] = flagged

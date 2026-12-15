@@ -1,10 +1,10 @@
 {
   "schema_version": "nexus_final_gap_closure_tracker_v1",
-  "generated_at_utc": "2026-12-15T19:56:00Z",
+  "generated_at_utc": "2026-12-15T20:16:00Z",
   "branch": "feat/nexus-slm-final-evidence-closure",
   "phase8_baseline_score_100": 75.0,
-  "active_gap": "GAP-01",
-  "next_gap": "GAP-02",
+  "active_gap": "GAP-02",
+  "next_gap": "GAP-04",
   "gaps": [
     {
       "gap_id": "GAP-08",
@@ -259,14 +259,40 @@
       "gap_id": "GAP-02",
       "execution_order": 7,
       "title": "Complete independent human evaluation",
-      "status": "NOT_STARTED",
-      "baseline": "0/300 paired external annotations; canonical store & blind portal verified",
-      "changes_made": [],
-      "tests_executed": [],
-      "evidence_paths": ["evaluation/iaa_summary.json", "evaluation/human_evaluation_report.md"],
+      "status": "BLOCKED_EXTERNAL_ANNOTATORS",
+      "baseline": "0/300 paired external annotations (v2.2.0); stored dual_stream_gated_muril predictions and 3 legacy PII regex hits",
+      "changes_made": [
+        "Audited 300/300 cohort uniqueness and V5 train/val/cal group overlap; scrubbed 3 residual PII hits via PrivacyRedactor to 0 remaining triggers",
+        "Froze hing_roberta_cls (seed=42) as pre-registered primary model in template and archived all 4 finalists offline in evidence/human_evaluation/gap02/frozen_model_predictions.json",
+        "Added assign_balanced_cohort() + accept_assignment() in canonical_store.py, dashboard routes in annotation_dashboard.py, and per-cohort + multi-model breakdowns in inter_annotator_agreement.py",
+        "Froze protocol v2.2.1, refreshed iaa_summary.json & human_evaluation_report.md (honestly 0/300 PENDING), added synthetic tests in tests/test_gap02_human_evaluation.py, and generated all 8 evaluation/GAP02_*.md reports"
+      ],
+      "tests_executed": [
+        "pytest --strict-markers tests/test_gap02_human_evaluation.py tests/test_phase3_human_eval.py tests/test_evaluation_package.py -v (12 passed)",
+        "ruff check CI scope (All checks passed!)",
+        "mypy src api nexus evaluation monitoring tests/test_gap02_human_evaluation.py tests/test_phase3_human_eval.py",
+        "python -m nexus.validate_documentation (valid=true, 0 errors)"
+      ],
+      "evidence_paths": [
+        "evaluation/human_evaluation_protocol.md",
+        "evaluation/annotation_dataset_template.csv",
+        "evaluation/iaa_summary.json",
+        "evaluation/human_evaluation_report.md",
+        "evidence/human_evaluation/gap02/sample_selection_manifest.json",
+        "evidence/human_evaluation/gap02/frozen_model_predictions.json",
+        "evidence/human_evaluation/gap02/annotator_onboarding_checklist.json",
+        "evaluation/GAP02_SAMPLE_SELECTION_REPORT.md",
+        "evaluation/GAP02_ANNOTATOR_ASSIGNMENT_REPORT.md",
+        "evaluation/GAP02_COLLECTION_PROGRESS.md",
+        "evaluation/GAP02_INTER_ANNOTATOR_AGREEMENT.md",
+        "evaluation/GAP02_ADJUDICATION_REPORT.md",
+        "evaluation/GAP02_MODEL_VS_HUMAN_REPORT.md",
+        "evaluation/GAP02_FINAL_HUMAN_EVALUATION_REPORT.md",
+        "evaluation/GAP02_EXECUTION_REPORT.md"
+      ],
       "external_dependencies": ["Independent bilingual EN/HI/HG external annotators & third-party adjudicator"],
-      "remaining_blockers": ["0/300 genuine paired human annotations collected"],
-      "verification_timestamp": null
+      "remaining_blockers": ["0/300 genuine paired external human annotations collected"],
+      "verification_timestamp": "2026-12-15T20:16:00Z"
     },
     {
       "gap_id": "GAP-04",

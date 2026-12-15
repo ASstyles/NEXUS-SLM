@@ -261,7 +261,7 @@ def _load_jsonl(path: Path) -> List[Dict[str, Any]]:
 
 def _load_seed42_model_predictions(
     multiseed_path: Path = Path("experiments/artifacts/research_v5/multiseed_runs.json"),
-    model_key: str = "dual_stream_gated_muril",
+    model_key: str = "hing_roberta_cls",
 ) -> Dict[str, Dict[str, Any]]:
     """Load real seed=42 model predictions indexed by sample ID from V5 runs."""
     if not multiseed_path.exists():
@@ -278,6 +278,36 @@ def _load_seed42_model_predictions(
             if sid:
                 pred_map[str(sid)] = p
     return pred_map
+
+
+def _load_frozen_models_predictions(
+    frozen_path: Optional[Path] = None,
+    multiseed_path: Path = Path("experiments/artifacts/research_v5/multiseed_runs.json"),
+) -> Dict[str, Dict[str, Dict[str, Any]]]:
+    """Load offline seed=42 predictions for primary and secondary finalists strictly for post-adjudication evaluation."""
+    if frozen_path is not None and frozen_path.exists():
+        payload = json.loads(frozen_path.read_text(encoding="utf-8"))
+        models_block = payload.get("models") or {}
+        out: Dict[str, Dict[str, Dict[str, Any]]] = {}
+        for mkey, mdata in models_block.items():
+            preds = mdata.get("predictions_by_sample_id") or {}
+            if isinstance(preds, dict) and preds:
+                out[str(mkey)] = preds
+        if out:
+            return out
+
+    finalists = (
+        "hing_roberta_cls",
+        "muril_cls",
+        "dual_stream_gated_muril",
+        "dual_stream_concat_muril",
+    )
+    fallback: Dict[str, Dict[str, Dict[str, Any]]] = {}
+    for mkey in finalists:
+        mpreds = _load_seed42_model_predictions(multiseed_path=multiseed_path, model_key=mkey)
+        if mpreds:
+            fallback[mkey] = mpreds
+    return fallback
 
 
 def build_300_template_rows(
@@ -416,12 +446,160 @@ def load_annotation_csv(csv_path: Path) -> List[Dict[str, str]]:
         return [dict(row) for row in csv.DictReader(f)]
 
 
+def _compute_iaa_bundle(
+    recs_a: Sequence[Dict[str, Any]],
+    recs_b: Sequence[Dict[str, Any]],
+    disagreement_items: int,
+) -> Dict[str, Any]:
+    """Compute Cohen's kappa, Fleiss' kappa, Krippendorff's alpha, and observed agreement over paired ratings."""
+    paired_n = len(recs_a)
+    if paired_n == 0:
+        return {
+            "paired_count": 0,
+            "cohen_kappa": None,
+            "fleiss_kappa": None,
+            "krippendorff_alpha": None,
+            "observed_agreement": None,
+            "disagreement_rate": None,
+        }
+
+    cat_a = [r["category"] for r in recs_a]
+    cat_b = [r["category"] for r in recs_b]
+    prio_a = [r["priority"] for r in recs_a]
+    prio_b = [r["priority"] for r in recs_b]
+    lang_a = [r["language"] for r in recs_a]
+    lang_b = [r["language"] for r in recs_b]
+    sent_a = [r["sentiment"] for r in recs_a]
+    sent_b = [r["sentiment"] for r in recs_b]
+    hum_a = [str(bool(r["requires_human"])) for r in recs_a]
+    hum_b = [str(bool(r["requires_human"])) for r in recs_b]
+
+    def _pair_disagreement_summary(vals_a: Sequence[str], vals_b: Sequence[str]) -> Dict[str, Any]:
+        n_tot = len(vals_a)
+        agree_cnt = sum(1 for a_v, b_v in zip(vals_a, vals_b) if a_v == b_v)
+        per_label: Dict[str, int] = {}
+        for a_v, b_v in zip(vals_a, vals_b):
+            if a_v != b_v:
+                per_label[a_v] = per_label.get(a_v, 0) + 1
+                per_label[b_v] = per_label.get(b_v, 0) + 1
+        return {
+            "n_items": n_tot,
+            "observed_percentage_agreement": round(agree_cnt / max(1, n_tot), 4),
+            "disagreement_count": n_tot - agree_cnt,
+            "per_label_disagreement_counts": dict(sorted(per_label.items())),
+        }
+
+    return {
+        "paired_count": paired_n,
+        "cohen_kappa": {
+            "category_unweighted": compute_cohens_kappa_extended(cat_a, cat_b, CATEGORIES, "unweighted"),
+            "priority_unweighted": compute_cohens_kappa_extended(prio_a, prio_b, PRIORITIES, "unweighted"),
+            "priority_linear_weighted": compute_cohens_kappa_extended(prio_a, prio_b, PRIORITIES, "linear"),
+            "priority_quadratic_weighted": compute_cohens_kappa_extended(prio_a, prio_b, PRIORITIES, "quadratic"),
+            "language_unweighted": compute_cohens_kappa_extended(lang_a, lang_b, VALID_EVAL_LANGUAGES, "unweighted"),
+            "sentiment_unweighted": compute_cohens_kappa_extended(sent_a, sent_b, SENTIMENTS, "unweighted"),
+            "requires_human_unweighted": compute_cohens_kappa_extended(hum_a, hum_b, ["False", "True"], "unweighted"),
+        },
+        "fleiss_kappa": {
+            "category": compute_fleiss_kappa(list(zip(cat_a, cat_b)), CATEGORIES),
+            "priority": compute_fleiss_kappa(list(zip(prio_a, prio_b)), PRIORITIES),
+            "language": compute_fleiss_kappa(list(zip(lang_a, lang_b)), VALID_EVAL_LANGUAGES),
+            "sentiment": compute_fleiss_kappa(list(zip(sent_a, sent_b)), SENTIMENTS),
+            "requires_human": compute_fleiss_kappa(list(zip(hum_a, hum_b)), ["False", "True"]),
+        },
+        "krippendorff_alpha": {
+            "category_nominal": compute_krippendorffs_alpha(list(zip(cat_a, cat_b)), level="nominal"),
+            "priority_ordinal": compute_krippendorffs_alpha(
+                list(zip(prio_a, prio_b)), level="ordinal", ordered_labels=PRIORITIES
+            ),
+            "language_nominal": compute_krippendorffs_alpha(list(zip(lang_a, lang_b)), level="nominal"),
+            "sentiment_ordinal": compute_krippendorffs_alpha(
+                list(zip(sent_a, sent_b)), level="ordinal", ordered_labels=SENTIMENTS
+            ),
+            "requires_human_nominal": compute_krippendorffs_alpha(list(zip(hum_a, hum_b)), level="nominal"),
+        },
+        "observed_agreement": {
+            "category": _pair_disagreement_summary(cat_a, cat_b),
+            "priority": _pair_disagreement_summary(prio_a, prio_b),
+            "language": _pair_disagreement_summary(lang_a, lang_b),
+            "sentiment": _pair_disagreement_summary(sent_a, sent_b),
+            "requires_human": _pair_disagreement_summary(hum_a, hum_b),
+        },
+        "disagreement_rate": round(disagreement_items / paired_n, 4),
+    }
+
+
+def _compute_model_vs_human_metrics(
+    eval_pairs: Sequence[Tuple[Dict[str, str], Dict[str, Any]]],
+    *,
+    is_final_verified_set: bool,
+) -> Dict[str, Any]:
+    """Compute exact human-consensus vs offline-model comparison metrics for finalized pairs."""
+    if not eval_pairs:
+        return {"evaluated_count": 0}
+    from sklearn.metrics import accuracy_score, confusion_matrix, precision_recall_fscore_support
+
+    n_eval = len(eval_pairs)
+    y_cat_h = [r["human_annotation_category"] for r, _ in eval_pairs]
+    y_cat_m = [str(mp.get("pred_cat") or mp.get("nexus_slm_pred_category") or "") for _, mp in eval_pairs]
+    present_cats = sorted(set(y_cat_h) | set(y_cat_m))
+    mp, mr, mf1, _ = precision_recall_fscore_support(y_cat_h, y_cat_m, labels=present_cats, average="macro", zero_division=0)
+    _, _, wf1, _ = precision_recall_fscore_support(y_cat_h, y_cat_m, labels=present_cats, average="weighted", zero_division=0)
+    pc_p, pc_r, pc_f1, pc_s = precision_recall_fscore_support(y_cat_h, y_cat_m, labels=present_cats, average=None, zero_division=0)
+    per_class_cat = {
+        lbl: {
+            "support": int(sup),
+            "precision": round(float(pv), 4),
+            "recall": round(float(rv), 4),
+            "f1": round(float(fv), 4),
+        }
+        for lbl, pv, rv, fv, sup in zip(present_cats, pc_p, pc_r, pc_f1, pc_s)
+    }
+    per_cat_agree: Dict[str, Any] = {}
+    for lbl in sorted(set(y_cat_h)):
+        sub = [(yh, ym) for yh, ym in zip(y_cat_h, y_cat_m) if yh == lbl]
+        per_cat_agree[lbl] = round(sum(1 for yh, ym in sub if yh == ym) / max(1, len(sub)), 4)
+
+    cat_disagree = sum(1 for yh, ym in zip(y_cat_h, y_cat_m) if yh != ym)
+    prio_agree = sum(
+        1
+        for r, mp_d in eval_pairs
+        if str(mp_d.get("pred_prio") or mp_d.get("nexus_slm_pred_priority") or "") == r["human_annotation_priority"]
+    )
+    esc_agree = sum(
+        1
+        for r, mp_d in eval_pairs
+        if parse_bool_str(str(mp_d.get("esc") if "esc" in mp_d else mp_d.get("nexus_slm_pred_requires_human", "")))
+        == parse_bool_str(r["human_annotation_requires_human"])
+    )
+    return {
+        "evaluated_count": n_eval,
+        "is_final_verified_set": bool(is_final_verified_set),
+        "category_accuracy": round(float(accuracy_score(y_cat_h, y_cat_m)), 4),
+        "category_agreement": round(float(accuracy_score(y_cat_h, y_cat_m)), 4),
+        "category_macro_precision": round(float(mp), 4),
+        "category_macro_recall": round(float(mr), 4),
+        "category_macro_f1": round(float(mf1), 4),
+        "category_weighted_f1": round(float(wf1), 4),
+        "category_per_class": per_class_cat,
+        "category_confusion_matrix": {
+            "labels": present_cats,
+            "matrix": confusion_matrix(y_cat_h, y_cat_m, labels=present_cats).tolist(),
+        },
+        "per_category_agreement": per_cat_agree,
+        "human_model_disagreement_count": cat_disagree,
+        "priority_agreement": round(prio_agree / n_eval, 4),
+        "escalation_agreement": round(esc_agree / n_eval, 4),
+    }
+
+
 def evaluate_human_annotation_csv(
     csv_path: Path,
     *,
     required_count: int = 300,
     min_kappa: float = 0.80,
     db_path: Optional[Path] = None,
+    frozen_predictions_path: Optional[Path] = Path("evidence/human_evaluation/gap02/frozen_model_predictions.json"),
 ) -> Dict[str, Any]:
     """Audit a CSV of human evaluation records, compute IAA statistics, and enforce strict status gates."""
     rows = load_annotation_csv(csv_path)
@@ -429,29 +607,48 @@ def evaluate_human_annotation_csv(
 
     assignments_created = 0
     samples_assigned = 0
+    assignments_accepted = 0
     candidate_db = db_path if db_path is not None else csv_path.with_suffix(".sqlite3")
     if candidate_db.exists():
         import sqlite3
 
         with sqlite3.connect(candidate_db) as conn:
-            row_a = conn.execute("SELECT COUNT(*), COUNT(DISTINCT sample_id) FROM assignments").fetchone()
+            row_a = conn.execute(
+                """
+                SELECT
+                    COUNT(*),
+                    COUNT(DISTINCT sample_id),
+                    SUM(CASE WHEN status IN ('ACCEPTED', 'DRAFT', 'SUBMITTED') THEN 1 ELSE 0 END)
+                FROM assignments
+                """
+            ).fetchone()
             if row_a:
                 assignments_created = int(row_a[0] or 0)
                 samples_assigned = int(row_a[1] or 0)
+                assignments_accepted = int(row_a[2] or 0)
 
     provenance_errors: List[str] = []
     paired_a: List[Dict[str, Any]] = []
     paired_b: List[Dict[str, Any]] = []
+    paired_cohorts: List[str] = []
     disagreements: List[Dict[str, Any]] = []
+    disagreement_sids: Set[str] = set()
     completed_final: List[Dict[str, Any]] = []
     started_count = 0
     first_annotations_count = 0
     adjudicated_count = 0
     agreed_count = 0
     pending_adjudication_count = 0
+    cohort_progress: Dict[str, Dict[str, int]] = {
+        c: {"template_rows": 0, "first_annotations": 0, "paired_annotations": 0, "finalized": 0}
+        for c in ("english", "hindi", "hinglish")
+    }
 
     for idx, row in enumerate(rows, start=1):
         sid = (row.get("sample_id") or f"row_{idx}").strip()
+        cohort_key = (row.get("cohort") or "").strip().lower()
+        if cohort_key in cohort_progress:
+            cohort_progress[cohort_key]["template_rows"] += 1
         aid_a = (row.get("annotator_a_id") or "").strip()
         aid_b = (row.get("annotator_b_id") or "").strip()
         aid_final = (row.get("annotator_id") or "").strip()
@@ -473,6 +670,8 @@ def evaluate_human_annotation_csv(
             started_count += 1
         if has_a or has_b:
             first_annotations_count += 1
+            if cohort_key in cohort_progress:
+                cohort_progress[cohort_key]["first_annotations"] += 1
 
         # Validate any populated annotator provenance
         for slot_label, aid_val in (("annotator_a", aid_a), ("annotator_b", aid_b), ("final_annotator", aid_final)):
@@ -523,6 +722,9 @@ def evaluate_human_annotation_csv(
 
             paired_a.append(rec_a)
             paired_b.append(rec_b)
+            paired_cohorts.append(cohort_key)
+            if cohort_key in cohort_progress:
+                cohort_progress[cohort_key]["paired_annotations"] += 1
 
             diff_fields = [
                 f for f in ("category", "priority", "language", "sentiment", "requires_human")
@@ -534,9 +736,11 @@ def evaluate_human_annotation_csv(
                     pending_adjudication_count += 1
                 else:
                     adjudicated_count += 1
+                disagreement_sids.add(sid)
                 disagreements.append(
                     {
                         "sample_id": sid,
+                        "cohort": cohort_key,
                         "disagreed_fields": diff_fields,
                         "annotator_a": rec_a,
                         "annotator_b": rec_b,
@@ -546,90 +750,34 @@ def evaluate_human_annotation_csv(
                 )
                 if resolved:
                     completed_final.append({"sample_id": sid, "cohort": row.get("cohort", ""), "row": row})
+                    if cohort_key in cohort_progress:
+                        cohort_progress[cohort_key]["finalized"] += 1
             elif has_final and status in {"AGREED", "ADJUDICATED"}:
                 if status == "ADJUDICATED":
                     adjudicated_count += 1
                 else:
                     agreed_count += 1
                 completed_final.append({"sample_id": sid, "cohort": row.get("cohort", ""), "row": row})
+                if cohort_key in cohort_progress:
+                    cohort_progress[cohort_key]["finalized"] += 1
             else:
                 agreed_count += 1
                 completed_final.append({"sample_id": sid, "cohort": row.get("cohort", ""), "row": row})
+                if cohort_key in cohort_progress:
+                    cohort_progress[cohort_key]["finalized"] += 1
         elif has_final and status in {"AGREED", "ADJUDICATED"}:
             # Single-annotator completion without dual independent pairing counts toward provenance gap, not full dual IAA
             completed_final.append({"sample_id": sid, "cohort": row.get("cohort", ""), "row": row})
 
     paired_n = len(paired_a)
-    iaa_metrics: Dict[str, Any] = {
-        "paired_count": paired_n,
-        "cohen_kappa": None,
-        "fleiss_kappa": None,
-        "krippendorff_alpha": None,
-        "disagreement_rate": None,
-    }
-
-    if paired_n > 0:
-        cat_a = [r["category"] for r in paired_a]
-        cat_b = [r["category"] for r in paired_b]
-        prio_a = [r["priority"] for r in paired_a]
-        prio_b = [r["priority"] for r in paired_b]
-        lang_a = [r["language"] for r in paired_a]
-        lang_b = [r["language"] for r in paired_b]
-        sent_a = [r["sentiment"] for r in paired_a]
-        sent_b = [r["sentiment"] for r in paired_b]
-        hum_a = [str(bool(r["requires_human"])) for r in paired_a]
-        hum_b = [str(bool(r["requires_human"])) for r in paired_b]
-
-        iaa_metrics["cohen_kappa"] = {
-            "category_unweighted": compute_cohens_kappa_extended(cat_a, cat_b, CATEGORIES, "unweighted"),
-            "priority_unweighted": compute_cohens_kappa_extended(prio_a, prio_b, PRIORITIES, "unweighted"),
-            "priority_linear_weighted": compute_cohens_kappa_extended(prio_a, prio_b, PRIORITIES, "linear"),
-            "priority_quadratic_weighted": compute_cohens_kappa_extended(prio_a, prio_b, PRIORITIES, "quadratic"),
-            "language_unweighted": compute_cohens_kappa_extended(lang_a, lang_b, VALID_EVAL_LANGUAGES, "unweighted"),
-            "sentiment_unweighted": compute_cohens_kappa_extended(sent_a, sent_b, SENTIMENTS, "unweighted"),
-            "requires_human_unweighted": compute_cohens_kappa_extended(hum_a, hum_b, ["False", "True"], "unweighted"),
-        }
-        iaa_metrics["fleiss_kappa"] = {
-            "category": compute_fleiss_kappa(list(zip(cat_a, cat_b)), CATEGORIES),
-            "priority": compute_fleiss_kappa(list(zip(prio_a, prio_b)), PRIORITIES),
-            "language": compute_fleiss_kappa(list(zip(lang_a, lang_b)), VALID_EVAL_LANGUAGES),
-            "sentiment": compute_fleiss_kappa(list(zip(sent_a, sent_b)), SENTIMENTS),
-            "requires_human": compute_fleiss_kappa(list(zip(hum_a, hum_b)), ["False", "True"]),
-        }
-        iaa_metrics["krippendorff_alpha"] = {
-            "category_nominal": compute_krippendorffs_alpha(list(zip(cat_a, cat_b)), level="nominal"),
-            "priority_ordinal": compute_krippendorffs_alpha(
-                list(zip(prio_a, prio_b)), level="ordinal", ordered_labels=PRIORITIES
-            ),
-            "language_nominal": compute_krippendorffs_alpha(list(zip(lang_a, lang_b)), level="nominal"),
-            "sentiment_ordinal": compute_krippendorffs_alpha(
-                list(zip(sent_a, sent_b)), level="ordinal", ordered_labels=SENTIMENTS
-            ),
-            "requires_human_nominal": compute_krippendorffs_alpha(list(zip(hum_a, hum_b)), level="nominal"),
-        }
-        def _pair_disagreement_summary(vals_a: Sequence[str], vals_b: Sequence[str]) -> Dict[str, Any]:
-            n_tot = len(vals_a)
-            agree_cnt = sum(1 for a_v, b_v in zip(vals_a, vals_b) if a_v == b_v)
-            per_label: Dict[str, int] = {}
-            for a_v, b_v in zip(vals_a, vals_b):
-                if a_v != b_v:
-                    per_label[a_v] = per_label.get(a_v, 0) + 1
-                    per_label[b_v] = per_label.get(b_v, 0) + 1
-            return {
-                "n_items": n_tot,
-                "observed_percentage_agreement": round(agree_cnt / max(1, n_tot), 4),
-                "disagreement_count": n_tot - agree_cnt,
-                "per_label_disagreement_counts": dict(sorted(per_label.items())),
-            }
-
-        iaa_metrics["observed_agreement"] = {
-            "category": _pair_disagreement_summary(cat_a, cat_b),
-            "priority": _pair_disagreement_summary(prio_a, prio_b),
-            "language": _pair_disagreement_summary(lang_a, lang_b),
-            "sentiment": _pair_disagreement_summary(sent_a, sent_b),
-            "requires_human": _pair_disagreement_summary(hum_a, hum_b),
-        }
-        iaa_metrics["disagreement_rate"] = round(len(disagreements) / paired_n, 4)
+    iaa_metrics: Dict[str, Any] = _compute_iaa_bundle(paired_a, paired_b, len(disagreements))
+    iaa_metrics["by_cohort"] = {}
+    for cohort_name in ("english", "hindi", "hinglish"):
+        idxs = [i for i, c in enumerate(paired_cohorts) if c == cohort_name]
+        c_a = [paired_a[i] for i in idxs]
+        c_b = [paired_b[i] for i in idxs]
+        c_dis = sum(1 for d in disagreements if d.get("cohort") == cohort_name)
+        iaa_metrics["by_cohort"][cohort_name] = _compute_iaa_bundle(c_a, c_b, c_dis)
 
     # Check completion milestones strictly
     cat_k = (
@@ -674,74 +822,53 @@ def evaluate_human_annotation_csv(
     }
 
     # Model vs consensus human accuracy & F1 (strictly over genuinely finalized records)
-    human_vs_model: Dict[str, Any] = {"evaluated_count": 0}
+    human_vs_model: Dict[str, Any] = {"evaluated_count": 0, "primary_model": "hing_roberta_cls_s42"}
     if completed_final:
-        eval_rows = [item["row"] for item in completed_final if (item["row"].get("nexus_slm_pred_category") or "").strip()]
-        if eval_rows:
-            from sklearn.metrics import accuracy_score, confusion_matrix, precision_recall_fscore_support
-
-            n_eval = len(eval_rows)
-            y_cat_h = [r["human_annotation_category"] for r in eval_rows]
-            y_cat_m = [r["nexus_slm_pred_category"] for r in eval_rows]
-            present_cats = sorted(set(y_cat_h) | set(y_cat_m))
-            mp, mr, mf1, _ = precision_recall_fscore_support(y_cat_h, y_cat_m, labels=present_cats, average="macro", zero_division=0)
-            _, _, wf1, _ = precision_recall_fscore_support(y_cat_h, y_cat_m, labels=present_cats, average="weighted", zero_division=0)
-            pc_p, pc_r, pc_f1, pc_s = precision_recall_fscore_support(y_cat_h, y_cat_m, labels=present_cats, average=None, zero_division=0)
-            per_class_cat = {
-                lbl: {
-                    "support": int(sup),
-                    "precision": round(float(pv), 4),
-                    "recall": round(float(rv), 4),
-                    "f1": round(float(fv), 4),
-                }
-                for lbl, pv, rv, fv, sup in zip(present_cats, pc_p, pc_r, pc_f1, pc_s)
-            }
-            per_cat_agree: Dict[str, Any] = {}
-            for lbl in sorted(set(y_cat_h)):
-                sub = [(yh, ym) for yh, ym in zip(y_cat_h, y_cat_m) if yh == lbl]
-                per_cat_agree[lbl] = round(sum(1 for yh, ym in sub if yh == ym) / max(1, len(sub)), 4)
-
-            cat_disagree = sum(1 for yh, ym in zip(y_cat_h, y_cat_m) if yh != ym)
-            human_vs_model = {
-                "evaluated_count": n_eval,
-                "is_final_verified_set": bool(report_finalized),
-                "category_accuracy": round(float(accuracy_score(y_cat_h, y_cat_m)), 4),
-                "category_agreement": round(float(accuracy_score(y_cat_h, y_cat_m)), 4),
-                "category_macro_precision": round(float(mp), 4),
-                "category_macro_recall": round(float(mr), 4),
-                "category_macro_f1": round(float(mf1), 4),
-                "category_weighted_f1": round(float(wf1), 4),
-                "category_per_class": per_class_cat,
-                "category_confusion_matrix": {
-                    "labels": present_cats,
-                    "matrix": confusion_matrix(y_cat_h, y_cat_m, labels=present_cats).tolist(),
-                },
-                "per_category_agreement": per_cat_agree,
-                "human_model_disagreement_count": cat_disagree,
-                "priority_agreement": round(
-                    sum(1 for r in eval_rows if r["nexus_slm_pred_priority"] == r["human_annotation_priority"]) / n_eval,
-                    4,
-                ),
-                "escalation_agreement": round(
-                    sum(
-                        1
-                        for r in eval_rows
-                        if parse_bool_str(r["nexus_slm_pred_requires_human"])
-                        == parse_bool_str(r["human_annotation_requires_human"])
+        eval_items = [item for item in completed_final if (item["row"].get("nexus_slm_pred_category") or "").strip()]
+        if eval_items:
+            eval_pairs = [(item["row"], item["row"]) for item in eval_items]
+            human_vs_model = _compute_model_vs_human_metrics(
+                eval_pairs, is_final_verified_set=bool(report_finalized)
+            )
+            human_vs_model["primary_model"] = "hing_roberta_cls_s42"
+            human_vs_model["by_cohort"] = {}
+            for cname in ("english", "hindi", "hinglish"):
+                cpairs = [
+                    (item["row"], item["row"])
+                    for item in eval_items
+                    if (item.get("cohort") or "").strip().lower() == cname
+                ]
+                if cpairs:
+                    human_vs_model["by_cohort"][cname] = _compute_model_vs_human_metrics(
+                        cpairs, is_final_verified_set=bool(report_finalized)
                     )
-                    / n_eval,
-                    4,
-                ),
-            }
+
+            frozen_models = _load_frozen_models_predictions(frozen_path=frozen_predictions_path)
+            secondary_evals: Dict[str, Any] = {}
+            for mkey, pred_by_id in frozen_models.items():
+                mpairs = [
+                    (item["row"], pred_by_id[item["sample_id"]])
+                    for item in completed_final
+                    if item["sample_id"] in pred_by_id
+                ]
+                if mpairs:
+                    secondary_evals[mkey] = _compute_model_vs_human_metrics(
+                        mpairs, is_final_verified_set=bool(report_finalized)
+                    )
+            if secondary_evals:
+                human_vs_model["frozen_models_comparison"] = secondary_evals
 
     return {
         "generated_at_utc": _utc_now_iso(),
         "csv_path": str(csv_path.as_posix()),
         "status": overall_status,
+        "pre_registered_primary_model": "hing_roberta_cls",
+        "pre_registered_primary_seed": 42,
         "required_annotations": required_count,
         "template_row_count": total_slots,
         "assignments_created": assignments_created,
         "samples_assigned": samples_assigned,
+        "assignments_accepted": assignments_accepted,
         "started_annotations_count": started_count,
         "first_annotations_completed": first_annotations_count,
         "paired_independent_annotations": paired_n,
@@ -753,6 +880,7 @@ def evaluate_human_annotation_csv(
         "pending_adjudication_count": pending_adjudication_count,
         "provenance_error_count": len(provenance_errors),
         "provenance_errors": provenance_errors[:25],
+        "cohort_progress": cohort_progress,
         "milestones": milestones,
         "iaa": iaa_metrics,
         "model_vs_human": human_vs_model,
@@ -789,6 +917,7 @@ def render_human_evaluation_report_md(summary: Dict[str, Any]) -> str:
     )
     assignments_created = summary.get("assignments_created", 0)
     samples_assigned = summary.get("samples_assigned", 0)
+    assignments_accepted = summary.get("assignments_accepted", 0)
     first_completed = summary.get("first_annotations_completed", 0)
     agreed_count = summary.get("agreed_without_disagreement_count", 0)
     adjudications_completed = summary.get("adjudications_completed", 0)
@@ -799,6 +928,7 @@ def render_human_evaluation_report_md(summary: Dict[str, Any]) -> str:
         "",
         f"**Infrastructure & Collection Status:** `{infra_state}`  ",
         f"**Evaluation Status:** `{summary['status']}`  ",
+        f"**Pre-Registered Primary Model:** `{summary.get('pre_registered_primary_model', 'hing_roberta_cls')}` (`seed={summary.get('pre_registered_primary_seed', 42)}`)  ",
         f"**Report Generated (UTC):** `{summary['generated_at_utc']}`  ",
         f"**Dataset Template / Source:** `{summary['csv_path']}`  ",
         f"**Completed Independent Paired Annotations:** `{summary['paired_independent_annotations']} / {summary['required_annotations']}`",
@@ -813,7 +943,7 @@ def render_human_evaluation_report_md(summary: Dict[str, Any]) -> str:
         "| Stage / Counter | Status / Completed? | Count / Evidence State |",
         "|---|---|---|",
         f"| 1. Annotation infrastructure implementation | `{'YES' if m['annotation_infrastructure_completed'] else 'NO'}` | Canonical SQLite+CSV store (`v2.2.0`), {summary['template_row_count']}-row anonymized V5 cohort, blind FastAPI portal, IAA suite |",
-        f"| 2. Annotation assignments created | `{'YES' if assignments_created > 0 else 'NO'}` | `{assignments_created}` assignment slots (`{samples_assigned}` distinct samples assigned) |",
+        f"| 2. Annotation assignments created | `{'YES' if assignments_created > 0 else 'NO'}` | `{assignments_created}` assignment slots (`{samples_assigned}` distinct samples assigned, `{assignments_accepted}` accepted) |",
         f"| 3. First independent annotations completed | `{'YES' if first_completed > 0 else 'NO'}` | `{first_completed} / {summary['required_annotations']}` samples with >= 1 blind annotation (`{summary['started_annotations_count']}` started) |",
         f"| 4. Paired independent annotations completed | `{'YES' if m['annotation_collection_completed'] else 'NO'}` | `{summary['paired_independent_annotations']} / {summary['required_annotations']}` paired dual-blind annotations |",
         f"| 5. Adjudications completed | `{'YES' if m['adjudication_completed'] else 'NO'}` | `{adjudications_completed}` adjudicated, `{agreed_count}` unanimous, `{summary['pending_adjudication_count']}` pending |",
@@ -825,7 +955,7 @@ def render_human_evaluation_report_md(summary: Dict[str, Any]) -> str:
         "",
         f"- **Template slots prepared:** `{summary['template_row_count']}` (PII-redacted via `PrivacyRedactor` across held-out V5 splits)",
         "- **Target stratification:** `100` English, `100` Hindi, `100` Hinglish",
-        "- **Prediction blindness:** Offline `dual_stream_gated_muril` (`seed=42`) predictions (`nexus_slm_pred_*`) are stored in the template strictly for post-adjudication comparison and stripped from blind annotator packets by `evaluation/annotation_dashboard.py` & `evaluation/canonical_store.py`.",
+        "- **Prediction blindness:** Offline `hing_roberta_cls` (`seed=42`) predictions (`nexus_slm_pred_*`, pre-registered primary candidate; secondary finalists archived in `evidence/human_evaluation/gap02/frozen_model_predictions.json`) are stored strictly for post-adjudication comparison and stripped from blind annotator packets by `evaluation/annotation_dashboard.py` & `evaluation/canonical_store.py`.",
         f"- **Sentiment disclosure:** {summary['sentiment_model_disclosure']}",
         "",
         "---",
@@ -858,9 +988,29 @@ def render_human_evaluation_report_md(summary: Dict[str, Any]) -> str:
         "",
     ])
 
+    by_cohort_iaa = iaa.get("by_cohort") or {}
+    if by_cohort_iaa:
+        lines.extend([
+            "### Per-Language / Per-Cohort IAA Breakdown",
+            "",
+            "| Cohort | Paired Count | Category Kappa (unweighted) | Priority Kappa (linear) | Category Alpha |",
+            "|---|---|---|---|---|",
+        ])
+        for cname in ("english", "hindi", "hinglish"):
+            cb = by_cohort_iaa.get(cname) or {}
+            ck_c = cb.get("cohen_kappa") or {}
+            ka_c = cb.get("krippendorff_alpha") or {}
+            p_cnt = cb.get("paired_count", 0)
+            c_kap = f"{ck_c['category_unweighted']['kappa']:.4f}" if (ck_c.get("category_unweighted") or {}).get("kappa") is not None else f"PENDING ({p_cnt}/100)"
+            p_kap = f"{ck_c['priority_linear_weighted']['kappa']:.4f}" if (ck_c.get("priority_linear_weighted") or {}).get("kappa") is not None else f"PENDING ({p_cnt}/100)"
+            c_alp = f"{ka_c['category_nominal']['alpha']:.4f}" if (ka_c.get("category_nominal") or {}).get("alpha") is not None else f"PENDING ({p_cnt}/100)"
+            lines.append(f"| `{cname}` | `{p_cnt} / 100` | {c_kap} | {p_kap} | {c_alp} |")
+        lines.append("")
+
     mvh = summary["model_vs_human"]
     if mvh.get("evaluated_count", 0) > 0:
         lines.extend([
+            f"- **Pre-registered Primary Model:** `{mvh.get('primary_model', 'hing_roberta_cls_s42')}`",
             f"- **Evaluated finalized samples:** `{mvh['evaluated_count']}` (`is_final_verified_set={mvh.get('is_final_verified_set', False)}`)",
             f"- **Category accuracy vs human consensus:** `{mvh['category_accuracy']:.4f}`",
             f"- **Category Macro Precision / Recall / F1:** `{mvh['category_macro_precision']:.4f}` / `{mvh['category_macro_recall']:.4f}` / `{mvh['category_macro_f1']:.4f}`",
@@ -875,6 +1025,13 @@ def render_human_evaluation_report_md(summary: Dict[str, Any]) -> str:
         cm = mvh.get("category_confusion_matrix") or {}
         if cm.get("labels"):
             lines.append(f"- **Confusion matrix labels:** `{cm['labels']}`")
+        sec_cmp = mvh.get("frozen_models_comparison") or {}
+        if sec_cmp:
+            lines.extend(["", "### Frozen Finalists Comparison (Post-Adjudication)", "", "| Model (seed=42) | Evaluated | Category Acc | Category Macro F1 | Priority Agree | Escalation Agree |", "|---|---|---|---|---|---|"])
+            for mkey, md in sec_cmp.items():
+                lines.append(
+                    f"| `{mkey}` | `{md['evaluated_count']}` | `{md['category_accuracy']:.4f}` | `{md['category_macro_f1']:.4f}` | `{md['priority_agreement']:.4f}` | `{md['escalation_agreement']:.4f}` |"
+                )
     else:
         lines.append(
             "- **Status:** `PENDING` — zero finalized/adjudicated human annotations collected; model predictions remain unrevealed in blind collection."

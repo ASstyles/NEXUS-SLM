@@ -117,3 +117,17 @@
   - `hing_roberta_cls` leads Natural (`0.8657 +/- 0.0049`, CI `[0.8596, 0.8717]`), Unseen-Org (`0.8054 +/- 0.0404`), Multilingual (`0.7347 +/- 0.0160`), and is the sole finalist passing Holm-Bonferroni adjusted McNemar significance over `calibrated_linear_svm` on both Natural (`p = 0.0335`) and Multilingual (`p = 0.0120`).
   - `muril_cls` (`0.8431 +/- 0.0080` Nat, `0.7322 +/- 0.0179` ML), `dual_stream_concat_muril` (`0.8385 +/- 0.0091` Nat, `0.7177 +/- 0.0362` ML), and `dual_stream_gated_muril` (`0.8348 +/- 0.0102` Nat, `0.7160 +/- 0.0205` ML) follow. All finalists remain `< 0.85` on `v5_multilingual_test`.
 - **Status & Next Authorized Step:** **`GAP-01 VERIFIED` (`20 / 20`)**. Commit GAP-01 cleanly (without `.pt` weights, preserving the 3 `.jsonl` files unstaged, without pushing) and **STOP**; user may continue with `GAP-02` (independent external human evaluation) in the next session.
+
+---
+
+## Session 7 (`2026-12-15`) — `GAP-02` (Independent Human Evaluation Preparation & Freeze)
+
+- **Baseline Commit:** `ad4051128c4fcf4104e37df78caa609dc5be9bb6` (`feat/nexus-slm-final-evidence-closure`), preserving the `3` unstaged `.jsonl` runtime logs (`shadow_escalations.jsonl`, `shadow_predictions.jsonl`, `monitoring/telemetry.jsonl`) and per-version `v12`–`v19` Kaggle mirrors. Zero `.sqlite3` annotation DB and `0 / 300` paired external annotations existed.
+- **Audit, Remediation & Pre-Registered Model Freeze:**
+  - Verified `300 / 300` unique IDs & texts (`100` English / `100` Hindi / `100` Hinglish), zero train leakage, and audited two upstream Flipkart cross-split `group_id` tags overlapping `natural/val` and `natural/cal` (non-overlapping reviews).
+  - Scrubbed `3` legacy residual PII matches (`v5_nat_twcs_643347`, `v5_nat_twcs_226728`, `v5_ml_twcs_842818`) via Phase 4 `PrivacyRedactor` to **`0 / 300` residual triggers** (`CSV SHA-256 = 7eecf260d4c758e6c359a5bed0c1d7ab4ed753307cfcf36257e42fb498bdd0bc`).
+  - Froze GAP-01 primary finalist `hing_roberta_cls` (`seed=42`) in `nexus_slm_pred_*` (`evaluation/annotation_dataset_template.csv`) and archived all 4 finalists' seed=42 held-out predictions offline in [`evidence/human_evaluation/gap02/frozen_model_predictions.json`](../evidence/human_evaluation/gap02/frozen_model_predictions.json) (strictly hidden from blind endpoints).
+- **Infrastructure & Protocol Hardening (`v2.2.1`):**
+  - Added cohort-qualified randomized assignment (`assign_balanced_cohort()`), explicit acceptance (`accept_assignment()`), dashboard routes (`/api/admin/assign/balanced`, `/api/assignments/accept`), and per-cohort + multi-model post-adjudication evaluation (`evaluate_human_annotation_csv()`).
+  - Updated [`evaluation/human_evaluation_protocol.md`](../evaluation/human_evaluation_protocol.md) (`v2.2.1`), refreshed `evaluation/iaa_summary.json` & `evaluation/human_evaluation_report.md`, added isolated synthetic tests (`tests/test_gap02_human_evaluation.py`), onboarding checklist (`evidence/human_evaluation/gap02/annotator_onboarding_checklist.json`), and all eight `evaluation/GAP02_*.md` reports.
+- **Status & Next Authorized Step:** **`GAP-02 BLOCKED_EXTERNAL_ANNOTATORS` (`0 / 300` paired external annotations)**. Technical infrastructure is ready for external annotator execution; commit GAP-02 cleanly (preserving `.jsonl` runtime logs & `v12..v19` mirrors, without pushing) and **STOP**; user may authorize `GAP-04` or external human annotation collection next.

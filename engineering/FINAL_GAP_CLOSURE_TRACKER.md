@@ -1,8 +1,8 @@
 # NEXUS-SLM Final Gap Closure Programme Tracker
 
 **Baseline Score (Phase 8 Audit):** `75.0 / 100` (`EXPERIMENTAL_NOT_PROMOTED`)  
-**Current Execution Session:** `GAP-01 VERIFIED (20 / 20 Five-Seed Transformer Matrix Complete on Kaggle Tesla T4)`  
-**Last Updated (UTC):** `2026-12-15T19:56:00Z`  
+**Current Execution Session:** `GAP-02 BLOCKED_EXTERNAL_ANNOTATORS (v2.2.1 Protocol Frozen, 300/300 Verified Clean, 0/300 Real External Annotations)`  
+**Last Updated (UTC):** `2026-12-15T20:16:00Z`  
 **Active Branch:** `feat/nexus-slm-final-evidence-closure`
 
 ---
@@ -17,7 +17,7 @@
 | 4 | **`GAP-05`** | Remote Redis CI verification & Trivy container security | **`PENDING_REMOTE_VERIFICATION`** *(Local Redis mandatory mode, Compose hardening, Trivy image/config/secret engine & `71` tests verified; remote CI awaits push)* | `test_redis_rate_limiter_atomic_concurrency_cannot_exceed_limit` skipped locally; no `trivy config`/`secret` job | User-authorized `git push origin feat/nexus-slm-final-evidence-closure` + remote GitHub Actions execution | User authorizes push & verifies Actions run |
 | 5 | **`GAP-03`** | Resolve neural CPU performance `G6` (`<= 150 ms`) | **`COMPLETED`** *(`ONNX Runtime FP32 t=4`: `P95 = 92.794 ms`, `100.0%` parity; `muril_cls` pure PyTorch `P95 = 136.887 ms`)* | `dual_stream_gated_muril` CPU `P95 = 155.644 ms` (`n = 18`, `FAILED G6`; `n = 1,000` `threads = 8` baseline `P95 = 336.340 ms`) | `model_fp32.onnx` (`907.66 MB`) exported at deployment time via `export_onnx()`; binary `.onnx` not committed to Git | Complete; proceed to `GAP-01` in next user-authorized session |
 | 6 | **`GAP-01`** | Complete 8 missing transformer experiments (`12/20 -> 20/20`) | **`VERIFIED`** *(`20 / 20` transformer finalist runs verified across `[7, 42, 99, 1337, 2026]` on Kaggle `Tesla T4` `v12`–`v19`)* | `12 / 20` verified (`[42, 1337, 2026]`); `[7, 99]` missing | Complete; `.pt` checkpoints verified locally (`SHA-256`) and retained gitignored | Proceed to `GAP-02` in next user-authorized session |
-| 7 | **`GAP-02`** | Complete independent human evaluation (`0/300`) | `NOT_STARTED` | `0 / 300` paired external annotations; canonical store & blind portal ready | Independent bilingual EN/HI/HG external annotators & third-party adjudicator | External annotation collection & IAA verification |
+| 7 | **`GAP-02`** | Complete independent human evaluation (`0/300`) | **`BLOCKED_EXTERNAL_ANNOTATORS`** *(`v2.2.1` frozen, `300/300` `0`-PII verified, `hing_roberta_cls` primary frozen, `0/300` paired external annotations)* | `0 / 300` paired external annotations; canonical store & blind portal ready | Independent bilingual EN/HI/HG external annotators & third-party adjudicator | External annotation collection & IAA verification |
 | 8 | **`GAP-04`** | Authorized staging & production shadow pilot | `NOT_STARTED` | `READY_FOR_AUTHORIZED_DEPLOYMENT`; `10` local synthetic / `0` staging / `0` prod | Written partner DPA/auth, TLS 1.3 ingress, Vault/KMS, staging replay, QA staff | Authorized staging deployment & evidence capture |
 
 ---
@@ -202,3 +202,25 @@
   - `G7` five-seed gate now `PASSES` (`20 / 20`), and `hing_roberta_cls` leads (`0.8657 +/- 0.0049` Nat F1, `0.8054 +/- 0.0404` Unseen-Org, `0.7347 +/- 0.0160` Multilingual, Holm-Bonferroni McNemar `p = 0.0335` on Natural & `p = 0.0120` on Multilingual vs SVM).
   - Overall promotion remains `EXPERIMENTAL_NOT_PROMOTED` (`G2` multilingual target `0.85` unmet across all finalists; `GAP-02` `0 / 300` human evaluation; `GAP-04` authorized pilot; `GAP-05` remote CI).
 - **Verification Timestamp (UTC):** `2026-12-15T19:56:00Z`
+
+---
+
+## GAP-02 Detailed Record
+
+- **Status:** `BLOCKED_EXTERNAL_ANNOTATORS` *(technical & scientific preparation complete; `0 / 300` real external paired human annotations)*
+- **Baseline:** `0 / 300` paired external annotations (`v2.2.0`); template stored `dual_stream_gated_muril` predictions and `3` residual PII matches under Phase 4 upgraded `PrivacyRedactor`.
+- **Changes Made:**
+  1. Verified `300 / 300` unique IDs & texts (`100` EN / `100` HI / `100` HG), zero train ID/text/`group_id` leakage, and remediated `3` residual PII matches (`v5_nat_twcs_643347`, `v5_nat_twcs_226728`, `v5_ml_twcs_842818`) to `0` remaining triggers (`CSV SHA-256 = 7eecf260...`).
+  2. Froze pre-registered primary candidate `hing_roberta_cls` (`seed=42`) in `nexus_slm_pred_*` (`evaluation/annotation_dataset_template.csv`) and archived all 4 finalists' seed=42 offline predictions (`evidence/human_evaluation/gap02/frozen_model_predictions.json`), strictly stripped from blind annotator APIs.
+  3. Added balanced cohort-qualified randomized assignment (`assign_balanced_cohort()`, `POST /api/admin/assign/balanced`), explicit assignment acceptance (`accept_assignment()`, `POST /api/assignments/accept`), per-cohort IAA & model-vs-human breakdowns, and `v2.2.1` frozen protocol (`evaluation/human_evaluation_protocol.md`).
+  4. Added synthetic fixture tests (`tests/test_gap02_human_evaluation.py`), onboarding template (`evidence/human_evaluation/gap02/annotator_onboarding_checklist.json`), refreshed `evaluation/iaa_summary.json` & `evaluation/human_evaluation_report.md`, and generated all 8 `evaluation/GAP02_*.md` reports.
+- **Evidence Paths:**
+  - [`evaluation/human_evaluation_protocol.md`](../evaluation/human_evaluation_protocol.md)
+  - [`evidence/human_evaluation/gap02/sample_selection_manifest.json`](../evidence/human_evaluation/gap02/sample_selection_manifest.json)
+  - [`evidence/human_evaluation/gap02/frozen_model_predictions.json`](../evidence/human_evaluation/gap02/frozen_model_predictions.json)
+  - [`evidence/human_evaluation/gap02/annotator_onboarding_checklist.json`](../evidence/human_evaluation/gap02/annotator_onboarding_checklist.json)
+  - [`evaluation/GAP02_EXECUTION_REPORT.md`](../evaluation/GAP02_EXECUTION_REPORT.md)
+  - [`evaluation/GAP02_FINAL_HUMAN_EVALUATION_REPORT.md`](../evaluation/GAP02_FINAL_HUMAN_EVALUATION_REPORT.md)
+- **Remaining Blockers:**
+  - `0 / 300` independent paired human annotations (`0` onboarded external annotators or adjudicators in local environment); model remains `EXPERIMENTAL_NOT_PROMOTED` and human Kappa target (`>= 0.80`) remains unverified.
+- **Verification Timestamp (UTC):** `2026-12-15T20:16:00Z`

@@ -75,6 +75,16 @@ class AdminFlagPayload(BaseModel):
     reason: str = Field(..., min_length=5, max_length=500)
 
 
+class AssignmentAcceptPayload(BaseModel):
+    sample_id: str
+    annotator_id: str
+
+
+class AdminBalancedAssignPayload(BaseModel):
+    seed: int = 42
+    target_cohorts: Optional[List[str]] = None
+
+
 def build_fastapi_app(
     csv_path: Path | str = "evaluation/annotation_dataset_template.csv",
     *,
@@ -285,6 +295,19 @@ refreshStatus();
         except ValueError as exc:
             raise HTTPException(status_code=400, detail=html.escape(str(exc))) from exc
 
+    @app.post("/api/assignments/accept")
+    async def api_accept_assignment(
+        payload: AssignmentAcceptPayload,
+        x_reviewer_token: Optional[str] = Header(default=None, alias="X-Reviewer-Token"),
+    ):
+        _authorize_reviewer(x_reviewer_token, payload.annotator_id, ["annotator_a", "annotator_b"])
+        try:
+            return store.accept_assignment(**payload.model_dump())
+        except PermissionError as exc:
+            raise HTTPException(status_code=403, detail=html.escape(str(exc))) from exc
+        except KeyError as exc:
+            raise HTTPException(status_code=404, detail=html.escape(str(exc))) from exc
+
     @app.post("/api/submit")
     async def api_submit(
         payload: BlindSubmissionPayload,
@@ -345,6 +368,10 @@ refreshStatus();
             raise HTTPException(status_code=404, detail=html.escape(str(exc))) from exc
         except ValueError as exc:
             raise HTTPException(status_code=400, detail=html.escape(str(exc))) from exc
+
+    @app.post("/api/admin/assign/balanced", dependencies=[Depends(verify_admin_access)])
+    async def api_admin_assign_balanced(payload: AdminBalancedAssignPayload):
+        return store.assign_balanced_cohort(**payload.model_dump())
 
     @app.post("/api/admin/flag", dependencies=[Depends(verify_admin_access)])
     async def api_admin_flag(payload: AdminFlagPayload):

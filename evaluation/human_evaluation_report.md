@@ -2,7 +2,8 @@
 
 **Infrastructure & Collection Status:** `IMPLEMENTED — AWAITING INDEPENDENT EXTERNAL ANNOTATORS`  
 **Evaluation Status:** `PENDING — INDEPENDENT HUMAN ANNOTATION REQUIRED`  
-**Report Generated (UTC):** `2026-12-14T10:05:15.870291+00:00`  
+**Pre-Registered Primary Model:** `hing_roberta_cls` (`seed=42`)  
+**Report Generated (UTC):** `2026-12-15T20:13:20.183211+00:00`  
 **Dataset Template / Source:** `evaluation/annotation_dataset_template.csv`  
 **Completed Independent Paired Annotations:** `0 / 300`
 
@@ -15,7 +16,7 @@
 | Stage / Counter | Status / Completed? | Count / Evidence State |
 |---|---|---|
 | 1. Annotation infrastructure implementation | `YES` | Canonical SQLite+CSV store (`v2.2.0`), 300-row anonymized V5 cohort, blind FastAPI portal, IAA suite |
-| 2. Annotation assignments created | `NO` | `0` assignment slots (`0` distinct samples assigned) |
+| 2. Annotation assignments created | `NO` | `0` assignment slots (`0` distinct samples assigned, `0` accepted) |
 | 3. First independent annotations completed | `NO` | `0 / 300` samples with >= 1 blind annotation (`0` started) |
 | 4. Paired independent annotations completed | `NO` | `0 / 300` paired dual-blind annotations |
 | 5. Adjudications completed | `NO` | `0` adjudicated, `0` unanimous, `0` pending |
@@ -27,7 +28,7 @@
 
 - **Template slots prepared:** `300` (PII-redacted via `PrivacyRedactor` across held-out V5 splits)
 - **Target stratification:** `100` English, `100` Hindi, `100` Hinglish
-- **Prediction blindness:** Offline `dual_stream_gated_muril` (`seed=42`) predictions (`nexus_slm_pred_*`) are stored in the template strictly for post-adjudication comparison and stripped from blind annotator packets by `evaluation/annotation_dashboard.py` & `evaluation/canonical_store.py`.
+- **Prediction blindness:** Offline `hing_roberta_cls` (`seed=42`) predictions (`nexus_slm_pred_*`, pre-registered primary candidate; secondary finalists archived in `evidence/human_evaluation/gap02/frozen_model_predictions.json`) are stored strictly for post-adjudication comparison and stripped from blind annotator packets by `evaluation/annotation_dashboard.py` & `evaluation/canonical_store.py`.
 - **Sentiment disclosure:** NEXUS-SLM models do not currently include a trained sentiment head; human sentiment labels establish benchmark ground truth alongside category, priority, language, and requires_human.
 
 ---
@@ -49,6 +50,14 @@
 ---
 
 ## 4. Model vs. Independent Human Consensus (Post-Adjudication Only)
+
+### Per-Language / Per-Cohort IAA Breakdown
+
+| Cohort | Paired Count | Category Kappa (unweighted) | Priority Kappa (linear) | Category Alpha |
+|---|---|---|---|---|
+| `english` | `0 / 100` | PENDING (0/100) | PENDING (0/100) | PENDING (0/100) |
+| `hindi` | `0 / 100` | PENDING (0/100) | PENDING (0/100) | PENDING (0/100) |
+| `hinglish` | `0 / 100` | PENDING (0/100) | PENDING (0/100) | PENDING (0/100) |
 
 - **Status:** `PENDING` — zero finalized/adjudicated human annotations collected; model predictions remain unrevealed in blind collection.
 
