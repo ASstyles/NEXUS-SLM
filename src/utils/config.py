@@ -61,6 +61,21 @@ def generate_secure_admin_key() -> str:
     return secrets.token_urlsafe(32)
 
 
+def _read_vault_file_fallback(names: tuple[str, ...]) -> str:
+    """Resolve mounted Vault/Docker secret file values without logging plaintext."""
+    root = Path(os.getenv("NEXUS_VAULT_SECRETS_DIR") or "/run/secrets")
+    if not root.exists() or not root.is_dir():
+        return ""
+    for cname in names:
+        for fname in (cname, cname.lower()):
+            fpath = root / fname
+            if fpath.is_file():
+                val = fpath.read_text(encoding="utf-8").strip()
+                if val:
+                    return val
+    return ""
+
+
 def _expand_env_vars(obj: Any) -> Any:
     """Recursively replaces ${VAR_NAME} or $VAR_NAME in strings with environment variables."""
     if isinstance(obj, dict):
@@ -126,8 +141,16 @@ class AppConfig:
     )
 
     # Security & Administration
+    vault_secrets_dir: str = field(
+        default_factory=lambda: os.getenv("NEXUS_VAULT_SECRETS_DIR", "/run/secrets").strip() or "/run/secrets"
+    )
     admin_api_key: str = field(
-        default_factory=lambda: os.getenv("NEXUS_ADMIN_KEY") or os.getenv("ADMIN_API_KEY") or ""
+        default_factory=lambda: (
+            os.getenv("NEXUS_ADMIN_KEY")
+            or os.getenv("ADMIN_API_KEY")
+            or _read_vault_file_fallback(("NEXUS_ADMIN_KEY", "ADMIN_API_KEY"))
+            or ""
+        )
     )
     enforce_admin_auth: bool = field(
         default_factory=lambda: os.getenv("NEXUS_ENFORCE_ADMIN_AUTH", "true").lower() in ("true", "1", "yes")
@@ -183,7 +206,27 @@ class AppConfig:
         default_factory=lambda: os.getenv("NEXUS_PILOT_AUTHORIZED", "false").strip().lower() in ("true", "1", "yes")
     )
     pilot_hmac_salt: str = field(
-        default_factory=lambda: os.getenv("NEXUS_PILOT_HMAC_SALT", "")
+        default_factory=lambda: (
+            os.getenv("NEXUS_PILOT_HMAC_SALT")
+            or _read_vault_file_fallback(("NEXUS_PILOT_HMAC_SALT",))
+            or ""
+        )
+    )
+    kms_key_id: str = field(default_factory=lambda: os.getenv("NEXUS_KMS_KEY_ID", "").strip())
+    kms_rotation_enabled: bool = field(
+        default_factory=lambda: os.getenv("NEXUS_KMS_ROTATION_ENABLED", "false").strip().lower() in ("true", "1", "yes")
+    )
+    storage_encryption_at_rest: bool = field(
+        default_factory=lambda: os.getenv("NEXUS_STORAGE_ENCRYPTION_AT_REST", "false").strip().lower() in ("true", "1", "yes")
+    )
+    ingress_tls_min_version: str = field(
+        default_factory=lambda: os.getenv("NEXUS_INGRESS_TLS_MIN_VERSION", "1.3").strip() or "1.3"
+    )
+    ingress_tls_cert_path: str = field(default_factory=lambda: os.getenv("NEXUS_TLS_CERT_PATH", "").strip())
+    replica_count: int = field(default_factory=lambda: int(os.getenv("NEXUS_REPLICA_COUNT", "1")))
+    partner_authorization_ref: str = field(default_factory=lambda: os.getenv("NEXUS_PARTNER_AUTH_REF", "").strip())
+    dpa_approved: bool = field(
+        default_factory=lambda: os.getenv("NEXUS_DPA_APPROVED", "false").strip().lower() in ("true", "1", "yes")
     )
     pilot_hmac_salt_previous: str = field(
         default_factory=lambda: os.getenv("NEXUS_PILOT_HMAC_SALT_PREVIOUS", "")

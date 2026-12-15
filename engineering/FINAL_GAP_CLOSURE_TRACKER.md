@@ -1,8 +1,8 @@
 # NEXUS-SLM Final Gap Closure Programme Tracker
 
 **Baseline Score (Phase 8 Audit):** `75.0 / 100` (`EXPERIMENTAL_NOT_PROMOTED`)  
-**Current Execution Session:** `GAP-02 BLOCKED_EXTERNAL_ANNOTATORS (v2.2.1 Protocol Frozen, 300/300 Verified Clean, 0/300 Real External Annotations)`  
-**Last Updated (UTC):** `2026-12-15T20:16:00Z`  
+**Current Execution Session:** `GAP-04 AUTHORIZATION_PENDING (READY_FOR_AUTHORIZED_DEPLOYMENT — EXTERNAL AUTHORIZATION REQUIRED; 10 Local / 0 Staging / 0 Prod)`  
+**Last Updated (UTC):** `2026-12-15T20:26:00Z`  
 **Active Branch:** `feat/nexus-slm-final-evidence-closure`
 
 ---
@@ -18,7 +18,7 @@
 | 5 | **`GAP-03`** | Resolve neural CPU performance `G6` (`<= 150 ms`) | **`COMPLETED`** *(`ONNX Runtime FP32 t=4`: `P95 = 92.794 ms`, `100.0%` parity; `muril_cls` pure PyTorch `P95 = 136.887 ms`)* | `dual_stream_gated_muril` CPU `P95 = 155.644 ms` (`n = 18`, `FAILED G6`; `n = 1,000` `threads = 8` baseline `P95 = 336.340 ms`) | `model_fp32.onnx` (`907.66 MB`) exported at deployment time via `export_onnx()`; binary `.onnx` not committed to Git | Complete; proceed to `GAP-01` in next user-authorized session |
 | 6 | **`GAP-01`** | Complete 8 missing transformer experiments (`12/20 -> 20/20`) | **`VERIFIED`** *(`20 / 20` transformer finalist runs verified across `[7, 42, 99, 1337, 2026]` on Kaggle `Tesla T4` `v12`–`v19`)* | `12 / 20` verified (`[42, 1337, 2026]`); `[7, 99]` missing | Complete; `.pt` checkpoints verified locally (`SHA-256`) and retained gitignored | Proceed to `GAP-02` in next user-authorized session |
 | 7 | **`GAP-02`** | Complete independent human evaluation (`0/300`) | **`BLOCKED_EXTERNAL_ANNOTATORS`** *(`v2.2.1` frozen, `300/300` `0`-PII verified, `hing_roberta_cls` primary frozen, `0/300` paired external annotations)* | `0 / 300` paired external annotations; canonical store & blind portal ready | Independent bilingual EN/HI/HG external annotators & third-party adjudicator | External annotation collection & IAA verification |
-| 8 | **`GAP-04`** | Authorized staging & production shadow pilot | `NOT_STARTED` | `READY_FOR_AUTHORIZED_DEPLOYMENT`; `10` local synthetic / `0` staging / `0` prod | Written partner DPA/auth, TLS 1.3 ingress, Vault/KMS, staging replay, QA staff | Authorized staging deployment & evidence capture |
+| 8 | **`GAP-04`** | Authorized staging & production shadow pilot | **`AUTHORIZATION_PENDING`** *(`READY_FOR_AUTHORIZED_DEPLOYMENT — EXTERNAL AUTHORIZATION REQUIRED`; `4/12` local preflight, `12/12` synthetic preflight; `10` local / `0` staging / `0` prod)* | `READY_FOR_AUTHORIZED_DEPLOYMENT`; `10` local synthetic / `0` staging / `0` prod | Written partner DPA/auth, TLS 1.3 certs, Vault/KMS live env, isolated Redis `rediss://`, QA staff | External partner authorization & staging infra provisioning |
 
 ---
 
@@ -224,3 +224,31 @@
 - **Remaining Blockers:**
   - `0 / 300` independent paired human annotations (`0` onboarded external annotators or adjudicators in local environment); model remains `EXPERIMENTAL_NOT_PROMOTED` and human Kappa target (`>= 0.80`) remains unverified.
 - **Verification Timestamp (UTC):** `2026-12-15T20:16:00Z`
+
+---
+
+## GAP-04 Detailed Record
+
+- **Status:** `AUTHORIZATION_PENDING` *(Technical readiness: **`READY_FOR_AUTHORIZED_DEPLOYMENT — EXTERNAL AUTHORIZATION REQUIRED`**)*
+- **Environment Ticket Counters (Strict Separation):** `LOCAL_SIMULATION = 10` synthetic | `AUTHORIZED_STAGING = 0` | `AUTHORIZED_PRODUCTION_SHADOW = 0`
+- **Changes Made:**
+  1. Created Vault file/KMS decrypt secret resolver, KMS rotation/encryption validator, and TLS 1.3 + X.509 PEM cert expiry checker in [`src/pilot/secret_manager.py`](../src/pilot/secret_manager.py) and extended [`src/utils/config.py`](../src/utils/config.py).
+  2. Created isolated staging compose [`docker-compose.staging.yml`](../docker-compose.staging.yml) and strict TLS 1.3 NGINX reverse proxy [`deploy/nginx/staging_tls13.conf`](../deploy/nginx/staging_tls13.conf) with `NEXUS_REPLICA_COUNT=1` single-writer SQLite WAL enforcement.
+  3. Created 12-check [`src/pilot/preflight.py`](../src/pilot/preflight.py) and [`scripts/deployment/run_staging_preflight.py`](../scripts/deployment/run_staging_preflight.py) (`4 / 12` local checks pass -> `AUTHORIZATION_PENDING`; `12 / 12` pass in synthetic full-config test fixture).
+  4. Created separate operational QA reviewer roster [`src/pilot/qa_roster.py`](../src/pilot/qa_roster.py) (`shadow_reviewer`, `shadow_lead`, `incident_responder`), added `/shadow/review/queue` (PII-free), `/shadow/roster/{register,status}`, `disagreement_reason`, `escalated_to_lead`, `authorized_requests`, and fixed versioned-prefix HMAC rotation in [`src/pilot/shadow_pipeline.py`](../src/pilot/shadow_pipeline.py) (`verify_payload_signature`).
+  5. Added deployment readiness test suite [`tests/test_gap04_deployment_readiness.py`](../tests/test_gap04_deployment_readiness.py), editable partner authorization draft [`evidence/shadow_pilot/gap04/partner_authorization_template.json`](../evidence/shadow_pilot/gap04/partner_authorization_template.json), and all 8 GAP-04 reports (`pilot/GAP04_*.md`, `engineering/GAP04_EXECUTION_REPORT.md`).
+- **Evidence Paths:**
+  - [`pilot/GAP04_AUTHORIZATION_CHECKLIST.md`](../pilot/GAP04_AUTHORIZATION_CHECKLIST.md)
+  - [`pilot/GAP04_DEPLOYMENT_PREFLIGHT_REPORT.md`](../pilot/GAP04_DEPLOYMENT_PREFLIGHT_REPORT.md)
+  - [`pilot/GAP04_STAGING_DEPLOYMENT_GUIDE.md`](../pilot/GAP04_STAGING_DEPLOYMENT_GUIDE.md)
+  - [`pilot/GAP04_PRODUCTION_DEPLOYMENT_GUIDE.md`](../pilot/GAP04_PRODUCTION_DEPLOYMENT_GUIDE.md)
+  - [`pilot/GAP04_QA_REVIEWER_ROSTER.md`](../pilot/GAP04_QA_REVIEWER_ROSTER.md)
+  - [`pilot/GAP04_INCIDENT_RESPONSE_PLAN.md`](../pilot/GAP04_INCIDENT_RESPONSE_PLAN.md)
+  - [`pilot/GAP04_FINAL_READINESS_REPORT.md`](../pilot/GAP04_FINAL_READINESS_REPORT.md)
+  - [`engineering/GAP04_EXECUTION_REPORT.md`](GAP04_EXECUTION_REPORT.md)
+  - [`evidence/shadow_pilot/gap04/staging_preflight_results.json`](../evidence/shadow_pilot/gap04/staging_preflight_results.json)
+  - [`evidence/shadow_pilot/gap04/partner_authorization_template.json`](../evidence/shadow_pilot/gap04/partner_authorization_template.json)
+- **Remaining Blockers:**
+  - Written partner authorization & executed DPA (`NEXUS_PILOT_AUTHORIZED=false`, `NEXUS_DPA_APPROVED=false`).
+  - Live external Vault secrets, KMS encryption keys, TLS 1.3 CA certs, isolated `rediss://` staging Redis, and staffed QA reviewer roster (`0` active QA reviewers).
+- **Verification Timestamp (UTC):** `2026-12-15T20:26:00Z`

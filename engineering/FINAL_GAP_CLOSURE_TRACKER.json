@@ -1,10 +1,10 @@
 {
   "schema_version": "nexus_final_gap_closure_tracker_v1",
-  "generated_at_utc": "2026-12-15T20:16:00Z",
+  "generated_at_utc": "2026-12-15T20:26:00Z",
   "branch": "feat/nexus-slm-final-evidence-closure",
   "phase8_baseline_score_100": 75.0,
-  "active_gap": "GAP-02",
-  "next_gap": "GAP-04",
+  "active_gap": "GAP-04",
+  "next_gap": "EXTERNAL_EXECUTION_GATES",
   "gaps": [
     {
       "gap_id": "GAP-08",
@@ -298,14 +298,44 @@
       "gap_id": "GAP-04",
       "execution_order": 8,
       "title": "Authorized staging and production shadow pilot",
-      "status": "NOT_STARTED",
+      "status": "AUTHORIZATION_PENDING",
+      "technical_readiness": "READY_FOR_AUTHORIZED_DEPLOYMENT — EXTERNAL AUTHORIZATION REQUIRED",
+      "ticket_counters": {
+        "LOCAL_SIMULATION": 10,
+        "AUTHORIZED_STAGING": 0,
+        "AUTHORIZED_PRODUCTION_SHADOW": 0
+      },
       "baseline": "READY_FOR_AUTHORIZED_DEPLOYMENT (10 local synthetic, 0 staging, 0 prod)",
-      "changes_made": [],
-      "tests_executed": [],
-      "evidence_paths": ["evidence/shadow_pilot/local_simulation_results.json", "pilot/SHADOW_PILOT_REPORT.md"],
-      "external_dependencies": ["Written partner DPA/authorization, TLS 1.3 ingress, KMS/Vault, staging replay, QA reviewers"],
-      "remaining_blockers": ["0 authorized staging tickets; 0 authorized production tickets"],
-      "verification_timestamp": null
+      "changes_made": [
+        "Created src/pilot/secret_manager.py (Vault file / KMS envelope secret resolution, KMS validation, TLS 1.3 & X.509 cert expiry check) and extended src/utils/config.py",
+        "Created isolated staging compose (docker-compose.staging.yml) & TLS 1.3 NGINX reverse proxy (deploy/nginx/staging_tls13.conf) enforcing single-writer sqlite_wal (replica=1)",
+        "Created 12-check preflight engine (src/pilot/preflight.py, scripts/deployment/run_staging_preflight.py) measuring 4/12 local AUTHORIZATION_PENDING vs 12/12 synthetic full pass",
+        "Created ShadowQARoster (src/pilot/qa_roster.py) separate from GAP-02, added PII-free /shadow/review/queue + /shadow/roster/{register,status}, separated monitoring counters, and fixed versioned-prefix HMAC rotation in ShadowPipeline",
+        "Created tests/test_gap04_deployment_readiness.py, partner_authorization_template.json, and all 8 GAP-04 reports"
+      ],
+      "tests_executed": [
+        "python scripts/deployment/run_staging_preflight.py --target AUTHORIZED_STAGING (AUTHORIZATION_PENDING: 4/12 local checks passed)",
+        "pytest --strict-markers tests/test_gap04_deployment_readiness.py tests/test_phase4_shadow_security.py -v",
+        "ruff check CI + GAP-04 scope",
+        "mypy across src api nexus evaluation monitoring tests/test_gap04_deployment_readiness.py scripts/deployment/run_staging_preflight.py",
+        "python -m nexus.validate_documentation"
+      ],
+      "evidence_paths": [
+        "evidence/shadow_pilot/local_simulation_results.json",
+        "evidence/shadow_pilot/gap04/staging_preflight_results.json",
+        "evidence/shadow_pilot/gap04/partner_authorization_template.json",
+        "pilot/GAP04_AUTHORIZATION_CHECKLIST.md",
+        "pilot/GAP04_DEPLOYMENT_PREFLIGHT_REPORT.md",
+        "pilot/GAP04_STAGING_DEPLOYMENT_GUIDE.md",
+        "pilot/GAP04_PRODUCTION_DEPLOYMENT_GUIDE.md",
+        "pilot/GAP04_QA_REVIEWER_ROSTER.md",
+        "pilot/GAP04_INCIDENT_RESPONSE_PLAN.md",
+        "pilot/GAP04_FINAL_READINESS_REPORT.md",
+        "engineering/GAP04_EXECUTION_REPORT.md"
+      ],
+      "external_dependencies": ["Written partner DPA/authorization, TLS 1.3 CA certs, live Vault/KMS/Redis staging env, QA reviewer staffing"],
+      "remaining_blockers": ["AUTHORIZATION_PENDING: 0 authorized staging tickets; 0 authorized production tickets; 0 onboarded QA reviewers"],
+      "verification_timestamp": "2026-12-15T20:26:00Z"
     }
   ]
 }

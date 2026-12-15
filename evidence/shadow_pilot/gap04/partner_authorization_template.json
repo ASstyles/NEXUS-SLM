@@ -1,0 +1,29 @@
+{
+  "schema_version": "gap04_partner_authorization_template_v1",
+  "document_status": "DRAFT — REQUIRES LEGAL AND PARTNER APPROVAL",
+  "authorization_status": "AUTHORIZATION_PENDING",
+  "partner_organization": "<UNASSIGNED — REQUIRES PARTNER SIGNATURE>",
+  "partner_authorization_ref": null,
+  "dpa_executed": false,
+  "approved_processing_purpose": "Non-mutating shadow triage evaluation (category, priority, language, requires_human) without automated customer responses or ticket state modifications.",
+  "approved_ticket_fields": ["ticket_id (HMAC pseudonymized)", "redacted_ticket_text", "non_customer_channel_metadata"],
+  "prohibited_actions": [
+    "customer_facing_reply",
+    "ticket_closure",
+    "ticket_assignment_change",
+    "autonomous_refund_or_escalation",
+    "primary_queue_blocking"
+  ],
+  "retention_days": 30,
+  "authorized_staging_scope": {
+    "enabled": false,
+    "signed_off_by": null,
+    "signed_at_utc": null
+  },
+  "authorized_production_shadow_scope": {
+    "enabled": false,
+    "signed_off_by": null,
+    "signed_at_utc": null
+  },
+  "production_rollback_authority": "<ASSIGNED_ONCALL_ENGINEERING_LEAD_AND_PARTNER_SECOPS>"
+}

@@ -198,6 +198,7 @@ class ShadowPipeline:
         # Operational metrics counters (isolated per environment_mode)
         self.metrics: Dict[str, int] = {
             "total_ingested": 0,
+            "authorized_requests": 0,
             "valid_requests": 0,
             "rejected_requests": 0,
             "sampled_out": 0,
@@ -290,6 +291,8 @@ class ShadowPipeline:
                     corrected_priority TEXT,
                     corrected_language TEXT,
                     corrected_requires_human INTEGER,
+                    disagreement_reason TEXT,
+                    escalated_to_lead INTEGER NOT NULL DEFAULT 0,
                     notes TEXT NOT NULL DEFAULT '',
                     created_at TEXT NOT NULL
                 );
@@ -306,6 +309,13 @@ class ShadowPipeline:
                 );
                 """
             )
+            existing_cols = {
+                str(r["name"]) for r in conn.execute("PRAGMA table_info(shadow_reviews)").fetchall()
+            }
+            if "disagreement_reason" not in existing_cols:
+                conn.execute("ALTER TABLE shadow_reviews ADD COLUMN disagreement_reason TEXT")
+            if "escalated_to_lead" not in existing_cols:
+                conn.execute("ALTER TABLE shadow_reviews ADD COLUMN escalated_to_lead INTEGER NOT NULL DEFAULT 0")
 
     def _append_audit_event(
         self,
@@ -451,6 +461,9 @@ class ShadowPipeline:
             prev_raw = self._hmac_digest(self._previous_hmac_salt, canonical)
             if hmac.compare_digest(sig, f"previous={prev_raw}") or hmac.compare_digest(sig, prev_raw):
                 return True
+            prefix, sep, digest_part = sig.partition("=")
+            if sep == "=" and re.match(r"^v\d+$", prefix) and hmac.compare_digest(digest_part, prev_raw):
+                return True
         return False
 
     # ==========================================================================
@@ -506,6 +519,7 @@ class ShadowPipeline:
             return "INVALID_INPUT", False
 
         clean_tid = ticket_id.strip()
+        self.metrics["authorized_requests"] += 1
         self.metrics["valid_requests"] += 1
         effective_id = self.pseudonymize_ticket_id(clean_tid) if self.pseudonymize else clean_tid
 
@@ -865,6 +879,8 @@ class ShadowPipeline:
         corrected_language: Optional[str] = None,
         corrected_requires_human: Optional[bool] = None,
         notes: str = "",
+        disagreement_reason: Optional[str] = None,
+        escalated_to_lead: bool = False,
     ) -> Dict[str, Any]:
         """Log human shadow review feedback without modifying upstream support workflow."""
         if not reviewer_id or not reviewer_id.strip():
@@ -882,6 +898,7 @@ class ShadowPipeline:
             else ticket_id
         )
         safe_notes, _ = PrivacyRedactor.redact_sensitive_data(notes[:500])
+        safe_reason = (disagreement_reason or "").strip()[:200] or None
         review_id = f"rev_{uuid.uuid4().hex[:14]}"
         now = _utc_now_iso()
         review_rec = {
@@ -894,6 +911,8 @@ class ShadowPipeline:
             "corrected_priority": corrected_priority,
             "corrected_language": corrected_language,
             "corrected_requires_human": corrected_requires_human,
+            "disagreement_reason": safe_reason,
+            "escalated_to_lead": bool(escalated_to_lead),
             "notes": safe_notes,
             "timestamp": now,
             "environment_mode": self.environment_mode,
@@ -908,8 +927,8 @@ class ShadowPipeline:
                     INSERT INTO shadow_reviews (
                         review_id, ticket_id, environment_mode, reviewer_id, agreed_with_prediction,
                         override, corrected_category, corrected_priority, corrected_language,
-                        corrected_requires_human, notes, created_at
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                        corrected_requires_human, disagreement_reason, escalated_to_lead, notes, created_at
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                     """,
                     (
                         review_id,
@@ -922,6 +941,8 @@ class ShadowPipeline:
                         corrected_priority,
                         corrected_language,
                         (1 if corrected_requires_human else 0) if corrected_requires_human is not None else None,
+                        safe_reason,
+                        1 if escalated_to_lead else 0,
                         safe_notes,
                         now,
                     ),
@@ -944,6 +965,42 @@ class ShadowPipeline:
         if not agreed_with_prediction:
             self.metrics["human_overrides"] += 1
         return review_rec
+
+    def get_pending_review_queue(self, *, limit: int = 50) -> List[Dict[str, Any]]:
+        """Return sanitized pseudonymized predictions awaiting operational QA review (never returns raw ticket text)."""
+        bounded = max(1, min(500, int(limit)))
+        with self._connect() as conn:
+            rows = conn.execute(
+                """
+                SELECT record_id, ticket_id, environment_mode, model_version, inference_mode,
+                       predicted_category, predicted_priority, predicted_language, confidence,
+                       output_validity, requires_human, safety_risk_tier, review_status, created_at
+                FROM shadow_predictions
+                WHERE environment_mode = ? AND review_status = 'PENDING_REVIEW'
+                ORDER BY created_at ASC
+                LIMIT ?
+                """,
+                (self.environment_mode, bounded),
+            ).fetchall()
+        return [
+            {
+                "record_id": r["record_id"],
+                "ticket_id": r["ticket_id"],
+                "environment_mode": r["environment_mode"],
+                "model_version": r["model_version"],
+                "inference_mode": r["inference_mode"],
+                "predicted_category": r["predicted_category"],
+                "predicted_priority": r["predicted_priority"],
+                "predicted_language": r["predicted_language"],
+                "confidence": r["confidence"],
+                "output_validity": bool(r["output_validity"]),
+                "requires_human": bool(r["requires_human"]),
+                "safety_risk_tier": r["safety_risk_tier"],
+                "review_status": r["review_status"],
+                "created_at": r["created_at"],
+            }
+            for r in rows
+        ]
 
     def _query_env_backlog_and_totals(self) -> Tuple[int, Dict[str, int]]:
         backlog = 0
@@ -1009,6 +1066,9 @@ class ShadowPipeline:
             "per_environment_prediction_counts": per_env_totals,
             "successful_inference_rate": round(processed_ok / attempted, 4) if attempted else None,
             "failed_inference_rate": round(failed / attempted, 4) if attempted else None,
+            "unsupported_input_rate": (
+                round(int(self.metrics["unsupported_inputs"]) / attempted, 4) if attempted else None
+            ),
             "latency_ms": {
                 "sample_count": len(sorted_lat),
                 "p50": _percentile(sorted_lat, 50.0) if sorted_lat else None,

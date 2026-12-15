@@ -15,10 +15,11 @@ import os
 from pathlib import Path
 from typing import Any, Callable, Dict, Optional
 
-from fastapi import APIRouter, Depends, Header, HTTPException, Response, status
+from fastapi import APIRouter, Depends, Header, HTTPException, Query, Response, status
 from pydantic import BaseModel, Field, field_validator
 
 from api.auth import verify_admin_access
+from src.pilot.qa_roster import ShadowQARoster
 from src.pilot.shadow_pipeline import ShadowPipeline
 
 router = APIRouter(prefix="/shadow", tags=["Shadow Pilot"])
@@ -100,7 +101,17 @@ class ShadowReviewRequest(BaseModel):
     corrected_priority: Optional[str] = None
     corrected_language: Optional[str] = None
     corrected_requires_human: Optional[bool] = None
+    disagreement_reason: Optional[str] = Field(default=None, max_length=200)
+    escalated_to_lead: bool = False
     notes: str = Field(default="", max_length=500)
+
+
+class ShadowQARosterRegisterRequest(BaseModel):
+    reviewer_id: str = Field(..., min_length=3, max_length=64)
+    role: str = Field(default="shadow_reviewer")
+    assignment_scope: str = Field(default="AUTHORIZED_STAGING")
+    languages: list[str] = Field(default_factory=lambda: ["english", "hindi", "hinglish"])
+    review_sla_hours: int = Field(default=24, ge=1, le=168)
 
 
 class ShadowPurgeRequest(BaseModel):
@@ -216,11 +227,53 @@ async def shadow_review(req: ShadowReviewRequest):
             corrected_priority=req.corrected_priority,
             corrected_language=req.corrected_language,
             corrected_requires_human=req.corrected_requires_human,
+            disagreement_reason=req.disagreement_reason,
+            escalated_to_lead=req.escalated_to_lead,
             notes=req.notes,
         )
         return {"status": "RECORDED", "review": record}
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@router.get(
+    "/review/queue",
+    summary="List pseudonymized pending predictions awaiting QA review (admin protected)",
+    dependencies=[Depends(verify_admin_access)],
+)
+async def shadow_review_queue(limit: int = Query(default=50, ge=1, le=500)):
+    pipeline = get_shadow_pipeline()
+    return {
+        "environment_mode": pipeline.environment_mode,
+        "queue": pipeline.get_pending_review_queue(limit=limit),
+    }
+
+
+@router.post(
+    "/roster/register",
+    summary="Register an authorized operational QA reviewer (admin protected)",
+    dependencies=[Depends(verify_admin_access)],
+)
+async def shadow_roster_register(req: ShadowQARosterRegisterRequest):
+    pipeline = get_shadow_pipeline()
+    roster = ShadowQARoster(pipeline.db_path.parent / "qa_roster.sqlite3")
+    try:
+        return roster.register_reviewer(**req.model_dump())
+    except PermissionError as exc:
+        raise HTTPException(status_code=403, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@router.get(
+    "/roster/status",
+    summary="Inspect operational QA reviewer roster staffing metrics (admin protected)",
+    dependencies=[Depends(verify_admin_access)],
+)
+async def shadow_roster_status():
+    pipeline = get_shadow_pipeline()
+    roster = ShadowQARoster(pipeline.db_path.parent / "qa_roster.sqlite3")
+    return roster.get_roster_summary()
 
 
 @router.get(
