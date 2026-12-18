@@ -1,0 +1,24 @@
+{
+  "schema_version": "gap02a_dataset_verification_v1",
+  "verified_at_utc": "2026-12-16T16:48:50.821818+00:00",
+  "clean_full_csv_path": "evaluation/ai_judge/clean_full_v1/pilot_dataset.csv",
+  "clean_full_csv_sha256": "6400676f019f200fdbd16204520e1d7776fe4d7241e35d5ac5b4ec41b3528385",
+  "expected_clean_full_sha256": "6400676f019f200fdbd16204520e1d7776fe4d7241e35d5ac5b4ec41b3528385",
+  "sha256_matches": true,
+  "total_rows": 300,
+  "unique_sample_ids": 300,
+  "cohort_counts": {
+    "english": 100,
+    "hindi": 100,
+    "hinglish": 100
+  },
+  "origin_counts": {
+    "natural_public_banking77_english_only": 98,
+    "repository_authored_curated_synthetic": 202
+  },
+  "outbound_pii_regex_triggers": 0,
+  "original_template_path": "evaluation/annotation_dataset_template.csv",
+  "original_template_sha256": "7eecf260d4c758e6c359a5bed0c1d7ab4ed753307cfcf36257e42fb498bdd0bc",
+  "original_template_untouched": true,
+  "frozen_four_model_predictions_sha256": "97744ad1222082f48e54ff78b65f2ebb289ecc2fd528ac25189c91557b36f603"
+}

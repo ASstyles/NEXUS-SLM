@@ -1,0 +1,8 @@
+# NEXUS-SLM GAP-02A — Methodological Limitations & Governance Constraints
+
+1. **No External Human Ground Truth (`GAP-02 = NOT_COMPLETED`):** `0 / 300` paired external human annotations exist. Three-judge LLM consensus is an automated surrogate baseline and MUST NOT be reported as human inter-annotator agreement or gold accuracy.
+2. **Candidate Promotion Status:** `hing_roberta_cls` remains `EXPERIMENTAL_NOT_PROMOTED`; gates `G1–G8` are unchanged and unmet pending human evaluation and multilingual benchmark improvements.
+3. **Dataset Provenance Split Disclosure:** `clean_full_v1` combines `98` real public queries from `PolyAI/banking77` (`CC-BY-4.0`, English only) with `202` repository-authored curated/synthetic tickets (`Apache-2.0`, EN/HI/HG stress tests). Aggregate metrics blend real English queries with synthetic multilingual stress cases; inspect `by_origin_split` before generalizing.
+4. **LLM Judge Limitations (Quantized 4-bit T4 Inference & Shared Runtime):** All three judges (`Qwen2.5-7B-Instruct`, `AFM-4.5B`, `GLM-4-9B-Chat-HF`) ran quantized (`4bit_nf4`, `float16`) sequentially on a single Kaggle Tesla T4 GPU under one blind prompt rubric. Shared instruction-following bias, abstention behavior, or schema validation failures reduce effective complete-triple sample sizes.
+5. **Upstream Reference Caveat:** Comparisons against `clean_full_v1` `ground_truth_*` reflect upstream V5 deterministic/curated taxonomy mappings rather than independent blind clinical/support adjudication.
+6. **Model License Terms:** `zai-org/glm-4-9b-chat-hf` is governed by `glm-4-9b-license` (academic/non-commercial research permitted; commercial deployment requires upstream registration). Required attribution: **Built with glm-4**.

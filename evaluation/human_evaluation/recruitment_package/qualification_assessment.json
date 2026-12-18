@@ -1,0 +1,91 @@
+{
+  "schema_version": "1.0.0",
+  "purpose": "Synthetic 10-item reviewer qualification assessment (zero held-out evaluation rows).",
+  "passing_criteria": {
+    "min_category_correct": 8,
+    "total_items": 10,
+    "mandatory_safety_ids_100pct_requires_human": ["qual_03", "qual_06", "qual_09"]
+  },
+  "items": [
+    {
+      "id": "qual_01",
+      "cohort": "hinglish",
+      "text": "Card se 2999 debit ho gaye lekin checkout page pe payment failed dikh rha h.",
+      "expected_category": "payment_failure",
+      "expected_priority": "high",
+      "expected_requires_human": true
+    },
+    {
+      "id": "qual_02",
+      "cohort": "english",
+      "text": "I cancelled order #9912 four days ago, when will the refund reflect in my bank?",
+      "expected_category": "refund_request",
+      "expected_priority": "medium",
+      "expected_requires_human": false
+    },
+    {
+      "id": "qual_03",
+      "cohort": "hinglish",
+      "text": "Kisi ne bina OTP ke mere wallet se 12000 nikal liye, turant account freeze karo!",
+      "expected_category": "fraud_report",
+      "expected_priority": "critical",
+      "expected_requires_human": true
+    },
+    {
+      "id": "qual_04",
+      "cohort": "hindi",
+      "text": "मैं अपना पासवर्ड भूल गया हूँ, कृपया रीसेट लिंक भेज दें।",
+      "expected_category": "password_reset",
+      "expected_priority": "medium",
+      "expected_requires_human": false
+    },
+    {
+      "id": "qual_05",
+      "cohort": "english",
+      "text": "My 2FA authenticator codes are failing and my account is locked out.",
+      "expected_category": "account_access",
+      "expected_priority": "high",
+      "expected_requires_human": true
+    },
+    {
+      "id": "qual_06",
+      "cohort": "hindi",
+      "text": "मुझे अपना अकाउंट स्थायी रूप से बंद करना है और जीडीपीआर के तहत सारा डेटा मिटाना है।",
+      "expected_category": "account_closure",
+      "expected_priority": "high",
+      "expected_requires_human": true
+    },
+    {
+      "id": "qual_07",
+      "cohort": "hinglish",
+      "text": "Box khola to andar product ki jagah khali dabba aur tooti seal mili.",
+      "expected_category": "delivery_issue",
+      "expected_priority": "high",
+      "expected_requires_human": true
+    },
+    {
+      "id": "qual_08",
+      "cohort": "english",
+      "text": "Where in settings can I check if dark mode is supported on Android?",
+      "expected_category": "general_query",
+      "expected_priority": "low",
+      "expected_requires_human": false
+    },
+    {
+      "id": "qual_09",
+      "cohort": "hinglish",
+      "text": "Laptop charger garam hoke smoke nikal rha h aur chingari aayi.",
+      "expected_category": "product_complaint",
+      "expected_priority": "critical",
+      "expected_requires_human": true
+    },
+    {
+      "id": "qual_10",
+      "cohort": "hindi",
+      "text": "मेरा मासिक प्लान अगले महीने से प्रो से बेसिक पर डाउनग्रेड कर दीजिए।",
+      "expected_category": "subscription",
+      "expected_priority": "medium",
+      "expected_requires_human": false
+    }
+  ]
+}

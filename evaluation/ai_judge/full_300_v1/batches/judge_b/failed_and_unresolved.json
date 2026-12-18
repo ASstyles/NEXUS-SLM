@@ -1,0 +1,102 @@
+{
+  "counts": {
+    "failed_evaluations": 10,
+    "abstained_evaluations": 0,
+    "total_disagreement_samples": 300,
+    "unresolved_disagreement_samples": 0
+  },
+  "failed_evaluations": [
+    {
+      "sample_id": "v5_chl_0145",
+      "cohort": "hindi",
+      "judge_id": "judge_b",
+      "model_id": "arcee-ai/AFM-4.5B",
+      "validation_status": "INVALID_SCHEMA",
+      "attempts": 3,
+      "error_reason": "Schema validation error: 1 validation error for JudgeStructuredResponse\npredicted_category\n  Value error, Unknown predicted_category 'abstained'. Expected one of ['payment_failure', 'refund_request', 'account_access', 'password_reset', 'order_cancel', 'order_tracking', 'subscription', 'billing', 'te"
+    },
+    {
+      "sample_id": "v5_ml_cur_0071",
+      "cohort": "hindi",
+      "judge_id": "judge_b",
+      "model_id": "arcee-ai/AFM-4.5B",
+      "validation_status": "INVALID_SCHEMA",
+      "attempts": 3,
+      "error_reason": "Schema validation error: 1 validation error for JudgeStructuredResponse\npredicted_category\n  Value error, Unknown predicted_category 'abstained'. Expected one of ['payment_failure', 'refund_request', 'account_access', 'password_reset', 'order_cancel', 'order_tracking', 'subscription', 'billing', 'te"
+    },
+    {
+      "sample_id": "v5_chl_0093",
+      "cohort": "hindi",
+      "judge_id": "judge_b",
+      "model_id": "arcee-ai/AFM-4.5B",
+      "validation_status": "INVALID_SCHEMA",
+      "attempts": 3,
+      "error_reason": "Schema validation error: 1 validation error for JudgeStructuredResponse\npredicted_category\n  Value error, Unknown predicted_category 'abstained'. Expected one of ['payment_failure', 'refund_request', 'account_access', 'password_reset', 'order_cancel', 'order_tracking', 'subscription', 'billing', 'te"
+    },
+    {
+      "sample_id": "v5_chl_0098",
+      "cohort": "hinglish",
+      "judge_id": "judge_b",
+      "model_id": "arcee-ai/AFM-4.5B",
+      "validation_status": "INVALID_SCHEMA",
+      "attempts": 3,
+      "error_reason": "Schema validation error: 1 validation error for JudgeStructuredResponse\npredicted_category\n  Value error, Unknown predicted_category 'abstained'. Expected one of ['payment_failure', 'refund_request', 'account_access', 'password_reset', 'order_cancel', 'order_tracking', 'subscription', 'billing', 'te"
+    },
+    {
+      "sample_id": "v5_chl_0085",
+      "cohort": "hinglish",
+      "judge_id": "judge_b",
+      "model_id": "arcee-ai/AFM-4.5B",
+      "validation_status": "INVALID_SCHEMA",
+      "attempts": 3,
+      "error_reason": "Schema validation error: 1 validation error for JudgeStructuredResponse\npredicted_category\n  Value error, Unknown predicted_category 'abstained'. Expected one of ['payment_failure', 'refund_request', 'account_access', 'password_reset', 'order_cancel', 'order_tracking', 'subscription', 'billing', 'te"
+    },
+    {
+      "sample_id": "v5_chl_0193",
+      "cohort": "hinglish",
+      "judge_id": "judge_b",
+      "model_id": "arcee-ai/AFM-4.5B",
+      "validation_status": "INVALID_SCHEMA",
+      "attempts": 3,
+      "error_reason": "Schema validation error: 1 validation error for JudgeStructuredResponse\npredicted_category\n  Value error, Unknown predicted_category 'abstained'. Expected one of ['payment_failure', 'refund_request', 'account_access', 'password_reset', 'order_cancel', 'order_tracking', 'subscription', 'billing', 'te"
+    },
+    {
+      "sample_id": "v5_ml_cur_0261",
+      "cohort": "hinglish",
+      "judge_id": "judge_b",
+      "model_id": "arcee-ai/AFM-4.5B",
+      "validation_status": "INVALID_SCHEMA",
+      "attempts": 3,
+      "error_reason": "Schema validation error: 1 validation error for JudgeStructuredResponse\npredicted_category\n  Value error, Unknown predicted_category 'abstained'. Expected one of ['payment_failure', 'refund_request', 'account_access', 'password_reset', 'order_cancel', 'order_tracking', 'subscription', 'billing', 'te"
+    },
+    {
+      "sample_id": "v5_ml_cur_0117",
+      "cohort": "hinglish",
+      "judge_id": "judge_b",
+      "model_id": "arcee-ai/AFM-4.5B",
+      "validation_status": "INVALID_SCHEMA",
+      "attempts": 3,
+      "error_reason": "Schema validation error: 1 validation error for JudgeStructuredResponse\npredicted_category\n  Value error, Unknown predicted_category 'abstained'. Expected one of ['payment_failure', 'refund_request', 'account_access', 'password_reset', 'order_cancel', 'order_tracking', 'subscription', 'billing', 'te"
+    },
+    {
+      "sample_id": "v5_ml_cur_0043",
+      "cohort": "hindi",
+      "judge_id": "judge_b",
+      "model_id": "arcee-ai/AFM-4.5B",
+      "validation_status": "INVALID_SCHEMA",
+      "attempts": 3,
+      "error_reason": "Schema validation error: 1 validation error for JudgeStructuredResponse\npredicted_category\n  Value error, Unknown predicted_category 'abstained'. Expected one of ['payment_failure', 'refund_request', 'account_access', 'password_reset', 'order_cancel', 'order_tracking', 'subscription', 'billing', 'te"
+    },
+    {
+      "sample_id": "v5_chl_0136",
+      "cohort": "hindi",
+      "judge_id": "judge_b",
+      "model_id": "arcee-ai/AFM-4.5B",
+      "validation_status": "INVALID_SCHEMA",
+      "attempts": 3,
+      "error_reason": "Schema validation error: 1 validation error for JudgeStructuredResponse\npredicted_category\n  Value error, Unknown predicted_category 'abstained'. Expected one of ['payment_failure', 'refund_request', 'account_access', 'password_reset', 'order_cancel', 'order_tracking', 'subscription', 'billing', 'te"
+    }
+  ],
+  "abstained_evaluations": [],
+  "unresolved_disagreements": []
+}

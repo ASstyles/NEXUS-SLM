@@ -1,0 +1,11 @@
+{
+  "counts": {
+    "failed_evaluations": 0,
+    "abstained_evaluations": 0,
+    "total_disagreement_samples": 300,
+    "unresolved_disagreement_samples": 0
+  },
+  "failed_evaluations": [],
+  "abstained_evaluations": [],
+  "unresolved_disagreements": []
+}

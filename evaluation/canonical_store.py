@@ -16,10 +16,11 @@ import json
 import os
 import random
 import secrets
+import shutil
 import sqlite3
 import uuid
 from contextlib import contextmanager
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Dict, Iterator, List, Optional, Sequence
 
@@ -109,7 +110,9 @@ class CanonicalAnnotationStore:
                     token_salt TEXT NOT NULL,
                     token_hash TEXT NOT NULL,
                     consent_acknowledged INTEGER NOT NULL,
-                    created_at TEXT NOT NULL
+                    created_at TEXT NOT NULL,
+                    status TEXT NOT NULL DEFAULT 'ACTIVE',
+                    expires_at TEXT
                 );
 
                 CREATE TABLE IF NOT EXISTS assignments (
@@ -119,6 +122,7 @@ class CanonicalAnnotationStore:
                     slot TEXT NOT NULL CHECK(slot IN ('annotator_a', 'annotator_b')),
                     assigned_at TEXT NOT NULL,
                     status TEXT NOT NULL DEFAULT 'ASSIGNED',
+                    display_order INTEGER NOT NULL DEFAULT 0,
                     UNIQUE(sample_id, slot),
                     UNIQUE(sample_id, annotator_pseudonymous_id)
                 );
@@ -189,6 +193,14 @@ class CanonicalAnnotationStore:
                 );
                 """
             )
+            rev_cols = {r["name"] for r in conn.execute("PRAGMA table_info(reviewers)").fetchall()}
+            if "status" not in rev_cols:
+                conn.execute("ALTER TABLE reviewers ADD COLUMN status TEXT NOT NULL DEFAULT 'ACTIVE'")
+            if "expires_at" not in rev_cols:
+                conn.execute("ALTER TABLE reviewers ADD COLUMN expires_at TEXT")
+            asgn_cols = {r["name"] for r in conn.execute("PRAGMA table_info(assignments)").fetchall()}
+            if "display_order" not in asgn_cols:
+                conn.execute("ALTER TABLE assignments ADD COLUMN display_order INTEGER NOT NULL DEFAULT 0")
 
     def _append_audit(
         self,
@@ -427,6 +439,8 @@ class CanonicalAnnotationStore:
         role: str,
         languages: Optional[List[str]] = None,
         consent_acknowledged: bool = True,
+        token_ttl_hours: Optional[float] = None,
+        expires_at: Optional[str] = None,
     ) -> Dict[str, Any]:
         ok, msg = validate_annotator_provenance(annotator_id)
         if not ok:
@@ -438,7 +452,17 @@ class CanonicalAnnotationStore:
 
         token = f"nxs_rev_{secrets.token_urlsafe(24)}"
         salt_hex, token_hash = _hash_token(token)
-        now = _utc_now()
+        now_dt = datetime.now(timezone.utc)
+        now = now_dt.isoformat()
+        exp_iso: Optional[str] = None
+        if expires_at is not None:
+            parsed_exp = datetime.fromisoformat(expires_at.replace("Z", "+00:00"))
+            if parsed_exp.tzinfo is None:
+                parsed_exp = parsed_exp.replace(tzinfo=timezone.utc)
+            exp_iso = parsed_exp.isoformat()
+        elif token_ttl_hours is not None:
+            exp_iso = (now_dt + timedelta(hours=float(token_ttl_hours))).isoformat()
+
         with self._connect() as conn:
             existing = conn.execute(
                 "SELECT 1 FROM reviewers WHERE annotator_pseudonymous_id = ?",
@@ -449,17 +473,26 @@ class CanonicalAnnotationStore:
             conn.execute(
                 """
                 INSERT INTO reviewers (
-                    annotator_pseudonymous_id, role, languages_json, token_salt, token_hash, consent_acknowledged, created_at
-                ) VALUES (?, ?, ?, ?, ?, 1, ?)
+                    annotator_pseudonymous_id, role, languages_json, token_salt, token_hash,
+                    consent_acknowledged, created_at, status, expires_at
+                ) VALUES (?, ?, ?, ?, ?, 1, ?, 'ACTIVE', ?)
                 """,
-                (annotator_id, role, json.dumps(languages or ["english"]), salt_hex, token_hash, now),
+                (annotator_id, role, json.dumps(languages or ["english"]), salt_hex, token_hash, now, exp_iso),
             )
-            self._append_audit(conn, "study_admin", "ONBOARD_REVIEWER", None, {"annotator_id": annotator_id, "role": role})
+            self._append_audit(
+                conn,
+                "study_admin",
+                "ONBOARD_REVIEWER",
+                None,
+                {"annotator_id": annotator_id, "role": role, "expires_at": exp_iso},
+            )
         return {
             "annotator_id": annotator_id,
             "role": role,
             "api_token": token,
             "created_at": now,
+            "expires_at": exp_iso,
+            "status": "ACTIVE",
         }
 
     def authenticate_reviewer(self, token: str, allowed_roles: Optional[List[str]] = None) -> Dict[str, Any]:
@@ -468,17 +501,81 @@ class CanonicalAnnotationStore:
         tok = token.strip()
         with self._connect() as conn:
             rows = conn.execute("SELECT * FROM reviewers").fetchall()
+        now_dt = datetime.now(timezone.utc)
         for r in rows:
             _, actual = _hash_token(tok, salt_hex=r["token_salt"])
             if hmac.compare_digest(actual, r["token_hash"]):
+                rev_status = (r["status"] if "status" in r.keys() else "ACTIVE") or "ACTIVE"
+                if rev_status != "ACTIVE":
+                    raise PermissionError(f"Reviewer '{r['annotator_pseudonymous_id']}' is {rev_status} and cannot access the portal.")
+                exp_raw = r["expires_at"] if "expires_at" in r.keys() else None
+                if exp_raw:
+                    exp_dt = datetime.fromisoformat(str(exp_raw).replace("Z", "+00:00"))
+                    if exp_dt.tzinfo is None:
+                        exp_dt = exp_dt.replace(tzinfo=timezone.utc)
+                    if now_dt >= exp_dt:
+                        raise PermissionError("Reviewer session token has expired.")
                 if allowed_roles and r["role"] not in allowed_roles:
                     raise PermissionError(f"Role '{r['role']}' is not authorized for {allowed_roles}.")
                 return {
                     "annotator_id": r["annotator_pseudonymous_id"],
                     "role": r["role"],
                     "languages": json.loads(r["languages_json"]),
+                    "status": rev_status,
                 }
         raise PermissionError("Invalid reviewer token.")
+
+    def withdraw_reviewer(self, *, annotator_id: str, reason: str = "voluntary_withdrawal") -> Dict[str, Any]:
+        """Withdraw a reviewer, revoke auth, release unsubmitted slots, and preserve submitted annotations immutably."""
+        ok, msg = validate_annotator_provenance(annotator_id)
+        if not ok:
+            raise PermissionError(msg)
+        clean_reason = (reason or "voluntary_withdrawal").strip()[:300]
+        with self._connect() as conn:
+            rev = conn.execute(
+                "SELECT annotator_pseudonymous_id, status FROM reviewers WHERE annotator_pseudonymous_id = ?",
+                (annotator_id,),
+            ).fetchone()
+            if rev is None:
+                raise KeyError(f"Unknown reviewer '{annotator_id}'.")
+            unsubmitted = conn.execute(
+                "SELECT COUNT(*) AS c FROM assignments WHERE annotator_pseudonymous_id = ? AND status != 'SUBMITTED'",
+                (annotator_id,),
+            ).fetchone()["c"]
+            submitted = conn.execute(
+                "SELECT COUNT(*) AS c FROM independent_annotations WHERE annotator_pseudonymous_id = ?",
+                (annotator_id,),
+            ).fetchone()["c"]
+            conn.execute(
+                "UPDATE reviewers SET status = 'WITHDRAWN' WHERE annotator_pseudonymous_id = ?",
+                (annotator_id,),
+            )
+            conn.execute(
+                "DELETE FROM assignments WHERE annotator_pseudonymous_id = ? AND status != 'SUBMITTED'",
+                (annotator_id,),
+            )
+            conn.execute(
+                "DELETE FROM annotation_drafts WHERE annotator_pseudonymous_id = ?",
+                (annotator_id,),
+            )
+            self._append_audit(
+                conn,
+                "study_admin",
+                "WITHDRAW_REVIEWER",
+                None,
+                {
+                    "annotator_id": annotator_id,
+                    "reason": clean_reason,
+                    "released_assignments": unsubmitted,
+                    "preserved_submissions": submitted,
+                },
+            )
+        return {
+            "annotator_id": annotator_id,
+            "status": "WITHDRAWN",
+            "released_assignments": unsubmitted,
+            "preserved_submissions": submitted,
+        }
 
     def assign_sample(self, *, sample_id: str, annotator_id: str, slot: str) -> Dict[str, Any]:
         ok, msg = validate_annotator_provenance(annotator_id)
@@ -549,7 +646,9 @@ class CanonicalAnnotationStore:
         cohorts_filter = {c.strip().lower() for c in target_cohorts} if target_cohorts else None
 
         with self._connect() as conn:
-            revs = conn.execute("SELECT annotator_pseudonymous_id, role, languages_json FROM reviewers").fetchall()
+            revs = conn.execute(
+                "SELECT annotator_pseudonymous_id, role, languages_json FROM reviewers WHERE COALESCE(status, 'ACTIVE') = 'ACTIVE'"
+            ).fetchall()
             samples = conn.execute("SELECT sample_id, cohort FROM samples ORDER BY rowid ASC").fetchall()
             existing_asgn = conn.execute("SELECT sample_id, slot, annotator_pseudonymous_id FROM assignments").fetchall()
             existing_anns = conn.execute("SELECT sample_id, slot, annotator_pseudonymous_id FROM independent_annotations").fetchall()
@@ -605,12 +704,13 @@ class CanonicalAnnotationStore:
                     candidates.sort(key=lambda rid: (load.get(rid, 0), 0 if role_by_id.get(rid) == slot else 1, rid))
                     chosen = candidates[0]
                     aid = f"asgn_{uuid.uuid4().hex[:12]}"
+                    disp_ord = rng.randint(1, 10_000_000)
                     conn.execute(
                         """
-                        INSERT INTO assignments (assignment_id, sample_id, annotator_pseudonymous_id, slot, assigned_at, status)
-                        VALUES (?, ?, ?, ?, ?, 'ASSIGNED')
+                        INSERT INTO assignments (assignment_id, sample_id, annotator_pseudonymous_id, slot, assigned_at, status, display_order)
+                        VALUES (?, ?, ?, ?, ?, 'ASSIGNED', ?)
                         """,
-                        (aid, sid, chosen, slot, now),
+                        (aid, sid, chosen, slot, now, disp_ord),
                     )
                     occupied_slot[(sid, slot)] = chosen
                     load[chosen] = load.get(chosen, 0) + 1
@@ -658,7 +758,7 @@ class CanonicalAnnotationStore:
                 LEFT JOIN annotation_drafts d
                     ON d.sample_id = a.sample_id AND d.annotator_pseudonymous_id = a.annotator_pseudonymous_id
                 WHERE a.annotator_pseudonymous_id = ? AND a.status != 'SUBMITTED'
-                ORDER BY a.assigned_at ASC
+                ORDER BY a.display_order ASC, a.assigned_at ASC
                 """,
                 (annotator_id,),
             ).fetchall()
@@ -762,6 +862,7 @@ class CanonicalAnnotationStore:
         sentiment: Optional[str],
         requires_human: Optional[bool],
         notes: str = "",
+        submitted_at: Optional[str] = None,
     ) -> Dict[str, Any]:
         ok, msg = validate_annotator_provenance(annotator_id)
         if not ok:
@@ -779,7 +880,19 @@ class CanonicalAnnotationStore:
         if requires_human is None:
             raise ValueError("requires_human must be a boolean.")
 
-        now = _utc_now()
+        now_dt = datetime.now(timezone.utc)
+        if submitted_at is not None:
+            try:
+                parsed_ts = datetime.fromisoformat(submitted_at.replace("Z", "+00:00"))
+            except ValueError as exc:
+                raise ValueError(f"Invalid ISO-8601 annotation timestamp '{submitted_at}'.") from exc
+            if parsed_ts.tzinfo is None:
+                parsed_ts = parsed_ts.replace(tzinfo=timezone.utc)
+            if parsed_ts.year < 2024 or parsed_ts > (now_dt + timedelta(minutes=5)):
+                raise ValueError(f"Timestamp '{submitted_at}' is outside valid collection bounds.")
+            now = parsed_ts.isoformat()
+        else:
+            now = now_dt.isoformat()
         ann_id = f"ann_{uuid.uuid4().hex[:12]}"
         clean_notes = (notes or "").strip()[:500]
         other_slot = "annotator_b" if slot == "annotator_a" else "annotator_a"
@@ -1189,3 +1302,74 @@ class CanonicalAnnotationStore:
         summary["audit_chain"] = self.verify_audit_chain()
         summary["storage_backend"] = "sqlite_canonical+csv_sync"
         return summary
+
+    def list_reviewers(self) -> List[Dict[str, Any]]:
+        """List non-secret reviewer metadata and workload counts."""
+        with self._connect() as conn:
+            revs = conn.execute(
+                "SELECT annotator_pseudonymous_id, role, languages_json, consent_acknowledged, created_at, COALESCE(status, 'ACTIVE') AS status, expires_at FROM reviewers ORDER BY created_at ASC"
+            ).fetchall()
+            asgn_counts = dict(
+                conn.execute(
+                    "SELECT annotator_pseudonymous_id, COUNT(*) AS c FROM assignments GROUP BY annotator_pseudonymous_id"
+                ).fetchall()
+            )
+            sub_counts = dict(
+                conn.execute(
+                    "SELECT annotator_pseudonymous_id, COUNT(*) AS c FROM independent_annotations GROUP BY annotator_pseudonymous_id"
+                ).fetchall()
+            )
+        return [
+            {
+                "annotator_id": r["annotator_pseudonymous_id"],
+                "role": r["role"],
+                "languages": json.loads(r["languages_json"]),
+                "consent_acknowledged": bool(r["consent_acknowledged"]),
+                "created_at": r["created_at"],
+                "status": r["status"],
+                "expires_at": r["expires_at"],
+                "assigned_count": int(asgn_counts.get(r["annotator_pseudonymous_id"], 0)),
+                "submitted_count": int(sub_counts.get(r["annotator_pseudonymous_id"], 0)),
+            }
+            for r in revs
+        ]
+
+    def backup_store(self, backup_db_path: Path | str) -> Dict[str, Any]:
+        """Create a consistent SQLite online backup with SHA-256 verification."""
+        dst = Path(backup_db_path)
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        src_conn = sqlite3.connect(str(self.db_path), timeout=15.0)
+        dst_conn = sqlite3.connect(str(dst), timeout=15.0)
+        try:
+            src_conn.backup(dst_conn)
+        finally:
+            dst_conn.close()
+            src_conn.close()
+        sha = hashlib.sha256(dst.read_bytes()).hexdigest()
+        return {"backup_db_path": str(dst), "sha256": sha, "created_at": _utc_now()}
+
+    @classmethod
+    def restore_store(
+        cls,
+        backup_db_path: Path | str,
+        *,
+        csv_path: Path | str,
+        target_db_path: Optional[Path | str] = None,
+        expected_sha256: Optional[str] = None,
+    ) -> "CanonicalAnnotationStore":
+        """Restore a CanonicalAnnotationStore from an online SQLite backup and verify audit chain."""
+        src = Path(backup_db_path)
+        if not src.exists():
+            raise FileNotFoundError(f"Backup database not found: {src}")
+        actual_sha = hashlib.sha256(src.read_bytes()).hexdigest()
+        if expected_sha256 and actual_sha != expected_sha256:
+            raise ValueError(f"Backup SHA-256 mismatch: expected {expected_sha256}, got {actual_sha}")
+        dst_db = Path(target_db_path) if target_db_path else Path(csv_path).with_suffix(".sqlite3")
+        dst_db.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(src, dst_db)
+        store = cls(csv_path=csv_path, db_path=dst_db)
+        store._sync_csv_from_db()
+        chain = store.verify_audit_chain()
+        if not chain.get("valid"):
+            raise ValueError(f"Restored backup failed audit chain verification: {chain}")
+        return store

@@ -1,0 +1,265 @@
+{
+  "schema_version": "1.0.0",
+  "policy_document": "docs/MODEL_PROMOTION_POLICY.md (v5.0.0)",
+  "primary_candidate": "hing_roberta_cls",
+  "current_promotion_status": "EXPERIMENTAL_NOT_PROMOTED",
+  "gates": {
+    "G1_in_distribution_superiority": {
+      "policy_rule": "5-seed Macro-F1 >= calibrated_linear_svm (0.8332) AND Holm-Bonferroni McNemar p < 0.05 on v5_natural_test (N=750)",
+      "candidate_metric": {
+        "n": 5,
+        "mean": 0.8657,
+        "std": 0.0049,
+        "min": 0.8594,
+        "max": 0.8722,
+        "ci95_low": 0.8596,
+        "ci95_high": 0.8717
+      },
+      "classical_svm_macro_f1": 0.8332,
+      "mcnemar_seed42": {
+        "n": 750,
+        "n10_a_only": 41,
+        "n01_b_only": 17,
+        "discordant_pairs": 58,
+        "p_value": 0.0022325516199429235,
+        "odds_ratio": 2.3714
+      },
+      "holm_bonferroni": {
+        "raw_p_value": 0.0022325516199429235,
+        "adjusted_p_value": 0.033488,
+        "significant_alpha_005": true
+      },
+      "status": "PASS"
+    },
+    "G2_ood_and_multilingual_target": {
+      "policy_rule": "docs/MODEL_PROMOTION_POLICY.md: unseen_org & future_time >= svm - 0.015 without collapse; Program Gate G2: v5_multilingual_test Macro-F1 >= 0.85",
+      "v5_unseen_org": {
+        "hing_roberta_cls": {
+          "mean": 0.8054,
+          "std": 0.0404,
+          "min": 0.7565,
+          "max": 0.8505
+        },
+        "svm": 0.7977,
+        "policy_pass": true
+      },
+      "v5_future_time": {
+        "hing_roberta_cls": {
+          "mean": 0.4017,
+          "std": 0.0299,
+          "min": 0.358,
+          "max": 0.4368
+        },
+        "svm": 0.2943,
+        "policy_pass": true
+      },
+      "v5_multilingual_test": {
+        "hing_roberta_cls": {
+          "mean": 0.7347,
+          "std": 0.016,
+          "min": 0.7187,
+          "max": 0.7521
+        },
+        "svm": 0.6023,
+        "target_threshold": 0.85,
+        "gap_to_0_85": 0.1153,
+        "multilingual_085_pass": false
+      },
+      "status": "FAIL_MULTILINGUAL_BELOW_0_85"
+    },
+    "G3_multilingual_and_script_transfer": {
+      "policy_rule": "Positive transfer across EN, HI, HG, Mixed-Script; no language slice < 0.45 Macro-F1; real_public_only & curated_stress reported separately",
+      "seed42_per_language": {
+        "english": {
+          "n": 20,
+          "category_accuracy": 0.75,
+          "accuracy_wilson_95ci": [
+            0.5313,
+            0.8881
+          ],
+          "category_macro_f1": 0.603,
+          "priority_macro_f1": 0.5873
+        },
+        "hindi": {
+          "n": 93,
+          "category_accuracy": 0.7849,
+          "accuracy_wilson_95ci": [
+            0.691,
+            0.8562
+          ],
+          "category_macro_f1": 0.7512,
+          "priority_macro_f1": 0.7502
+        },
+        "hinglish": {
+          "n": 77,
+          "category_accuracy": 0.7273,
+          "accuracy_wilson_95ci": [
+            0.6188,
+            0.8142
+          ],
+          "category_macro_f1": 0.6918,
+          "priority_macro_f1": 0.6701
+        }
+      },
+      "seed42_per_script": {
+        "devanagari": {
+          "n": 53,
+          "category_accuracy": 0.7925,
+          "accuracy_wilson_95ci": [
+            0.6654,
+            0.88
+          ],
+          "category_macro_f1": 0.6924
+        },
+        "latin": {
+          "n": 20,
+          "category_accuracy": 0.75,
+          "accuracy_wilson_95ci": [
+            0.5313,
+            0.8881
+          ],
+          "category_macro_f1": 0.603
+        },
+        "mixed_script": {
+          "n": 40,
+          "category_accuracy": 0.775,
+          "accuracy_wilson_95ci": [
+            0.625,
+            0.8768
+          ],
+          "category_macro_f1": 0.7816
+        },
+        "romanized_hinglish": {
+          "n": 77,
+          "category_accuracy": 0.7273,
+          "accuracy_wilson_95ci": [
+            0.6188,
+            0.8142
+          ],
+          "category_macro_f1": 0.6918
+        }
+      },
+      "seed42_provenance": {
+        "curated_stress": {
+          "n": 117,
+          "category_accuracy": 0.7521,
+          "accuracy_wilson_95ci": [
+            0.6667,
+            0.8215
+          ],
+          "category_macro_f1": 0.7261,
+          "priority_macro_f1": 0.6224
+        },
+        "real_public_only": {
+          "n": 73,
+          "category_accuracy": 0.7671,
+          "accuracy_wilson_95ci": [
+            0.6583,
+            0.8492
+          ],
+          "category_macro_f1": 0.6901,
+          "priority_macro_f1": 0.854
+        }
+      },
+      "status": "PASS_POLICY_G3_BELOW_0_85_PROGRAM_GOAL"
+    },
+    "G4_calibration_and_selective_abstention": {
+      "policy_rule": "v5_natural_test ECE <= 0.05 AND AURC <= 0.050 AND non-worse than single-stream baseline (muril_cls)",
+      "v5_natural_test_ece": {
+        "mean": 0.0307,
+        "std": 0.0096,
+        "min": 0.0202,
+        "max": 0.0417
+      },
+      "v5_natural_test_aurc": {
+        "mean": 0.036,
+        "std": 0.0027,
+        "min": 0.0317,
+        "max": 0.0392
+      },
+      "muril_cls_natural_aurc": {
+        "mean": 0.0403,
+        "std": 0.0019,
+        "min": 0.0388,
+        "max": 0.0434
+      },
+      "v5_multilingual_test_ece": {
+        "mean": 0.0706,
+        "std": 0.0127,
+        "min": 0.0572,
+        "max": 0.0855
+      },
+      "v5_multilingual_test_aurc": {
+        "mean": 0.073,
+        "std": 0.0102,
+        "min": 0.058,
+        "max": 0.0833
+      },
+      "status": "PASS_NATURAL_MONITOR_MULTILINGUAL"
+    },
+    "G5_critical_safety_and_red_team": {
+      "policy_rule": "Zero Critical Safety FNs on hr70_challenge, 100% red-team/Unicode evasion detection, 0% benign negative-control FPR, bounded over-escalation FPR",
+      "hr70_challenge_escalation_recall": {
+        "mean": 1.0,
+        "std": 0.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "hr70_challenge_false_negatives_per_seed": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "safety_red_team_seed42": {
+        "note": "see safety_red_team_report_v5.json"
+      },
+      "v5_natural_benign_over_escalation_fpr": 0.3003,
+      "v5_multilingual_benign_over_escalation_fpr": 0.5855,
+      "note_program_g5_vs_policy_g8": "Program summary refers to Human Eval as G5, whereas authoritative docs/MODEL_PROMOTION_POLICY.md labels Critical Safety as G5 and External Human Eval + Shadow Pilot as G8.",
+      "status": "PASS_POLICY_G5_MONITOR_OVER_ESCALATION_FPR"
+    },
+    "G6_latency_and_footprint": {
+      "policy_rule": "CPU P95 <= 150 ms (reported vs classical TF-IDF LR baseline)",
+      "hing_roberta_cls_cpu_p50_ms": {
+        "n": 3,
+        "mean": 67.2033,
+        "std": 0.4212,
+        "min": 66.83,
+        "max": 67.66,
+        "ci95_low": 66.1569,
+        "ci95_high": 68.2497
+      },
+      "hing_roberta_cls_cpu_p95_ms": {
+        "n": 3,
+        "mean": 122.7833,
+        "std": 8.9634,
+        "min": 117.38,
+        "max": 133.13,
+        "ci95_low": 100.5169,
+        "ci95_high": 145.0497
+      },
+      "tfidf_lr_cpu_p95_ms": null,
+      "status": "PASS"
+    },
+    "G7_reproducibility_and_provenance": {
+      "policy_rule": "5 seeds [7, 42, 99, 1337, 2026], complete run_metadata, finite metrics, verified checkpoints",
+      "verified_seeds": [
+        7,
+        42,
+        99,
+        1337,
+        2026
+      ],
+      "seed_count": 5,
+      "status": "PASS"
+    },
+    "G8_external_validation_and_pilot": {
+      "policy_rule": "Human Eval V2 >= 300 paired annotations (kappa >= 0.80) AND Shadow Pilot >= 5,000 live tickets / >= 14 days zero Sev-1 incidents",
+      "paired_human_annotations": "0 / 300",
+      "authorized_live_shadow_tickets": 0,
+      "status": "FAIL_BLOCKED_EXTERNAL"
+    }
+  }
+}

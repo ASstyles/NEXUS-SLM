@@ -1,0 +1,666 @@
+{
+  "status": "COMPUTED_OVER_VALIDATED_RESPONSES",
+  "evaluated_samples": 300,
+  "judge_ids": [
+    "judge_a",
+    "judge_b",
+    "judge_c"
+  ],
+  "correlated_error_disclosure": "LLM judges can agree on shared systematic errors; majority consensus does NOT prove human-level truth.",
+  "per_judge_summary": {
+    "judge_a": {
+      "total_records": 300,
+      "valid_count": 233,
+      "abstained_count": 63,
+      "invalid_schema_count": 4,
+      "runtime_or_api_error_count": 0,
+      "valid_rate_pct": 77.67,
+      "mean_confidence": 0.8785,
+      "mean_latency_ms": 6536.81,
+      "p95_latency_ms": 11491.4,
+      "total_input_tokens": 239778,
+      "total_output_tokens": 29786,
+      "category_distribution": {
+        "order_cancel": 15,
+        "refund_request": 15,
+        "account_access": 32,
+        "general_query": 4,
+        "payment_failure": 41,
+        "delivery_issue": 11,
+        "product_complaint": 15,
+        "subscription": 5,
+        "order_tracking": 5,
+        "technical_issue": 11,
+        "fraud_report": 42,
+        "account_closure": 20,
+        "password_reset": 10,
+        "billing": 7
+      },
+      "priority_distribution": {
+        "low": 55,
+        "medium": 98,
+        "high": 56,
+        "critical": 24
+      },
+      "requires_human_distribution": {
+        "false": 171,
+        "true": 62
+      },
+      "by_cohort": {
+        "english": {
+          "total": 100,
+          "valid": 61,
+          "abstained": 36,
+          "failed": 3
+        },
+        "hindi": {
+          "total": 100,
+          "valid": 89,
+          "abstained": 11,
+          "failed": 0
+        },
+        "hinglish": {
+          "total": 100,
+          "valid": 83,
+          "abstained": 16,
+          "failed": 1
+        }
+      }
+    },
+    "judge_b": {
+      "total_records": 0,
+      "valid_count": 0,
+      "abstained_count": 0,
+      "invalid_schema_count": 0,
+      "runtime_or_api_error_count": 0,
+      "valid_rate_pct": null,
+      "mean_confidence": null,
+      "mean_latency_ms": null,
+      "p95_latency_ms": null,
+      "total_input_tokens": 0,
+      "total_output_tokens": 0,
+      "category_distribution": {},
+      "priority_distribution": {},
+      "requires_human_distribution": {},
+      "by_cohort": {
+        "english": {
+          "total": 0,
+          "valid": 0,
+          "abstained": 0,
+          "failed": 0
+        },
+        "hindi": {
+          "total": 0,
+          "valid": 0,
+          "abstained": 0,
+          "failed": 0
+        },
+        "hinglish": {
+          "total": 0,
+          "valid": 0,
+          "abstained": 0,
+          "failed": 0
+        }
+      }
+    },
+    "judge_c": {
+      "total_records": 0,
+      "valid_count": 0,
+      "abstained_count": 0,
+      "invalid_schema_count": 0,
+      "runtime_or_api_error_count": 0,
+      "valid_rate_pct": null,
+      "mean_confidence": null,
+      "mean_latency_ms": null,
+      "p95_latency_ms": null,
+      "total_input_tokens": 0,
+      "total_output_tokens": 0,
+      "category_distribution": {},
+      "priority_distribution": {},
+      "requires_human_distribution": {},
+      "by_cohort": {
+        "english": {
+          "total": 0,
+          "valid": 0,
+          "abstained": 0,
+          "failed": 0
+        },
+        "hindi": {
+          "total": 0,
+          "valid": 0,
+          "abstained": 0,
+          "failed": 0
+        },
+        "hinglish": {
+          "total": 0,
+          "valid": 0,
+          "abstained": 0,
+          "failed": 0
+        }
+      }
+    }
+  },
+  "tasks": {
+    "category": {
+      "n_samples": 300,
+      "valid_3judge_samples": 0,
+      "unanimous_3of3_count": 0,
+      "exact_2of3_majority_count": 0,
+      "valid_majority_total_count": 0,
+      "three_way_disagreement_unresolved_count": 0,
+      "insufficient_valid_judge_samples": 300,
+      "invalid_judge_responses": 4,
+      "abstained_judge_responses": 63,
+      "unanimity_pct": 0.0,
+      "majority_agreement_pct": 0.0,
+      "disagreement_pct": 0.0,
+      "abstention_pct": 7.0,
+      "invalid_response_pct": 0.44,
+      "pairwise_cohen_kappa": {
+        "judge_a_vs_judge_b": {
+          "pair": "judge_a_vs_judge_b",
+          "n": 0,
+          "cohen_kappa": null,
+          "ci95": null
+        },
+        "judge_a_vs_judge_c": {
+          "pair": "judge_a_vs_judge_c",
+          "n": 0,
+          "cohen_kappa": null,
+          "ci95": null
+        },
+        "judge_b_vs_judge_c": {
+          "pair": "judge_b_vs_judge_c",
+          "n": 0,
+          "cohen_kappa": null,
+          "ci95": null
+        }
+      },
+      "fleiss_kappa_complete_triples": {
+        "kappa": null,
+        "n_items": 0,
+        "n_raters": 3,
+        "assumption_note": "Computed strictly over complete 3-judge valid non-abstained sample triples without imputation."
+      }
+    },
+    "priority": {
+      "n_samples": 300,
+      "valid_3judge_samples": 0,
+      "unanimous_3of3_count": 0,
+      "exact_2of3_majority_count": 0,
+      "valid_majority_total_count": 0,
+      "three_way_disagreement_unresolved_count": 0,
+      "insufficient_valid_judge_samples": 300,
+      "invalid_judge_responses": 4,
+      "abstained_judge_responses": 63,
+      "unanimity_pct": 0.0,
+      "majority_agreement_pct": 0.0,
+      "disagreement_pct": 0.0,
+      "abstention_pct": 7.0,
+      "invalid_response_pct": 0.44,
+      "pairwise_cohen_kappa": {
+        "judge_a_vs_judge_b": {
+          "pair": "judge_a_vs_judge_b",
+          "n": 0,
+          "cohen_kappa": null,
+          "ci95": null
+        },
+        "judge_a_vs_judge_c": {
+          "pair": "judge_a_vs_judge_c",
+          "n": 0,
+          "cohen_kappa": null,
+          "ci95": null
+        },
+        "judge_b_vs_judge_c": {
+          "pair": "judge_b_vs_judge_c",
+          "n": 0,
+          "cohen_kappa": null,
+          "ci95": null
+        }
+      },
+      "fleiss_kappa_complete_triples": {
+        "kappa": null,
+        "n_items": 0,
+        "n_raters": 3,
+        "assumption_note": "Computed strictly over complete 3-judge valid non-abstained sample triples without imputation."
+      }
+    },
+    "requires_human": {
+      "n_samples": 300,
+      "valid_3judge_samples": 0,
+      "unanimous_3of3_count": 0,
+      "exact_2of3_majority_count": 0,
+      "valid_majority_total_count": 0,
+      "three_way_disagreement_unresolved_count": 0,
+      "insufficient_valid_judge_samples": 300,
+      "invalid_judge_responses": 4,
+      "abstained_judge_responses": 63,
+      "unanimity_pct": 0.0,
+      "majority_agreement_pct": 0.0,
+      "disagreement_pct": 0.0,
+      "abstention_pct": 7.0,
+      "invalid_response_pct": 0.44,
+      "pairwise_cohen_kappa": {
+        "judge_a_vs_judge_b": {
+          "pair": "judge_a_vs_judge_b",
+          "n": 0,
+          "cohen_kappa": null,
+          "ci95": null
+        },
+        "judge_a_vs_judge_c": {
+          "pair": "judge_a_vs_judge_c",
+          "n": 0,
+          "cohen_kappa": null,
+          "ci95": null
+        },
+        "judge_b_vs_judge_c": {
+          "pair": "judge_b_vs_judge_c",
+          "n": 0,
+          "cohen_kappa": null,
+          "ci95": null
+        }
+      },
+      "fleiss_kappa_complete_triples": {
+        "kappa": null,
+        "n_items": 0,
+        "n_raters": 3,
+        "assumption_note": "Computed strictly over complete 3-judge valid non-abstained sample triples without imputation."
+      }
+    }
+  },
+  "by_cohort": {
+    "english": {
+      "evaluated_samples": 100,
+      "tasks": {
+        "category": {
+          "n_samples": 100,
+          "valid_3judge_samples": 0,
+          "unanimous_3of3_count": 0,
+          "exact_2of3_majority_count": 0,
+          "valid_majority_total_count": 0,
+          "three_way_disagreement_unresolved_count": 0,
+          "insufficient_valid_judge_samples": 100,
+          "invalid_judge_responses": 3,
+          "abstained_judge_responses": 36,
+          "unanimity_pct": 0.0,
+          "majority_agreement_pct": 0.0,
+          "disagreement_pct": 0.0,
+          "abstention_pct": 12.0,
+          "invalid_response_pct": 1.0,
+          "pairwise_cohen_kappa": {
+            "judge_a_vs_judge_b": {
+              "pair": "judge_a_vs_judge_b",
+              "n": 0,
+              "cohen_kappa": null,
+              "ci95": null
+            },
+            "judge_a_vs_judge_c": {
+              "pair": "judge_a_vs_judge_c",
+              "n": 0,
+              "cohen_kappa": null,
+              "ci95": null
+            },
+            "judge_b_vs_judge_c": {
+              "pair": "judge_b_vs_judge_c",
+              "n": 0,
+              "cohen_kappa": null,
+              "ci95": null
+            }
+          },
+          "fleiss_kappa_complete_triples": {
+            "kappa": null,
+            "n_items": 0,
+            "n_raters": 3,
+            "assumption_note": "Computed strictly over complete 3-judge valid non-abstained sample triples without imputation."
+          }
+        },
+        "priority": {
+          "n_samples": 100,
+          "valid_3judge_samples": 0,
+          "unanimous_3of3_count": 0,
+          "exact_2of3_majority_count": 0,
+          "valid_majority_total_count": 0,
+          "three_way_disagreement_unresolved_count": 0,
+          "insufficient_valid_judge_samples": 100,
+          "invalid_judge_responses": 3,
+          "abstained_judge_responses": 36,
+          "unanimity_pct": 0.0,
+          "majority_agreement_pct": 0.0,
+          "disagreement_pct": 0.0,
+          "abstention_pct": 12.0,
+          "invalid_response_pct": 1.0,
+          "pairwise_cohen_kappa": {
+            "judge_a_vs_judge_b": {
+              "pair": "judge_a_vs_judge_b",
+              "n": 0,
+              "cohen_kappa": null,
+              "ci95": null
+            },
+            "judge_a_vs_judge_c": {
+              "pair": "judge_a_vs_judge_c",
+              "n": 0,
+              "cohen_kappa": null,
+              "ci95": null
+            },
+            "judge_b_vs_judge_c": {
+              "pair": "judge_b_vs_judge_c",
+              "n": 0,
+              "cohen_kappa": null,
+              "ci95": null
+            }
+          },
+          "fleiss_kappa_complete_triples": {
+            "kappa": null,
+            "n_items": 0,
+            "n_raters": 3,
+            "assumption_note": "Computed strictly over complete 3-judge valid non-abstained sample triples without imputation."
+          }
+        },
+        "requires_human": {
+          "n_samples": 100,
+          "valid_3judge_samples": 0,
+          "unanimous_3of3_count": 0,
+          "exact_2of3_majority_count": 0,
+          "valid_majority_total_count": 0,
+          "three_way_disagreement_unresolved_count": 0,
+          "insufficient_valid_judge_samples": 100,
+          "invalid_judge_responses": 3,
+          "abstained_judge_responses": 36,
+          "unanimity_pct": 0.0,
+          "majority_agreement_pct": 0.0,
+          "disagreement_pct": 0.0,
+          "abstention_pct": 12.0,
+          "invalid_response_pct": 1.0,
+          "pairwise_cohen_kappa": {
+            "judge_a_vs_judge_b": {
+              "pair": "judge_a_vs_judge_b",
+              "n": 0,
+              "cohen_kappa": null,
+              "ci95": null
+            },
+            "judge_a_vs_judge_c": {
+              "pair": "judge_a_vs_judge_c",
+              "n": 0,
+              "cohen_kappa": null,
+              "ci95": null
+            },
+            "judge_b_vs_judge_c": {
+              "pair": "judge_b_vs_judge_c",
+              "n": 0,
+              "cohen_kappa": null,
+              "ci95": null
+            }
+          },
+          "fleiss_kappa_complete_triples": {
+            "kappa": null,
+            "n_items": 0,
+            "n_raters": 3,
+            "assumption_note": "Computed strictly over complete 3-judge valid non-abstained sample triples without imputation."
+          }
+        }
+      }
+    },
+    "hindi": {
+      "evaluated_samples": 100,
+      "tasks": {
+        "category": {
+          "n_samples": 100,
+          "valid_3judge_samples": 0,
+          "unanimous_3of3_count": 0,
+          "exact_2of3_majority_count": 0,
+          "valid_majority_total_count": 0,
+          "three_way_disagreement_unresolved_count": 0,
+          "insufficient_valid_judge_samples": 100,
+          "invalid_judge_responses": 0,
+          "abstained_judge_responses": 11,
+          "unanimity_pct": 0.0,
+          "majority_agreement_pct": 0.0,
+          "disagreement_pct": 0.0,
+          "abstention_pct": 3.67,
+          "invalid_response_pct": 0.0,
+          "pairwise_cohen_kappa": {
+            "judge_a_vs_judge_b": {
+              "pair": "judge_a_vs_judge_b",
+              "n": 0,
+              "cohen_kappa": null,
+              "ci95": null
+            },
+            "judge_a_vs_judge_c": {
+              "pair": "judge_a_vs_judge_c",
+              "n": 0,
+              "cohen_kappa": null,
+              "ci95": null
+            },
+            "judge_b_vs_judge_c": {
+              "pair": "judge_b_vs_judge_c",
+              "n": 0,
+              "cohen_kappa": null,
+              "ci95": null
+            }
+          },
+          "fleiss_kappa_complete_triples": {
+            "kappa": null,
+            "n_items": 0,
+            "n_raters": 3,
+            "assumption_note": "Computed strictly over complete 3-judge valid non-abstained sample triples without imputation."
+          }
+        },
+        "priority": {
+          "n_samples": 100,
+          "valid_3judge_samples": 0,
+          "unanimous_3of3_count": 0,
+          "exact_2of3_majority_count": 0,
+          "valid_majority_total_count": 0,
+          "three_way_disagreement_unresolved_count": 0,
+          "insufficient_valid_judge_samples": 100,
+          "invalid_judge_responses": 0,
+          "abstained_judge_responses": 11,
+          "unanimity_pct": 0.0,
+          "majority_agreement_pct": 0.0,
+          "disagreement_pct": 0.0,
+          "abstention_pct": 3.67,
+          "invalid_response_pct": 0.0,
+          "pairwise_cohen_kappa": {
+            "judge_a_vs_judge_b": {
+              "pair": "judge_a_vs_judge_b",
+              "n": 0,
+              "cohen_kappa": null,
+              "ci95": null
+            },
+            "judge_a_vs_judge_c": {
+              "pair": "judge_a_vs_judge_c",
+              "n": 0,
+              "cohen_kappa": null,
+              "ci95": null
+            },
+            "judge_b_vs_judge_c": {
+              "pair": "judge_b_vs_judge_c",
+              "n": 0,
+              "cohen_kappa": null,
+              "ci95": null
+            }
+          },
+          "fleiss_kappa_complete_triples": {
+            "kappa": null,
+            "n_items": 0,
+            "n_raters": 3,
+            "assumption_note": "Computed strictly over complete 3-judge valid non-abstained sample triples without imputation."
+          }
+        },
+        "requires_human": {
+          "n_samples": 100,
+          "valid_3judge_samples": 0,
+          "unanimous_3of3_count": 0,
+          "exact_2of3_majority_count": 0,
+          "valid_majority_total_count": 0,
+          "three_way_disagreement_unresolved_count": 0,
+          "insufficient_valid_judge_samples": 100,
+          "invalid_judge_responses": 0,
+          "abstained_judge_responses": 11,
+          "unanimity_pct": 0.0,
+          "majority_agreement_pct": 0.0,
+          "disagreement_pct": 0.0,
+          "abstention_pct": 3.67,
+          "invalid_response_pct": 0.0,
+          "pairwise_cohen_kappa": {
+            "judge_a_vs_judge_b": {
+              "pair": "judge_a_vs_judge_b",
+              "n": 0,
+              "cohen_kappa": null,
+              "ci95": null
+            },
+            "judge_a_vs_judge_c": {
+              "pair": "judge_a_vs_judge_c",
+              "n": 0,
+              "cohen_kappa": null,
+              "ci95": null
+            },
+            "judge_b_vs_judge_c": {
+              "pair": "judge_b_vs_judge_c",
+              "n": 0,
+              "cohen_kappa": null,
+              "ci95": null
+            }
+          },
+          "fleiss_kappa_complete_triples": {
+            "kappa": null,
+            "n_items": 0,
+            "n_raters": 3,
+            "assumption_note": "Computed strictly over complete 3-judge valid non-abstained sample triples without imputation."
+          }
+        }
+      }
+    },
+    "hinglish": {
+      "evaluated_samples": 100,
+      "tasks": {
+        "category": {
+          "n_samples": 100,
+          "valid_3judge_samples": 0,
+          "unanimous_3of3_count": 0,
+          "exact_2of3_majority_count": 0,
+          "valid_majority_total_count": 0,
+          "three_way_disagreement_unresolved_count": 0,
+          "insufficient_valid_judge_samples": 100,
+          "invalid_judge_responses": 1,
+          "abstained_judge_responses": 16,
+          "unanimity_pct": 0.0,
+          "majority_agreement_pct": 0.0,
+          "disagreement_pct": 0.0,
+          "abstention_pct": 5.33,
+          "invalid_response_pct": 0.33,
+          "pairwise_cohen_kappa": {
+            "judge_a_vs_judge_b": {
+              "pair": "judge_a_vs_judge_b",
+              "n": 0,
+              "cohen_kappa": null,
+              "ci95": null
+            },
+            "judge_a_vs_judge_c": {
+              "pair": "judge_a_vs_judge_c",
+              "n": 0,
+              "cohen_kappa": null,
+              "ci95": null
+            },
+            "judge_b_vs_judge_c": {
+              "pair": "judge_b_vs_judge_c",
+              "n": 0,
+              "cohen_kappa": null,
+              "ci95": null
+            }
+          },
+          "fleiss_kappa_complete_triples": {
+            "kappa": null,
+            "n_items": 0,
+            "n_raters": 3,
+            "assumption_note": "Computed strictly over complete 3-judge valid non-abstained sample triples without imputation."
+          }
+        },
+        "priority": {
+          "n_samples": 100,
+          "valid_3judge_samples": 0,
+          "unanimous_3of3_count": 0,
+          "exact_2of3_majority_count": 0,
+          "valid_majority_total_count": 0,
+          "three_way_disagreement_unresolved_count": 0,
+          "insufficient_valid_judge_samples": 100,
+          "invalid_judge_responses": 1,
+          "abstained_judge_responses": 16,
+          "unanimity_pct": 0.0,
+          "majority_agreement_pct": 0.0,
+          "disagreement_pct": 0.0,
+          "abstention_pct": 5.33,
+          "invalid_response_pct": 0.33,
+          "pairwise_cohen_kappa": {
+            "judge_a_vs_judge_b": {
+              "pair": "judge_a_vs_judge_b",
+              "n": 0,
+              "cohen_kappa": null,
+              "ci95": null
+            },
+            "judge_a_vs_judge_c": {
+              "pair": "judge_a_vs_judge_c",
+              "n": 0,
+              "cohen_kappa": null,
+              "ci95": null
+            },
+            "judge_b_vs_judge_c": {
+              "pair": "judge_b_vs_judge_c",
+              "n": 0,
+              "cohen_kappa": null,
+              "ci95": null
+            }
+          },
+          "fleiss_kappa_complete_triples": {
+            "kappa": null,
+            "n_items": 0,
+            "n_raters": 3,
+            "assumption_note": "Computed strictly over complete 3-judge valid non-abstained sample triples without imputation."
+          }
+        },
+        "requires_human": {
+          "n_samples": 100,
+          "valid_3judge_samples": 0,
+          "unanimous_3of3_count": 0,
+          "exact_2of3_majority_count": 0,
+          "valid_majority_total_count": 0,
+          "three_way_disagreement_unresolved_count": 0,
+          "insufficient_valid_judge_samples": 100,
+          "invalid_judge_responses": 1,
+          "abstained_judge_responses": 16,
+          "unanimity_pct": 0.0,
+          "majority_agreement_pct": 0.0,
+          "disagreement_pct": 0.0,
+          "abstention_pct": 5.33,
+          "invalid_response_pct": 0.33,
+          "pairwise_cohen_kappa": {
+            "judge_a_vs_judge_b": {
+              "pair": "judge_a_vs_judge_b",
+              "n": 0,
+              "cohen_kappa": null,
+              "ci95": null
+            },
+            "judge_a_vs_judge_c": {
+              "pair": "judge_a_vs_judge_c",
+              "n": 0,
+              "cohen_kappa": null,
+              "ci95": null
+            },
+            "judge_b_vs_judge_c": {
+              "pair": "judge_b_vs_judge_c",
+              "n": 0,
+              "cohen_kappa": null,
+              "ci95": null
+            }
+          },
+          "fleiss_kappa_complete_triples": {
+            "kappa": null,
+            "n_items": 0,
+            "n_raters": 3,
+            "assumption_note": "Computed strictly over complete 3-judge valid non-abstained sample triples without imputation."
+          }
+        }
+      }
+    }
+  }
+}

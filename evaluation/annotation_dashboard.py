@@ -36,6 +36,7 @@ class BlindSubmissionPayload(BaseModel):
     sentiment: Optional[str] = None
     requires_human: bool
     notes: str = Field(default="", max_length=500)
+    submitted_at: Optional[str] = None
 
 
 class DraftPayload(BaseModel):
@@ -61,6 +62,12 @@ class AdminOnboardPayload(BaseModel):
     role: str
     languages: List[str] = Field(default_factory=lambda: ["english"])
     consent_acknowledged: bool = True
+    token_ttl_hours: Optional[float] = None
+
+
+class AdminWithdrawPayload(BaseModel):
+    annotator_id: str
+    reason: str = Field(default="voluntary_withdrawal", max_length=300)
 
 
 class AdminAssignPayload(BaseModel):
@@ -357,6 +364,19 @@ refreshStatus();
             raise HTTPException(status_code=403, detail=html.escape(str(exc))) from exc
         except ValueError as exc:
             raise HTTPException(status_code=400, detail=html.escape(str(exc))) from exc
+
+    @app.post("/api/admin/reviewers/withdraw", dependencies=[Depends(verify_admin_access)])
+    async def api_admin_withdraw(payload: AdminWithdrawPayload):
+        try:
+            return store.withdraw_reviewer(**payload.model_dump())
+        except PermissionError as exc:
+            raise HTTPException(status_code=403, detail=html.escape(str(exc))) from exc
+        except KeyError as exc:
+            raise HTTPException(status_code=404, detail=html.escape(str(exc))) from exc
+
+    @app.get("/api/admin/reviewers", dependencies=[Depends(verify_admin_access)])
+    async def api_admin_list_reviewers():
+        return {"reviewers": store.list_reviewers()}
 
     @app.post("/api/admin/assign", dependencies=[Depends(verify_admin_access)])
     async def api_admin_assign(payload: AdminAssignPayload):

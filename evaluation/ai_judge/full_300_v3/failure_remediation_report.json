@@ -1,0 +1,38 @@
+{
+  "schema_version": "gap02a_v3_failure_remediation_summary_v1",
+  "generated_at_utc": "2026-12-16T17:23:20.654369+00:00",
+  "prompt_version_remediation": "gap02a_blind_v2_remediation",
+  "kaggle_v1_versions": {
+    "judge_a": 6,
+    "judge_b": 7,
+    "judge_c": 8
+  },
+  "kaggle_v2_retry_version": 9,
+  "kaggle_v3_remediation_version": 10,
+  "v1_unchanged_valid": 823,
+  "v1_unchanged_abstained": 63,
+  "orig_failures_retried": 14,
+  "remediation_records_returned": 14,
+  "recovered_valid": 11,
+  "recovered_abstained": 2,
+  "still_failed": 1,
+  "per_judge_recovery": {
+    "judge_a": {
+      "retried": 4,
+      "recovered_valid": 3,
+      "recovered_abstained": 1,
+      "still_failed": 0
+    },
+    "judge_b": {
+      "retried": 10,
+      "recovered_valid": 8,
+      "recovered_abstained": 1,
+      "still_failed": 1
+    }
+  },
+  "final_total": 900,
+  "final_valid": 834,
+  "final_abstained": 65,
+  "final_failed": 1,
+  "accounting_invariant_holds": true
+}

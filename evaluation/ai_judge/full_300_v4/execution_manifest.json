@@ -1,0 +1,57 @@
+{
+  "schema_version": "gap02a_full_300_execution_manifest_v1",
+  "generated_at_utc": "2026-12-18T12:23:04.550647+00:00",
+  "track_id": "GAP-02A \u2014 AUTOMATED MULTI-JUDGE AI EVALUATION",
+  "governance": {
+    "GAP-02": "NOT_COMPLETED (0/300)",
+    "GAP-02A": "FULL_300_EXECUTED",
+    "primary_candidate": "hing_roberta_cls",
+    "primary_candidate_status": "EXPERIMENTAL_NOT_PROMOTED",
+    "attribution": "Built with glm-4",
+    "external_processing_approved_during_execution": true,
+    "persisted_config_default_approved": false
+  },
+  "kaggle_notebook": {
+    "kernel_id": "aviralsangal12/nexus-gap02a-synthetic-qual",
+    "url": "https://www.kaggle.com/code/aviralsangal12/nexus-gap02a-synthetic-qual",
+    "is_private": true,
+    "historical_versions_preserved": [
+      3,
+      4,
+      5
+    ],
+    "clean_full_batch_versions": {
+      "judge_a": null,
+      "judge_b": null,
+      "judge_c": null
+    }
+  },
+  "inputs": {
+    "dataset_csv": "evaluation/ai_judge/clean_full_v1/pilot_dataset.csv",
+    "dataset_sha256": "6400676f019f200fdbd16204520e1d7776fe4d7241e35d5ac5b4ec41b3528385",
+    "frozen_predictions": "evaluation/ai_judge/clean_full_v1/four_model_predictions_300.json",
+    "frozen_predictions_sha256": "97744ad1222082f48e54ff78b65f2ebb289ecc2fd528ac25189c91557b36f603",
+    "rubric_version": "v1.0.0",
+    "prompt_version": "gap02a_blind_v1",
+    "rubric_sha256": "0b8e7d9e87c0242b809be2a480bf51888d311de257d0c04b72462ea86ebf3b83"
+  },
+  "judge_independence": {
+    "judge_count": 3,
+    "distinct_model_families": 3,
+    "distinct_providers": 1,
+    "has_shared_model_family": false,
+    "has_shared_provider": true,
+    "independence_warning": "Distinct model families configured on a shared inference runtime/provider; correlated systematic LLM bias and shared runtime constraints can still persist."
+  },
+  "totals": {
+    "expected_evaluations": 900,
+    "recorded_evaluations": 900,
+    "valid_count": 835,
+    "abstained_count": 65,
+    "successful_evaluations": 900,
+    "failed_evaluations": 0,
+    "commercial_api_cost_usd": 0.0
+  },
+  "batches": {},
+  "retry_reconciliation": null
+}

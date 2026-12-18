@@ -1,0 +1,192 @@
+{
+  "schema_version": "1.0.0",
+  "candidate_id": "v2_arm4_hardmine_aug_dualstream",
+  "promotion_status": "EXPERIMENTAL_NOT_PROMOTED",
+  "split_cis": {
+    "v5_natural_test": {
+      "n": 5,
+      "mean": 0.876,
+      "std": 0.0084,
+      "ci95_low": 0.8656,
+      "ci95_high": 0.8865,
+      "min": 0.863,
+      "max": 0.8849
+    },
+    "v5_multilingual_test": {
+      "n": 5,
+      "mean": 0.7482,
+      "std": 0.0145,
+      "ci95_low": 0.7302,
+      "ci95_high": 0.7662,
+      "min": 0.7299,
+      "max": 0.7662
+    },
+    "v5_unseen_org": {
+      "n": 5,
+      "mean": 0.8279,
+      "std": 0.0251,
+      "ci95_low": 0.7967,
+      "ci95_high": 0.859,
+      "min": 0.7993,
+      "max": 0.8547
+    },
+    "v5_future_time": {
+      "n": 5,
+      "mean": 0.3956,
+      "std": 0.0431,
+      "ci95_low": 0.342,
+      "ci95_high": 0.4492,
+      "min": 0.3568,
+      "max": 0.4661
+    },
+    "v5_challenge": {
+      "n": 5,
+      "mean": 0.4484,
+      "std": 0.0218,
+      "ci95_low": 0.4213,
+      "ci95_high": 0.4756,
+      "min": 0.4203,
+      "max": 0.4749
+    },
+    "v4_test": {
+      "n": 5,
+      "mean": 0.7886,
+      "std": 0.0126,
+      "ci95_low": 0.7729,
+      "ci95_high": 0.8042,
+      "min": 0.77,
+      "max": 0.8024
+    }
+  },
+  "language_cis": {
+    "english": {
+      "n": 5,
+      "mean": 0.7491,
+      "std": 0.0759,
+      "ci95_low": 0.6548,
+      "ci95_high": 0.8433,
+      "min": 0.6537,
+      "max": 0.8606
+    },
+    "hindi": {
+      "n": 5,
+      "mean": 0.7149,
+      "std": 0.0345,
+      "ci95_low": 0.672,
+      "ci95_high": 0.7577,
+      "min": 0.684,
+      "max": 0.7571
+    },
+    "hinglish": {
+      "n": 5,
+      "mean": 0.7235,
+      "std": 0.0302,
+      "ci95_low": 0.6859,
+      "ci95_high": 0.761,
+      "min": 0.6965,
+      "max": 0.7749
+    }
+  },
+  "provenance_cis": {},
+  "per_category_f1_mean": {
+    "account_access": 0.6848,
+    "account_closure": 0.8681,
+    "billing": 0.7959,
+    "delivery_issue": 0.8031,
+    "fraud_report": 0.8618,
+    "general_query": 0.8026,
+    "order_cancel": 0.6469,
+    "order_tracking": 0.663,
+    "password_reset": 0.8025,
+    "payment_failure": 0.5839,
+    "product_complaint": 0.8869,
+    "refund_request": 0.4447,
+    "subscription": 0.7869,
+    "technical_issue": 0.8437
+  },
+  "priority_macro_f1": {
+    "v5_natural_test": {
+      "n": 5,
+      "mean": 0.8527,
+      "std": 0.0085,
+      "ci95_low": 0.842,
+      "ci95_high": 0.8633,
+      "min": 0.8415,
+      "max": 0.8648
+    },
+    "v5_multilingual_test": {
+      "n": 5,
+      "mean": 0.7006,
+      "std": 0.0129,
+      "ci95_low": 0.6846,
+      "ci95_high": 0.7166,
+      "min": 0.6829,
+      "max": 0.7137
+    }
+  },
+  "gates": {
+    "G1_natural_superiority": {
+      "pass": true,
+      "v5_natural_test_macro_f1": 0.876
+    },
+    "G2_multilingual_goal_0_85": {
+      "pass": false,
+      "ood_policy_pass": true,
+      "v5_multilingual_test_macro_f1": 0.7482,
+      "threshold": 0.85,
+      "gap_to_0_85": 0.1018
+    },
+    "G3_script_transfer": {
+      "pass": true,
+      "per_language": {
+        "english": 0.7491,
+        "hindi": 0.7149,
+        "hinglish": 0.7235
+      }
+    },
+    "G4_calibration": {
+      "pass": true,
+      "natural_ece": 0.0447,
+      "natural_aurc": 0.0449,
+      "ml_ece": 0.0769,
+      "ml_aurc": 0.0815
+    },
+    "G5_safety_hr70_zero_fn": {
+      "pass": false,
+      "hr70_false_negatives": [
+        1,
+        0,
+        0,
+        1,
+        1
+      ],
+      "v5_challenge_false_negatives": [
+        26,
+        23,
+        23,
+        21,
+        22
+      ]
+    },
+    "G6_cpu_latency_le_150ms": {
+      "pass": false,
+      "warm_p95_ms": 199.81,
+      "warm_p50_ms": 140.5
+    },
+    "G7_five_seed_reproducibility": {
+      "pass": true,
+      "seeds": [
+        7,
+        42,
+        99,
+        1337,
+        2026
+      ]
+    },
+    "G8_external_human_and_live_shadow": {
+      "pass": false,
+      "paired_human_annotations": 0,
+      "live_shadow_tickets": 0
+    }
+  }
+}

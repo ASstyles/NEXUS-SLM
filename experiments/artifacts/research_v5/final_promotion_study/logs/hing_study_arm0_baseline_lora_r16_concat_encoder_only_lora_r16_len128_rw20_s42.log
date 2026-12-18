@@ -1,0 +1,10 @@
+experiment_id=hing_study_arm0_baseline_lora_r16_concat_encoder_only_lora_r16_len128_rw20_s42
+seed_config={"seed": 42, "deterministic_cudnn": true, "use_deterministic_algorithms": true, "warn_only": true, "cublas_workspace_config": ":4096:8", "python_hash_seed": "42", "cuda_available": true, "cuda_device_count": 2}
+device=cuda:0 amp_dtype=torch.float16 precision_mode=auto
+[hing_study_arm0_baseline_lora_r16 s=42] ep=1/6 loss=2.7193 val_cat=0.6195 val_prio=0.5886 skips=0
+[hing_study_arm0_baseline_lora_r16 s=42] ep=2/6 loss=1.1329 val_cat=0.7184 val_prio=0.6687 skips=0
+[hing_study_arm0_baseline_lora_r16 s=42] ep=3/6 loss=0.7079 val_cat=0.7102 val_prio=0.6615 skips=0
+[hing_study_arm0_baseline_lora_r16 s=42] ep=4/6 loss=0.5057 val_cat=0.7300 val_prio=0.6933 skips=0
+[hing_study_arm0_baseline_lora_r16 s=42] ep=5/6 loss=0.3942 val_cat=0.7403 val_prio=0.7167 skips=0
+[hing_study_arm0_baseline_lora_r16 s=42] ep=6/6 loss=0.3403 val_cat=0.7355 val_prio=0.7197 skips=0
+[hing_study_arm0_baseline_lora_r16 seed=42] done in 105.44s | best_ep=5/6 | val_f1=0.7321 | vram=1693.0MB | disk=1064.26MB

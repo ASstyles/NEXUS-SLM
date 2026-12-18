@@ -1,0 +1,101 @@
+[{"stream_name":"stderr","time":6.624327124,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":6.624371973,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":6.624376754,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":6.624379258,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stderr","time":7.176183701,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":7.17621198,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":7.176216988,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":7.176221266,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stderr","time":24.900155003,"data":"ERROR: pip's dependency resolver does not currently take into account all the packages that are installed. This behaviour is the source of the following dependency conflicts.\n"}
+,{"stream_name":"stderr","time":24.900179041,"data":"gradio-client 2.7.2 requires huggingface-hub\u003c3.0,\u003e=1.16.0, but you have huggingface-hub 0.36.2 which is incompatible.\n"}
+,{"stream_name":"stderr","time":24.900185154,"data":"gradio 6.30.0 requires huggingface-hub\u003c3.0,\u003e=1.16.0, but you have huggingface-hub 0.36.2 which is incompatible.\n"}
+,{"stream_name":"stderr","time":24.900189455,"data":"gradio 6.30.0 requires pillow\u003c13.0,\u003e=8.0, but you have pillow 13.0.0 which is incompatible.\n"}
+,{"stream_name":"stderr","time":24.900193243,"data":"diffusers 0.42.0 requires huggingface-hub\u003c3.0,\u003e=1.32.0, but you have huggingface-hub 0.36.2 which is incompatible.\n"}
+,{"stream_name":"stderr","time":25.103615455,"data":"ERROR: pip's dependency resolver does not currently take into account all the packages that are installed. This behaviour is the source of the following dependency conflicts.\n"}
+,{"stream_name":"stderr","time":25.103647179,"data":"gradio-client 2.7.2 requires huggingface-hub\u003c3.0,\u003e=1.16.0, but you have huggingface-hub 0.36.2 which is incompatible.\n"}
+,{"stream_name":"stderr","time":25.103678036,"data":"gradio 6.30.0 requires huggingface-hub\u003c3.0,\u003e=1.16.0, but you have huggingface-hub 0.36.2 which is incompatible.\n"}
+,{"stream_name":"stderr","time":25.103682187,"data":"gradio 6.30.0 requires pillow\u003c13.0,\u003e=8.0, but you have pillow 13.0.0 which is incompatible.\n"}
+,{"stream_name":"stderr","time":25.103686921,"data":"diffusers 0.42.0 requires huggingface-hub\u003c3.0,\u003e=1.32.0, but you have huggingface-hub 0.36.2 which is incompatible.\n"}
+,{"stream_name":"stderr","time":25.103690764,"data":"\n"}
+,{"stream_name":"stderr","time":25.103694669,"data":"ERROR: pip's dependency resolver does not currently take into account all the packages that are installed. This behaviour is the source of the following dependency conflicts.\n"}
+,{"stream_name":"stderr","time":25.103698964,"data":"gradio-client 2.7.2 requires huggingface-hub\u003c3.0,\u003e=1.16.0, but you have huggingface-hub 0.36.2 which is incompatible.\n"}
+,{"stream_name":"stderr","time":25.103702823,"data":"gradio 6.30.0 requires huggingface-hub\u003c3.0,\u003e=1.16.0, but you have huggingface-hub 0.36.2 which is incompatible.\n"}
+,{"stream_name":"stderr","time":25.103706393,"data":"gradio 6.30.0 requires pillow\u003c13.0,\u003e=8.0, but you have pillow 13.0.0 which is incompatible.\n"}
+,{"stream_name":"stderr","time":25.103709999,"data":"diffusers 0.42.0 requires huggingface-hub\u003c3.0,\u003e=1.32.0, but you have huggingface-hub 0.36.2 which is incompatible.\n"}
+,{"stream_name":"stdout","time":25.139246649,"data":"V4 bundle ready: 6400676f019f200fdbd16204520e1d7776fe4d7241e35d5ac5b4ec41b3528385\n"}
+,{"stream_name":"stderr","time":25.140136431,"data":"/tmp/ipykernel_23/3167807132.py:16: DeprecationWarning: Python 3.14 will, by default, filter extracted tar archives and reject files or modify their metadata. Use the filter argument to control this behavior.\n"}
+,{"stream_name":"stderr","time":25.140156892,"data":"  tf.extractall(WORK_SRC)\n"}
+,{"stream_name":"stderr","time":25.140161863,"data":"\n"}
+,{"stream_name":"stderr","time":25.140165638,"data":"/tmp/ipykernel_23/3167807132.py:16: DeprecationWarning: Python 3.14 will, by default, filter extracted tar archives and reject files or modify their metadata. Use the filter argument to control this behavior.\n"}
+,{"stream_name":"stderr","time":25.140169673,"data":"  tf.extractall(WORK_SRC)\n"}
+,{"stream_name":"stderr","time":43.643780386,"data":"The explicitly set RoPE scaling factor (config.rope_scaling['factor'] = 20.0) does not match the ratio implicitly set by other parameters (implicit factor = post-yarn context length / pre-yarn context length = config.max_position_embeddings / config.rope_scaling['original_max_position_embeddings'] = 16.0). Using the explicit factor (20.0) in YaRN. This may cause unexpected behaviour in model usage, please correct the 'max_position_embeddings' fields in the model config.\n"}
+,{"stream_name":"stderr","time":43.846195357,"data":"The explicitly set RoPE scaling factor (config.rope_scaling['factor'] = 20.0) does not match the ratio implicitly set by other parameters (implicit factor = post-yarn context length / pre-yarn context length = config.max_position_embeddings / config.rope_scaling['original_max_position_embeddings'] = 16.0). Using the explicit factor (20.0) in YaRN. This may cause unexpected behaviour in model usage, please correct the 'max_position_embeddings' fields in the model config.\n"}
+,{"stream_name":"stderr","time":43.846244362,"data":"\n"}
+,{"stream_name":"stderr","time":43.846262562,"data":"The explicitly set RoPE scaling factor (config.rope_scaling['factor'] = 20.0) does not match the ratio implicitly set by other parameters (implicit factor = post-yarn context length / pre-yarn context length = config.max_position_embeddings / config.rope_scaling['original_max_position_embeddings'] = 16.0). Using the explicit factor (20.0) in YaRN. This may cause unexpected behaviour in model usage, please correct the 'max_position_embeddings' fields in the model config.\n"}
+,{"stream_name":"stderr","time":61.881429887,"data":"WARNING: All log messages before absl::InitializeLog() is called are written to STDERR\n"}
+,{"stream_name":"stderr","time":61.881460055,"data":"I0000 00:00:1797596280.450478      67 cudart_stub.cc:31] Could not find cuda drivers on your machine, GPU will not be used.\n"}
+,{"stream_name":"stderr","time":62.09032726,"data":"WARNING: All log messages before absl::InitializeLog() is called are written to STDERR\n"}
+,{"stream_name":"stderr","time":62.09036019,"data":"I0000 00:00:1797596280.450478      67 cudart_stub.cc:31] Could not find cuda drivers on your machine, GPU will not be used.\n"}
+,{"stream_name":"stderr","time":62.090366498,"data":"\n"}
+,{"stream_name":"stderr","time":62.09037129,"data":"WARNING: All log messages before absl::InitializeLog() is called are written to STDERR\n"}
+,{"stream_name":"stderr","time":62.090376141,"data":"I0000 00:00:1797596280.450478      67 cudart_stub.cc:31] Could not find cuda drivers on your machine, GPU will not be used.\n"}
+,{"stream_name":"stderr","time":66.674279326,"data":"`torch_dtype` is deprecated! Use `dtype` instead!\n"}
+,{"stream_name":"stderr","time":66.876575244,"data":"`torch_dtype` is deprecated! Use `dtype` instead!\n"}
+,{"stream_name":"stderr","time":66.876610611,"data":"\n"}
+,{"stream_name":"stderr","time":66.876616213,"data":"`torch_dtype` is deprecated! Use `dtype` instead!\n"}
+,{"stream_name":"stderr","time":69.463445327,"data":"\rFetching 2 files:   0%|          | 0/2 [00:00\u003c?, ?it/s]\rFetching 2 files:   0%|          | 0/2 [00:00\u003c?, ?it/s]\n"}
+,{"stream_name":"stderr","time":119.424439555,"data":"\rFetching 2 files:   0%|          | 0/2 [00:00\u003c?, ?it/s]\rFetching 2 files:  50%|█████     | 1/2 [00:50\u003c00:50, 50.16s/it]\rFetching 2 files: 100%|██████████| 2/2 [00:50\u003c00:00, 25.08s/it]\n"}
+,{"stream_name":"stderr","time":119.629876872,"data":"\rFetching 2 files:  50%|█████     | 1/2 [00:50\u003c00:50, 50.16s/it]\rFetching 2 files: 100%|██████████| 2/2 [00:50\u003c00:00, 25.08s/it]\n"}
+,{"stream_name":"stderr","time":119.629919953,"data":"\n"}
+,{"stream_name":"stderr","time":119.629925799,"data":"\rFetching 2 files:  50%|█████     | 1/2 [00:50\u003c00:50, 50.16s/it]\rFetching 2 files: 100%|██████████| 2/2 [00:50\u003c00:00, 25.08s/it]\n"}
+,{"stream_name":"stderr","time":130.327908696,"data":"\rLoading checkpoint shards:   0%|          | 0/2 [00:00\u003c?, ?it/s]\rLoading checkpoint shards:   0%|          | 0/2 [00:00\u003c?, ?it/s]\n"}
+,{"stream_name":"stderr","time":136.336783489,"data":"\rLoading checkpoint shards:   0%|          | 0/2 [00:00\u003c?, ?it/s]\rLoading checkpoint shards:  50%|█████     | 1/2 [00:06\u003c00:06,  6.01s/it]\rLoading checkpoint shards:  50%|█████     | 1/2 [00:06\u003c00:06,  6.01s/it]\n"}
+,{"stream_name":"stderr","time":141.083855848,"data":"\rLoading checkpoint shards:  50%|█████     | 1/2 [00:06\u003c00:06,  6.01s/it]\rLoading checkpoint shards: 100%|██████████| 2/2 [00:10\u003c00:00,  5.39s/it]\rLoading checkpoint shards: 100%|██████████| 2/2 [00:10\u003c00:00,  5.48s/it]\n"}
+,{"stream_name":"stderr","time":141.285943311,"data":"\rLoading checkpoint shards: 100%|██████████| 2/2 [00:10\u003c00:00,  5.39s/it]\rLoading checkpoint shards: 100%|██████████| 2/2 [00:10\u003c00:00,  5.48s/it]\n"}
+,{"stream_name":"stderr","time":141.285996357,"data":"\n"}
+,{"stream_name":"stderr","time":141.286002832,"data":"\rLoading checkpoint shards: 100%|██████████| 2/2 [00:10\u003c00:00,  5.39s/it]\rLoading checkpoint shards: 100%|██████████| 2/2 [00:10\u003c00:00,  5.48s/it]\n"}
+,{"stream_name":"stdout","time":148.879653904,"data":"[diagnostic_v2_remediation] valid=False err=Schema validation error: 1 validation error for JudgeStructuredResponse\n"}
+,{"stream_name":"stdout","time":148.879691538,"data":"predicted_category\n"}
+,{"stream_name":"stdout","time":148.879698377,"data":"  Value error, Unknown predicted_category 'abstained'. Expected one of ['payment_failure', 'refund_request', 'account_access', 'password_reset', 'order_cancel', 'order_tracking', 'subscription', 'billing', 'technical_issue', 'fraud_report', 'delivery_issue', 'account_closure', 'product_complaint', 'general_query']. [type=value_error, input_value='abstained', input_type=str]\n"}
+,{"stream_name":"stdout","time":148.879704684,"data":"    For further information visit https://errors.pydantic.dev/2.14/v/value_error raw={\n"}
+,{"stream_name":"stdout","time":148.879709202,"data":"  \"sample_id\": \"v5_chl_0193\",\n"}
+,{"stream_name":"stdout","time":148.879713651,"data":"  \"predicted_category\": \"abstained\",\n"}
+,{"stream_name":"stdout","time":148.879717965,"data":"  \"predicted_priority\": null,\n"}
+,{"stream_name":"stdout","time":148.879722246,"data":"  \"requires_human\": null,\n"}
+,{"stream_name":"stdout","time":148.879746129,"data":"  \"confidence\": null,\n"}
+,{"stream_name":"stdout","time":148.879749386,"data":"  \"evidence_justification\": \"The ticket text is heavily redacted and lacks sufficient information to determine th\n"}
+,{"stream_name":"stdout","time":149.081579879,"data":"[diagnostic_v2_remediation] valid=False err=Schema validation error: 1 validation error for JudgeStructuredResponse\n"}
+,{"stream_name":"stdout","time":149.081611807,"data":"predicted_category\n"}
+,{"stream_name":"stdout","time":149.081616684,"data":"  Value error, Unknown predicted_category 'abstained'. Expected one of ['payment_failure', 'refund_request', 'account_access', 'password_reset', 'order_cancel', 'order_tracking', 'subscription', 'billing', 'technical_issue', 'fraud_report', 'delivery_issue', 'account_closure', 'product_complaint', 'general_query']. [type=value_error, input_value='abstained', input_type=str]\n"}
+,{"stream_name":"stdout","time":149.081621344,"data":"    For further information visit https://errors.pydantic.dev/2.14/v/value_error raw={\n"}
+,{"stream_name":"stdout","time":149.08162487,"data":"  \"sample_id\": \"v5_chl_0193\",\n"}
+,{"stream_name":"stdout","time":149.081628197,"data":"  \"predicted_category\": \"abstained\",\n"}
+,{"stream_name":"stdout","time":149.081631452,"data":"  \"predicted_priority\": null,\n"}
+,{"stream_name":"stdout","time":149.081634728,"data":"  \"requires_human\": null,\n"}
+,{"stream_name":"stdout","time":149.08163797,"data":"  \"confidence\": null,\n"}
+,{"stream_name":"stdout","time":149.081641054,"data":"  \"evidence_justification\": \"The ticket text is heavily redacted and lacks sufficient information to determine th\n"}
+,{"stream_name":"stdout","time":154.785441284,"data":"[recovery_v3_prompt_unconstrained] valid=True err=None raw={\n"}
+,{"stream_name":"stdout","time":154.785475932,"data":"  \"sample_id\": \"v5_chl_0193\",\n"}
+,{"stream_name":"stdout","time":154.785496972,"data":"  \"predicted_category\": \"payment_failure\",\n"}
+,{"stream_name":"stdout","time":154.785502335,"data":"  \"predicted_priority\": \"high\",\n"}
+,{"stream_name":"stdout","time":154.785507487,"data":"  \"requires_human\": false,\n"}
+,{"stream_name":"stdout","time":154.785512009,"data":"  \"confidence\": 0.85,\n"}
+,{"stream_name":"stdout","time":154.785516411,"data":"  \"evidence_justification\": \"The customer is concerned about a potential future debit card being lost, i\n"}
+,{"stream_name":"stdout","time":154.990111216,"data":"[recovery_v3_prompt_unconstrained] valid=True err=None raw={\n"}
+,{"stream_name":"stdout","time":154.990138431,"data":"  \"sample_id\": \"v5_chl_0193\",\n"}
+,{"stream_name":"stdout","time":154.99014455,"data":"  \"predicted_category\": \"payment_failure\",\n"}
+,{"stream_name":"stdout","time":154.990149663,"data":"  \"predicted_priority\": \"high\",\n"}
+,{"stream_name":"stdout","time":154.990154558,"data":"  \"requires_human\": false,\n"}
+,{"stream_name":"stdout","time":154.990159441,"data":"  \"confidence\": 0.85,\n"}
+,{"stream_name":"stdout","time":154.990164156,"data":"  \"evidence_justification\": \"The customer is concerned about a potential future debit card being lost, i\n"}
+,{"stream_name":"stdout","time":155.61200059,"data":"V4_RECOVERY_DONE resolved= True\n"}
+,{"stream_name":"stdout","time":155.814247781,"data":"V4_RECOVERY_DONE resolved= True\n"}
+,{"stream_name":"stderr","time":162.336258972,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":162.336285602,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":162.473118332,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":162.473150615,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":163.212644213,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to notebook\n"}
+,{"stream_name":"stderr","time":163.287093018,"data":"[NbConvertApp] Writing 158909 bytes to __notebook__.ipynb\n"}
+,{"stream_name":"stderr","time":165.952039809,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to html\n"}
+,{"stream_name":"stderr","time":166.438770487,"data":"[NbConvertApp] Writing 448620 bytes to __results__.html\n"}
+]

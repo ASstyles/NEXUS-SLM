@@ -1,0 +1,2441 @@
+{
+  "status": "COMPUTED_OVER_VALIDATED_RESPONSES",
+  "evaluated_samples": 300,
+  "judge_ids": [
+    "judge_a",
+    "judge_b",
+    "judge_c"
+  ],
+  "correlated_error_disclosure": "LLM judges can agree on shared systematic errors; majority consensus does NOT prove human-level truth.",
+  "per_judge_summary": {
+    "judge_a": {
+      "total_records": 300,
+      "valid_count": 233,
+      "abstained_count": 63,
+      "invalid_schema_count": 4,
+      "runtime_or_api_error_count": 0,
+      "valid_rate_pct": 77.67,
+      "mean_confidence": 0.8785,
+      "mean_latency_ms": 6536.81,
+      "p95_latency_ms": 11491.4,
+      "total_input_tokens": 239778,
+      "total_output_tokens": 29786,
+      "category_distribution": {
+        "fraud_report": 42,
+        "account_access": 32,
+        "password_reset": 10,
+        "payment_failure": 41,
+        "billing": 7,
+        "product_complaint": 15,
+        "technical_issue": 11,
+        "account_closure": 20,
+        "refund_request": 15,
+        "order_cancel": 15,
+        "delivery_issue": 11,
+        "order_tracking": 5,
+        "subscription": 5,
+        "general_query": 4
+      },
+      "priority_distribution": {
+        "critical": 24,
+        "high": 56,
+        "medium": 98,
+        "low": 55
+      },
+      "requires_human_distribution": {
+        "true": 62,
+        "false": 171
+      },
+      "by_cohort": {
+        "english": {
+          "total": 100,
+          "valid": 61,
+          "abstained": 36,
+          "failed": 3
+        },
+        "hindi": {
+          "total": 100,
+          "valid": 89,
+          "abstained": 11,
+          "failed": 0
+        },
+        "hinglish": {
+          "total": 100,
+          "valid": 83,
+          "abstained": 16,
+          "failed": 1
+        }
+      }
+    },
+    "judge_b": {
+      "total_records": 300,
+      "valid_count": 290,
+      "abstained_count": 0,
+      "invalid_schema_count": 10,
+      "runtime_or_api_error_count": 0,
+      "valid_rate_pct": 96.67,
+      "mean_confidence": 0.9268,
+      "mean_latency_ms": 6575.02,
+      "p95_latency_ms": 9159.32,
+      "total_input_tokens": 234960,
+      "total_output_tokens": 31036,
+      "category_distribution": {
+        "fraud_report": 31,
+        "payment_failure": 74,
+        "delivery_issue": 22,
+        "account_access": 46,
+        "subscription": 7,
+        "technical_issue": 23,
+        "product_complaint": 13,
+        "account_closure": 17,
+        "order_cancel": 18,
+        "refund_request": 8,
+        "general_query": 12,
+        "password_reset": 15,
+        "order_tracking": 4
+      },
+      "priority_distribution": {
+        "high": 102,
+        "medium": 155,
+        "low": 33
+      },
+      "requires_human_distribution": {
+        "true": 101,
+        "false": 189
+      },
+      "by_cohort": {
+        "english": {
+          "total": 100,
+          "valid": 100,
+          "abstained": 0,
+          "failed": 0
+        },
+        "hindi": {
+          "total": 100,
+          "valid": 95,
+          "abstained": 0,
+          "failed": 5
+        },
+        "hinglish": {
+          "total": 100,
+          "valid": 95,
+          "abstained": 0,
+          "failed": 5
+        }
+      }
+    },
+    "judge_c": {
+      "total_records": 300,
+      "valid_count": 300,
+      "abstained_count": 0,
+      "invalid_schema_count": 0,
+      "runtime_or_api_error_count": 0,
+      "valid_rate_pct": 100.0,
+      "mean_confidence": 0.8368,
+      "mean_latency_ms": 8181.44,
+      "p95_latency_ms": 9491.27,
+      "total_input_tokens": 219275,
+      "total_output_tokens": 28548,
+      "category_distribution": {
+        "fraud_report": 17,
+        "payment_failure": 55,
+        "general_query": 21,
+        "account_access": 74,
+        "password_reset": 9,
+        "subscription": 13,
+        "order_tracking": 16,
+        "billing": 9,
+        "product_complaint": 20,
+        "technical_issue": 16,
+        "account_closure": 21,
+        "refund_request": 8,
+        "order_cancel": 16,
+        "delivery_issue": 5
+      },
+      "priority_distribution": {
+        "high": 133,
+        "medium": 135,
+        "critical": 2,
+        "low": 30
+      },
+      "requires_human_distribution": {
+        "true": 162,
+        "false": 138
+      },
+      "by_cohort": {
+        "english": {
+          "total": 100,
+          "valid": 100,
+          "abstained": 0,
+          "failed": 0
+        },
+        "hindi": {
+          "total": 100,
+          "valid": 100,
+          "abstained": 0,
+          "failed": 0
+        },
+        "hinglish": {
+          "total": 100,
+          "valid": 100,
+          "abstained": 0,
+          "failed": 0
+        }
+      }
+    }
+  },
+  "tasks": {
+    "category": {
+      "n_samples": 300,
+      "valid_3judge_samples": 226,
+      "unanimous_3of3_count": 109,
+      "exact_2of3_majority_count": 125,
+      "valid_majority_total_count": 234,
+      "three_way_disagreement_unresolved_count": 63,
+      "insufficient_valid_judge_samples": 3,
+      "invalid_judge_responses": 14,
+      "abstained_judge_responses": 63,
+      "unanimity_pct": 36.33,
+      "majority_agreement_pct": 78.0,
+      "disagreement_pct": 21.0,
+      "abstention_pct": 7.0,
+      "invalid_response_pct": 1.56,
+      "pairwise_cohen_kappa": {
+        "judge_a_vs_judge_b": {
+          "pair": "judge_a_vs_judge_b",
+          "n": 226,
+          "cohen_kappa": {
+            "n": 226,
+            "kappa": 0.5726,
+            "se": 0.0363,
+            "ci95_low": 0.5015,
+            "ci95_high": 0.6437,
+            "raw_agreement": 0.6195,
+            "weighted_agreement": 0.6195,
+            "weighting": "unweighted",
+            "disagreement_matrix": {
+              "payment_failure": {
+                "payment_failure": 31,
+                "account_access": 1,
+                "order_cancel": 2,
+                "subscription": 1,
+                "technical_issue": 2,
+                "delivery_issue": 4
+              },
+              "refund_request": {
+                "payment_failure": 2,
+                "refund_request": 8,
+                "account_access": 2,
+                "order_cancel": 2,
+                "fraud_report": 1
+              },
+              "account_access": {
+                "payment_failure": 5,
+                "account_access": 11,
+                "password_reset": 4,
+                "technical_issue": 1,
+                "fraud_report": 4,
+                "delivery_issue": 1,
+                "account_closure": 2,
+                "general_query": 2
+              },
+              "password_reset": {
+                "account_access": 1,
+                "password_reset": 8
+              },
+              "order_cancel": {
+                "account_access": 1,
+                "order_cancel": 12,
+                "account_closure": 1
+              },
+              "order_tracking": {
+                "order_cancel": 1,
+                "order_tracking": 3,
+                "delivery_issue": 1
+              },
+              "subscription": {
+                "account_access": 1,
+                "subscription": 4
+              },
+              "billing": {
+                "payment_failure": 5,
+                "subscription": 1,
+                "technical_issue": 1
+              },
+              "technical_issue": {
+                "technical_issue": 7,
+                "delivery_issue": 2,
+                "product_complaint": 2
+              },
+              "fraud_report": {
+                "payment_failure": 11,
+                "account_access": 6,
+                "fraud_report": 22,
+                "delivery_issue": 1
+              },
+              "delivery_issue": {
+                "account_access": 1,
+                "order_cancel": 1,
+                "delivery_issue": 9
+              },
+              "account_closure": {
+                "payment_failure": 2,
+                "account_access": 2,
+                "account_closure": 14,
+                "general_query": 1
+              },
+              "product_complaint": {
+                "order_tracking": 1,
+                "technical_issue": 3,
+                "delivery_issue": 3,
+                "product_complaint": 8
+              },
+              "general_query": {
+                "account_access": 1,
+                "general_query": 3
+              }
+            }
+          },
+          "bootstrap_ci95": {
+            "estimate": 0.5726,
+            "ci95_low": 0.5034,
+            "ci95_high": 0.6449,
+            "n_items": 226,
+            "n_resamples": 1000,
+            "seed": 42
+          }
+        },
+        "judge_a_vs_judge_c": {
+          "pair": "judge_a_vs_judge_c",
+          "n": 233,
+          "cohen_kappa": {
+            "n": 233,
+            "kappa": 0.5734,
+            "se": 0.0355,
+            "ci95_low": 0.5038,
+            "ci95_high": 0.6431,
+            "raw_agreement": 0.618,
+            "weighted_agreement": 0.618,
+            "weighting": "unweighted",
+            "disagreement_matrix": {
+              "payment_failure": {
+                "payment_failure": 27,
+                "account_access": 2,
+                "order_cancel": 3,
+                "order_tracking": 3,
+                "subscription": 2,
+                "billing": 2,
+                "technical_issue": 1,
+                "delivery_issue": 1
+              },
+              "refund_request": {
+                "payment_failure": 3,
+                "refund_request": 8,
+                "order_cancel": 1,
+                "billing": 1,
+                "product_complaint": 1,
+                "general_query": 1
+              },
+              "account_access": {
+                "payment_failure": 1,
+                "account_access": 24,
+                "password_reset": 2,
+                "order_cancel": 1,
+                "order_tracking": 1,
+                "technical_issue": 1,
+                "general_query": 2
+              },
+              "password_reset": {
+                "account_access": 3,
+                "password_reset": 7
+              },
+              "order_cancel": {
+                "account_access": 2,
+                "order_cancel": 10,
+                "account_closure": 2,
+                "general_query": 1
+              },
+              "order_tracking": {
+                "order_cancel": 1,
+                "order_tracking": 4
+              },
+              "subscription": {
+                "account_access": 1,
+                "subscription": 4
+              },
+              "billing": {
+                "payment_failure": 2,
+                "account_access": 2,
+                "billing": 3
+              },
+              "technical_issue": {
+                "order_tracking": 1,
+                "technical_issue": 5,
+                "product_complaint": 5
+              },
+              "fraud_report": {
+                "payment_failure": 16,
+                "account_access": 8,
+                "billing": 1,
+                "fraud_report": 15,
+                "general_query": 2
+              },
+              "delivery_issue": {
+                "account_access": 3,
+                "order_tracking": 4,
+                "delivery_issue": 4
+              },
+              "account_closure": {
+                "account_access": 2,
+                "account_closure": 18
+              },
+              "product_complaint": {
+                "order_tracking": 1,
+                "technical_issue": 1,
+                "product_complaint": 13
+              },
+              "general_query": {
+                "payment_failure": 1,
+                "account_access": 1,
+                "general_query": 2
+              }
+            }
+          },
+          "bootstrap_ci95": {
+            "estimate": 0.5734,
+            "ci95_low": 0.5051,
+            "ci95_high": 0.6393,
+            "n_items": 233,
+            "n_resamples": 1000,
+            "seed": 42
+          }
+        },
+        "judge_b_vs_judge_c": {
+          "pair": "judge_b_vs_judge_c",
+          "n": 290,
+          "cohen_kappa": {
+            "n": 290,
+            "kappa": 0.525,
+            "se": 0.0327,
+            "ci95_low": 0.4609,
+            "ci95_high": 0.5892,
+            "raw_agreement": 0.5793,
+            "weighted_agreement": 0.5793,
+            "weighting": "unweighted",
+            "disagreement_matrix": {
+              "payment_failure": {
+                "payment_failure": 36,
+                "account_access": 7,
+                "password_reset": 1,
+                "order_cancel": 2,
+                "order_tracking": 4,
+                "subscription": 6,
+                "billing": 8,
+                "fraud_report": 1,
+                "account_closure": 1,
+                "product_complaint": 1,
+                "general_query": 7
+              },
+              "refund_request": {
+                "refund_request": 6,
+                "order_cancel": 1,
+                "billing": 1
+              },
+              "account_access": {
+                "payment_failure": 4,
+                "refund_request": 1,
+                "account_access": 35,
+                "password_reset": 1,
+                "account_closure": 3,
+                "general_query": 2
+              },
+              "password_reset": {
+                "account_access": 8,
+                "password_reset": 7
+              },
+              "order_cancel": {
+                "payment_failure": 2,
+                "account_access": 1,
+                "order_cancel": 13,
+                "order_tracking": 1,
+                "general_query": 1
+              },
+              "order_tracking": {
+                "order_tracking": 4
+              },
+              "subscription": {
+                "payment_failure": 1,
+                "order_tracking": 1,
+                "subscription": 5
+              },
+              "technical_issue": {
+                "payment_failure": 1,
+                "account_access": 3,
+                "subscription": 1,
+                "technical_issue": 12,
+                "delivery_issue": 1,
+                "product_complaint": 4,
+                "general_query": 1
+              },
+              "fraud_report": {
+                "payment_failure": 7,
+                "refund_request": 1,
+                "account_access": 6,
+                "technical_issue": 2,
+                "fraud_report": 14,
+                "general_query": 1
+              },
+              "delivery_issue": {
+                "payment_failure": 2,
+                "account_access": 2,
+                "order_tracking": 6,
+                "technical_issue": 1,
+                "fraud_report": 1,
+                "delivery_issue": 4,
+                "product_complaint": 4,
+                "general_query": 2
+              },
+              "account_closure": {
+                "account_access": 2,
+                "account_closure": 15
+              },
+              "product_complaint": {
+                "payment_failure": 1,
+                "technical_issue": 1,
+                "product_complaint": 11
+              },
+              "general_query": {
+                "payment_failure": 1,
+                "account_access": 3,
+                "subscription": 1,
+                "account_closure": 1,
+                "general_query": 6
+              }
+            }
+          },
+          "bootstrap_ci95": {
+            "estimate": 0.525,
+            "ci95_low": 0.4618,
+            "ci95_high": 0.5905,
+            "n_items": 290,
+            "n_resamples": 1000,
+            "seed": 42
+          }
+        }
+      },
+      "fleiss_kappa_complete_triples": {
+        "kappa": 0.5668,
+        "observed_agreement": 0.615,
+        "expected_agreement": 0.1114,
+        "n_items": 226,
+        "n_raters": 3,
+        "assumption_note": "Computed strictly over complete 3-judge valid non-abstained sample triples without imputation."
+      }
+    },
+    "priority": {
+      "n_samples": 300,
+      "valid_3judge_samples": 226,
+      "unanimous_3of3_count": 75,
+      "exact_2of3_majority_count": 175,
+      "valid_majority_total_count": 250,
+      "three_way_disagreement_unresolved_count": 47,
+      "insufficient_valid_judge_samples": 3,
+      "invalid_judge_responses": 14,
+      "abstained_judge_responses": 63,
+      "unanimity_pct": 25.0,
+      "majority_agreement_pct": 83.33,
+      "disagreement_pct": 15.67,
+      "abstention_pct": 7.0,
+      "invalid_response_pct": 1.56,
+      "pairwise_cohen_kappa": {
+        "judge_a_vs_judge_b": {
+          "pair": "judge_a_vs_judge_b",
+          "n": 226,
+          "cohen_kappa": {
+            "n": 226,
+            "kappa": 0.3317,
+            "se": 0.0922,
+            "ci95_low": 0.151,
+            "ci95_high": 0.5123,
+            "raw_agreement": 0.4602,
+            "weighted_agreement": 0.8112,
+            "weighting": "linear",
+            "disagreement_matrix": {
+              "low": {
+                "low": 11,
+                "medium": 37,
+                "high": 4
+              },
+              "medium": {
+                "low": 4,
+                "medium": 58,
+                "high": 34
+              },
+              "high": {
+                "medium": 19,
+                "high": 35
+              },
+              "critical": {
+                "medium": 2,
+                "high": 22
+              }
+            }
+          },
+          "bootstrap_ci95": {
+            "estimate": 0.3317,
+            "ci95_low": 0.2561,
+            "ci95_high": 0.4134,
+            "n_items": 226,
+            "n_resamples": 1000,
+            "seed": 42
+          }
+        },
+        "judge_a_vs_judge_c": {
+          "pair": "judge_a_vs_judge_c",
+          "n": 233,
+          "cohen_kappa": {
+            "n": 233,
+            "kappa": 0.3287,
+            "se": 0.0891,
+            "ci95_low": 0.1542,
+            "ci95_high": 0.5033,
+            "raw_agreement": 0.4421,
+            "weighted_agreement": 0.804,
+            "weighting": "linear",
+            "disagreement_matrix": {
+              "low": {
+                "low": 7,
+                "medium": 43,
+                "high": 5
+              },
+              "medium": {
+                "low": 2,
+                "medium": 49,
+                "high": 47
+              },
+              "high": {
+                "low": 1,
+                "medium": 8,
+                "high": 46,
+                "critical": 1
+              },
+              "critical": {
+                "medium": 1,
+                "high": 22,
+                "critical": 1
+              }
+            }
+          },
+          "bootstrap_ci95": {
+            "estimate": 0.3287,
+            "ci95_low": 0.2565,
+            "ci95_high": 0.3981,
+            "n_items": 233,
+            "n_resamples": 1000,
+            "seed": 42
+          }
+        },
+        "judge_b_vs_judge_c": {
+          "pair": "judge_b_vs_judge_c",
+          "n": 290,
+          "cohen_kappa": {
+            "n": 290,
+            "kappa": 0.489,
+            "se": 0.0828,
+            "ci95_low": 0.3267,
+            "ci95_high": 0.6513,
+            "raw_agreement": 0.6655,
+            "weighted_agreement": 0.8839,
+            "weighting": "linear",
+            "disagreement_matrix": {
+              "low": {
+                "low": 16,
+                "medium": 14,
+                "high": 3
+              },
+              "medium": {
+                "low": 12,
+                "medium": 98,
+                "high": 45
+              },
+              "high": {
+                "low": 1,
+                "medium": 20,
+                "high": 79,
+                "critical": 2
+              }
+            }
+          },
+          "bootstrap_ci95": {
+            "estimate": 0.489,
+            "ci95_low": 0.3995,
+            "ci95_high": 0.573,
+            "n_items": 290,
+            "n_resamples": 1000,
+            "seed": 42
+          }
+        }
+      },
+      "fleiss_kappa_complete_triples": {
+        "kappa": 0.2519,
+        "observed_agreement": 0.5339,
+        "expected_agreement": 0.377,
+        "n_items": 226,
+        "n_raters": 3,
+        "assumption_note": "Computed strictly over complete 3-judge valid non-abstained sample triples without imputation."
+      }
+    },
+    "requires_human": {
+      "n_samples": 300,
+      "valid_3judge_samples": 226,
+      "unanimous_3of3_count": 118,
+      "exact_2of3_majority_count": 161,
+      "valid_majority_total_count": 279,
+      "three_way_disagreement_unresolved_count": 18,
+      "insufficient_valid_judge_samples": 3,
+      "invalid_judge_responses": 14,
+      "abstained_judge_responses": 63,
+      "unanimity_pct": 39.33,
+      "majority_agreement_pct": 93.0,
+      "disagreement_pct": 6.0,
+      "abstention_pct": 7.0,
+      "invalid_response_pct": 1.56,
+      "pairwise_cohen_kappa": {
+        "judge_a_vs_judge_b": {
+          "pair": "judge_a_vs_judge_b",
+          "n": 226,
+          "cohen_kappa": {
+            "n": 226,
+            "kappa": 0.3975,
+            "se": 0.0645,
+            "ci95_low": 0.2711,
+            "ci95_high": 0.5238,
+            "raw_agreement": 0.7212,
+            "weighted_agreement": 0.7212,
+            "weighting": "unweighted",
+            "disagreement_matrix": {
+              "false": {
+                "false": 117,
+                "true": 49
+              },
+              "true": {
+                "false": 14,
+                "true": 46
+              }
+            }
+          },
+          "bootstrap_ci95": {
+            "estimate": 0.3975,
+            "ci95_low": 0.2762,
+            "ci95_high": 0.5137,
+            "n_items": 226,
+            "n_resamples": 1000,
+            "seed": 42
+          }
+        },
+        "judge_a_vs_judge_c": {
+          "pair": "judge_a_vs_judge_c",
+          "n": 233,
+          "cohen_kappa": {
+            "n": 233,
+            "kappa": 0.3148,
+            "se": 0.0576,
+            "ci95_low": 0.2019,
+            "ci95_high": 0.4277,
+            "raw_agreement": 0.6223,
+            "weighted_agreement": 0.6223,
+            "weighting": "unweighted",
+            "disagreement_matrix": {
+              "false": {
+                "false": 87,
+                "true": 84
+              },
+              "true": {
+                "false": 4,
+                "true": 58
+              }
+            }
+          },
+          "bootstrap_ci95": {
+            "estimate": 0.3148,
+            "ci95_low": 0.2217,
+            "ci95_high": 0.4051,
+            "n_items": 233,
+            "n_resamples": 1000,
+            "seed": 42
+          }
+        },
+        "judge_b_vs_judge_c": {
+          "pair": "judge_b_vs_judge_c",
+          "n": 290,
+          "cohen_kappa": {
+            "n": 290,
+            "kappa": 0.4405,
+            "se": 0.0519,
+            "ci95_low": 0.3388,
+            "ci95_high": 0.5422,
+            "raw_agreement": 0.7138,
+            "weighted_agreement": 0.7138,
+            "weighting": "unweighted",
+            "disagreement_matrix": {
+              "false": {
+                "false": 120,
+                "true": 69
+              },
+              "true": {
+                "false": 14,
+                "true": 87
+              }
+            }
+          },
+          "bootstrap_ci95": {
+            "estimate": 0.4405,
+            "ci95_low": 0.3443,
+            "ci95_high": 0.5403,
+            "n_items": 290,
+            "n_resamples": 1000,
+            "seed": 42
+          }
+        }
+      },
+      "fleiss_kappa_complete_triples": {
+        "kappa": 0.3514,
+        "observed_agreement": 0.6814,
+        "expected_agreement": 0.5088,
+        "n_items": 226,
+        "n_raters": 3,
+        "assumption_note": "Computed strictly over complete 3-judge valid non-abstained sample triples without imputation."
+      }
+    }
+  },
+  "by_cohort": {
+    "english": {
+      "evaluated_samples": 100,
+      "tasks": {
+        "category": {
+          "n_samples": 100,
+          "valid_3judge_samples": 61,
+          "unanimous_3of3_count": 28,
+          "exact_2of3_majority_count": 49,
+          "valid_majority_total_count": 77,
+          "three_way_disagreement_unresolved_count": 23,
+          "insufficient_valid_judge_samples": 0,
+          "invalid_judge_responses": 3,
+          "abstained_judge_responses": 36,
+          "unanimity_pct": 28.0,
+          "majority_agreement_pct": 77.0,
+          "disagreement_pct": 23.0,
+          "abstention_pct": 12.0,
+          "invalid_response_pct": 1.0,
+          "pairwise_cohen_kappa": {
+            "judge_a_vs_judge_b": {
+              "pair": "judge_a_vs_judge_b",
+              "n": 61,
+              "cohen_kappa": {
+                "n": 61,
+                "kappa": 0.6427,
+                "se": 0.068,
+                "ci95_low": 0.5094,
+                "ci95_high": 0.776,
+                "raw_agreement": 0.6885,
+                "weighted_agreement": 0.6885,
+                "weighting": "unweighted",
+                "disagreement_matrix": {
+                  "payment_failure": {
+                    "payment_failure": 9,
+                    "account_access": 1,
+                    "order_cancel": 2,
+                    "technical_issue": 2
+                  },
+                  "refund_request": {
+                    "refund_request": 6
+                  },
+                  "account_access": {
+                    "payment_failure": 3,
+                    "account_access": 3,
+                    "password_reset": 2,
+                    "general_query": 1
+                  },
+                  "password_reset": {
+                    "password_reset": 1
+                  },
+                  "order_cancel": {
+                    "order_cancel": 6,
+                    "account_closure": 1
+                  },
+                  "order_tracking": {
+                    "order_tracking": 1
+                  },
+                  "subscription": {
+                    "account_access": 1
+                  },
+                  "technical_issue": {
+                    "product_complaint": 1
+                  },
+                  "fraud_report": {
+                    "payment_failure": 3,
+                    "fraud_report": 2
+                  },
+                  "delivery_issue": {
+                    "account_access": 1,
+                    "delivery_issue": 2
+                  },
+                  "account_closure": {
+                    "account_closure": 8
+                  },
+                  "product_complaint": {
+                    "product_complaint": 1
+                  },
+                  "general_query": {
+                    "account_access": 1,
+                    "general_query": 3
+                  }
+                }
+              },
+              "bootstrap_ci95": {
+                "estimate": 0.6427,
+                "ci95_low": 0.5048,
+                "ci95_high": 0.7718,
+                "n_items": 61,
+                "n_resamples": 1000,
+                "seed": 42
+              }
+            },
+            "judge_a_vs_judge_c": {
+              "pair": "judge_a_vs_judge_c",
+              "n": 61,
+              "cohen_kappa": {
+                "n": 61,
+                "kappa": 0.4717,
+                "se": 0.0734,
+                "ci95_low": 0.3278,
+                "ci95_high": 0.6156,
+                "raw_agreement": 0.541,
+                "weighted_agreement": 0.541,
+                "weighting": "unweighted",
+                "disagreement_matrix": {
+                  "payment_failure": {
+                    "payment_failure": 6,
+                    "account_access": 1,
+                    "order_cancel": 3,
+                    "order_tracking": 1,
+                    "billing": 2,
+                    "delivery_issue": 1
+                  },
+                  "refund_request": {
+                    "refund_request": 5,
+                    "order_cancel": 1
+                  },
+                  "account_access": {
+                    "payment_failure": 1,
+                    "account_access": 6,
+                    "order_cancel": 1,
+                    "order_tracking": 1
+                  },
+                  "password_reset": {
+                    "account_access": 1
+                  },
+                  "order_cancel": {
+                    "account_access": 1,
+                    "order_cancel": 4,
+                    "account_closure": 1,
+                    "general_query": 1
+                  },
+                  "order_tracking": {
+                    "order_tracking": 1
+                  },
+                  "subscription": {
+                    "account_access": 1
+                  },
+                  "technical_issue": {
+                    "product_complaint": 1
+                  },
+                  "fraud_report": {
+                    "payment_failure": 4,
+                    "account_access": 1
+                  },
+                  "delivery_issue": {
+                    "account_access": 3
+                  },
+                  "account_closure": {
+                    "account_closure": 8
+                  },
+                  "product_complaint": {
+                    "product_complaint": 1
+                  },
+                  "general_query": {
+                    "payment_failure": 1,
+                    "account_access": 1,
+                    "general_query": 2
+                  }
+                }
+              },
+              "bootstrap_ci95": {
+                "estimate": 0.4717,
+                "ci95_low": 0.3222,
+                "ci95_high": 0.6058,
+                "n_items": 61,
+                "n_resamples": 1000,
+                "seed": 42
+              }
+            },
+            "judge_b_vs_judge_c": {
+              "pair": "judge_b_vs_judge_c",
+              "n": 100,
+              "cohen_kappa": {
+                "n": 100,
+                "kappa": 0.51,
+                "se": 0.0576,
+                "ci95_low": 0.3972,
+                "ci95_high": 0.6229,
+                "raw_agreement": 0.58,
+                "weighted_agreement": 0.58,
+                "weighting": "unweighted",
+                "disagreement_matrix": {
+                  "payment_failure": {
+                    "payment_failure": 10,
+                    "account_access": 2,
+                    "order_cancel": 2,
+                    "order_tracking": 3,
+                    "subscription": 3,
+                    "billing": 2,
+                    "general_query": 5
+                  },
+                  "refund_request": {
+                    "refund_request": 5,
+                    "order_cancel": 1
+                  },
+                  "account_access": {
+                    "payment_failure": 1,
+                    "account_access": 19,
+                    "general_query": 2
+                  },
+                  "password_reset": {
+                    "account_access": 6
+                  },
+                  "order_cancel": {
+                    "account_access": 1,
+                    "order_cancel": 6,
+                    "general_query": 1
+                  },
+                  "order_tracking": {
+                    "order_tracking": 1
+                  },
+                  "technical_issue": {
+                    "account_access": 1,
+                    "subscription": 1,
+                    "technical_issue": 1,
+                    "delivery_issue": 1,
+                    "general_query": 1
+                  },
+                  "fraud_report": {
+                    "payment_failure": 1,
+                    "account_access": 1,
+                    "technical_issue": 1
+                  },
+                  "delivery_issue": {
+                    "account_access": 2
+                  },
+                  "account_closure": {
+                    "account_closure": 9
+                  },
+                  "product_complaint": {
+                    "product_complaint": 2
+                  },
+                  "general_query": {
+                    "payment_failure": 1,
+                    "account_access": 2,
+                    "subscription": 1,
+                    "general_query": 5
+                  }
+                }
+              },
+              "bootstrap_ci95": {
+                "estimate": 0.51,
+                "ci95_low": 0.3982,
+                "ci95_high": 0.6092,
+                "n_items": 100,
+                "n_resamples": 1000,
+                "seed": 42
+              }
+            }
+          },
+          "fleiss_kappa_complete_triples": {
+            "kappa": 0.5586,
+            "observed_agreement": 0.6175,
+            "expected_agreement": 0.1334,
+            "n_items": 61,
+            "n_raters": 3,
+            "assumption_note": "Computed strictly over complete 3-judge valid non-abstained sample triples without imputation."
+          }
+        },
+        "priority": {
+          "n_samples": 100,
+          "valid_3judge_samples": 61,
+          "unanimous_3of3_count": 22,
+          "exact_2of3_majority_count": 59,
+          "valid_majority_total_count": 81,
+          "three_way_disagreement_unresolved_count": 19,
+          "insufficient_valid_judge_samples": 0,
+          "invalid_judge_responses": 3,
+          "abstained_judge_responses": 36,
+          "unanimity_pct": 22.0,
+          "majority_agreement_pct": 81.0,
+          "disagreement_pct": 19.0,
+          "abstention_pct": 12.0,
+          "invalid_response_pct": 1.0,
+          "pairwise_cohen_kappa": {
+            "judge_a_vs_judge_b": {
+              "pair": "judge_a_vs_judge_b",
+              "n": 61,
+              "cohen_kappa": {
+                "n": 61,
+                "kappa": 0.3462,
+                "se": 0.1785,
+                "ci95_low": -0.0036,
+                "ci95_high": 0.696,
+                "raw_agreement": 0.5082,
+                "weighted_agreement": 0.8197,
+                "weighting": "linear",
+                "disagreement_matrix": {
+                  "low": {
+                    "low": 9,
+                    "medium": 18,
+                    "high": 3
+                  },
+                  "medium": {
+                    "medium": 18,
+                    "high": 5
+                  },
+                  "high": {
+                    "medium": 2,
+                    "high": 4
+                  },
+                  "critical": {
+                    "high": 2
+                  }
+                }
+              },
+              "bootstrap_ci95": {
+                "estimate": 0.3462,
+                "ci95_low": 0.2002,
+                "ci95_high": 0.502,
+                "n_items": 61,
+                "n_resamples": 1000,
+                "seed": 42
+              }
+            },
+            "judge_a_vs_judge_c": {
+              "pair": "judge_a_vs_judge_c",
+              "n": 61,
+              "cohen_kappa": {
+                "n": 61,
+                "kappa": 0.2946,
+                "se": 0.1891,
+                "ci95_low": -0.076,
+                "ci95_high": 0.6652,
+                "raw_agreement": 0.459,
+                "weighted_agreement": 0.8142,
+                "weighting": "linear",
+                "disagreement_matrix": {
+                  "low": {
+                    "low": 5,
+                    "medium": 24,
+                    "high": 1
+                  },
+                  "medium": {
+                    "medium": 19,
+                    "high": 4
+                  },
+                  "high": {
+                    "medium": 2,
+                    "high": 4
+                  },
+                  "critical": {
+                    "high": 2
+                  }
+                }
+              },
+              "bootstrap_ci95": {
+                "estimate": 0.2946,
+                "ci95_low": 0.1534,
+                "ci95_high": 0.4354,
+                "n_items": 61,
+                "n_resamples": 1000,
+                "seed": 42
+              }
+            },
+            "judge_b_vs_judge_c": {
+              "pair": "judge_b_vs_judge_c",
+              "n": 100,
+              "cohen_kappa": {
+                "n": 100,
+                "kappa": 0.429,
+                "se": 0.1597,
+                "ci95_low": 0.1159,
+                "ci95_high": 0.742,
+                "raw_agreement": 0.66,
+                "weighted_agreement": 0.8867,
+                "weighting": "linear",
+                "disagreement_matrix": {
+                  "low": {
+                    "low": 13,
+                    "medium": 11
+                  },
+                  "medium": {
+                    "low": 9,
+                    "medium": 46,
+                    "high": 6
+                  },
+                  "high": {
+                    "medium": 8,
+                    "high": 7
+                  }
+                }
+              },
+              "bootstrap_ci95": {
+                "estimate": 0.429,
+                "ci95_low": 0.2613,
+                "ci95_high": 0.5802,
+                "n_items": 100,
+                "n_resamples": 1000,
+                "seed": 42
+              }
+            }
+          },
+          "fleiss_kappa_complete_triples": {
+            "kappa": 0.2246,
+            "observed_agreement": 0.5519,
+            "expected_agreement": 0.4221,
+            "n_items": 61,
+            "n_raters": 3,
+            "assumption_note": "Computed strictly over complete 3-judge valid non-abstained sample triples without imputation."
+          }
+        },
+        "requires_human": {
+          "n_samples": 100,
+          "valid_3judge_samples": 61,
+          "unanimous_3of3_count": 43,
+          "exact_2of3_majority_count": 55,
+          "valid_majority_total_count": 98,
+          "three_way_disagreement_unresolved_count": 2,
+          "insufficient_valid_judge_samples": 0,
+          "invalid_judge_responses": 3,
+          "abstained_judge_responses": 36,
+          "unanimity_pct": 43.0,
+          "majority_agreement_pct": 98.0,
+          "disagreement_pct": 2.0,
+          "abstention_pct": 12.0,
+          "invalid_response_pct": 1.0,
+          "pairwise_cohen_kappa": {
+            "judge_a_vs_judge_b": {
+              "pair": "judge_a_vs_judge_b",
+              "n": 61,
+              "cohen_kappa": {
+                "n": 61,
+                "kappa": 0.4202,
+                "se": 0.1677,
+                "ci95_low": 0.0915,
+                "ci95_high": 0.7488,
+                "raw_agreement": 0.8361,
+                "weighted_agreement": 0.8361,
+                "weighting": "unweighted",
+                "disagreement_matrix": {
+                  "false": {
+                    "false": 46,
+                    "true": 9
+                  },
+                  "true": {
+                    "false": 1,
+                    "true": 5
+                  }
+                }
+              },
+              "bootstrap_ci95": {
+                "estimate": 0.4202,
+                "ci95_low": 0.127,
+                "ci95_high": 0.6726,
+                "n_items": 61,
+                "n_resamples": 1000,
+                "seed": 42
+              }
+            },
+            "judge_a_vs_judge_c": {
+              "pair": "judge_a_vs_judge_c",
+              "n": 61,
+              "cohen_kappa": {
+                "n": 61,
+                "kappa": 0.5014,
+                "se": 0.1535,
+                "ci95_low": 0.2006,
+                "ci95_high": 0.8021,
+                "raw_agreement": 0.8525,
+                "weighted_agreement": 0.8525,
+                "weighting": "unweighted",
+                "disagreement_matrix": {
+                  "false": {
+                    "false": 46,
+                    "true": 9
+                  },
+                  "true": {
+                    "true": 6
+                  }
+                }
+              },
+              "bootstrap_ci95": {
+                "estimate": 0.5014,
+                "ci95_low": 0.2225,
+                "ci95_high": 0.751,
+                "n_items": 61,
+                "n_resamples": 1000,
+                "seed": 42
+              }
+            },
+            "judge_b_vs_judge_c": {
+              "pair": "judge_b_vs_judge_c",
+              "n": 100,
+              "cohen_kappa": {
+                "n": 100,
+                "kappa": 0.3116,
+                "se": 0.1421,
+                "ci95_low": 0.033,
+                "ci95_high": 0.5902,
+                "raw_agreement": 0.81,
+                "weighted_agreement": 0.81,
+                "weighting": "unweighted",
+                "disagreement_matrix": {
+                  "false": {
+                    "false": 74,
+                    "true": 11
+                  },
+                  "true": {
+                    "false": 8,
+                    "true": 7
+                  }
+                }
+              },
+              "bootstrap_ci95": {
+                "estimate": 0.3116,
+                "ci95_low": 0.0726,
+                "ci95_high": 0.5283,
+                "n_items": 100,
+                "n_resamples": 1000,
+                "seed": 42
+              }
+            }
+          },
+          "fleiss_kappa_complete_triples": {
+            "kappa": 0.3641,
+            "observed_agreement": 0.8033,
+            "expected_agreement": 0.6906,
+            "n_items": 61,
+            "n_raters": 3,
+            "assumption_note": "Computed strictly over complete 3-judge valid non-abstained sample triples without imputation."
+          }
+        }
+      }
+    },
+    "hindi": {
+      "evaluated_samples": 100,
+      "tasks": {
+        "category": {
+          "n_samples": 100,
+          "valid_3judge_samples": 85,
+          "unanimous_3of3_count": 39,
+          "exact_2of3_majority_count": 43,
+          "valid_majority_total_count": 82,
+          "three_way_disagreement_unresolved_count": 17,
+          "insufficient_valid_judge_samples": 1,
+          "invalid_judge_responses": 5,
+          "abstained_judge_responses": 11,
+          "unanimity_pct": 39.0,
+          "majority_agreement_pct": 82.0,
+          "disagreement_pct": 17.0,
+          "abstention_pct": 3.67,
+          "invalid_response_pct": 1.67,
+          "pairwise_cohen_kappa": {
+            "judge_a_vs_judge_b": {
+              "pair": "judge_a_vs_judge_b",
+              "n": 85,
+              "cohen_kappa": {
+                "n": 85,
+                "kappa": 0.5057,
+                "se": 0.0611,
+                "ci95_low": 0.386,
+                "ci95_high": 0.6254,
+                "raw_agreement": 0.5647,
+                "weighted_agreement": 0.5647,
+                "weighting": "unweighted",
+                "disagreement_matrix": {
+                  "payment_failure": {
+                    "payment_failure": 12,
+                    "delivery_issue": 3
+                  },
+                  "refund_request": {
+                    "payment_failure": 1,
+                    "account_access": 1,
+                    "order_cancel": 1,
+                    "fraud_report": 1
+                  },
+                  "account_access": {
+                    "payment_failure": 1,
+                    "account_access": 3,
+                    "password_reset": 1,
+                    "technical_issue": 1,
+                    "fraud_report": 2
+                  },
+                  "password_reset": {
+                    "password_reset": 4
+                  },
+                  "order_cancel": {
+                    "order_cancel": 3
+                  },
+                  "order_tracking": {
+                    "order_tracking": 1
+                  },
+                  "subscription": {
+                    "subscription": 2
+                  },
+                  "billing": {
+                    "payment_failure": 4,
+                    "subscription": 1,
+                    "technical_issue": 1
+                  },
+                  "technical_issue": {
+                    "technical_issue": 5,
+                    "delivery_issue": 1
+                  },
+                  "fraud_report": {
+                    "payment_failure": 6,
+                    "account_access": 2,
+                    "fraud_report": 10,
+                    "delivery_issue": 1
+                  },
+                  "delivery_issue": {
+                    "delivery_issue": 4
+                  },
+                  "account_closure": {
+                    "payment_failure": 2,
+                    "account_access": 2,
+                    "account_closure": 1,
+                    "general_query": 1
+                  },
+                  "product_complaint": {
+                    "technical_issue": 1,
+                    "delivery_issue": 3,
+                    "product_complaint": 3
+                  }
+                }
+              },
+              "bootstrap_ci95": {
+                "estimate": 0.5057,
+                "ci95_low": 0.3868,
+                "ci95_high": 0.6195,
+                "n_items": 85,
+                "n_resamples": 1000,
+                "seed": 42
+              }
+            },
+            "judge_a_vs_judge_c": {
+              "pair": "judge_a_vs_judge_c",
+              "n": 89,
+              "cohen_kappa": {
+                "n": 89,
+                "kappa": 0.6087,
+                "se": 0.0567,
+                "ci95_low": 0.4974,
+                "ci95_high": 0.7199,
+                "raw_agreement": 0.6517,
+                "weighted_agreement": 0.6517,
+                "weighting": "unweighted",
+                "disagreement_matrix": {
+                  "payment_failure": {
+                    "payment_failure": 13,
+                    "account_access": 1,
+                    "technical_issue": 1
+                  },
+                  "refund_request": {
+                    "payment_failure": 2,
+                    "refund_request": 1,
+                    "product_complaint": 1
+                  },
+                  "account_access": {
+                    "account_access": 7,
+                    "password_reset": 1,
+                    "general_query": 1
+                  },
+                  "password_reset": {
+                    "account_access": 2,
+                    "password_reset": 3
+                  },
+                  "order_cancel": {
+                    "order_cancel": 3
+                  },
+                  "order_tracking": {
+                    "order_tracking": 1
+                  },
+                  "subscription": {
+                    "subscription": 2
+                  },
+                  "billing": {
+                    "payment_failure": 2,
+                    "account_access": 1,
+                    "billing": 3
+                  },
+                  "technical_issue": {
+                    "order_tracking": 1,
+                    "technical_issue": 4,
+                    "product_complaint": 1
+                  },
+                  "fraud_report": {
+                    "payment_failure": 8,
+                    "account_access": 4,
+                    "billing": 1,
+                    "fraud_report": 7
+                  },
+                  "delivery_issue": {
+                    "order_tracking": 1,
+                    "delivery_issue": 3
+                  },
+                  "account_closure": {
+                    "account_access": 2,
+                    "account_closure": 5
+                  },
+                  "product_complaint": {
+                    "technical_issue": 1,
+                    "product_complaint": 6
+                  }
+                }
+              },
+              "bootstrap_ci95": {
+                "estimate": 0.6087,
+                "ci95_low": 0.5003,
+                "ci95_high": 0.712,
+                "n_items": 89,
+                "n_resamples": 1000,
+                "seed": 42
+              }
+            },
+            "judge_b_vs_judge_c": {
+              "pair": "judge_b_vs_judge_c",
+              "n": 95,
+              "cohen_kappa": {
+                "n": 95,
+                "kappa": 0.4975,
+                "se": 0.0592,
+                "ci95_low": 0.3815,
+                "ci95_high": 0.6135,
+                "raw_agreement": 0.5684,
+                "weighted_agreement": 0.5684,
+                "weighting": "unweighted",
+                "disagreement_matrix": {
+                  "payment_failure": {
+                    "payment_failure": 17,
+                    "account_access": 3,
+                    "subscription": 1,
+                    "billing": 6,
+                    "fraud_report": 1,
+                    "account_closure": 1,
+                    "product_complaint": 1
+                  },
+                  "account_access": {
+                    "payment_failure": 1,
+                    "account_access": 8,
+                    "account_closure": 1
+                  },
+                  "password_reset": {
+                    "account_access": 1,
+                    "password_reset": 4
+                  },
+                  "order_cancel": {
+                    "payment_failure": 1,
+                    "order_cancel": 3
+                  },
+                  "order_tracking": {
+                    "order_tracking": 1
+                  },
+                  "subscription": {
+                    "payment_failure": 1,
+                    "subscription": 3
+                  },
+                  "technical_issue": {
+                    "payment_failure": 1,
+                    "account_access": 2,
+                    "technical_issue": 6,
+                    "product_complaint": 1
+                  },
+                  "fraud_report": {
+                    "payment_failure": 4,
+                    "refund_request": 1,
+                    "account_access": 3,
+                    "fraud_report": 5
+                  },
+                  "delivery_issue": {
+                    "payment_failure": 2,
+                    "order_tracking": 2,
+                    "technical_issue": 1,
+                    "fraud_report": 1,
+                    "delivery_issue": 3,
+                    "product_complaint": 3
+                  },
+                  "account_closure": {
+                    "account_closure": 1
+                  },
+                  "product_complaint": {
+                    "technical_issue": 1,
+                    "product_complaint": 3
+                  },
+                  "general_query": {
+                    "account_closure": 1
+                  }
+                }
+              },
+              "bootstrap_ci95": {
+                "estimate": 0.4975,
+                "ci95_low": 0.3779,
+                "ci95_high": 0.6171,
+                "n_items": 95,
+                "n_resamples": 1000,
+                "seed": 42
+              }
+            }
+          },
+          "fleiss_kappa_complete_triples": {
+            "kappa": 0.5443,
+            "observed_agreement": 0.6039,
+            "expected_agreement": 0.1309,
+            "n_items": 85,
+            "n_raters": 3,
+            "assumption_note": "Computed strictly over complete 3-judge valid non-abstained sample triples without imputation."
+          }
+        },
+        "priority": {
+          "n_samples": 100,
+          "valid_3judge_samples": 85,
+          "unanimous_3of3_count": 18,
+          "exact_2of3_majority_count": 67,
+          "valid_majority_total_count": 85,
+          "three_way_disagreement_unresolved_count": 14,
+          "insufficient_valid_judge_samples": 1,
+          "invalid_judge_responses": 5,
+          "abstained_judge_responses": 11,
+          "unanimity_pct": 18.0,
+          "majority_agreement_pct": 85.0,
+          "disagreement_pct": 14.0,
+          "abstention_pct": 3.67,
+          "invalid_response_pct": 1.67,
+          "pairwise_cohen_kappa": {
+            "judge_a_vs_judge_b": {
+              "pair": "judge_a_vs_judge_b",
+              "n": 85,
+              "cohen_kappa": {
+                "n": 85,
+                "kappa": 0.194,
+                "se": 0.1648,
+                "ci95_low": -0.129,
+                "ci95_high": 0.517,
+                "raw_agreement": 0.3412,
+                "weighted_agreement": 0.7804,
+                "weighting": "linear",
+                "disagreement_matrix": {
+                  "low": {
+                    "low": 1,
+                    "medium": 10
+                  },
+                  "medium": {
+                    "low": 1,
+                    "medium": 14,
+                    "high": 24
+                  },
+                  "high": {
+                    "medium": 8,
+                    "high": 14
+                  },
+                  "critical": {
+                    "high": 13
+                  }
+                }
+              },
+              "bootstrap_ci95": {
+                "estimate": 0.194,
+                "ci95_low": 0.0751,
+                "ci95_high": 0.3034,
+                "n_items": 85,
+                "n_resamples": 1000,
+                "seed": 42
+              }
+            },
+            "judge_a_vs_judge_c": {
+              "pair": "judge_a_vs_judge_c",
+              "n": 89,
+              "cohen_kappa": {
+                "n": 89,
+                "kappa": 0.1748,
+                "se": 0.1574,
+                "ci95_low": -0.1337,
+                "ci95_high": 0.4833,
+                "raw_agreement": 0.3258,
+                "weighted_agreement": 0.764,
+                "weighting": "linear",
+                "disagreement_matrix": {
+                  "low": {
+                    "low": 1,
+                    "medium": 8,
+                    "high": 3
+                  },
+                  "medium": {
+                    "low": 1,
+                    "medium": 8,
+                    "high": 32
+                  },
+                  "high": {
+                    "medium": 2,
+                    "high": 20,
+                    "critical": 1
+                  },
+                  "critical": {
+                    "high": 13
+                  }
+                }
+              },
+              "bootstrap_ci95": {
+                "estimate": 0.1748,
+                "ci95_low": 0.0851,
+                "ci95_high": 0.2715,
+                "n_items": 89,
+                "n_resamples": 1000,
+                "seed": 42
+              }
+            },
+            "judge_b_vs_judge_c": {
+              "pair": "judge_b_vs_judge_c",
+              "n": 95,
+              "cohen_kappa": {
+                "n": 95,
+                "kappa": 0.3277,
+                "se": 0.1906,
+                "ci95_low": -0.0459,
+                "ci95_high": 0.7013,
+                "raw_agreement": 0.6632,
+                "weighted_agreement": 0.8842,
+                "weighting": "linear",
+                "disagreement_matrix": {
+                  "low": {
+                    "low": 1,
+                    "medium": 1,
+                    "high": 1
+                  },
+                  "medium": {
+                    "medium": 15,
+                    "high": 23
+                  },
+                  "high": {
+                    "medium": 6,
+                    "high": 47,
+                    "critical": 1
+                  }
+                }
+              },
+              "bootstrap_ci95": {
+                "estimate": 0.3277,
+                "ci95_low": 0.1364,
+                "ci95_high": 0.5074,
+                "n_items": 95,
+                "n_resamples": 1000,
+                "seed": 42
+              }
+            }
+          },
+          "fleiss_kappa_complete_triples": {
+            "kappa": 0.0607,
+            "observed_agreement": 0.4588,
+            "expected_agreement": 0.4239,
+            "n_items": 85,
+            "n_raters": 3,
+            "assumption_note": "Computed strictly over complete 3-judge valid non-abstained sample triples without imputation."
+          }
+        },
+        "requires_human": {
+          "n_samples": 100,
+          "valid_3judge_samples": 85,
+          "unanimous_3of3_count": 32,
+          "exact_2of3_majority_count": 61,
+          "valid_majority_total_count": 93,
+          "three_way_disagreement_unresolved_count": 6,
+          "insufficient_valid_judge_samples": 1,
+          "invalid_judge_responses": 5,
+          "abstained_judge_responses": 11,
+          "unanimity_pct": 32.0,
+          "majority_agreement_pct": 93.0,
+          "disagreement_pct": 6.0,
+          "abstention_pct": 3.67,
+          "invalid_response_pct": 1.67,
+          "pairwise_cohen_kappa": {
+            "judge_a_vs_judge_b": {
+              "pair": "judge_a_vs_judge_b",
+              "n": 85,
+              "cohen_kappa": {
+                "n": 85,
+                "kappa": 0.2795,
+                "se": 0.0981,
+                "ci95_low": 0.0872,
+                "ci95_high": 0.4718,
+                "raw_agreement": 0.6118,
+                "weighted_agreement": 0.6118,
+                "weighting": "unweighted",
+                "disagreement_matrix": {
+                  "false": {
+                    "false": 30,
+                    "true": 29
+                  },
+                  "true": {
+                    "false": 4,
+                    "true": 22
+                  }
+                }
+              },
+              "bootstrap_ci95": {
+                "estimate": 0.2795,
+                "ci95_low": 0.1191,
+                "ci95_high": 0.4589,
+                "n_items": 85,
+                "n_resamples": 1000,
+                "seed": 42
+              }
+            },
+            "judge_a_vs_judge_c": {
+              "pair": "judge_a_vs_judge_c",
+              "n": 89,
+              "cohen_kappa": {
+                "n": 89,
+                "kappa": 0.1025,
+                "se": 0.084,
+                "ci95_low": -0.0622,
+                "ci95_high": 0.2671,
+                "raw_agreement": 0.4382,
+                "weighted_agreement": 0.4382,
+                "weighting": "unweighted",
+                "disagreement_matrix": {
+                  "false": {
+                    "false": 14,
+                    "true": 48
+                  },
+                  "true": {
+                    "false": 2,
+                    "true": 25
+                  }
+                }
+              },
+              "bootstrap_ci95": {
+                "estimate": 0.1025,
+                "ci95_low": -0.002,
+                "ci95_high": 0.2069,
+                "n_items": 89,
+                "n_resamples": 1000,
+                "seed": 42
+              }
+            },
+            "judge_b_vs_judge_c": {
+              "pair": "judge_b_vs_judge_c",
+              "n": 95,
+              "cohen_kappa": {
+                "n": 95,
+                "kappa": 0.3328,
+                "se": 0.1033,
+                "ci95_low": 0.1304,
+                "ci95_high": 0.5352,
+                "raw_agreement": 0.6947,
+                "weighted_agreement": 0.6947,
+                "weighting": "unweighted",
+                "disagreement_matrix": {
+                  "false": {
+                    "false": 15,
+                    "true": 26
+                  },
+                  "true": {
+                    "false": 3,
+                    "true": 51
+                  }
+                }
+              },
+              "bootstrap_ci95": {
+                "estimate": 0.3328,
+                "ci95_low": 0.1544,
+                "ci95_high": 0.5065,
+                "n_items": 95,
+                "n_resamples": 1000,
+                "seed": 42
+              }
+            }
+          },
+          "fleiss_kappa_complete_triples": {
+            "kappa": 0.1443,
+            "observed_agreement": 0.5843,
+            "expected_agreement": 0.5142,
+            "n_items": 85,
+            "n_raters": 3,
+            "assumption_note": "Computed strictly over complete 3-judge valid non-abstained sample triples without imputation."
+          }
+        }
+      }
+    },
+    "hinglish": {
+      "evaluated_samples": 100,
+      "tasks": {
+        "category": {
+          "n_samples": 100,
+          "valid_3judge_samples": 80,
+          "unanimous_3of3_count": 42,
+          "exact_2of3_majority_count": 33,
+          "valid_majority_total_count": 75,
+          "three_way_disagreement_unresolved_count": 23,
+          "insufficient_valid_judge_samples": 2,
+          "invalid_judge_responses": 6,
+          "abstained_judge_responses": 16,
+          "unanimity_pct": 42.0,
+          "majority_agreement_pct": 75.0,
+          "disagreement_pct": 23.0,
+          "abstention_pct": 5.33,
+          "invalid_response_pct": 2.0,
+          "pairwise_cohen_kappa": {
+            "judge_a_vs_judge_b": {
+              "pair": "judge_a_vs_judge_b",
+              "n": 80,
+              "cohen_kappa": {
+                "n": 80,
+                "kappa": 0.5787,
+                "se": 0.0608,
+                "ci95_low": 0.4595,
+                "ci95_high": 0.6979,
+                "raw_agreement": 0.625,
+                "weighted_agreement": 0.625,
+                "weighting": "unweighted",
+                "disagreement_matrix": {
+                  "payment_failure": {
+                    "payment_failure": 10,
+                    "subscription": 1,
+                    "delivery_issue": 1
+                  },
+                  "refund_request": {
+                    "payment_failure": 1,
+                    "refund_request": 2,
+                    "account_access": 1,
+                    "order_cancel": 1
+                  },
+                  "account_access": {
+                    "payment_failure": 1,
+                    "account_access": 5,
+                    "password_reset": 1,
+                    "fraud_report": 2,
+                    "delivery_issue": 1,
+                    "account_closure": 2,
+                    "general_query": 1
+                  },
+                  "password_reset": {
+                    "account_access": 1,
+                    "password_reset": 3
+                  },
+                  "order_cancel": {
+                    "account_access": 1,
+                    "order_cancel": 3
+                  },
+                  "order_tracking": {
+                    "order_cancel": 1,
+                    "order_tracking": 1,
+                    "delivery_issue": 1
+                  },
+                  "subscription": {
+                    "subscription": 2
+                  },
+                  "billing": {
+                    "payment_failure": 1
+                  },
+                  "technical_issue": {
+                    "technical_issue": 2,
+                    "delivery_issue": 1,
+                    "product_complaint": 1
+                  },
+                  "fraud_report": {
+                    "payment_failure": 2,
+                    "account_access": 4,
+                    "fraud_report": 10
+                  },
+                  "delivery_issue": {
+                    "order_cancel": 1,
+                    "delivery_issue": 3
+                  },
+                  "account_closure": {
+                    "account_closure": 5
+                  },
+                  "product_complaint": {
+                    "order_tracking": 1,
+                    "technical_issue": 2,
+                    "product_complaint": 4
+                  }
+                }
+              },
+              "bootstrap_ci95": {
+                "estimate": 0.5787,
+                "ci95_low": 0.4554,
+                "ci95_high": 0.691,
+                "n_items": 80,
+                "n_resamples": 1000,
+                "seed": 42
+              }
+            },
+            "judge_a_vs_judge_c": {
+              "pair": "judge_a_vs_judge_c",
+              "n": 83,
+              "cohen_kappa": {
+                "n": 83,
+                "kappa": 0.5974,
+                "se": 0.0587,
+                "ci95_low": 0.4823,
+                "ci95_high": 0.7125,
+                "raw_agreement": 0.6386,
+                "weighted_agreement": 0.6386,
+                "weighting": "unweighted",
+                "disagreement_matrix": {
+                  "payment_failure": {
+                    "payment_failure": 8,
+                    "order_tracking": 2,
+                    "subscription": 2
+                  },
+                  "refund_request": {
+                    "payment_failure": 1,
+                    "refund_request": 2,
+                    "billing": 1,
+                    "general_query": 1
+                  },
+                  "account_access": {
+                    "account_access": 11,
+                    "password_reset": 1,
+                    "technical_issue": 1,
+                    "general_query": 1
+                  },
+                  "password_reset": {
+                    "password_reset": 4
+                  },
+                  "order_cancel": {
+                    "account_access": 1,
+                    "order_cancel": 3,
+                    "account_closure": 1
+                  },
+                  "order_tracking": {
+                    "order_cancel": 1,
+                    "order_tracking": 2
+                  },
+                  "subscription": {
+                    "subscription": 2
+                  },
+                  "billing": {
+                    "account_access": 1
+                  },
+                  "technical_issue": {
+                    "technical_issue": 1,
+                    "product_complaint": 3
+                  },
+                  "fraud_report": {
+                    "payment_failure": 4,
+                    "account_access": 3,
+                    "fraud_report": 8,
+                    "general_query": 2
+                  },
+                  "delivery_issue": {
+                    "order_tracking": 3,
+                    "delivery_issue": 1
+                  },
+                  "account_closure": {
+                    "account_closure": 5
+                  },
+                  "product_complaint": {
+                    "order_tracking": 1,
+                    "product_complaint": 6
+                  }
+                }
+              },
+              "bootstrap_ci95": {
+                "estimate": 0.5974,
+                "ci95_low": 0.4788,
+                "ci95_high": 0.7085,
+                "n_items": 83,
+                "n_resamples": 1000,
+                "seed": 42
+              }
+            },
+            "judge_b_vs_judge_c": {
+              "pair": "judge_b_vs_judge_c",
+              "n": 95,
+              "cohen_kappa": {
+                "n": 95,
+                "kappa": 0.5452,
+                "se": 0.0559,
+                "ci95_low": 0.4356,
+                "ci95_high": 0.6548,
+                "raw_agreement": 0.5895,
+                "weighted_agreement": 0.5895,
+                "weighting": "unweighted",
+                "disagreement_matrix": {
+                  "payment_failure": {
+                    "payment_failure": 9,
+                    "account_access": 2,
+                    "password_reset": 1,
+                    "order_tracking": 1,
+                    "subscription": 2,
+                    "general_query": 2
+                  },
+                  "refund_request": {
+                    "refund_request": 1,
+                    "billing": 1
+                  },
+                  "account_access": {
+                    "payment_failure": 2,
+                    "refund_request": 1,
+                    "account_access": 8,
+                    "password_reset": 1,
+                    "account_closure": 2
+                  },
+                  "password_reset": {
+                    "account_access": 1,
+                    "password_reset": 3
+                  },
+                  "order_cancel": {
+                    "payment_failure": 1,
+                    "order_cancel": 4,
+                    "order_tracking": 1
+                  },
+                  "order_tracking": {
+                    "order_tracking": 2
+                  },
+                  "subscription": {
+                    "order_tracking": 1,
+                    "subscription": 2
+                  },
+                  "technical_issue": {
+                    "technical_issue": 5,
+                    "product_complaint": 3
+                  },
+                  "fraud_report": {
+                    "payment_failure": 2,
+                    "account_access": 2,
+                    "technical_issue": 1,
+                    "fraud_report": 9,
+                    "general_query": 1
+                  },
+                  "delivery_issue": {
+                    "order_tracking": 4,
+                    "delivery_issue": 1,
+                    "product_complaint": 1,
+                    "general_query": 2
+                  },
+                  "account_closure": {
+                    "account_access": 2,
+                    "account_closure": 5
+                  },
+                  "product_complaint": {
+                    "payment_failure": 1,
+                    "product_complaint": 6
+                  },
+                  "general_query": {
+                    "account_access": 1,
+                    "general_query": 1
+                  }
+                }
+              },
+              "bootstrap_ci95": {
+                "estimate": 0.5452,
+                "ci95_low": 0.4304,
+                "ci95_high": 0.6511,
+                "n_items": 95,
+                "n_resamples": 1000,
+                "seed": 42
+              }
+            }
+          },
+          "fleiss_kappa_complete_triples": {
+            "kappa": 0.5808,
+            "observed_agreement": 0.625,
+            "expected_agreement": 0.1055,
+            "n_items": 80,
+            "n_raters": 3,
+            "assumption_note": "Computed strictly over complete 3-judge valid non-abstained sample triples without imputation."
+          }
+        },
+        "priority": {
+          "n_samples": 100,
+          "valid_3judge_samples": 80,
+          "unanimous_3of3_count": 35,
+          "exact_2of3_majority_count": 49,
+          "valid_majority_total_count": 84,
+          "three_way_disagreement_unresolved_count": 14,
+          "insufficient_valid_judge_samples": 2,
+          "invalid_judge_responses": 6,
+          "abstained_judge_responses": 16,
+          "unanimity_pct": 35.0,
+          "majority_agreement_pct": 84.0,
+          "disagreement_pct": 14.0,
+          "abstention_pct": 5.33,
+          "invalid_response_pct": 2.0,
+          "pairwise_cohen_kappa": {
+            "judge_a_vs_judge_b": {
+              "pair": "judge_a_vs_judge_b",
+              "n": 80,
+              "cohen_kappa": {
+                "n": 80,
+                "kappa": 0.3674,
+                "se": 0.1606,
+                "ci95_low": 0.0527,
+                "ci95_high": 0.6821,
+                "raw_agreement": 0.55,
+                "weighted_agreement": 0.8375,
+                "weighting": "linear",
+                "disagreement_matrix": {
+                  "low": {
+                    "low": 1,
+                    "medium": 9,
+                    "high": 1
+                  },
+                  "medium": {
+                    "low": 3,
+                    "medium": 26,
+                    "high": 5
+                  },
+                  "high": {
+                    "medium": 9,
+                    "high": 17
+                  },
+                  "critical": {
+                    "medium": 2,
+                    "high": 7
+                  }
+                }
+              },
+              "bootstrap_ci95": {
+                "estimate": 0.3674,
+                "ci95_low": 0.2395,
+                "ci95_high": 0.4916,
+                "n_items": 80,
+                "n_resamples": 1000,
+                "seed": 42
+              }
+            },
+            "judge_a_vs_judge_c": {
+              "pair": "judge_a_vs_judge_c",
+              "n": 83,
+              "cohen_kappa": {
+                "n": 83,
+                "kappa": 0.3977,
+                "se": 0.1511,
+                "ci95_low": 0.1015,
+                "ci95_high": 0.6939,
+                "raw_agreement": 0.5542,
+                "weighted_agreement": 0.8394,
+                "weighting": "linear",
+                "disagreement_matrix": {
+                  "low": {
+                    "low": 1,
+                    "medium": 11,
+                    "high": 1
+                  },
+                  "medium": {
+                    "low": 1,
+                    "medium": 22,
+                    "high": 11
+                  },
+                  "high": {
+                    "low": 1,
+                    "medium": 4,
+                    "high": 22
+                  },
+                  "critical": {
+                    "medium": 1,
+                    "high": 7,
+                    "critical": 1
+                  }
+                }
+              },
+              "bootstrap_ci95": {
+                "estimate": 0.3977,
+                "ci95_low": 0.261,
+                "ci95_high": 0.519,
+                "n_items": 83,
+                "n_resamples": 1000,
+                "seed": 42
+              }
+            },
+            "judge_b_vs_judge_c": {
+              "pair": "judge_b_vs_judge_c",
+              "n": 95,
+              "cohen_kappa": {
+                "n": 95,
+                "kappa": 0.4205,
+                "se": 0.1615,
+                "ci95_low": 0.1039,
+                "ci95_high": 0.7371,
+                "raw_agreement": 0.6737,
+                "weighted_agreement": 0.8807,
+                "weighting": "linear",
+                "disagreement_matrix": {
+                  "low": {
+                    "low": 2,
+                    "medium": 2,
+                    "high": 2
+                  },
+                  "medium": {
+                    "low": 3,
+                    "medium": 37,
+                    "high": 16
+                  },
+                  "high": {
+                    "low": 1,
+                    "medium": 6,
+                    "high": 25,
+                    "critical": 1
+                  }
+                }
+              },
+              "bootstrap_ci95": {
+                "estimate": 0.4205,
+                "ci95_low": 0.2576,
+                "ci95_high": 0.5793,
+                "n_items": 95,
+                "n_resamples": 1000,
+                "seed": 42
+              }
+            }
+          },
+          "fleiss_kappa_complete_triples": {
+            "kappa": 0.3314,
+            "observed_agreement": 0.6,
+            "expected_agreement": 0.4017,
+            "n_items": 80,
+            "n_raters": 3,
+            "assumption_note": "Computed strictly over complete 3-judge valid non-abstained sample triples without imputation."
+          }
+        },
+        "requires_human": {
+          "n_samples": 100,
+          "valid_3judge_samples": 80,
+          "unanimous_3of3_count": 43,
+          "exact_2of3_majority_count": 45,
+          "valid_majority_total_count": 88,
+          "three_way_disagreement_unresolved_count": 10,
+          "insufficient_valid_judge_samples": 2,
+          "invalid_judge_responses": 6,
+          "abstained_judge_responses": 16,
+          "unanimity_pct": 43.0,
+          "majority_agreement_pct": 88.0,
+          "disagreement_pct": 10.0,
+          "abstention_pct": 5.33,
+          "invalid_response_pct": 2.0,
+          "pairwise_cohen_kappa": {
+            "judge_a_vs_judge_b": {
+              "pair": "judge_a_vs_judge_b",
+              "n": 80,
+              "cohen_kappa": {
+                "n": 80,
+                "kappa": 0.4595,
+                "se": 0.1047,
+                "ci95_low": 0.2543,
+                "ci95_high": 0.6646,
+                "raw_agreement": 0.75,
+                "weighted_agreement": 0.75,
+                "weighting": "unweighted",
+                "disagreement_matrix": {
+                  "false": {
+                    "false": 41,
+                    "true": 11
+                  },
+                  "true": {
+                    "false": 9,
+                    "true": 19
+                  }
+                }
+              },
+              "bootstrap_ci95": {
+                "estimate": 0.4595,
+                "ci95_low": 0.2427,
+                "ci95_high": 0.6603,
+                "n_items": 80,
+                "n_resamples": 1000,
+                "seed": 42
+              }
+            },
+            "judge_a_vs_judge_c": {
+              "pair": "judge_a_vs_judge_c",
+              "n": 83,
+              "cohen_kappa": {
+                "n": 83,
+                "kappa": 0.3593,
+                "se": 0.096,
+                "ci95_low": 0.1712,
+                "ci95_high": 0.5474,
+                "raw_agreement": 0.6506,
+                "weighted_agreement": 0.6506,
+                "weighting": "unweighted",
+                "disagreement_matrix": {
+                  "false": {
+                    "false": 27,
+                    "true": 27
+                  },
+                  "true": {
+                    "false": 2,
+                    "true": 27
+                  }
+                }
+              },
+              "bootstrap_ci95": {
+                "estimate": 0.3593,
+                "ci95_low": 0.216,
+                "ci95_high": 0.5234,
+                "n_items": 83,
+                "n_resamples": 1000,
+                "seed": 42
+              }
+            },
+            "judge_b_vs_judge_c": {
+              "pair": "judge_b_vs_judge_c",
+              "n": 95,
+              "cohen_kappa": {
+                "n": 95,
+                "kappa": 0.3257,
+                "se": 0.0906,
+                "ci95_low": 0.1482,
+                "ci95_high": 0.5032,
+                "raw_agreement": 0.6316,
+                "weighted_agreement": 0.6316,
+                "weighting": "unweighted",
+                "disagreement_matrix": {
+                  "false": {
+                    "false": 31,
+                    "true": 32
+                  },
+                  "true": {
+                    "false": 3,
+                    "true": 29
+                  }
+                }
+              },
+              "bootstrap_ci95": {
+                "estimate": 0.3257,
+                "ci95_low": 0.1816,
+                "ci95_high": 0.4974,
+                "n_items": 95,
+                "n_resamples": 1000,
+                "seed": 42
+              }
+            }
+          },
+          "fleiss_kappa_complete_triples": {
+            "kappa": 0.379,
+            "observed_agreement": 0.6917,
+            "expected_agreement": 0.5035,
+            "n_items": 80,
+            "n_raters": 3,
+            "assumption_note": "Computed strictly over complete 3-judge valid non-abstained sample triples without imputation."
+          }
+        }
+      }
+    }
+  }
+}

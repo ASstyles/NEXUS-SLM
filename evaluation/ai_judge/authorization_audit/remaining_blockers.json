@@ -1,0 +1,49 @@
+{
+  "schema_version": "gap02a_remaining_blockers_v1",
+  "verified_at_utc": "2026-12-16T08:55:00+00:00",
+  "overall_outcome": "BLOCKED",
+  "external_processing_approved_env": false,
+  "blockers": [
+    {
+      "blocker_id": "EXT_AUTH_GATE_DISABLED",
+      "severity": "HARD_BLOCKER",
+      "affected_sample_count": 20,
+      "description": "NEXUS_AI_JUDGE_EXTERNAL_PROCESSING_APPROVED is unset (defaults to false). MultiJudgeEvaluator refuses real-data execution with BLOCKED_EXTERNAL_AUTHORIZATION.",
+      "required_action": "Explicit researcher authorization to set NEXUS_AI_JUDGE_EXTERNAL_PROCESSING_APPROVED=true after resolving item-level source license and PII blockers below."
+    },
+    {
+      "blocker_id": "FLIPKART_UNSPECIFIED_LICENSE",
+      "severity": "HARD_BLOCKER",
+      "affected_sample_ids": [
+        "v5_ml_fk_hg_03720"
+      ],
+      "source_dataset": "ml-hub/flipkart-reviews",
+      "description": "Direct inspection of https://huggingface.co/datasets/ml-hub/flipkart-reviews (rev 2b7bf77a94b39334fc2fffab7491a3c18ebbf903) confirms no license tag and no LICENSE file exist. Affirmative copyright permission for external Kaggle cloud upload cannot be established.",
+      "required_action": "Obtain affirmative license/permission from rightsholder, evaluate locally without cloud upload (Option C), or design a separately manifest-pinned pilot excluding unlicensed records (Option B)."
+    },
+    {
+      "blocker_id": "TWCS_SOURCE_RIGHTS_AND_PII_MANUAL_REVIEW",
+      "severity": "MANUAL_REVIEW_REQUIRED",
+      "affected_sample_ids": [
+        "v5_nat_twcs_145182",
+        "v5_nat_twcs_767672",
+        "v5_nat_twcs_643347",
+        "v5_nat_twcs_457520",
+        "v5_nat_twcs_272275"
+      ],
+      "source_dataset": "MohammadOthman/mo-customer-support-tweets-945k",
+      "description": "Derived from real Twitter customer-support posts tagged CC-BY-NC-SA-4.0. CC-BY-NC-SA-4.0 Section 2(b)(1) excludes publicity/privacy/personality rights; upstream X/Twitter redistribution chain is unverified; automated scan flagged mid-sentence capitalized tokens ([7, 17, 22] and [2, 15, 20]) and non-ASCII text on v5_nat_twcs_643347 and v5_nat_twcs_272275.",
+      "required_action": "Manual human inspection of all 5 TWCS texts locally for residual names/handles/identifiers and confirmation of legal comfort with CC-BY-NC-SA-4.0 private non-commercial Kaggle processing, or switch to Option B/C."
+    },
+    {
+      "blocker_id": "CFPB_NARRATIVE_PRIVACY_CONFIRMATION",
+      "severity": "CONDITIONAL_CONFIRMATION",
+      "affected_sample_ids": [
+        "v5_nat_cfpb_3305971"
+      ],
+      "source_dataset": "hpe-ai/customer-complaints (US CFPB)",
+      "description": "Apache-2.0 over CFPB Public Domain narrative containing 10 Bureau XXXX masks and 1 V5 [REDACTED] tag (0 regex hits). Requires researcher confirmation prior to external Kaggle upload.",
+      "required_action": "Quick local sanity check confirming no remaining quasi-identifiers in narrative before authorizing external upload."
+    }
+  ]
+}

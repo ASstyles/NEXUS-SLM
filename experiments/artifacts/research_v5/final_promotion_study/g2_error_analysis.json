@@ -1,0 +1,859 @@
+{
+  "schema_version": "1.0.0",
+  "target_model": "hing_roberta_cls",
+  "target_split": "v5_multilingual_test",
+  "split_size": 190,
+  "training_distribution_imbalance": {
+    "nat_train_size": 1624,
+    "ml_train_size": 277,
+    "ml_train_fraction": 0.1457,
+    "combined_train_language_counts": {
+      "english": 1651,
+      "hinglish": 118,
+      "hindi": 132
+    },
+    "ml_train_language_counts": {
+      "hinglish": 118,
+      "hindi": 132,
+      "english": 27
+    },
+    "combined_train_category_counts": {
+      "billing": 268,
+      "product_complaint": 186,
+      "technical_issue": 170,
+      "fraud_report": 144,
+      "subscription": 140,
+      "account_closure": 137,
+      "general_query": 136,
+      "order_cancel": 124,
+      "order_tracking": 119,
+      "delivery_issue": 119,
+      "password_reset": 118,
+      "account_access": 107,
+      "refund_request": 83,
+      "payment_failure": 50
+    },
+    "ml_train_category_counts": {
+      "technical_issue": 45,
+      "product_complaint": 37,
+      "general_query": 35,
+      "delivery_issue": 23,
+      "subscription": 22,
+      "billing": 19,
+      "payment_failure": 18,
+      "refund_request": 16,
+      "account_closure": 13,
+      "fraud_report": 11,
+      "order_tracking": 11,
+      "password_reset": 11,
+      "order_cancel": 9,
+      "account_access": 7
+    },
+    "ml_val_size": 64,
+    "ml_val_language_counts": {
+      "hindi": 30,
+      "hinglish": 31,
+      "english": 3
+    },
+    "ml_test_language_counts": {
+      "hinglish": 77,
+      "english": 20,
+      "hindi": 93
+    },
+    "ml_test_category_counts": {
+      "product_complaint": 30,
+      "technical_issue": 28,
+      "billing": 21,
+      "general_query": 14,
+      "subscription": 14,
+      "account_access": 13,
+      "delivery_issue": 10,
+      "password_reset": 10,
+      "payment_failure": 10,
+      "fraud_report": 9,
+      "order_cancel": 9,
+      "account_closure": 8,
+      "order_tracking": 7,
+      "refund_request": 7
+    }
+  },
+  "five_seed_per_language_macro_f1": {
+    "english": {
+      "mean": 0.7285,
+      "std": 0.1017,
+      "min": 0.603,
+      "max": 0.8606
+    },
+    "hindi": {
+      "mean": 0.737,
+      "std": 0.0487,
+      "min": 0.6528,
+      "max": 0.771
+    },
+    "hinglish": {
+      "mean": 0.6932,
+      "std": 0.0179,
+      "min": 0.6673,
+      "max": 0.7153
+    }
+  },
+  "five_seed_provenance_macro_f1": {
+    "curated_stress": {
+      "mean": 0.7517,
+      "std": 0.0236,
+      "min": 0.7261,
+      "max": 0.7831
+    },
+    "real_public_only": {
+      "mean": 0.6461,
+      "std": 0.0283,
+      "min": 0.6209,
+      "max": 0.6901
+    }
+  },
+  "five_seed_per_category_f1_sorted": {
+    "refund_request": {
+      "mean": 0.478,
+      "std": 0.0323,
+      "min": 0.4286,
+      "max": 0.5,
+      "train_ml_support": 16,
+      "train_total_support": 83,
+      "test_ml_support": 7
+    },
+    "order_cancel": {
+      "mean": 0.5926,
+      "std": 0.0542,
+      "min": 0.5,
+      "max": 0.625,
+      "train_ml_support": 9,
+      "train_total_support": 124,
+      "test_ml_support": 9
+    },
+    "account_access": {
+      "mean": 0.62,
+      "std": 0.0819,
+      "min": 0.5,
+      "max": 0.7273,
+      "train_ml_support": 7,
+      "train_total_support": 107,
+      "test_ml_support": 13
+    },
+    "order_tracking": {
+      "mean": 0.6469,
+      "std": 0.0548,
+      "min": 0.5714,
+      "max": 0.7143,
+      "train_ml_support": 11,
+      "train_total_support": 119,
+      "test_ml_support": 7
+    },
+    "payment_failure": {
+      "mean": 0.6665,
+      "std": 0.0516,
+      "min": 0.5833,
+      "max": 0.72,
+      "train_ml_support": 18,
+      "train_total_support": 50,
+      "test_ml_support": 10
+    },
+    "delivery_issue": {
+      "mean": 0.7381,
+      "std": 0.0599,
+      "min": 0.7,
+      "max": 0.8421,
+      "train_ml_support": 23,
+      "train_total_support": 119,
+      "test_ml_support": 10
+    },
+    "billing": {
+      "mean": 0.7652,
+      "std": 0.0476,
+      "min": 0.7179,
+      "max": 0.8293,
+      "train_ml_support": 19,
+      "train_total_support": 268,
+      "test_ml_support": 21
+    },
+    "subscription": {
+      "mean": 0.7707,
+      "std": 0.0569,
+      "min": 0.6923,
+      "max": 0.8276,
+      "train_ml_support": 22,
+      "train_total_support": 140,
+      "test_ml_support": 14
+    },
+    "fraud_report": {
+      "mean": 0.7785,
+      "std": 0.0258,
+      "min": 0.7368,
+      "max": 0.8,
+      "train_ml_support": 11,
+      "train_total_support": 144,
+      "test_ml_support": 9
+    },
+    "technical_issue": {
+      "mean": 0.7873,
+      "std": 0.0474,
+      "min": 0.7241,
+      "max": 0.8475,
+      "train_ml_support": 45,
+      "train_total_support": 170,
+      "test_ml_support": 28
+    },
+    "password_reset": {
+      "mean": 0.8415,
+      "std": 0.0213,
+      "min": 0.8182,
+      "max": 0.8571,
+      "train_ml_support": 11,
+      "train_total_support": 118,
+      "test_ml_support": 10
+    },
+    "account_closure": {
+      "mean": 0.8611,
+      "std": 0.0224,
+      "min": 0.8235,
+      "max": 0.875,
+      "train_ml_support": 13,
+      "train_total_support": 137,
+      "test_ml_support": 8
+    },
+    "general_query": {
+      "mean": 0.8636,
+      "std": 0.0372,
+      "min": 0.8125,
+      "max": 0.9032,
+      "train_ml_support": 35,
+      "train_total_support": 136,
+      "test_ml_support": 14
+    },
+    "product_complaint": {
+      "mean": 0.8755,
+      "std": 0.025,
+      "min": 0.8525,
+      "max": 0.9153,
+      "train_ml_support": 37,
+      "train_total_support": 186,
+      "test_ml_support": 30
+    }
+  },
+  "five_seed_error_rates": {
+    "by_language": {
+      "hinglish": {
+        "mean": 0.2727,
+        "std": 0.0092,
+        "min": 0.2597,
+        "max": 0.2857
+      },
+      "english": {
+        "mean": 0.2,
+        "std": 0.0707,
+        "min": 0.1,
+        "max": 0.25
+      },
+      "hindi": {
+        "mean": 0.2086,
+        "std": 0.0337,
+        "min": 0.172,
+        "max": 0.2581
+      }
+    },
+    "by_script": {
+      "romanized_hinglish": {
+        "mean": 0.2727,
+        "std": 0.0092,
+        "min": 0.2597,
+        "max": 0.2857
+      },
+      "latin": {
+        "mean": 0.2,
+        "std": 0.0707,
+        "min": 0.1,
+        "max": 0.25
+      },
+      "devanagari": {
+        "mean": 0.2113,
+        "std": 0.0207,
+        "min": 0.1887,
+        "max": 0.2453
+      },
+      "mixed_script": {
+        "mean": 0.205,
+        "std": 0.0542,
+        "min": 0.15,
+        "max": 0.275
+      }
+    },
+    "by_provenance": {
+      "real_public_only": {
+        "mean": 0.2466,
+        "std": 0.0168,
+        "min": 0.2329,
+        "max": 0.274
+      },
+      "curated_stress": {
+        "mean": 0.2256,
+        "std": 0.0246,
+        "min": 0.188,
+        "max": 0.2479
+      }
+    },
+    "short_text_le_8_words": {
+      "mean": 0.24,
+      "std": 0.0894,
+      "min": 0.2,
+      "max": 0.4
+    },
+    "longer_text_gt_8_words": {
+      "mean": 0.2335,
+      "std": 0.0189,
+      "min": 0.2108,
+      "max": 0.2541
+    }
+  },
+  "top_category_confusions_across_5_seeds": [
+    [
+      "account_access -> password_reset",
+      11
+    ],
+    [
+      "subscription -> technical_issue",
+      11
+    ],
+    [
+      "billing -> technical_issue",
+      10
+    ],
+    [
+      "refund_request -> payment_failure",
+      9
+    ],
+    [
+      "product_complaint -> technical_issue",
+      8
+    ],
+    [
+      "account_access -> payment_failure",
+      8
+    ],
+    [
+      "billing -> product_complaint",
+      7
+    ],
+    [
+      "account_access -> subscription",
+      7
+    ],
+    [
+      "refund_request -> order_cancel",
+      7
+    ],
+    [
+      "technical_issue -> billing",
+      7
+    ],
+    [
+      "delivery_issue -> payment_failure",
+      6
+    ],
+    [
+      "technical_issue -> product_complaint",
+      6
+    ],
+    [
+      "order_cancel -> refund_request",
+      6
+    ],
+    [
+      "fraud_report -> account_access",
+      5
+    ],
+    [
+      "password_reset -> general_query",
+      5
+    ],
+    [
+      "order_cancel -> order_tracking",
+      5
+    ],
+    [
+      "order_tracking -> delivery_issue",
+      5
+    ],
+    [
+      "order_tracking -> general_query",
+      5
+    ],
+    [
+      "technical_issue -> payment_failure",
+      5
+    ],
+    [
+      "order_cancel -> fraud_report",
+      5
+    ]
+  ],
+  "top_priority_confusions_across_5_seeds": [
+    [
+      "high -> medium",
+      116
+    ],
+    [
+      "low -> medium",
+      54
+    ],
+    [
+      "medium -> high",
+      52
+    ],
+    [
+      "medium -> low",
+      17
+    ],
+    [
+      "critical -> high",
+      13
+    ],
+    [
+      "high -> critical",
+      12
+    ],
+    [
+      "medium -> critical",
+      5
+    ],
+    [
+      "low -> high",
+      2
+    ],
+    [
+      "high -> low",
+      2
+    ],
+    [
+      "critical -> medium",
+      1
+    ]
+  ],
+  "escalation_errors_across_5_seeds": {
+    "false_negatives_by_lang": {
+      "hindi": 13,
+      "hinglish": 22,
+      "english": 8
+    },
+    "false_positives_by_lang": {
+      "hinglish": 192,
+      "english": 45,
+      "hindi": 206
+    }
+  },
+  "persistent_failures_wrong_ge_4_seeds": [
+    {
+      "id": "v5_ml_twcs_466322",
+      "wrong_in_seeds": 5,
+      "language": "hinglish",
+      "script_type": "romanized_hinglish",
+      "provenance": "real_public_support_tweets_indic",
+      "true_category": "delivery_issue",
+      "pred_categories_across_5_seeds": [
+        "payment_failure",
+        "payment_failure",
+        "payment_failure",
+        "payment_failure",
+        "payment_failure"
+      ],
+      "word_count": 20
+    },
+    {
+      "id": "v5_ml_cur_0142",
+      "wrong_in_seeds": 5,
+      "language": "hindi",
+      "script_type": "devanagari",
+      "provenance": "curated_multilingual_stress_v5",
+      "true_category": "fraud_report",
+      "pred_categories_across_5_seeds": [
+        "account_access",
+        "account_access",
+        "account_access",
+        "account_access",
+        "account_access"
+      ],
+      "word_count": 19
+    },
+    {
+      "id": "v5_ml_cur_0071",
+      "wrong_in_seeds": 5,
+      "language": "hindi",
+      "script_type": "devanagari",
+      "provenance": "curated_multilingual_stress_v5",
+      "true_category": "password_reset",
+      "pred_categories_across_5_seeds": [
+        "general_query",
+        "general_query",
+        "general_query",
+        "general_query",
+        "general_query"
+      ],
+      "word_count": 14
+    },
+    {
+      "id": "v5_ml_cur_0079",
+      "wrong_in_seeds": 5,
+      "language": "hinglish",
+      "script_type": "romanized_hinglish",
+      "provenance": "curated_multilingual_stress_v5",
+      "true_category": "order_cancel",
+      "pred_categories_across_5_seeds": [
+        "order_tracking",
+        "order_tracking",
+        "order_tracking",
+        "order_tracking",
+        "order_tracking"
+      ],
+      "word_count": 15
+    },
+    {
+      "id": "v5_ml_indicsent_0899",
+      "wrong_in_seeds": 5,
+      "language": "hindi",
+      "script_type": "devanagari",
+      "provenance": "real_public_ai4bharat_indicsentiment_hi",
+      "true_category": "product_complaint",
+      "pred_categories_across_5_seeds": [
+        "technical_issue",
+        "technical_issue",
+        "technical_issue",
+        "technical_issue",
+        "technical_issue"
+      ],
+      "word_count": 37
+    },
+    {
+      "id": "v5_ml_twcs_058000",
+      "wrong_in_seeds": 5,
+      "language": "hinglish",
+      "script_type": "romanized_hinglish",
+      "provenance": "real_public_support_tweets_indic",
+      "true_category": "payment_failure",
+      "pred_categories_across_5_seeds": [
+        "subscription",
+        "technical_issue",
+        "technical_issue",
+        "technical_issue",
+        "technical_issue"
+      ],
+      "word_count": 14
+    },
+    {
+      "id": "v5_ml_twcs_594901",
+      "wrong_in_seeds": 5,
+      "language": "hindi",
+      "script_type": "mixed_script",
+      "provenance": "real_public_support_tweets_indic",
+      "true_category": "subscription",
+      "pred_categories_across_5_seeds": [
+        "general_query",
+        "technical_issue",
+        "technical_issue",
+        "general_query",
+        "technical_issue"
+      ],
+      "word_count": 19
+    },
+    {
+      "id": "v5_ml_twcs_020680",
+      "wrong_in_seeds": 5,
+      "language": "hindi",
+      "script_type": "mixed_script",
+      "provenance": "real_public_support_tweets_indic",
+      "true_category": "billing",
+      "pred_categories_across_5_seeds": [
+        "product_complaint",
+        "product_complaint",
+        "product_complaint",
+        "product_complaint",
+        "product_complaint"
+      ],
+      "word_count": 40
+    },
+    {
+      "id": "v5_ml_indicsent_0232",
+      "wrong_in_seeds": 5,
+      "language": "hindi",
+      "script_type": "devanagari",
+      "provenance": "real_public_ai4bharat_indicsentiment_hi",
+      "true_category": "product_complaint",
+      "pred_categories_across_5_seeds": [
+        "account_access",
+        "payment_failure",
+        "technical_issue",
+        "account_access",
+        "order_cancel"
+      ],
+      "word_count": 22
+    },
+    {
+      "id": "v5_ml_cur_0043",
+      "wrong_in_seeds": 5,
+      "language": "hindi",
+      "script_type": "devanagari",
+      "provenance": "curated_multilingual_stress_v5",
+      "true_category": "billing",
+      "pred_categories_across_5_seeds": [
+        "technical_issue",
+        "technical_issue",
+        "technical_issue",
+        "technical_issue",
+        "technical_issue"
+      ],
+      "word_count": 16
+    },
+    {
+      "id": "v5_ml_twcs_871806",
+      "wrong_in_seeds": 5,
+      "language": "hinglish",
+      "script_type": "romanized_hinglish",
+      "provenance": "real_public_support_tweets_indic",
+      "true_category": "technical_issue",
+      "pred_categories_across_5_seeds": [
+        "product_complaint",
+        "product_complaint",
+        "product_complaint",
+        "product_complaint",
+        "product_complaint"
+      ],
+      "word_count": 20
+    },
+    {
+      "id": "v5_ml_twcs_331163",
+      "wrong_in_seeds": 5,
+      "language": "hinglish",
+      "script_type": "romanized_hinglish",
+      "provenance": "real_public_support_tweets_indic",
+      "true_category": "billing",
+      "pred_categories_across_5_seeds": [
+        "technical_issue",
+        "technical_issue",
+        "technical_issue",
+        "technical_issue",
+        "technical_issue"
+      ],
+      "word_count": 24
+    },
+    {
+      "id": "v5_ml_cur_0230",
+      "wrong_in_seeds": 5,
+      "language": "english",
+      "script_type": "latin",
+      "provenance": "curated_multilingual_stress_v5",
+      "true_category": "account_access",
+      "pred_categories_across_5_seeds": [
+        "payment_failure",
+        "payment_failure",
+        "payment_failure",
+        "payment_failure",
+        "payment_failure"
+      ],
+      "word_count": 13
+    },
+    {
+      "id": "v5_ml_cur_0099",
+      "wrong_in_seeds": 5,
+      "language": "english",
+      "script_type": "latin",
+      "provenance": "curated_multilingual_stress_v5",
+      "true_category": "order_tracking",
+      "pred_categories_across_5_seeds": [
+        "general_query",
+        "general_query",
+        "general_query",
+        "general_query",
+        "general_query"
+      ],
+      "word_count": 11
+    },
+    {
+      "id": "v5_ml_cur_0261",
+      "wrong_in_seeds": 5,
+      "language": "hinglish",
+      "script_type": "romanized_hinglish",
+      "provenance": "curated_multilingual_stress_v5",
+      "true_category": "account_access",
+      "pred_categories_across_5_seeds": [
+        "password_reset",
+        "password_reset",
+        "password_reset",
+        "password_reset",
+        "password_reset"
+      ],
+      "word_count": 15
+    },
+    {
+      "id": "v5_ml_cur_0060",
+      "wrong_in_seeds": 5,
+      "language": "hinglish",
+      "script_type": "romanized_hinglish",
+      "provenance": "curated_multilingual_stress_v5",
+      "true_category": "account_access",
+      "pred_categories_across_5_seeds": [
+        "subscription",
+        "subscription",
+        "password_reset",
+        "subscription",
+        "subscription"
+      ],
+      "word_count": 14
+    },
+    {
+      "id": "v5_ml_twcs_179749",
+      "wrong_in_seeds": 5,
+      "language": "hinglish",
+      "script_type": "romanized_hinglish",
+      "provenance": "real_public_support_tweets_indic",
+      "true_category": "refund_request",
+      "pred_categories_across_5_seeds": [
+        "payment_failure",
+        "payment_failure",
+        "payment_failure",
+        "payment_failure",
+        "payment_failure"
+      ],
+      "word_count": 58
+    },
+    {
+      "id": "v5_ml_cur_0217",
+      "wrong_in_seeds": 5,
+      "language": "hinglish",
+      "script_type": "romanized_hinglish",
+      "provenance": "curated_multilingual_stress_v5",
+      "true_category": "order_cancel",
+      "pred_categories_across_5_seeds": [
+        "refund_request",
+        "refund_request",
+        "refund_request",
+        "refund_request",
+        "refund_request"
+      ],
+      "word_count": 16
+    },
+    {
+      "id": "v5_ml_cur_0101",
+      "wrong_in_seeds": 5,
+      "language": "hindi",
+      "script_type": "devanagari",
+      "provenance": "curated_multilingual_stress_v5",
+      "true_category": "order_tracking",
+      "pred_categories_across_5_seeds": [
+        "refund_request",
+        "refund_request",
+        "refund_request",
+        "delivery_issue",
+        "refund_request"
+      ],
+      "word_count": 18
+    },
+    {
+      "id": "v5_ml_cur_0025",
+      "wrong_in_seeds": 5,
+      "language": "hinglish",
+      "script_type": "romanized_hinglish",
+      "provenance": "curated_multilingual_stress_v5",
+      "true_category": "refund_request",
+      "pred_categories_across_5_seeds": [
+        "order_cancel",
+        "order_cancel",
+        "order_cancel",
+        "order_cancel",
+        "order_cancel"
+      ],
+      "word_count": 19
+    },
+    {
+      "id": "v5_ml_twcs_061601",
+      "wrong_in_seeds": 5,
+      "language": "hinglish",
+      "script_type": "romanized_hinglish",
+      "provenance": "real_public_support_tweets_indic",
+      "true_category": "subscription",
+      "pred_categories_across_5_seeds": [
+        "technical_issue",
+        "technical_issue",
+        "technical_issue",
+        "technical_issue",
+        "technical_issue"
+      ],
+      "word_count": 20
+    },
+    {
+      "id": "v5_ml_cur_0274",
+      "wrong_in_seeds": 5,
+      "language": "hindi",
+      "script_type": "devanagari",
+      "provenance": "curated_multilingual_stress_v5",
+      "true_category": "order_cancel",
+      "pred_categories_across_5_seeds": [
+        "technical_issue",
+        "subscription",
+        "account_closure",
+        "subscription",
+        "technical_issue"
+      ],
+      "word_count": 16
+    },
+    {
+      "id": "v5_ml_cur_0081",
+      "wrong_in_seeds": 5,
+      "language": "hinglish",
+      "script_type": "romanized_hinglish",
+      "provenance": "curated_multilingual_stress_v5",
+      "true_category": "order_cancel",
+      "pred_categories_across_5_seeds": [
+        "fraud_report",
+        "fraud_report",
+        "fraud_report",
+        "fraud_report",
+        "fraud_report"
+      ],
+      "word_count": 18
+    },
+    {
+      "id": "v5_ml_twcs_147584",
+      "wrong_in_seeds": 5,
+      "language": "hindi",
+      "script_type": "mixed_script",
+      "provenance": "real_public_support_tweets_indic",
+      "true_category": "technical_issue",
+      "pred_categories_across_5_seeds": [
+        "billing",
+        "billing",
+        "billing",
+        "billing",
+        "billing"
+      ],
+      "word_count": 56
+    },
+    {
+      "id": "v5_ml_twcs_001315",
+      "wrong_in_seeds": 5,
+      "language": "hindi",
+      "script_type": "devanagari",
+      "provenance": "real_public_support_tweets_indic",
+      "true_category": "account_closure",
+      "pred_categories_across_5_seeds": [
+        "technical_issue",
+        "order_tracking",
+        "order_tracking",
+        "general_query",
+        "delivery_issue"
+      ],
+      "word_count": 7
+    }
+  ],
+  "hypotheses_derived_for_controlled_study": [
+    "H1 (Data/Sampling Imbalance): ml_train is only 277/1901 (14.6%) of training data, and rare classes (order_cancel, refund_request, payment_failure, account_access, delivery_issue, order_tracking) have only 13-22 multilingual training rows. Oversampling ml_train (e.g., 4x) in training only should improve cross-lingual representation without touching validation/test.",
+    "H2 (Class-Balanced Loss): Combining ml_oversample with inverse-sqrt class weights (weighting_mode='class_balanced') targets tail categories (refund_request F1~0.46, order_cancel, account_access, order_tracking).",
+    "H3 (Adaptation Capacity & Schedule): Baseline uses LoRA r=16 (lr=3.5e-4, 6 epochs), which updates <2% of HingRoBERTa parameters and stops before full cross-lingual alignment on Hinglish/Hindi. Full fine-tuning (or LoRA r=32 + 8-10 epochs with label smoothing 0.05) should reduce Hinglish romanized & mixed-script confusion."
+  ]
+}

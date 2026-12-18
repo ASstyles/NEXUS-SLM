@@ -1,0 +1,90 @@
+{
+  "schema_version": "gap02a_source_licence_inventory_v1",
+  "verified_at_utc": "2026-12-16T08:55:00+00:00",
+  "dataset_csv_path": "evaluation/annotation_dataset_template.csv",
+  "dataset_csv_sha256": "7eecf260d4c758e6c359a5bed0c1d7ab4ed753307cfcf36257e42fb498bdd0bc",
+  "pilot_sample_count": 20,
+  "sources": [
+    {
+      "source_id": "nexus_slm_curated_v5",
+      "provenances": [
+        "curated_enriched_challenge_v5",
+        "curated_multilingual_stress_v5"
+      ],
+      "pilot_sample_count": 12,
+      "repository_url": "https://github.com/ASstyles/NEXUS-SLM",
+      "declared_license": "Apache-2.0",
+      "license_file_verified": "LICENSE (204 lines, Apache License Version 2.0, Copyright 2026 NEXUS-SLM Contributors)",
+      "non_commercial_restriction": false,
+      "share_alike_obligation": false,
+      "attribution_requirement": "Retain Apache-2.0 copyright/license/modification notices (Section 4).",
+      "external_cloud_processing_compatible": true,
+      "requires_external_auth_gate": true
+    },
+    {
+      "source_id": "polyai_banking77",
+      "provenances": [
+        "real_public_polyai_banking77"
+      ],
+      "pilot_sample_count": 1,
+      "repository_url": "https://huggingface.co/datasets/PolyAI/banking77",
+      "verified_commit_sha": "1846984189f2bc0ac51c6fc3a600fa9e1714e0c6",
+      "declared_license": "CC-BY-4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/legalcode",
+      "non_commercial_restriction": false,
+      "share_alike_obligation": false,
+      "attribution_requirement": "CC-BY-4.0 Section 3(a): attribute PolyAI/banking77, retain copyright/license/disclaimer notices, URI, and mark rubric cross-walk modification.",
+      "external_cloud_processing_compatible": true,
+      "requires_external_auth_gate": true
+    },
+    {
+      "source_id": "hpe_ai_customer_complaints_cfpb",
+      "provenances": [
+        "real_public_cfpb_complaints"
+      ],
+      "pilot_sample_count": 1,
+      "repository_url": "https://huggingface.co/datasets/hpe-ai/customer-complaints",
+      "upstream_url": "https://catalog.data.gov/dataset/consumer-complaint-database",
+      "verified_commit_sha": "e5fec64e1f0688e47699b9cf8c26fe4ed350123a",
+      "declared_license": "Apache-2.0 (HPE dataset packaging) over US CFPB Public Domain Consumer Complaint Database",
+      "non_commercial_restriction": false,
+      "share_alike_obligation": false,
+      "attribution_requirement": "Retain Apache-2.0 notice for HPE packaging and CFPB attribution.",
+      "external_cloud_processing_compatible": "Conditional on consumer narrative privacy confirmation (CFPB applies XXXX redactions; PrivacyRedactor verified 0 additional triggers).",
+      "requires_external_auth_gate": true
+    },
+    {
+      "source_id": "mohammadothman_mo_customer_support_tweets_945k",
+      "provenances": [
+        "real_public_support_tweets"
+      ],
+      "pilot_sample_count": 5,
+      "repository_url": "https://huggingface.co/datasets/MohammadOthman/mo-customer-support-tweets-945k",
+      "verified_commit_sha": "edd299bba12cb076030822ea97b4329d6041f218",
+      "declared_license": "CC-BY-NC-SA-4.0",
+      "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode.en",
+      "non_commercial_restriction": true,
+      "share_alike_obligation": true,
+      "share_alike_note": "CC-BY-NC-SA-4.0 Section 3(b) applies if Adapted Material is Shared publicly/externally; private internal research evaluation does not publicly Share Adapted Material, though copying onto Google LLC Kaggle infrastructure occurs.",
+      "attribution_requirement": "CC-BY-NC-SA-4.0 Section 3(a): creator/source URI attribution, license link, disclaimer, modification notice.",
+      "personality_and_chain_caveat": "Section 2(b)(1) excludes publicity, privacy, and personality rights; underlying tweets derive from Twitter/X customer support threads.",
+      "external_cloud_processing_compatible": "UNCERTAIN_REQUIRES_MANUAL_REVIEW"
+    },
+    {
+      "source_id": "ml_hub_flipkart_reviews",
+      "provenances": [
+        "real_public_flipkart_hinglish"
+      ],
+      "pilot_sample_count": 1,
+      "repository_url": "https://huggingface.co/datasets/ml-hub/flipkart-reviews",
+      "verified_commit_sha": "2b7bf77a94b39334fc2fffab7491a3c18ebbf903",
+      "declared_license": "NONE_UNSPECIFIED",
+      "license_tags_present": false,
+      "non_commercial_restriction": null,
+      "share_alike_obligation": null,
+      "attribution_requirement": "No license declared in README.md or HF repo metadata.",
+      "external_cloud_processing_compatible": false,
+      "blocker": "BLOCKED_LICENSE: Missing affirmative license in ml-hub/flipkart-reviews."
+    }
+  ]
+}

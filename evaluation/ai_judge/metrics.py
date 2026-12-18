@@ -58,17 +58,21 @@ def _bootstrap_ci(
 
 
 def _resolve_majority(vals: Sequence[Optional[str]]) -> Tuple[Optional[str], str]:
-    """Classify three-judge vote cleanly without inventing a winner under 3-way ties."""
+    """Classify three-judge outcomes while strictly separating complete 3-judge triples from partial 2-judge cases."""
     clean = [v for v in vals if v is not None]
-    if len(clean) < 2:
-        return None, "INSUFFICIENT_VALID_JUDGES"
-    counts = Counter(clean)
-    top_val, top_cnt = counts.most_common(1)[0]
-    if len(clean) == 3 and top_cnt == 3:
-        return top_val, "UNANIMOUS_3OF3"
-    if top_cnt >= 2:
-        return top_val, "MAJORITY_2OF3"
-    return None, "THREE_WAY_DISAGREEMENT_UNRESOLVED"
+    if len(clean) == 3:
+        counts = Counter(clean)
+        top_val, top_cnt = counts.most_common(1)[0]
+        if top_cnt == 3:
+            return top_val, "UNANIMOUS_3OF3"
+        if top_cnt == 2:
+            return top_val, "MAJORITY_2OF3"
+        return None, "THREE_WAY_DISAGREEMENT_UNRESOLVED"
+    if len(clean) == 2:
+        if clean[0] == clean[1]:
+            return clean[0], "PARTIAL_2OF2_AGREE"
+        return None, "PARTIAL_2JUDGE_SPLIT_UNRESOLVED"
+    return None, "INSUFFICIENT_VALID_JUDGES"
 
 
 def _extract_task_value(record: Dict[str, Any], task: str) -> Optional[str]:
@@ -101,11 +105,17 @@ def _compute_task_agreement_slice(
     n_tot = len(samples_slice)
     unanimous = 0
     majority_2of3 = 0
-    majority_total = 0
     unresolved_3way = 0
+    partial_2of2_agree = 0
+    partial_2judge_split = 0
     insufficient_votes = 0
     invalid_responses = 0
     abstentions = 0
+
+    complete_three_judge_cases = 0
+    cases_with_one_abstention = 0
+    cases_with_one_failed_response = 0
+    cases_with_multiple_missing_responses = 0
 
     complete_triples: List[Tuple[str, str, str]] = []
     pair_ab: List[Tuple[str, str]] = []
@@ -114,28 +124,48 @@ def _compute_task_agreement_slice(
 
     for s in samples_slice:
         by_j = s["judges"]
+        slot_abst = 0
+        slot_fail_or_missing = 0
         for jid in judge_ids:
             r = by_j.get(jid)
             if r is not None:
                 st = r.get("validation_status")
-                if st in {"INVALID_SCHEMA", "API_ERROR"}:
+                if st in {"INVALID_SCHEMA", "API_ERROR", "RUNTIME_ERROR"}:
                     invalid_responses += 1
                 elif r.get("abstained") or st == "ABSTAINED":
                     abstentions += 1
+            rec = r or {}
+            if _extract_task_value(rec, task) is None:
+                st_rec = rec.get("validation_status")
+                if rec.get("abstained") or st_rec == "ABSTAINED":
+                    slot_abst += 1
+                else:
+                    slot_fail_or_missing += 1
 
         va = _extract_task_value(by_j.get(ja) or {}, task)
         vb = _extract_task_value(by_j.get(jb) or {}, task)
         vc = _extract_task_value(by_j.get(jc) or {}, task)
+        n_valid_here = sum(1 for v in (va, vb, vc) if v is not None)
+        if n_valid_here == 3:
+            complete_three_judge_cases += 1
+        elif n_valid_here == 2 and slot_abst == 1:
+            cases_with_one_abstention += 1
+        elif n_valid_here == 2 and slot_fail_or_missing == 1:
+            cases_with_one_failed_response += 1
+        else:
+            cases_with_multiple_missing_responses += 1
 
         _, outcome = _resolve_majority([va, vb, vc])
         if outcome == "UNANIMOUS_3OF3":
             unanimous += 1
-            majority_total += 1
         elif outcome == "MAJORITY_2OF3":
             majority_2of3 += 1
-            majority_total += 1
         elif outcome == "THREE_WAY_DISAGREEMENT_UNRESOLVED":
             unresolved_3way += 1
+        elif outcome == "PARTIAL_2OF2_AGREE":
+            partial_2of2_agree += 1
+        elif outcome == "PARTIAL_2JUDGE_SPLIT_UNRESOLVED":
+            partial_2judge_split += 1
         else:
             insufficient_votes += 1
 
@@ -150,7 +180,7 @@ def _compute_task_agreement_slice(
 
     def _pair_stats(pairs: Sequence[Tuple[str, str]], label: str) -> Dict[str, Any]:
         if not pairs:
-            return {"pair": label, "n": 0, "cohen_kappa": None, "ci95": None}
+            return {"pair": label, "n": 0, "cohen_kappa": None, "bootstrap_ci95": None}
         la = [x for x, _ in pairs]
         lb = [y for _, y in pairs]
         weighting = "linear" if task == "priority" else "unweighted"
@@ -169,22 +199,63 @@ def _compute_task_agreement_slice(
         if complete_triples
         else {"kappa": None, "n_items": 0, "n_raters": 3}
     )
+    fleiss_ci = (
+        _bootstrap_ci(
+            range(len(complete_triples)),
+            lambda idxs: compute_fleiss_kappa([complete_triples[i] for i in idxs], possible_labels).get("kappa"),
+            n_resamples=bootstrap_resamples,
+            seed=seed,
+        )
+        if complete_triples
+        else None
+    )
 
     total_expected_calls = n_tot * 3
     valid_3 = len(complete_triples)
+    partial_2_total = partial_2of2_agree + partial_2judge_split
+    majority_3of3_or_2of3 = unanimous + majority_2of3
+    majority_total_all = majority_3of3_or_2of3 + partial_2of2_agree
+    unresolved_all = unresolved_3way + partial_2judge_split
     return {
         "n_samples": n_tot,
         "valid_3judge_samples": valid_3,
+        "partial_2judge_samples": partial_2_total,
+        "insufficient_valid_judge_samples": insufficient_votes,
+        "vote_completeness_breakdown": {
+            "complete_three_judge_cases": complete_three_judge_cases,
+            "cases_with_one_abstention": cases_with_one_abstention,
+            "cases_with_one_failed_response": cases_with_one_failed_response,
+            "cases_with_multiple_missing_responses": cases_with_multiple_missing_responses,
+        },
+        "complete_triples_breakdown": {
+            "denominator_n": valid_3,
+            "unanimous_3of3_count": unanimous,
+            "exact_2of3_majority_count": majority_2of3,
+            "three_way_disagreement_unresolved_count": unresolved_3way,
+            "unanimous_pct_of_complete": round((unanimous / valid_3) * 100.0, 2) if valid_3 else None,
+            "majority_or_unanimous_pct_of_complete": round((majority_3of3_or_2of3 / valid_3) * 100.0, 2) if valid_3 else None,
+            "three_way_disagreement_pct_of_complete": round((unresolved_3way / valid_3) * 100.0, 2) if valid_3 else None,
+        },
+        "partial_2judge_breakdown": {
+            "denominator_n": partial_2_total,
+            "partial_2of2_agree_count": partial_2of2_agree,
+            "partial_2judge_split_unresolved_count": partial_2judge_split,
+        },
         "unanimous_3of3_count": unanimous,
         "exact_2of3_majority_count": majority_2of3,
-        "valid_majority_total_count": majority_total,
+        "partial_2of2_agree_count": partial_2of2_agree,
+        "partial_2judge_split_unresolved_count": partial_2judge_split,
+        "valid_majority_total_count": majority_total_all,
+        "complete_triple_consensus_count": majority_3of3_or_2of3,
         "three_way_disagreement_unresolved_count": unresolved_3way,
-        "insufficient_valid_judge_samples": insufficient_votes,
+        "total_unresolved_disagreement_count": unresolved_all,
         "invalid_judge_responses": invalid_responses,
         "abstained_judge_responses": abstentions,
         "unanimity_pct": round((unanimous / n_tot) * 100.0, 2) if n_tot else None,
-        "majority_agreement_pct": round((majority_total / n_tot) * 100.0, 2) if n_tot else None,
+        "unanimity_pct_of_complete_triples": round((unanimous / valid_3) * 100.0, 2) if valid_3 else None,
+        "majority_agreement_pct": round((majority_total_all / n_tot) * 100.0, 2) if n_tot else None,
         "disagreement_pct": round((unresolved_3way / n_tot) * 100.0, 2) if n_tot else None,
+        "three_way_disagreement_pct_of_complete_triples": round((unresolved_3way / valid_3) * 100.0, 2) if valid_3 else None,
         "abstention_pct": round((abstentions / total_expected_calls) * 100.0, 2) if total_expected_calls else None,
         "invalid_response_pct": round((invalid_responses / total_expected_calls) * 100.0, 2) if total_expected_calls else None,
         "pairwise_cohen_kappa": {
@@ -192,8 +263,15 @@ def _compute_task_agreement_slice(
             f"{ja}_vs_{jc}": _pair_stats(pair_ac, f"{ja}_vs_{jc}"),
             f"{jb}_vs_{jc}": _pair_stats(pair_bc, f"{jb}_vs_{jc}"),
         },
+        "pairwise_cohen_kappa_complete_triples": {
+            f"{ja}_vs_{jb}": _pair_stats([(a, b) for a, b, _ in complete_triples], f"{ja}_vs_{jb}"),
+            f"{ja}_vs_{jc}": _pair_stats([(a, c) for a, _, c in complete_triples], f"{ja}_vs_{jc}"),
+            f"{jb}_vs_{jc}": _pair_stats([(b, c) for _, b, c in complete_triples], f"{jb}_vs_{jc}"),
+        },
         "fleiss_kappa_complete_triples": {
             **fleiss,
+            "excluded_incomplete_items": n_tot - valid_3,
+            "bootstrap_ci95": fleiss_ci,
             "assumption_note": (
                 "Computed strictly over complete 3-judge valid non-abstained sample triples without imputation."
             ),
@@ -273,7 +351,7 @@ def compute_judge_agreement(
             maj_rec[f"{tname}_consensus_type"] = m_type
             if m_type != "UNANIMOUS_3OF3":
                 any_disagree = True
-            if m_type == "THREE_WAY_DISAGREEMENT_UNRESOLVED":
+            if m_type in {"THREE_WAY_DISAGREEMENT_UNRESOLVED", "PARTIAL_2JUDGE_SPLIT_UNRESOLVED"}:
                 unresolved_any = True
 
         majority_by_id[sid] = maj_rec
@@ -307,10 +385,129 @@ def compute_judge_agreement(
         "correlated_error_disclosure": (
             "LLM judges can agree on shared systematic errors; majority consensus does NOT prove human-level truth."
         ),
+        "per_judge_summary": compute_per_judge_summary(judge_records, judge_ids=judge_ids, sample_cohorts=sample_cohorts),
         "tasks": overall_tasks,
         "by_cohort": by_cohort_report,
     }
     return report, disagreement_rows, majority_by_id
+
+
+def compute_per_judge_summary(
+    judge_records: Sequence[Dict[str, Any]],
+    *,
+    judge_ids: Sequence[str] = ("judge_a", "judge_b", "judge_c"),
+    sample_cohorts: Optional[Dict[str, str]] = None,
+) -> Dict[str, Any]:
+    """Compute per-judge completion, latency, token usage, and label distribution summaries."""
+    by_judge: Dict[str, List[Dict[str, Any]]] = {jid: [] for jid in judge_ids}
+    for rec in judge_records:
+        jid = str(rec.get("judge_id") or "")
+        by_judge.setdefault(jid, []).append(rec)
+
+    summary: Dict[str, Any] = {}
+    for jid, recs in by_judge.items():
+        valid_recs = [r for r in recs if r.get("validation_status") == "VALID" and not r.get("abstained")]
+        abstained_recs = [r for r in recs if r.get("validation_status") == "ABSTAINED" or r.get("abstained")]
+        invalid_schema_recs = [r for r in recs if r.get("validation_status") == "INVALID_SCHEMA"]
+        error_recs = [r for r in recs if r.get("validation_status") in {"API_ERROR", "RUNTIME_ERROR"}]
+
+        latencies = sorted(float(r["latency_ms"]) for r in recs if r.get("latency_ms") is not None)
+        confs = [float(r["confidence"]) for r in valid_recs if r.get("confidence") is not None]
+        in_toks = sum(int(r["input_tokens"]) for r in recs if r.get("input_tokens") is not None)
+        out_toks = sum(int(r["output_tokens"]) for r in recs if r.get("output_tokens") is not None)
+
+        p95_lat = None
+        if latencies:
+            idx = min(len(latencies) - 1, max(0, int(0.95 * (len(latencies) - 1))))
+            p95_lat = round(latencies[idx], 2)
+
+        by_cohort: Dict[str, Dict[str, int]] = {}
+        for cname in COHORTS:
+            crecs = [
+                r
+                for r in recs
+                if str(r.get("cohort") or (sample_cohorts or {}).get(str(r.get("sample_id")), "")).lower() == cname
+            ]
+            by_cohort[cname] = {
+                "total": len(crecs),
+                "valid": sum(1 for r in crecs if r.get("validation_status") == "VALID" and not r.get("abstained")),
+                "abstained": sum(1 for r in crecs if r.get("validation_status") == "ABSTAINED" or r.get("abstained")),
+                "failed": sum(
+                    1 for r in crecs if r.get("validation_status") in {"INVALID_SCHEMA", "API_ERROR", "RUNTIME_ERROR"}
+                ),
+            }
+
+        n_tot = len(recs)
+        summary[jid] = {
+            "total_records": n_tot,
+            "valid_count": len(valid_recs),
+            "abstained_count": len(abstained_recs),
+            "invalid_schema_count": len(invalid_schema_recs),
+            "runtime_or_api_error_count": len(error_recs),
+            "valid_rate_pct": round((len(valid_recs) / n_tot) * 100.0, 2) if n_tot else None,
+            "mean_confidence": round(sum(confs) / len(confs), 4) if confs else None,
+            "mean_latency_ms": round(sum(latencies) / len(latencies), 2) if latencies else None,
+            "p95_latency_ms": p95_lat,
+            "total_input_tokens": in_toks,
+            "total_output_tokens": out_toks,
+            "category_distribution": dict(
+                Counter(str(r.get("predicted_category")) for r in valid_recs if r.get("predicted_category"))
+            ),
+            "priority_distribution": dict(
+                Counter(str(r.get("predicted_priority")) for r in valid_recs if r.get("predicted_priority"))
+            ),
+            "requires_human_distribution": dict(
+                Counter("true" if bool(r.get("requires_human")) else "false" for r in valid_recs if r.get("requires_human") is not None)
+            ),
+            "by_cohort": by_cohort,
+        }
+    return summary
+
+
+def extract_failed_and_unresolved(
+    judge_records: Sequence[Dict[str, Any]],
+    disagreement_rows: Sequence[Dict[str, Any]],
+) -> Dict[str, Any]:
+    """Summarize failed judge responses, abstentions, and unresolved 3-way disagreements without raw ticket text."""
+    failed: List[Dict[str, Any]] = []
+    abstained: List[Dict[str, Any]] = []
+    for rec in judge_records:
+        st = str(rec.get("validation_status") or "")
+        if st in {"INVALID_SCHEMA", "API_ERROR", "RUNTIME_ERROR"}:
+            failed.append(
+                {
+                    "sample_id": rec.get("sample_id"),
+                    "cohort": rec.get("cohort"),
+                    "judge_id": rec.get("judge_id"),
+                    "model_id": rec.get("model_id"),
+                    "validation_status": st,
+                    "attempts": rec.get("attempts"),
+                    "error_reason": rec.get("error_reason"),
+                }
+            )
+        elif st == "ABSTAINED" or rec.get("abstained"):
+            abstained.append(
+                {
+                    "sample_id": rec.get("sample_id"),
+                    "cohort": rec.get("cohort"),
+                    "judge_id": rec.get("judge_id"),
+                    "model_id": rec.get("model_id"),
+                    "evidence_justification": rec.get("evidence_justification"),
+                }
+            )
+
+    unresolved = [row for row in disagreement_rows if bool(row.get("unresolved"))]
+    return {
+        "counts": {
+            "failed_evaluations": len(failed),
+            "abstained_evaluations": len(abstained),
+            "total_disagreement_samples": len(disagreement_rows),
+            "unresolved_disagreement_samples": len(unresolved),
+        },
+        "failed_evaluations": failed,
+        "abstained_evaluations": abstained,
+        "unresolved_disagreements": unresolved,
+    }
 
 
 def _compute_classification_slice(
@@ -338,16 +535,31 @@ def _compute_classification_slice(
     }
 
     def _boot_macro_f1(idxs: List[int]) -> Optional[float]:
-        yt = [y_true[i] for i in idxs]
-        yp = [y_pred[i] for i in idxs]
-        pl = sorted(set(yt) | set(yp))
-        _, _, score, _ = precision_recall_fscore_support(yt, yp, labels=pl, average="macro", zero_division=0)
-        return float(score)
+        tp_c: Counter[str] = Counter()
+        pred_c: Counter[str] = Counter()
+        true_c: Counter[str] = Counter()
+        for i in idxs:
+            t = y_true[i]
+            p = y_pred[i]
+            true_c[t] += 1
+            pred_c[p] += 1
+            if t == p:
+                tp_c[t] += 1
+        pl = set(true_c.keys()) | set(pred_c.keys())
+        if not pl:
+            return 0.0
+        total_f1 = 0.0
+        for lbl in pl:
+            denom = pred_c[lbl] + true_c[lbl]
+            if denom > 0:
+                total_f1 += (2.0 * tp_c[lbl]) / denom
+        return total_f1 / len(pl)
 
     def _boot_acc(idxs: List[int]) -> Optional[float]:
-        yt = [y_true[i] for i in idxs]
-        yp = [y_pred[i] for i in idxs]
-        return float(accuracy_score(yt, yp))
+        if not idxs:
+            return 0.0
+        hits = sum(1 for i in idxs if y_true[i] == y_pred[i])
+        return hits / len(idxs)
 
     return {
         "n": len(y_true),
@@ -480,6 +692,7 @@ def compare_four_finalists(
     primary_model: str = "hing_roberta_cls",
     seed: int = 42,
     bootstrap_resamples: int = 500,
+    upstream_reference_by_id: Optional[Dict[str, Dict[str, str]]] = None,
 ) -> Dict[str, Any]:
     """Evaluate all 4 frozen transformer finalists separately vs verified reference and AI surrogate majority."""
     model_norm_preds: Dict[str, Dict[str, Dict[str, str]]] = {}
@@ -556,7 +769,7 @@ def compare_four_finalists(
                     ref_cats, prim_cats, other_cats, seed=seed, n_resamples=bootstrap_resamples
                 )
 
-    return {
+    out_cmp: Dict[str, Any] = {
         "primary_candidate": primary_model,
         "primary_candidate_status": "EXPERIMENTAL_NOT_PROMOTED",
         "prediction_coverage": coverage,
@@ -571,3 +784,64 @@ def compare_four_finalists(
             "paired_bootstrap_category_accuracy_deltas": paired_deltas,
         },
     }
+
+    if upstream_reference_by_id:
+        eval_ids = set(llm_majority_by_id.keys())
+        scoped_upstream_ref = (
+            {sid: rec for sid, rec in upstream_reference_by_id.items() if sid in eval_ids}
+            if eval_ids
+            else dict(upstream_reference_by_id)
+        )
+        llm_consensus_preds = {
+            sid: {
+                "category": rec.get("category") or "",
+                "priority": rec.get("priority") or "",
+                "requires_human": rec.get("requires_human") or "",
+            }
+            for sid, rec in llm_majority_by_id.items()
+            if rec.get("category") is not None
+        }
+        finalists_vs_upstream: Dict[str, Any] = {}
+        for mkey in FINALIST_MODELS:
+            finalists_vs_upstream[mkey] = evaluate_against_reference(
+                reference_by_id=scoped_upstream_ref,
+                predictions_by_id=model_norm_preds[mkey],
+                sample_cohorts=sample_cohorts,
+                provenance_verified=True,
+                comparison_label="UNVERIFIED_UPSTREAM_V5_REFERENCE_CAVEATED",
+                seed=seed,
+                bootstrap_resamples=bootstrap_resamples,
+            )
+        llm_vs_upstream = (
+            evaluate_against_reference(
+                reference_by_id=scoped_upstream_ref,
+                predictions_by_id=llm_consensus_preds,
+                sample_cohorts=sample_cohorts,
+                provenance_verified=True,
+                comparison_label="UNVERIFIED_UPSTREAM_V5_REFERENCE_CAVEATED",
+                seed=seed,
+                bootstrap_resamples=bootstrap_resamples,
+            )
+            if llm_consensus_preds
+            else {
+                "status": "PENDING_LIVE_AI_JUDGE_EXECUTION",
+                "comparison_label": "UNVERIFIED_UPSTREAM_V5_REFERENCE_CAVEATED",
+                "evaluated_count": 0,
+            }
+        )
+        out_cmp["vs_unverified_upstream_reference_with_provenance_caveats"] = {
+            "status": "EVALUATED_WITH_UNVERIFIED_UPSTREAM_PROVENANCE_CAVEAT",
+            "verified_human_gold_labels": 0,
+            "original_human_track_status": "GAP-02: NOT_COMPLETED (0/300)",
+            "provenance_caveat": (
+                "Existing ground_truth_* labels in evaluation/annotation_dataset_template.csv are NOT independent "
+                "external human gold annotations (160 author-curated + 140 deterministic-mapped upstream V5 source labels; "
+                "0/300 GAP-02 human labels). Metrics below are descriptive provenance-caveated baselines only and cannot "
+                "satisfy G1-G8 promotion criteria."
+            ),
+            "evaluated_sample_scope_count": len(scoped_upstream_ref),
+            "llm_judge_majority": llm_vs_upstream,
+            "models": finalists_vs_upstream,
+        }
+
+    return out_cmp

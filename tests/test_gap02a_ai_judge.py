@@ -318,3 +318,41 @@ def test_metrics_reference_gate_and_cohort_ci(tmp_path: Path):
     )
     assert mc["vs_verified_original_reference"]["status"] == "BLOCKED_REFERENCE_LABEL_PROVENANCE"
     assert mc["vs_llm_judge_majority"]["models"]["hing_roberta_cls"]["tasks"]["category"]["accuracy"] == 1.0
+
+
+def test_partial_2judge_votes_do_not_contaminate_complete_3judge_counts():
+    """Verify 2-judge agree/split (1 missing/abstained) never inflate exact_2of3_majority or three_way_disagreement."""
+    records = [
+        # s_abst_agree: judge_a abstained; b and c agree -> PARTIAL_2OF2_AGREE
+        {"sample_id": "s1", "cohort": "english", "judge_id": "judge_a", "validation_status": "ABSTAINED", "abstained": True},
+        {"sample_id": "s1", "cohort": "english", "judge_id": "judge_b", "validation_status": "VALID", "predicted_category": "billing", "predicted_priority": "low", "requires_human": False, "abstained": False},
+        {"sample_id": "s1", "cohort": "english", "judge_id": "judge_c", "validation_status": "VALID", "predicted_category": "billing", "predicted_priority": "low", "requires_human": False, "abstained": False},
+        # s_fail_split: judge_b failed; a and c disagree -> PARTIAL_2JUDGE_SPLIT_UNRESOLVED
+        {"sample_id": "s2", "cohort": "hindi", "judge_id": "judge_a", "validation_status": "VALID", "predicted_category": "billing", "predicted_priority": "high", "requires_human": True, "abstained": False},
+        {"sample_id": "s2", "cohort": "hindi", "judge_id": "judge_b", "validation_status": "INVALID_SCHEMA", "abstained": False},
+        {"sample_id": "s2", "cohort": "hindi", "judge_id": "judge_c", "validation_status": "VALID", "predicted_category": "fraud_report", "predicted_priority": "low", "requires_human": False, "abstained": False},
+        # s_multi_missing: judge_a abstained & judge_b failed -> INSUFFICIENT_VALID_JUDGES
+        {"sample_id": "s3", "cohort": "hinglish", "judge_id": "judge_a", "validation_status": "ABSTAINED", "abstained": True},
+        {"sample_id": "s3", "cohort": "hinglish", "judge_id": "judge_b", "validation_status": "INVALID_SCHEMA", "abstained": False},
+        {"sample_id": "s3", "cohort": "hinglish", "judge_id": "judge_c", "validation_status": "VALID", "predicted_category": "billing", "predicted_priority": "medium", "requires_human": False, "abstained": False},
+    ]
+    agr, dis, _ = compute_judge_agreement(records, sample_cohorts={"s1": "english", "s2": "hindi", "s3": "hinglish"}, bootstrap_resamples=50)
+    cat = agr["tasks"]["category"]
+    assert cat["valid_3judge_samples"] == 0
+    assert cat["exact_2of3_majority_count"] == 0
+    assert cat["three_way_disagreement_unresolved_count"] == 0
+    assert cat["partial_2of2_agree_count"] == 1
+    assert cat["partial_2judge_split_unresolved_count"] == 1
+    assert cat["insufficient_valid_judge_samples"] == 1
+    assert cat["vote_completeness_breakdown"] == {
+        "complete_three_judge_cases": 0,
+        "cases_with_one_abstention": 1,
+        "cases_with_one_failed_response": 1,
+        "cases_with_multiple_missing_responses": 1,
+    }
+    by_id = {r["sample_id"]: r for r in dis}
+    assert by_id["s1"]["category_disagreement_type"] == "PARTIAL_2OF2_AGREE"
+    assert by_id["s2"]["category_disagreement_type"] == "PARTIAL_2JUDGE_SPLIT_UNRESOLVED"
+    assert by_id["s2"]["unresolved"] is True
+    assert by_id["s3"]["category_disagreement_type"] == "INSUFFICIENT_VALID_JUDGES"
+

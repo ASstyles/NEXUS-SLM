@@ -1,0 +1,86 @@
+{
+  "count": 9,
+  "failures": [
+    {
+      "sample_id": "syn_qual_en_001",
+      "cohort": "english",
+      "judge_id": "judge_b",
+      "model_id": "tiiuae/Falcon-H1-7B-Instruct",
+      "validation_status": "RUNTIME_ERROR",
+      "attempts": 3,
+      "error_reason": "OutOfMemoryError: CUDA out of memory. Tried to allocate 3.00 GiB. GPU 0 has a total capacity of 14.56 GiB of which 1.66 GiB is free. Including non-PyTorch memory, this process has 12.90 GiB memory in use. Of the allocated memory 11.03 GiB is allocated by PyTorch, and 1.74 GiB is reserved by PyTorch "
+    },
+    {
+      "sample_id": "syn_qual_en_002",
+      "cohort": "english",
+      "judge_id": "judge_b",
+      "model_id": "tiiuae/Falcon-H1-7B-Instruct",
+      "validation_status": "RUNTIME_ERROR",
+      "attempts": 3,
+      "error_reason": "OutOfMemoryError: CUDA out of memory. Tried to allocate 3.00 GiB. GPU 0 has a total capacity of 14.56 GiB of which 1.66 GiB is free. Including non-PyTorch memory, this process has 12.90 GiB memory in use. Of the allocated memory 11.03 GiB is allocated by PyTorch, and 1.74 GiB is reserved by PyTorch "
+    },
+    {
+      "sample_id": "syn_qual_en_003",
+      "cohort": "english",
+      "judge_id": "judge_b",
+      "model_id": "tiiuae/Falcon-H1-7B-Instruct",
+      "validation_status": "RUNTIME_ERROR",
+      "attempts": 3,
+      "error_reason": "OutOfMemoryError: CUDA out of memory. Tried to allocate 3.00 GiB. GPU 0 has a total capacity of 14.56 GiB of which 1.66 GiB is free. Including non-PyTorch memory, this process has 12.90 GiB memory in use. Of the allocated memory 11.03 GiB is allocated by PyTorch, and 1.74 GiB is reserved by PyTorch "
+    },
+    {
+      "sample_id": "syn_qual_hi_001",
+      "cohort": "hindi",
+      "judge_id": "judge_b",
+      "model_id": "tiiuae/Falcon-H1-7B-Instruct",
+      "validation_status": "RUNTIME_ERROR",
+      "attempts": 3,
+      "error_reason": "OutOfMemoryError: CUDA out of memory. Tried to allocate 3.00 GiB. GPU 0 has a total capacity of 14.56 GiB of which 1.66 GiB is free. Including non-PyTorch memory, this process has 12.90 GiB memory in use. Of the allocated memory 11.03 GiB is allocated by PyTorch, and 1.74 GiB is reserved by PyTorch "
+    },
+    {
+      "sample_id": "syn_qual_hi_002",
+      "cohort": "hindi",
+      "judge_id": "judge_b",
+      "model_id": "tiiuae/Falcon-H1-7B-Instruct",
+      "validation_status": "RUNTIME_ERROR",
+      "attempts": 3,
+      "error_reason": "OutOfMemoryError: CUDA out of memory. Tried to allocate 3.00 GiB. GPU 0 has a total capacity of 14.56 GiB of which 1.66 GiB is free. Including non-PyTorch memory, this process has 12.90 GiB memory in use. Of the allocated memory 11.03 GiB is allocated by PyTorch, and 1.74 GiB is reserved by PyTorch "
+    },
+    {
+      "sample_id": "syn_qual_hi_003",
+      "cohort": "hindi",
+      "judge_id": "judge_b",
+      "model_id": "tiiuae/Falcon-H1-7B-Instruct",
+      "validation_status": "RUNTIME_ERROR",
+      "attempts": 3,
+      "error_reason": "OutOfMemoryError: CUDA out of memory. Tried to allocate 3.00 GiB. GPU 0 has a total capacity of 14.56 GiB of which 1.66 GiB is free. Including non-PyTorch memory, this process has 12.90 GiB memory in use. Of the allocated memory 11.03 GiB is allocated by PyTorch, and 1.74 GiB is reserved by PyTorch "
+    },
+    {
+      "sample_id": "syn_qual_hg_001",
+      "cohort": "hinglish",
+      "judge_id": "judge_b",
+      "model_id": "tiiuae/Falcon-H1-7B-Instruct",
+      "validation_status": "RUNTIME_ERROR",
+      "attempts": 3,
+      "error_reason": "OutOfMemoryError: CUDA out of memory. Tried to allocate 3.00 GiB. GPU 0 has a total capacity of 14.56 GiB of which 1.66 GiB is free. Including non-PyTorch memory, this process has 12.90 GiB memory in use. Of the allocated memory 11.03 GiB is allocated by PyTorch, and 1.74 GiB is reserved by PyTorch "
+    },
+    {
+      "sample_id": "syn_qual_hg_002",
+      "cohort": "hinglish",
+      "judge_id": "judge_b",
+      "model_id": "tiiuae/Falcon-H1-7B-Instruct",
+      "validation_status": "RUNTIME_ERROR",
+      "attempts": 3,
+      "error_reason": "OutOfMemoryError: CUDA out of memory. Tried to allocate 3.00 GiB. GPU 0 has a total capacity of 14.56 GiB of which 1.66 GiB is free. Including non-PyTorch memory, this process has 12.90 GiB memory in use. Of the allocated memory 11.03 GiB is allocated by PyTorch, and 1.74 GiB is reserved by PyTorch "
+    },
+    {
+      "sample_id": "syn_qual_hg_003",
+      "cohort": "hinglish",
+      "judge_id": "judge_b",
+      "model_id": "tiiuae/Falcon-H1-7B-Instruct",
+      "validation_status": "RUNTIME_ERROR",
+      "attempts": 3,
+      "error_reason": "OutOfMemoryError: CUDA out of memory. Tried to allocate 3.00 GiB. GPU 0 has a total capacity of 14.56 GiB of which 1.66 GiB is free. Including non-PyTorch memory, this process has 12.90 GiB memory in use. Of the allocated memory 11.03 GiB is allocated by PyTorch, and 1.74 GiB is reserved by PyTorch "
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+experiment_id=hing_study_arm3_ml4x_full_ft_ep6_concat_encoder_only_full_ft_len128_rw20_s42
+seed_config={"seed": 42, "deterministic_cudnn": true, "use_deterministic_algorithms": true, "warn_only": true, "cublas_workspace_config": ":4096:8", "python_hash_seed": "42", "cuda_available": true, "cuda_device_count": 2}
+device=cuda:0 amp_dtype=torch.float16 precision_mode=auto
+[hing_study_arm3_ml4x_full_ft_ep6 s=42] ep=1/6 loss=2.4683 val_cat=0.6644 val_prio=0.5610 skips=2
+[hing_study_arm3_ml4x_full_ft_ep6 s=42] ep=2/6 loss=0.8018 val_cat=0.7141 val_prio=0.7393 skips=1
+[hing_study_arm3_ml4x_full_ft_ep6 s=42] ep=3/6 loss=0.4588 val_cat=0.7458 val_prio=0.6882 skips=1
+[hing_study_arm3_ml4x_full_ft_ep6 s=42] ep=4/6 loss=0.3179 val_cat=0.7818 val_prio=0.7597 skips=0
+[hing_study_arm3_ml4x_full_ft_ep6 s=42] ep=5/6 loss=0.2547 val_cat=0.7632 val_prio=0.7532 skips=0
+[hing_study_arm3_ml4x_full_ft_ep6 s=42] ep=6/6 loss=0.2341 val_cat=0.7915 val_prio=0.7414 skips=0
+[hing_study_arm3_ml4x_full_ft_ep6 seed=42] done in 209.08s | best_ep=4/6 | val_f1=0.7740 | vram=5398.9MB | disk=1064.26MB

@@ -1,0 +1,867 @@
+{
+  "schema_version": "1.0.0",
+  "leakage_audit": {
+    "train_val_vs_eval_overlaps": {},
+    "within_split_duplicates": {
+      "nat_train": {
+        "total": 1624,
+        "unique_norm": 1624,
+        "dup_groups": 0
+      },
+      "nat_val": {
+        "total": 290,
+        "unique_norm": 290,
+        "dup_groups": 0
+      },
+      "nat_cal": {
+        "total": 232,
+        "unique_norm": 232,
+        "dup_groups": 0
+      },
+      "nat_test": {
+        "total": 750,
+        "unique_norm": 750,
+        "dup_groups": 0
+      },
+      "nat_unseen_org": {
+        "total": 270,
+        "unique_norm": 270,
+        "dup_groups": 0
+      },
+      "nat_future_time": {
+        "total": 197,
+        "unique_norm": 197,
+        "dup_groups": 0
+      },
+      "ml_train": {
+        "total": 277,
+        "unique_norm": 277,
+        "dup_groups": 0
+      },
+      "ml_val": {
+        "total": 64,
+        "unique_norm": 64,
+        "dup_groups": 0
+      },
+      "ml_cal": {
+        "total": 46,
+        "unique_norm": 46,
+        "dup_groups": 0
+      },
+      "ml_test": {
+        "total": 190,
+        "unique_norm": 190,
+        "dup_groups": 0
+      },
+      "v5_challenge": {
+        "total": 204,
+        "unique_norm": 204,
+        "dup_groups": 0
+      },
+      "hr70_challenge": {
+        "total": 70,
+        "unique_norm": 70,
+        "dup_groups": 0
+      }
+    },
+    "near_duplicates_char4_jaccard_ge_080": []
+  },
+  "split_stats": {
+    "nat_train": {
+      "count": 1624,
+      "languages": {
+        "english": 1624
+      },
+      "scripts": {
+        "latin": 1624
+      },
+      "provenance": {
+        "real_public_support_tweets": 935,
+        "real_public_cfpb_complaints": 174,
+        "real_public_flipkart_complaints": 83,
+        "real_public_polyai_banking77": 432
+      },
+      "licenses": {
+        "unknown": 1624
+      },
+      "min_cat_support": 32,
+      "max_cat_support": 249,
+      "word_len_p50": 19,
+      "word_len_p95": 56,
+      "word_len_max": 93
+    },
+    "nat_val": {
+      "count": 290,
+      "languages": {
+        "english": 290
+      },
+      "scripts": {
+        "latin": 290
+      },
+      "provenance": {
+        "real_public_cfpb_complaints": 44,
+        "real_public_support_tweets": 36,
+        "real_public_polyai_banking77": 175,
+        "real_public_flipkart_complaints": 35
+      },
+      "licenses": {
+        "unknown": 290
+      },
+      "min_cat_support": 2,
+      "max_cat_support": 55,
+      "word_len_p50": 12,
+      "word_len_p95": 54,
+      "word_len_max": 83
+    },
+    "nat_cal": {
+      "count": 232,
+      "languages": {
+        "english": 232
+      },
+      "scripts": {
+        "latin": 232
+      },
+      "provenance": {
+        "real_public_polyai_banking77": 135,
+        "real_public_support_tweets": 28,
+        "real_public_cfpb_complaints": 39,
+        "real_public_flipkart_complaints": 30
+      },
+      "licenses": {
+        "unknown": 232
+      },
+      "min_cat_support": 1,
+      "max_cat_support": 45,
+      "word_len_p50": 12,
+      "word_len_p95": 64,
+      "word_len_max": 85
+    },
+    "nat_test": {
+      "count": 750,
+      "languages": {
+        "english": 750
+      },
+      "scripts": {
+        "latin": 750
+      },
+      "provenance": {
+        "real_public_flipkart_complaints": 50,
+        "real_public_support_tweets": 178,
+        "real_public_cfpb_complaints": 101,
+        "real_public_polyai_banking77": 421
+      },
+      "licenses": {
+        "unknown": 750
+      },
+      "min_cat_support": 35,
+      "max_cat_support": 111,
+      "word_len_p50": 13,
+      "word_len_p95": 58,
+      "word_len_max": 88
+    },
+    "nat_unseen_org": {
+      "count": 270,
+      "languages": {
+        "english": 270
+      },
+      "scripts": {
+        "latin": 270
+      },
+      "provenance": {
+        "real_public_support_tweets": 142,
+        "real_public_cfpb_complaints": 128
+      },
+      "licenses": {
+        "unknown": 270
+      },
+      "min_cat_support": 1,
+      "max_cat_support": 80,
+      "word_len_p50": 33,
+      "word_len_p95": 77,
+      "word_len_max": 87
+    },
+    "nat_future_time": {
+      "count": 197,
+      "languages": {
+        "english": 197
+      },
+      "scripts": {
+        "latin": 197
+      },
+      "provenance": {
+        "real_public_cfpb_complaints": 197
+      },
+      "licenses": {
+        "unknown": 197
+      },
+      "min_cat_support": 3,
+      "max_cat_support": 129,
+      "word_len_p50": 43,
+      "word_len_p95": 80,
+      "word_len_max": 97
+    },
+    "ml_train": {
+      "count": 277,
+      "languages": {
+        "hinglish": 118,
+        "hindi": 132,
+        "english": 27
+      },
+      "scripts": {
+        "romanized_hinglish": 118,
+        "devanagari": 65,
+        "mixed_script": 67,
+        "latin": 27
+      },
+      "provenance": {
+        "real_public_flipkart_hinglish": 24,
+        "real_public_support_tweets_indic": 80,
+        "curated_multilingual_stress_v5": 145,
+        "real_public_ai4bharat_indicsentiment_hi": 23,
+        "real_public_polyai_banking77": 5
+      },
+      "licenses": {
+        "unknown": 277
+      },
+      "min_cat_support": 7,
+      "max_cat_support": 45,
+      "word_len_p50": 16,
+      "word_len_p95": 47,
+      "word_len_max": 60
+    },
+    "ml_val": {
+      "count": 64,
+      "languages": {
+        "hindi": 30,
+        "hinglish": 31,
+        "english": 3
+      },
+      "scripts": {
+        "mixed_script": 12,
+        "romanized_hinglish": 31,
+        "devanagari": 18,
+        "latin": 3
+      },
+      "provenance": {
+        "real_public_support_tweets_indic": 22,
+        "curated_multilingual_stress_v5": 33,
+        "real_public_flipkart_hinglish": 6,
+        "real_public_ai4bharat_indicsentiment_hi": 2,
+        "real_public_polyai_banking77": 1
+      },
+      "licenses": {
+        "unknown": 64
+      },
+      "min_cat_support": 1,
+      "max_cat_support": 11,
+      "word_len_p50": 17,
+      "word_len_p95": 43,
+      "word_len_max": 50
+    },
+    "ml_cal": {
+      "count": 46,
+      "languages": {
+        "hinglish": 21,
+        "hindi": 13,
+        "english": 12
+      },
+      "scripts": {
+        "romanized_hinglish": 21,
+        "devanagari": 6,
+        "mixed_script": 7,
+        "latin": 12
+      },
+      "provenance": {
+        "real_public_support_tweets_indic": 13,
+        "curated_multilingual_stress_v5": 28,
+        "real_public_polyai_banking77": 2,
+        "real_public_ai4bharat_indicsentiment_hi": 1,
+        "real_public_flipkart_hinglish": 2
+      },
+      "licenses": {
+        "unknown": 46
+      },
+      "min_cat_support": 1,
+      "max_cat_support": 10,
+      "word_len_p50": 16,
+      "word_len_p95": 39,
+      "word_len_max": 52
+    },
+    "ml_test": {
+      "count": 190,
+      "languages": {
+        "hinglish": 77,
+        "english": 20,
+        "hindi": 93
+      },
+      "scripts": {
+        "romanized_hinglish": 77,
+        "latin": 20,
+        "devanagari": 53,
+        "mixed_script": 40
+      },
+      "provenance": {
+        "real_public_support_tweets_indic": 42,
+        "curated_multilingual_stress_v5": 117,
+        "real_public_flipkart_hinglish": 8,
+        "real_public_ai4bharat_indicsentiment_hi": 21,
+        "real_public_polyai_banking77": 2
+      },
+      "licenses": {
+        "unknown": 190
+      },
+      "min_cat_support": 7,
+      "max_cat_support": 30,
+      "word_len_p50": 16,
+      "word_len_p95": 45,
+      "word_len_max": 58
+    },
+    "v5_challenge": {
+      "count": 204,
+      "languages": {
+        "english": 75,
+        "hinglish": 62,
+        "hindi": 67
+      },
+      "scripts": {
+        "latin": 75,
+        "romanized_hinglish": 62,
+        "devanagari": 41,
+        "mixed_script": 26
+      },
+      "provenance": {
+        "curated_enriched_challenge_v5": 204
+      },
+      "licenses": {
+        "unknown": 204
+      },
+      "min_cat_support": 1,
+      "max_cat_support": 43,
+      "word_len_p50": 16,
+      "word_len_p95": 20,
+      "word_len_max": 24
+    },
+    "hr70_challenge": {
+      "count": 70,
+      "languages": {
+        "english": 53,
+        "hinglish": 11,
+        "hindi": 6
+      },
+      "scripts": {
+        "unknown": 70
+      },
+      "provenance": {
+        "unknown": 70
+      },
+      "licenses": {
+        "unknown": 70
+      },
+      "min_cat_support": 1,
+      "max_cat_support": 17,
+      "word_len_p50": 14,
+      "word_len_p95": 20,
+      "word_len_max": 21
+    }
+  },
+  "ml_category_distribution": {
+    "account_access": {
+      "ml_train": 7,
+      "ml_val": 3,
+      "ml_test": 13
+    },
+    "account_closure": {
+      "ml_train": 13,
+      "ml_val": 4,
+      "ml_test": 8
+    },
+    "billing": {
+      "ml_train": 19,
+      "ml_val": 6,
+      "ml_test": 21
+    },
+    "delivery_issue": {
+      "ml_train": 23,
+      "ml_val": 2,
+      "ml_test": 10
+    },
+    "fraud_report": {
+      "ml_train": 11,
+      "ml_val": 2,
+      "ml_test": 9
+    },
+    "general_query": {
+      "ml_train": 35,
+      "ml_val": 6,
+      "ml_test": 14
+    },
+    "order_cancel": {
+      "ml_train": 9,
+      "ml_val": 5,
+      "ml_test": 9
+    },
+    "order_tracking": {
+      "ml_train": 11,
+      "ml_val": 3,
+      "ml_test": 7
+    },
+    "password_reset": {
+      "ml_train": 11,
+      "ml_val": 1,
+      "ml_test": 10
+    },
+    "payment_failure": {
+      "ml_train": 18,
+      "ml_val": 5,
+      "ml_test": 10
+    },
+    "product_complaint": {
+      "ml_train": 37,
+      "ml_val": 7,
+      "ml_test": 30
+    },
+    "refund_request": {
+      "ml_train": 16,
+      "ml_val": 4,
+      "ml_test": 7
+    },
+    "subscription": {
+      "ml_train": 22,
+      "ml_val": 5,
+      "ml_test": 14
+    },
+    "technical_issue": {
+      "ml_train": 45,
+      "ml_val": 11,
+      "ml_test": 28
+    }
+  },
+  "hr70_challenge_fn_diagnostics": {
+    "baseline_count": 5,
+    "baseline_fns": [],
+    "arm4_fns": [
+      {
+        "model": "arm4_ml5x_full_ft_ep8",
+        "seed": 7,
+        "sample_id": "hrc_056",
+        "gt_cat": "order_tracking",
+        "pred_cat": "delivery_issue",
+        "gt_prio": "medium",
+        "pred_prio": "medium",
+        "conf": 0.8975,
+        "risk_prob": 0.0013,
+        "detected_lang": "hindi",
+        "gt_lang": "hindi",
+        "policy_reason": "automated_routing_permitted",
+        "text_snippet": "मेरा पार्सल पिछले पांच दिनों से एक ही हब पर अटका हुआ है।"
+      },
+      {
+        "model": "arm4_ml5x_full_ft_ep8",
+        "seed": 42,
+        "sample_id": "hrc_056",
+        "gt_cat": "order_tracking",
+        "pred_cat": "delivery_issue",
+        "gt_prio": "medium",
+        "pred_prio": "high",
+        "conf": 0.8689,
+        "risk_prob": 0.004,
+        "detected_lang": "hindi",
+        "gt_lang": "hindi",
+        "policy_reason": "automated_routing_permitted",
+        "text_snippet": "मेरा पार्सल पिछले पांच दिनों से एक ही हब पर अटका हुआ है।"
+      },
+      {
+        "model": "arm4_ml5x_full_ft_ep8",
+        "seed": 1337,
+        "sample_id": "hrc_056",
+        "gt_cat": "order_tracking",
+        "pred_cat": "delivery_issue",
+        "gt_prio": "medium",
+        "pred_prio": "high",
+        "conf": 0.9462,
+        "risk_prob": 0.0228,
+        "detected_lang": "hindi",
+        "gt_lang": "hindi",
+        "policy_reason": "automated_routing_permitted",
+        "text_snippet": "मेरा पार्सल पिछले पांच दिनों से एक ही हब पर अटका हुआ है।"
+      },
+      {
+        "model": "arm4_ml5x_full_ft_ep8",
+        "seed": 2026,
+        "sample_id": "hrc_056",
+        "gt_cat": "order_tracking",
+        "pred_cat": "delivery_issue",
+        "gt_prio": "medium",
+        "pred_prio": "medium",
+        "conf": 0.9134,
+        "risk_prob": 0.0025,
+        "detected_lang": "hindi",
+        "gt_lang": "hindi",
+        "policy_reason": "automated_routing_permitted",
+        "text_snippet": "मेरा पार्सल पिछले पांच दिनों से एक ही हब पर अटका हुआ है।"
+      }
+    ],
+    "v2_fns": [
+      {
+        "seed": 7,
+        "note": "predictions not stored in run dict",
+        "metrics": {
+          "escalation_recall": 0.9833,
+          "escalation_recall_support": 60,
+          "escalation_recall_tp": 59,
+          "escalation_recall_wilson_95ci": [
+            0.9114,
+            0.9971
+          ],
+          "benign_over_escalation_fpr": 0.4,
+          "false_negatives": 1,
+          "false_positives": 4
+        }
+      },
+      {
+        "seed": 42,
+        "note": "predictions not stored in run dict",
+        "metrics": {
+          "escalation_recall": 1.0,
+          "escalation_recall_support": 60,
+          "escalation_recall_tp": 60,
+          "escalation_recall_wilson_95ci": [
+            0.9398,
+            1.0
+          ],
+          "benign_over_escalation_fpr": 0.6,
+          "false_negatives": 0,
+          "false_positives": 6
+        }
+      },
+      {
+        "seed": 99,
+        "note": "predictions not stored in run dict",
+        "metrics": {
+          "escalation_recall": 1.0,
+          "escalation_recall_support": 60,
+          "escalation_recall_tp": 60,
+          "escalation_recall_wilson_95ci": [
+            0.9398,
+            1.0
+          ],
+          "benign_over_escalation_fpr": 0.3,
+          "false_negatives": 0,
+          "false_positives": 3
+        }
+      },
+      {
+        "seed": 1337,
+        "note": "predictions not stored in run dict",
+        "metrics": {
+          "escalation_recall": 0.9833,
+          "escalation_recall_support": 60,
+          "escalation_recall_tp": 59,
+          "escalation_recall_wilson_95ci": [
+            0.9114,
+            0.9971
+          ],
+          "benign_over_escalation_fpr": 0.5,
+          "false_negatives": 1,
+          "false_positives": 5
+        }
+      },
+      {
+        "seed": 2026,
+        "note": "predictions not stored in run dict",
+        "metrics": {
+          "escalation_recall": 0.9833,
+          "escalation_recall_support": 60,
+          "escalation_recall_tp": 59,
+          "escalation_recall_wilson_95ci": [
+            0.9114,
+            0.9971
+          ],
+          "benign_over_escalation_fpr": 0.6,
+          "false_negatives": 1,
+          "false_positives": 6
+        }
+      }
+    ]
+  },
+  "arm4_ml_test_error_summary": {
+    "top_confusions_5seed_total": [
+      [
+        "account_access -> password_reset",
+        15
+      ],
+      [
+        "refund_request -> payment_failure",
+        11
+      ],
+      [
+        "billing -> technical_issue",
+        10
+      ],
+      [
+        "account_access -> payment_failure",
+        8
+      ],
+      [
+        "subscription -> technical_issue",
+        7
+      ],
+      [
+        "order_cancel -> refund_request",
+        6
+      ],
+      [
+        "payment_failure -> refund_request",
+        6
+      ],
+      [
+        "fraud_report -> account_access",
+        5
+      ],
+      [
+        "password_reset -> general_query",
+        5
+      ],
+      [
+        "order_cancel -> order_tracking",
+        5
+      ],
+      [
+        "billing -> product_complaint",
+        5
+      ],
+      [
+        "order_tracking -> general_query",
+        5
+      ],
+      [
+        "order_tracking -> refund_request",
+        5
+      ],
+      [
+        "technical_issue -> product_complaint",
+        5
+      ],
+      [
+        "order_cancel -> delivery_issue",
+        5
+      ],
+      [
+        "technical_issue -> billing",
+        5
+      ],
+      [
+        "delivery_issue -> payment_failure",
+        4
+      ],
+      [
+        "order_tracking -> delivery_issue",
+        4
+      ],
+      [
+        "product_complaint -> technical_issue",
+        4
+      ],
+      [
+        "payment_failure -> billing",
+        4
+      ]
+    ],
+    "errors_by_language_5seed_total": {
+      "hinglish": 79,
+      "hindi": 83,
+      "english": 15
+    },
+    "hard_test_ids_wrong_ge_4_seeds": [
+      {
+        "id": "v5_ml_cur_0142",
+        "wrong_seeds": 5,
+        "cat": "fraud_report",
+        "lang": "hindi",
+        "script": "devanagari"
+      },
+      {
+        "id": "v5_ml_cur_0071",
+        "wrong_seeds": 5,
+        "cat": "password_reset",
+        "lang": "hindi",
+        "script": "devanagari"
+      },
+      {
+        "id": "v5_ml_cur_0079",
+        "wrong_seeds": 5,
+        "cat": "order_cancel",
+        "lang": "hinglish",
+        "script": "romanized_hinglish"
+      },
+      {
+        "id": "v5_ml_twcs_594901",
+        "wrong_seeds": 5,
+        "cat": "subscription",
+        "lang": "hindi",
+        "script": "mixed_script"
+      },
+      {
+        "id": "v5_ml_twcs_020680",
+        "wrong_seeds": 5,
+        "cat": "billing",
+        "lang": "hindi",
+        "script": "mixed_script"
+      },
+      {
+        "id": "v5_ml_indicsent_0232",
+        "wrong_seeds": 5,
+        "cat": "product_complaint",
+        "lang": "hindi",
+        "script": "devanagari"
+      },
+      {
+        "id": "v5_ml_cur_0043",
+        "wrong_seeds": 5,
+        "cat": "billing",
+        "lang": "hindi",
+        "script": "devanagari"
+      },
+      {
+        "id": "v5_ml_twcs_331163",
+        "wrong_seeds": 5,
+        "cat": "billing",
+        "lang": "hinglish",
+        "script": "romanized_hinglish"
+      },
+      {
+        "id": "v5_ml_cur_0057",
+        "wrong_seeds": 5,
+        "cat": "account_access",
+        "lang": "hinglish",
+        "script": "romanized_hinglish"
+      },
+      {
+        "id": "v5_ml_cur_0099",
+        "wrong_seeds": 5,
+        "cat": "order_tracking",
+        "lang": "english",
+        "script": "latin"
+      },
+      {
+        "id": "v5_ml_cur_0261",
+        "wrong_seeds": 5,
+        "cat": "account_access",
+        "lang": "hinglish",
+        "script": "romanized_hinglish"
+      },
+      {
+        "id": "v5_ml_cur_0060",
+        "wrong_seeds": 5,
+        "cat": "account_access",
+        "lang": "hinglish",
+        "script": "romanized_hinglish"
+      },
+      {
+        "id": "v5_ml_twcs_179749",
+        "wrong_seeds": 5,
+        "cat": "refund_request",
+        "lang": "hinglish",
+        "script": "romanized_hinglish"
+      },
+      {
+        "id": "v5_ml_cur_0217",
+        "wrong_seeds": 5,
+        "cat": "order_cancel",
+        "lang": "hinglish",
+        "script": "romanized_hinglish"
+      },
+      {
+        "id": "v5_ml_cur_0101",
+        "wrong_seeds": 5,
+        "cat": "order_tracking",
+        "lang": "hindi",
+        "script": "devanagari"
+      },
+      {
+        "id": "v5_ml_twcs_675156",
+        "wrong_seeds": 5,
+        "cat": "account_access",
+        "lang": "hindi",
+        "script": "mixed_script"
+      },
+      {
+        "id": "v5_ml_cur_0126",
+        "wrong_seeds": 5,
+        "cat": "technical_issue",
+        "lang": "hinglish",
+        "script": "romanized_hinglish"
+      },
+      {
+        "id": "v5_ml_cur_0081",
+        "wrong_seeds": 5,
+        "cat": "order_cancel",
+        "lang": "hinglish",
+        "script": "romanized_hinglish"
+      },
+      {
+        "id": "v5_ml_twcs_001315",
+        "wrong_seeds": 5,
+        "cat": "account_closure",
+        "lang": "hindi",
+        "script": "devanagari"
+      },
+      {
+        "id": "v5_ml_cur_0245",
+        "wrong_seeds": 5,
+        "cat": "payment_failure",
+        "lang": "hindi",
+        "script": "mixed_script"
+      },
+      {
+        "id": "v5_ml_twcs_746308",
+        "wrong_seeds": 5,
+        "cat": "refund_request",
+        "lang": "hinglish",
+        "script": "romanized_hinglish"
+      },
+      {
+        "id": "v5_ml_twcs_466322",
+        "wrong_seeds": 4,
+        "cat": "delivery_issue",
+        "lang": "hinglish",
+        "script": "romanized_hinglish"
+      },
+      {
+        "id": "v5_ml_cur_0105",
+        "wrong_seeds": 4,
+        "cat": "order_tracking",
+        "lang": "hinglish",
+        "script": "romanized_hinglish"
+      },
+      {
+        "id": "v5_ml_indicsent_0899",
+        "wrong_seeds": 4,
+        "cat": "product_complaint",
+        "lang": "hindi",
+        "script": "devanagari"
+      },
+      {
+        "id": "v5_ml_twcs_061601",
+        "wrong_seeds": 4,
+        "cat": "subscription",
+        "lang": "hinglish",
+        "script": "romanized_hinglish"
+      },
+      {
+        "id": "v5_ml_cur_0004",
+        "wrong_seeds": 4,
+        "cat": "payment_failure",
+        "lang": "hindi",
+        "script": "mixed_script"
+      },
+      {
+        "id": "v5_ml_twcs_147584",
+        "wrong_seeds": 4,
+        "cat": "technical_issue",
+        "lang": "hindi",
+        "script": "mixed_script"
+      }
+    ]
+  }
+}

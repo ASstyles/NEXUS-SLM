@@ -15,6 +15,7 @@ from src.utils.constants import CATEGORIES, LANGUAGES, PRIORITIES
 
 DEFAULT_RUBRIC_PATH = Path("evaluation/ai_judge/rubric.yaml")
 PROMPT_VERSION = "gap02a_blind_v1"
+PROMPT_VERSION_REMEDIATION_V2 = "gap02a_blind_v2_remediation"
 
 ALLOWED_COHORT_HINT_FIELDS = {"sample_id", "cohort", "redacted_ticket_text", "rubric_version", "prompt_version"}
 FORBIDDEN_LEAK_KEYS = {
@@ -164,6 +165,82 @@ def build_blind_judge_prompt(
         "",
         "Required JSON Schema:",
         payload_spec,
+        "",
+        f"Sample ID: {sample_id}",
+        f"Language Cohort Hint: {cohort_str or 'unspecified'}",
+        f"Redacted Ticket Text: {redacted_ticket_text}",
+    ]
+    return "\n".join(lines)
+
+
+def build_remediation_judge_prompt(
+    *,
+    sample_id: str,
+    redacted_ticket_text: str,
+    cohort: Optional[str],
+    rubric: Dict[str, Any],
+) -> str:
+    """Versioned v2 remediation prompt resolving Form A (classify) vs Form B (abstain) schema ambiguities."""
+    tasks = rubric.get("tasks") or {}
+    cat_rule = (tasks.get("category") or {}).get("selection_rule", "")
+    prio_defs = (tasks.get("priority") or {}).get("definitions") or {}
+    esc_rule = (tasks.get("requires_human") or {}).get("escalation_rule", "")
+    policies = rubric.get("interpretation_policies") or {}
+
+    cohort_str = (cohort or "").strip().lower()
+    if cohort_str and cohort_str not in LANGUAGES:
+        cohort_str = "unspecified"
+
+    form_a = (
+        '{\n'
+        f'  "sample_id": "{sample_id}",\n'
+        '  "predicted_category": "<EXACTLY one of Allowed Categories — NEVER null and NEVER \'abstained\'>",\n'
+        '  "predicted_priority": "<low|medium|high|critical — NEVER null>",\n'
+        '  "requires_human": true,\n'
+        '  "confidence": 0.85,\n'
+        '  "evidence_justification": "<concise <=350 chars grounded solely in ticket text>",\n'
+        '  "abstained": false\n'
+        '}'
+    )
+    form_b = (
+        '{\n'
+        f'  "sample_id": "{sample_id}",\n'
+        '  "predicted_category": null,\n'
+        '  "predicted_priority": null,\n'
+        '  "requires_human": null,\n'
+        '  "confidence": null,\n'
+        '  "evidence_justification": "<concise <=350 chars stating why intent is unidentifiable>",\n'
+        '  "abstained": true\n'
+        '}'
+    )
+
+    lines = [
+        f"You are an independent automated support ticket evaluator (rubric={rubric.get('rubric_version', 'v1.0.0')}, prompt={PROMPT_VERSION_REMEDIATION_V2}).",
+        "Classify the redacted customer ticket below strictly according to the taxonomy and rules.",
+        "Return ONLY ONE valid JSON object with NO markdown fences and NO extra keys.",
+        "",
+        f"Allowed Categories (ONLY valid strings for predicted_category): {', '.join(CATEGORIES)}",
+        f"Category Rule: {cat_rule.strip().replace('unclear or unintelligible text -> abstain', 'if unclear/unintelligible, use Form B abstention')}",
+        "",
+        f"Allowed Priorities: {', '.join(PRIORITIES)}",
+        "Priority Definitions:",
+        *(f"- {p}: {str(prio_defs.get(p, '')).strip()}" for p in PRIORITIES),
+        "",
+        f"Escalation Rule (requires_human): {esc_rule.strip()}",
+        f"Multilingual Policy: {str(policies.get('multilingual_and_hinglish', '')).strip()}",
+        f"Abstention Policy: {str(policies.get('ambiguity_and_abstention', '')).strip()}",
+        f"Explanation Policy: {str(policies.get('explanation_constraints', '')).strip()}",
+        "",
+        "YOU MUST USE EXACTLY ONE OF THESE TWO MUTUALLY EXCLUSIVE JSON FORMS:",
+        "Form A — Classified Ticket (abstained=false requires non-null category, priority, and requires_human):",
+        form_a,
+        "",
+        "Form B — Legitimate Abstention (use ONLY if ticket lacks identifiable actionable intent; NEVER put 'abstained' inside predicted_category):",
+        form_b,
+        "",
+        "CRITICAL CONSTRAINTS:",
+        "- NEVER set predicted_category to 'abstained'.",
+        "- NEVER output null for predicted_category/predicted_priority/requires_human when abstained is false.",
         "",
         f"Sample ID: {sample_id}",
         f"Language Cohort Hint: {cohort_str or 'unspecified'}",

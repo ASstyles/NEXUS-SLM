@@ -1,0 +1,46 @@
+{
+  "schema_version": "1.0.0",
+  "generated_at_utc": "2026-12-18T12:23:50.460662+00:00",
+  "target_protocol_requirements": {
+    "unique_samples": 300,
+    "independent_annotations_per_sample": 2,
+    "total_required_blind_submissions": 600,
+    "adjudication_policy": "Independent third adjudicator required whenever annotator_a and annotator_b disagree on category, priority, language, sentiment, or requires_human.",
+    "conflict_of_interest_guards": [
+      "SQLite CHECK constraint in canonical_store.py forbids annotator_a_id == annotator_b_id.",
+      "Schema rejects LLM/synthetic/heuristic/model_* annotator IDs.",
+      "Adjudicator cannot be either of the two primary annotators on the same sample.",
+      "Blind payload API masks ground_truth_*, nexus_slm_pred_*, and co-annotator labels prior to completion."
+    ]
+  },
+  "recommended_annotator_rostering_scenarios": [
+    {
+      "scenario": "Minimal Cohort (4 Reviewers + 1 Independent Adjudicator)",
+      "primary_reviewers": 4,
+      "adjudicators": 1,
+      "submissions_per_primary_reviewer": 150,
+      "pairings": "Pair (R1,R2) on 150 samples, (R3,R4) on 150 samples \u2014 or balanced cyclic pairings across EN/HI/HG.",
+      "estimated_minutes_per_sample": 2.5,
+      "estimated_hours_per_reviewer": 6.25
+    },
+    {
+      "scenario": "Balanced Language-Matched Cohort (6 Reviewers + 2 Adjudicators)",
+      "primary_reviewers": 6,
+      "adjudicators": 2,
+      "submissions_per_primary_reviewer": 100,
+      "pairings": "Each reviewer assigned 100 samples balanced 33-34 EN / 33-34 HI / 33-34 HG; zero self-pairing.",
+      "estimated_minutes_per_sample": 2.5,
+      "estimated_hours_per_reviewer": 4.17
+    }
+  ],
+  "current_live_database_state": {
+    "assignments_created": 0,
+    "samples_assigned": 0,
+    "first_annotations_completed": 0,
+    "paired_independent_annotations": 0,
+    "adjudications_completed": 0,
+    "onboarded_real_reviewers": 0,
+    "audit_chain_valid": true,
+    "audit_chain_entries": 1
+  }
+}
