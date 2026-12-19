@@ -73,7 +73,7 @@ neural = [
 onnx = [
     "optimum[onnxruntime]>=1.20.0",
     "transformers>=4.44.0,<4.58.0",
-    "huggingface-hub>=0.34.0,<1.0",
+    "huggingface-hub>=0.34.0,<3.0",
 ]
 # Isolated GGUF inference stack (install prebuilt CPU wheels via abetlen index or build in dedicated environment)
 llamacpp = [
