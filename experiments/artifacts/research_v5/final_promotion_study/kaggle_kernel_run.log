@@ -1,0 +1,168 @@
+[{"stream_name":"stderr","time":7.218298374,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":7.218339759,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":7.218345817,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":7.218349729,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stderr","time":7.815385419,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":7.8154154479999995,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":7.81542105,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":7.81542523,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stderr","time":33.209903096,"data":"ERROR: pip's dependency resolver does not currently take into account all the packages that are installed. This behaviour is the source of the following dependency conflicts.\n"}
+,{"stream_name":"stderr","time":33.20993025,"data":"gradio-client 2.7.2 requires huggingface-hub\u003c3.0,\u003e=1.16.0, but you have huggingface-hub 0.36.2 which is incompatible.\n"}
+,{"stream_name":"stderr","time":33.20993579,"data":"gradio 6.30.0 requires huggingface-hub\u003c3.0,\u003e=1.16.0, but you have huggingface-hub 0.36.2 which is incompatible.\n"}
+,{"stream_name":"stderr","time":33.209940008,"data":"gradio 6.30.0 requires pillow\u003c13.0,\u003e=8.0, but you have pillow 13.0.0 which is incompatible.\n"}
+,{"stream_name":"stderr","time":33.20995135,"data":"diffusers 0.42.0 requires huggingface-hub\u003c3.0,\u003e=1.32.0, but you have huggingface-hub 0.36.2 which is incompatible.\n"}
+,{"stream_name":"stderr","time":33.413394525,"data":"ERROR: pip's dependency resolver does not currently take into account all the packages that are installed. This behaviour is the source of the following dependency conflicts.\n"}
+,{"stream_name":"stderr","time":33.413429333,"data":"gradio-client 2.7.2 requires huggingface-hub\u003c3.0,\u003e=1.16.0, but you have huggingface-hub 0.36.2 which is incompatible.\n"}
+,{"stream_name":"stderr","time":33.413434683,"data":"gradio 6.30.0 requires huggingface-hub\u003c3.0,\u003e=1.16.0, but you have huggingface-hub 0.36.2 which is incompatible.\n"}
+,{"stream_name":"stderr","time":33.413439035,"data":"gradio 6.30.0 requires pillow\u003c13.0,\u003e=8.0, but you have pillow 13.0.0 which is incompatible.\n"}
+,{"stream_name":"stderr","time":33.413445078,"data":"diffusers 0.42.0 requires huggingface-hub\u003c3.0,\u003e=1.32.0, but you have huggingface-hub 0.36.2 which is incompatible.\n"}
+,{"stream_name":"stderr","time":33.413452755,"data":"\n"}
+,{"stream_name":"stderr","time":33.413455765,"data":"ERROR: pip's dependency resolver does not currently take into account all the packages that are installed. This behaviour is the source of the following dependency conflicts.\n"}
+,{"stream_name":"stderr","time":33.413458324,"data":"gradio-client 2.7.2 requires huggingface-hub\u003c3.0,\u003e=1.16.0, but you have huggingface-hub 0.36.2 which is incompatible.\n"}
+,{"stream_name":"stderr","time":33.413460906,"data":"gradio 6.30.0 requires huggingface-hub\u003c3.0,\u003e=1.16.0, but you have huggingface-hub 0.36.2 which is incompatible.\n"}
+,{"stream_name":"stderr","time":33.413463565,"data":"gradio 6.30.0 requires pillow\u003c13.0,\u003e=8.0, but you have pillow 13.0.0 which is incompatible.\n"}
+,{"stream_name":"stderr","time":33.413466075,"data":"diffusers 0.42.0 requires huggingface-hub\u003c3.0,\u003e=1.32.0, but you have huggingface-hub 0.36.2 which is incompatible.\n"}
+,{"stream_name":"stdout","time":33.441276372,"data":"Environment ready cleanly on Kaggle T4.\n"}
+,{"stream_name":"stdout","time":42.248053057,"data":"\n"}
+,{"stream_name":"stdout","time":42.249020315,"data":"[Phase 1 Validation Screening] Running arm0_baseline_lora_r16 (seed=42)...\n"}
+,{"stream_name":"stdout","time":66.903217968,"data":"WARNING: All log messages before absl::InitializeLog() is called are written to STDERR\n"}
+,{"stream_name":"stdout","time":66.904386789,"data":"I0000 00:00:1797442160.626437      84 cudart_stub.cc:31] Could not find cuda drivers on your machine, GPU will not be used.\n"}
+,{"stream_name":"stdout","time":85.824814424,"data":"Some weights of XLMRobertaModel were not initialized from the model checkpoint at l3cube-pune/hing-roberta and are newly initialized: ['pooler.dense.bias', 'pooler.dense.weight']\n"}
+,{"stream_name":"stdout","time":85.825505643,"data":"You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.\n"}
+,{"stream_name":"stdout","time":92.126777802,"data":"/usr/local/lib/python3.13/dist-packages/torch/autograd/graph.py:869: UserWarning: Memory Efficient attention defaults to a non-deterministic algorithm. To explicitly enable determinism call torch.use_deterministic_algorithms(True, warn_only=False). (Triggered internally at /pytorch/aten/src/ATen/native/transformers/cuda/attention_backward.cu:900.)\n"}
+,{"stream_name":"stdout","time":92.127656393,"data":"  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass\n"}
+,{"stream_name":"stdout","time":113.442826949,"data":"      [hing_study_arm0_baseline_lora_r16 s=42] ep=1/6 loss=2.7193 val_cat=0.6195 val_prio=0.5886 skips=0\n"}
+,{"stream_name":"stdout","time":130.054943768,"data":"      [hing_study_arm0_baseline_lora_r16 s=42] ep=2/6 loss=1.1329 val_cat=0.7184 val_prio=0.6687 skips=0\n"}
+,{"stream_name":"stdout","time":146.385659353,"data":"      [hing_study_arm0_baseline_lora_r16 s=42] ep=3/6 loss=0.7079 val_cat=0.7102 val_prio=0.6615 skips=0\n"}
+,{"stream_name":"stdout","time":162.828832578,"data":"      [hing_study_arm0_baseline_lora_r16 s=42] ep=4/6 loss=0.5057 val_cat=0.7300 val_prio=0.6933 skips=0\n"}
+,{"stream_name":"stdout","time":179.234576993,"data":"      [hing_study_arm0_baseline_lora_r16 s=42] ep=5/6 loss=0.3942 val_cat=0.7403 val_prio=0.7167 skips=0\n"}
+,{"stream_name":"stdout","time":195.598202945,"data":"      [hing_study_arm0_baseline_lora_r16 s=42] ep=6/6 loss=0.3403 val_cat=0.7355 val_prio=0.7197 skips=0\n"}
+,{"stream_name":"stdout","time":201.98661739,"data":"    [hing_study_arm0_baseline_lora_r16 seed=42] done in 105.44s | best_ep=5/6 | val_f1=0.7321 | vram=1693.0MB | disk=1064.26MB\n"}
+,{"stream_name":"stdout","time":202.734108277,"data":"\n"}
+,{"stream_name":"stdout","time":202.734910653,"data":"[Phase 1 Validation Screening] Running arm1_ml4x_classbal_lora_r16_ep8 (seed=42)...\n"}
+,{"stream_name":"stdout","time":204.194945926,"data":"Some weights of XLMRobertaModel were not initialized from the model checkpoint at /root/.cache/huggingface/hub/models--l3cube-pune--hing-roberta/snapshots/f714c4bdce6b008a2fbb84193eee99e651c59e15 and are newly initialized: ['pooler.dense.bias', 'pooler.dense.weight']\n"}
+,{"stream_name":"stdout","time":204.195936166,"data":"You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.\n"}
+,{"stream_name":"stdout","time":229.03921216,"data":"      [hing_study_arm1_ml4x_classbal_lora_r16_ep8 s=42] ep=1/8 loss=2.7430 val_cat=0.6054 val_prio=0.5357 skips=2\n"}
+,{"stream_name":"stdout","time":252.829550829,"data":"      [hing_study_arm1_ml4x_classbal_lora_r16_ep8 s=42] ep=2/8 loss=1.0814 val_cat=0.6878 val_prio=0.6539 skips=0\n"}
+,{"stream_name":"stdout","time":276.55667985,"data":"      [hing_study_arm1_ml4x_classbal_lora_r16_ep8 s=42] ep=3/8 loss=0.6021 val_cat=0.7257 val_prio=0.7366 skips=0\n"}
+,{"stream_name":"stdout","time":300.461387109,"data":"      [hing_study_arm1_ml4x_classbal_lora_r16_ep8 s=42] ep=4/8 loss=0.4210 val_cat=0.7608 val_prio=0.7440 skips=0\n"}
+,{"stream_name":"stdout","time":324.250966503,"data":"      [hing_study_arm1_ml4x_classbal_lora_r16_ep8 s=42] ep=5/8 loss=0.3351 val_cat=0.7666 val_prio=0.7620 skips=0\n"}
+,{"stream_name":"stdout","time":347.934668381,"data":"      [hing_study_arm1_ml4x_classbal_lora_r16_ep8 s=42] ep=6/8 loss=0.2816 val_cat=0.7797 val_prio=0.7589 skips=0\n"}
+,{"stream_name":"stdout","time":371.74828341,"data":"      [hing_study_arm1_ml4x_classbal_lora_r16_ep8 s=42] ep=7/8 loss=0.2534 val_cat=0.7743 val_prio=0.7554 skips=0\n"}
+,{"stream_name":"stdout","time":395.431183532,"data":"      [hing_study_arm1_ml4x_classbal_lora_r16_ep8 s=42] ep=8/8 loss=0.2442 val_cat=0.7772 val_prio=0.7546 skips=0\n"}
+,{"stream_name":"stdout","time":401.633668683,"data":"    [hing_study_arm1_ml4x_classbal_lora_r16_ep8 seed=42] done in 190.05s | best_ep=6/8 | val_f1=0.7724 | vram=1698.5MB | disk=1064.26MB\n"}
+,{"stream_name":"stdout","time":402.424083565,"data":"\n"}
+,{"stream_name":"stdout","time":402.425086401,"data":"[Phase 1 Validation Screening] Running arm2_ml4x_hardneg_lora_r16_ep8 (seed=42)...\n"}
+,{"stream_name":"stdout","time":403.889141619,"data":"Some weights of XLMRobertaModel were not initialized from the model checkpoint at /root/.cache/huggingface/hub/models--l3cube-pune--hing-roberta/snapshots/f714c4bdce6b008a2fbb84193eee99e651c59e15 and are newly initialized: ['pooler.dense.bias', 'pooler.dense.weight']\n"}
+,{"stream_name":"stdout","time":403.889908085,"data":"You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.\n"}
+,{"stream_name":"stdout","time":428.146597754,"data":"      [hing_study_arm2_ml4x_hardneg_lora_r16_ep8 s=42] ep=1/8 loss=2.7461 val_cat=0.6488 val_prio=0.6121 skips=0\n"}
+,{"stream_name":"stdout","time":451.53140768,"data":"      [hing_study_arm2_ml4x_hardneg_lora_r16_ep8 s=42] ep=2/8 loss=1.2411 val_cat=0.7078 val_prio=0.7233 skips=3\n"}
+,{"stream_name":"stdout","time":475.096627988,"data":"      [hing_study_arm2_ml4x_hardneg_lora_r16_ep8 s=42] ep=3/8 loss=0.6889 val_cat=0.7593 val_prio=0.7036 skips=0\n"}
+,{"stream_name":"stdout","time":498.601358671,"data":"      [hing_study_arm2_ml4x_hardneg_lora_r16_ep8 s=42] ep=4/8 loss=0.4742 val_cat=0.7403 val_prio=0.6960 skips=0\n"}
+,{"stream_name":"stdout","time":522.123718626,"data":"      [hing_study_arm2_ml4x_hardneg_lora_r16_ep8 s=42] ep=5/8 loss=0.4171 val_cat=0.7791 val_prio=0.7419 skips=1\n"}
+,{"stream_name":"stdout","time":545.696069301,"data":"      [hing_study_arm2_ml4x_hardneg_lora_r16_ep8 s=42] ep=6/8 loss=0.3241 val_cat=0.7762 val_prio=0.7413 skips=1\n"}
+,{"stream_name":"stdout","time":569.174145926,"data":"      [hing_study_arm2_ml4x_hardneg_lora_r16_ep8 s=42] ep=7/8 loss=0.2902 val_cat=0.7792 val_prio=0.7516 skips=0\n"}
+,{"stream_name":"stdout","time":592.985208901,"data":"      [hing_study_arm2_ml4x_hardneg_lora_r16_ep8 s=42] ep=8/8 loss=0.2688 val_cat=0.7803 val_prio=0.7631 skips=0\n"}
+,{"stream_name":"stdout","time":599.201222082,"data":"    [hing_study_arm2_ml4x_hardneg_lora_r16_ep8 seed=42] done in 188.76s | best_ep=8/8 | val_f1=0.7743 | vram=1702.0MB | disk=1064.26MB\n"}
+,{"stream_name":"stdout","time":599.995575548,"data":"\n"}
+,{"stream_name":"stdout","time":599.996450403,"data":"[Phase 1 Validation Screening] Running arm3_ml4x_full_ft_ep6 (seed=42)...\n"}
+,{"stream_name":"stdout","time":601.377214771,"data":"Some weights of XLMRobertaModel were not initialized from the model checkpoint at /root/.cache/huggingface/hub/models--l3cube-pune--hing-roberta/snapshots/f714c4bdce6b008a2fbb84193eee99e651c59e15 and are newly initialized: ['pooler.dense.bias', 'pooler.dense.weight']\n"}
+,{"stream_name":"stdout","time":601.378586624,"data":"You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.\n"}
+,{"stream_name":"stdout","time":635.801535402,"data":"      [hing_study_arm3_ml4x_full_ft_ep6 s=42] ep=1/6 loss=2.4683 val_cat=0.6644 val_prio=0.5610 skips=2\n"}
+,{"stream_name":"stdout","time":670.852144087,"data":"      [hing_study_arm3_ml4x_full_ft_ep6 s=42] ep=2/6 loss=0.8018 val_cat=0.7141 val_prio=0.7393 skips=1\n"}
+,{"stream_name":"stdout","time":706.179075963,"data":"      [hing_study_arm3_ml4x_full_ft_ep6 s=42] ep=3/6 loss=0.4588 val_cat=0.7458 val_prio=0.6882 skips=1\n"}
+,{"stream_name":"stdout","time":741.408261825,"data":"      [hing_study_arm3_ml4x_full_ft_ep6 s=42] ep=4/6 loss=0.3179 val_cat=0.7818 val_prio=0.7597 skips=0\n"}
+,{"stream_name":"stdout","time":776.746230284,"data":"      [hing_study_arm3_ml4x_full_ft_ep6 s=42] ep=5/6 loss=0.2547 val_cat=0.7632 val_prio=0.7532 skips=0\n"}
+,{"stream_name":"stdout","time":810.808911773,"data":"      [hing_study_arm3_ml4x_full_ft_ep6 s=42] ep=6/6 loss=0.2341 val_cat=0.7915 val_prio=0.7414 skips=0\n"}
+,{"stream_name":"stdout","time":820.852923266,"data":"    [hing_study_arm3_ml4x_full_ft_ep6 seed=42] done in 209.08s | best_ep=4/6 | val_f1=0.7740 | vram=5398.9MB | disk=1064.26MB\n"}
+,{"stream_name":"stdout","time":821.804025661,"data":"\n"}
+,{"stream_name":"stdout","time":821.804882674,"data":"[Phase 1 Validation Screening] Running arm4_ml5x_full_ft_ep8 (seed=42)...\n"}
+,{"stream_name":"stdout","time":823.139665605,"data":"Some weights of XLMRobertaModel were not initialized from the model checkpoint at /root/.cache/huggingface/hub/models--l3cube-pune--hing-roberta/snapshots/f714c4bdce6b008a2fbb84193eee99e651c59e15 and are newly initialized: ['pooler.dense.bias', 'pooler.dense.weight']\n"}
+,{"stream_name":"stdout","time":823.140652253,"data":"You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.\n"}
+,{"stream_name":"stdout","time":862.208967658,"data":"      [hing_study_arm4_ml5x_full_ft_ep8 s=42] ep=1/8 loss=2.5274 val_cat=0.6374 val_prio=0.6145 skips=2\n"}
+,{"stream_name":"stdout","time":901.077529101,"data":"      [hing_study_arm4_ml5x_full_ft_ep8 s=42] ep=2/8 loss=0.8331 val_cat=0.7179 val_prio=0.7202 skips=0\n"}
+,{"stream_name":"stdout","time":940.123239358,"data":"      [hing_study_arm4_ml5x_full_ft_ep8 s=42] ep=3/8 loss=0.4893 val_cat=0.7277 val_prio=0.7453 skips=1\n"}
+,{"stream_name":"stdout","time":979.361497913,"data":"      [hing_study_arm4_ml5x_full_ft_ep8 s=42] ep=4/8 loss=0.3228 val_cat=0.7730 val_prio=0.7610 skips=0\n"}
+,{"stream_name":"stdout","time":1018.473305969,"data":"      [hing_study_arm4_ml5x_full_ft_ep8 s=42] ep=5/8 loss=0.2558 val_cat=0.8067 val_prio=0.7600 skips=0\n"}
+,{"stream_name":"stdout","time":1057.317350578,"data":"      [hing_study_arm4_ml5x_full_ft_ep8 s=42] ep=6/8 loss=0.2221 val_cat=0.7989 val_prio=0.7751 skips=0\n"}
+,{"stream_name":"stdout","time":1096.18955884,"data":"      [hing_study_arm4_ml5x_full_ft_ep8 s=42] ep=7/8 loss=0.2156 val_cat=0.7929 val_prio=0.7767 skips=0\n"}
+,{"stream_name":"stdout","time":1133.96290087,"data":"      [hing_study_arm4_ml5x_full_ft_ep8 s=42] ep=8/8 loss=0.2097 val_cat=0.8031 val_prio=0.7760 skips=0\n"}
+,{"stream_name":"stdout","time":1144.883984872,"data":"    [hing_study_arm4_ml5x_full_ft_ep8 seed=42] done in 310.68s | best_ep=8/8 | val_f1=0.7936 | vram=5403.2MB | disk=1064.26MB\n"}
+,{"stream_name":"stdout","time":1145.797773115,"data":"\n"}
+,{"stream_name":"stdout","time":1145.798620548,"data":"[Validation Winner] arm4_ml5x_full_ft_ep8 | val_balanced_cat_f1=0.815 | ml_val_f1=0.8256 | nat_val_f1=0.8044\n"}
+,{"stream_name":"stdout","time":1145.802570526,"data":"\n"}
+,{"stream_name":"stdout","time":1145.803287231,"data":"[Phase 2 5-Seed Confirmation] Running arm4_ml5x_full_ft_ep8 seed=7...\n"}
+,{"stream_name":"stdout","time":1147.144298283,"data":"Some weights of XLMRobertaModel were not initialized from the model checkpoint at /root/.cache/huggingface/hub/models--l3cube-pune--hing-roberta/snapshots/f714c4bdce6b008a2fbb84193eee99e651c59e15 and are newly initialized: ['pooler.dense.bias', 'pooler.dense.weight']\n"}
+,{"stream_name":"stdout","time":1147.14432898,"data":"You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.\n"}
+,{"stream_name":"stdout","time":1184.951738439,"data":"      [hing_roberta_candidate_arm4_ml5x_full_ft_ep8 s=7] ep=1/8 loss=2.5382 val_cat=0.6397 val_prio=0.6714 skips=1\n"}
+,{"stream_name":"stdout","time":1223.705443859,"data":"      [hing_roberta_candidate_arm4_ml5x_full_ft_ep8 s=7] ep=2/8 loss=0.8795 val_cat=0.7419 val_prio=0.7173 skips=2\n"}
+,{"stream_name":"stdout","time":1262.798320603,"data":"      [hing_roberta_candidate_arm4_ml5x_full_ft_ep8 s=7] ep=3/8 loss=0.4593 val_cat=0.7780 val_prio=0.7337 skips=0\n"}
+,{"stream_name":"stdout","time":1301.408476589,"data":"      [hing_roberta_candidate_arm4_ml5x_full_ft_ep8 s=7] ep=4/8 loss=0.3170 val_cat=0.7837 val_prio=0.7825 skips=0\n"}
+,{"stream_name":"stdout","time":1340.596143329,"data":"      [hing_roberta_candidate_arm4_ml5x_full_ft_ep8 s=7] ep=5/8 loss=0.2589 val_cat=0.7656 val_prio=0.7586 skips=0\n"}
+,{"stream_name":"stdout","time":1378.250360021,"data":"      [hing_roberta_candidate_arm4_ml5x_full_ft_ep8 s=7] ep=6/8 loss=0.2288 val_cat=0.7598 val_prio=0.7923 skips=0\n"}
+,{"stream_name":"stdout","time":1416.383876201,"data":"      [hing_roberta_candidate_arm4_ml5x_full_ft_ep8 s=7] ep=7/8 loss=0.2140 val_cat=0.7950 val_prio=0.7911 skips=0\n"}
+,{"stream_name":"stdout","time":1455.166344605,"data":"      [hing_roberta_candidate_arm4_ml5x_full_ft_ep8 s=7] ep=8/8 loss=0.2106 val_cat=0.7933 val_prio=0.7912 skips=0\n"}
+,{"stream_name":"stdout","time":1470.560755143,"data":"    [hing_roberta_candidate_arm4_ml5x_full_ft_ep8 seed=7] done in 307.67s | best_ep=7/8 | val_f1=0.7937 | vram=5408.0MB | disk=1064.26MB\n"}
+,{"stream_name":"stdout","time":1471.522679044,"data":"\n"}
+,{"stream_name":"stdout","time":1471.523523713,"data":"[Phase 2 5-Seed Confirmation] Running arm4_ml5x_full_ft_ep8 seed=42...\n"}
+,{"stream_name":"stdout","time":1472.87370874,"data":"Some weights of XLMRobertaModel were not initialized from the model checkpoint at /root/.cache/huggingface/hub/models--l3cube-pune--hing-roberta/snapshots/f714c4bdce6b008a2fbb84193eee99e651c59e15 and are newly initialized: ['pooler.dense.bias', 'pooler.dense.weight']\n"}
+,{"stream_name":"stdout","time":1472.874786365,"data":"You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.\n"}
+,{"stream_name":"stdout","time":1510.814945932,"data":"      [hing_roberta_candidate_arm4_ml5x_full_ft_ep8 s=42] ep=1/8 loss=2.5274 val_cat=0.6374 val_prio=0.6145 skips=2\n"}
+,{"stream_name":"stdout","time":1549.91004846,"data":"      [hing_roberta_candidate_arm4_ml5x_full_ft_ep8 s=42] ep=2/8 loss=0.8331 val_cat=0.7179 val_prio=0.7202 skips=0\n"}
+,{"stream_name":"stdout","time":1588.949119143,"data":"      [hing_roberta_candidate_arm4_ml5x_full_ft_ep8 s=42] ep=3/8 loss=0.4893 val_cat=0.7277 val_prio=0.7453 skips=1\n"}
+,{"stream_name":"stdout","time":1627.88133556,"data":"      [hing_roberta_candidate_arm4_ml5x_full_ft_ep8 s=42] ep=4/8 loss=0.3228 val_cat=0.7730 val_prio=0.7610 skips=0\n"}
+,{"stream_name":"stdout","time":1666.946813251,"data":"      [hing_roberta_candidate_arm4_ml5x_full_ft_ep8 s=42] ep=5/8 loss=0.2558 val_cat=0.8067 val_prio=0.7600 skips=0\n"}
+,{"stream_name":"stdout","time":1705.851803369,"data":"      [hing_roberta_candidate_arm4_ml5x_full_ft_ep8 s=42] ep=6/8 loss=0.2221 val_cat=0.7989 val_prio=0.7751 skips=0\n"}
+,{"stream_name":"stdout","time":1744.767105646,"data":"      [hing_roberta_candidate_arm4_ml5x_full_ft_ep8 s=42] ep=7/8 loss=0.2156 val_cat=0.7929 val_prio=0.7767 skips=0\n"}
+,{"stream_name":"stdout","time":1782.515824064,"data":"      [hing_roberta_candidate_arm4_ml5x_full_ft_ep8 s=42] ep=8/8 loss=0.2097 val_cat=0.8031 val_prio=0.7760 skips=0\n"}
+,{"stream_name":"stdout","time":1801.276842105,"data":"    [hing_roberta_candidate_arm4_ml5x_full_ft_ep8 seed=42] done in 310.29s | best_ep=8/8 | val_f1=0.7936 | vram=5401.0MB | disk=1064.26MB\n"}
+,{"stream_name":"stdout","time":1802.1421923,"data":"\n"}
+,{"stream_name":"stdout","time":1802.143179062,"data":"[Phase 2 5-Seed Confirmation] Running arm4_ml5x_full_ft_ep8 seed=99...\n"}
+,{"stream_name":"stdout","time":1803.498854764,"data":"Some weights of XLMRobertaModel were not initialized from the model checkpoint at /root/.cache/huggingface/hub/models--l3cube-pune--hing-roberta/snapshots/f714c4bdce6b008a2fbb84193eee99e651c59e15 and are newly initialized: ['pooler.dense.bias', 'pooler.dense.weight']\n"}
+,{"stream_name":"stdout","time":1803.49999585,"data":"You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.\n"}
+,{"stream_name":"stdout","time":1841.49740317,"data":"      [hing_roberta_candidate_arm4_ml5x_full_ft_ep8 s=99] ep=1/8 loss=2.5056 val_cat=0.6242 val_prio=0.6166 skips=1\n"}
+,{"stream_name":"stdout","time":1880.586524944,"data":"      [hing_roberta_candidate_arm4_ml5x_full_ft_ep8 s=99] ep=2/8 loss=0.8151 val_cat=0.7241 val_prio=0.7433 skips=0\n"}
+,{"stream_name":"stdout","time":1919.882048509,"data":"      [hing_roberta_candidate_arm4_ml5x_full_ft_ep8 s=99] ep=3/8 loss=0.4636 val_cat=0.7709 val_prio=0.7237 skips=0\n"}
+,{"stream_name":"stdout","time":1959.173881976,"data":"      [hing_roberta_candidate_arm4_ml5x_full_ft_ep8 s=99] ep=4/8 loss=0.3147 val_cat=0.7657 val_prio=0.7576 skips=0\n"}
+,{"stream_name":"stdout","time":1998.427871898,"data":"      [hing_roberta_candidate_arm4_ml5x_full_ft_ep8 s=99] ep=5/8 loss=0.2598 val_cat=0.7601 val_prio=0.7787 skips=0\n"}
+,{"stream_name":"stdout","time":2037.539327291,"data":"      [hing_roberta_candidate_arm4_ml5x_full_ft_ep8 s=99] ep=6/8 loss=0.2311 val_cat=0.7590 val_prio=0.7965 skips=1\n"}
+,{"stream_name":"stdout","time":2076.946312824,"data":"      [hing_roberta_candidate_arm4_ml5x_full_ft_ep8 s=99] ep=7/8 loss=0.2137 val_cat=0.7713 val_prio=0.7856 skips=0\n"}
+,{"stream_name":"stdout","time":2116.084413235,"data":"      [hing_roberta_candidate_arm4_ml5x_full_ft_ep8 s=99] ep=8/8 loss=0.2148 val_cat=0.7748 val_prio=0.7946 skips=0\n"}
+,{"stream_name":"stdout","time":2132.115169234,"data":"    [hing_roberta_candidate_arm4_ml5x_full_ft_ep8 seed=99] done in 313.25s | best_ep=8/8 | val_f1=0.7817 | vram=5406.4MB | disk=1064.26MB\n"}
+,{"stream_name":"stdout","time":2133.008991831,"data":"\n"}
+,{"stream_name":"stdout","time":2133.009995073,"data":"[Phase 2 5-Seed Confirmation] Running arm4_ml5x_full_ft_ep8 seed=1337...\n"}
+,{"stream_name":"stdout","time":2134.388574375,"data":"Some weights of XLMRobertaModel were not initialized from the model checkpoint at /root/.cache/huggingface/hub/models--l3cube-pune--hing-roberta/snapshots/f714c4bdce6b008a2fbb84193eee99e651c59e15 and are newly initialized: ['pooler.dense.bias', 'pooler.dense.weight']\n"}
+,{"stream_name":"stdout","time":2134.389601812,"data":"You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.\n"}
+,{"stream_name":"stdout","time":2172.776604031,"data":"      [hing_roberta_candidate_arm4_ml5x_full_ft_ep8 s=1337] ep=1/8 loss=2.5782 val_cat=0.6339 val_prio=0.6728 skips=0\n"}
+,{"stream_name":"stdout","time":2212.066398327,"data":"      [hing_roberta_candidate_arm4_ml5x_full_ft_ep8 s=1337] ep=2/8 loss=0.8090 val_cat=0.7842 val_prio=0.7235 skips=1\n"}
+,{"stream_name":"stdout","time":2251.393467425,"data":"      [hing_roberta_candidate_arm4_ml5x_full_ft_ep8 s=1337] ep=3/8 loss=0.4397 val_cat=0.7638 val_prio=0.7085 skips=0\n"}
+,{"stream_name":"stdout","time":2289.699303723,"data":"      [hing_roberta_candidate_arm4_ml5x_full_ft_ep8 s=1337] ep=4/8 loss=0.3078 val_cat=0.7623 val_prio=0.7312 skips=0\n"}
+,{"stream_name":"stdout","time":2328.054752589,"data":"      [hing_roberta_candidate_arm4_ml5x_full_ft_ep8 s=1337] ep=5/8 loss=0.2464 val_cat=0.7752 val_prio=0.7378 skips=0\n"}
+,{"stream_name":"stdout","time":2366.265709992,"data":"      [hing_roberta_candidate_arm4_ml5x_full_ft_ep8 s=1337] ep=6/8 loss=0.2251 val_cat=0.7732 val_prio=0.7613 skips=0\n"}
+,{"stream_name":"stdout","time":2405.882357888,"data":"      [hing_roberta_candidate_arm4_ml5x_full_ft_ep8 s=1337] ep=7/8 loss=0.2127 val_cat=0.7795 val_prio=0.7663 skips=0\n"}
+,{"stream_name":"stdout","time":2444.974258411,"data":"      [hing_roberta_candidate_arm4_ml5x_full_ft_ep8 s=1337] ep=8/8 loss=0.2093 val_cat=0.7778 val_prio=0.7803 skips=0\n"}
+,{"stream_name":"stdout","time":2460.949067445,"data":"    [hing_roberta_candidate_arm4_ml5x_full_ft_ep8 seed=1337] done in 311.25s | best_ep=8/8 | val_f1=0.7787 | vram=5400.0MB | disk=1064.26MB\n"}
+,{"stream_name":"stdout","time":2461.855304239,"data":"\n"}
+,{"stream_name":"stdout","time":2461.856153328,"data":"[Phase 2 5-Seed Confirmation] Running arm4_ml5x_full_ft_ep8 seed=2026...\n"}
+,{"stream_name":"stdout","time":2463.269630591,"data":"Some weights of XLMRobertaModel were not initialized from the model checkpoint at /root/.cache/huggingface/hub/models--l3cube-pune--hing-roberta/snapshots/f714c4bdce6b008a2fbb84193eee99e651c59e15 and are newly initialized: ['pooler.dense.bias', 'pooler.dense.weight']\n"}
+,{"stream_name":"stdout","time":2463.269666837,"data":"You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.\n"}
+,{"stream_name":"stdout","time":2501.221286954,"data":"      [hing_roberta_candidate_arm4_ml5x_full_ft_ep8 s=2026] ep=1/8 loss=2.5894 val_cat=0.6341 val_prio=0.6230 skips=2\n"}
+,{"stream_name":"stdout","time":2540.495596563,"data":"      [hing_roberta_candidate_arm4_ml5x_full_ft_ep8 s=2026] ep=2/8 loss=0.8086 val_cat=0.7492 val_prio=0.7127 skips=0\n"}
+,{"stream_name":"stdout","time":2579.756711332,"data":"      [hing_roberta_candidate_arm4_ml5x_full_ft_ep8 s=2026] ep=3/8 loss=0.4323 val_cat=0.7495 val_prio=0.7538 skips=0\n"}
+,{"stream_name":"stdout","time":2618.743889045,"data":"      [hing_roberta_candidate_arm4_ml5x_full_ft_ep8 s=2026] ep=4/8 loss=0.3141 val_cat=0.7774 val_prio=0.7401 skips=0\n"}
+,{"stream_name":"stdout","time":2658.153171041,"data":"      [hing_roberta_candidate_arm4_ml5x_full_ft_ep8 s=2026] ep=5/8 loss=0.2549 val_cat=0.7853 val_prio=0.7368 skips=0\n"}
+,{"stream_name":"stdout","time":2697.258901904,"data":"      [hing_roberta_candidate_arm4_ml5x_full_ft_ep8 s=2026] ep=6/8 loss=0.2237 val_cat=0.7977 val_prio=0.7352 skips=0\n"}
+,{"stream_name":"stdout","time":2736.537513547,"data":"      [hing_roberta_candidate_arm4_ml5x_full_ft_ep8 s=2026] ep=7/8 loss=0.2139 val_cat=0.7910 val_prio=0.7630 skips=0\n"}
+,{"stream_name":"stdout","time":2775.60781803,"data":"      [hing_roberta_candidate_arm4_ml5x_full_ft_ep8 s=2026] ep=8/8 loss=0.2101 val_cat=0.7923 val_prio=0.7564 skips=0\n"}
+,{"stream_name":"stdout","time":2790.561923027,"data":"    [hing_roberta_candidate_arm4_ml5x_full_ft_ep8 seed=2026] done in 311.99s | best_ep=7/8 | val_f1=0.7812 | vram=5395.1MB | disk=1064.26MB\n"}
+,{"stream_name":"stdout","time":2791.529167955,"data":"\n"}
+,{"stream_name":"stdout","time":2791.530182661,"data":"SAVED study_results.json! Multilingual 5-seed Macro-F1: {'n': 5, 'mean': 0.7804, 'std': 0.0206, 'min': 0.7674, 'max': 0.8153} | Natural 5-seed Macro-F1: {'n': 5, 'mean': 0.8809, 'std': 0.0034, 'min': 0.8769, 'max': 0.8851}\n"}
+,{"stream_name":"stderr","time":3049.338047692,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":3049.338088198,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":3049.483095466,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":3049.483121797,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":3050.225628197,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to notebook\n"}
+,{"stream_name":"stderr","time":3050.316523772,"data":"[NbConvertApp] Writing 667770 bytes to __notebook__.ipynb\n"}
+,{"stream_name":"stderr","time":3052.938584644,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to html\n"}
+,{"stream_name":"stderr","time":3053.436912514,"data":"[NbConvertApp] Writing 948535 bytes to __results__.html\n"}
+]

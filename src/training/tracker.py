@@ -2,7 +2,7 @@
 
 import json
 import os
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 from src.utils.logger import get_logger
@@ -48,7 +48,7 @@ class ExperimentTracker:
 
     def start_run(self, run_name: str, tags: Optional[Dict[str, str]] = None) -> str:
         """Starts an experiment run and returns run_id."""
-        run_id = f"run_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}_{run_name}"
+        run_id = f"run_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}_{run_name}"
         self.active_run_id = run_id
 
         if self.mlflow_available:
@@ -101,7 +101,7 @@ class ExperimentTracker:
             "run_id": self.active_run_id,
             "run_name": run_name,
             "status": status,
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
             "params": params,
             "metrics": metrics,
         }

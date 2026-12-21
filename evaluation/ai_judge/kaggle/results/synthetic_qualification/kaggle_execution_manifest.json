@@ -1,0 +1,721 @@
+{
+  "schema_version": "gap02a_kaggle_execution_manifest_v1",
+  "track_id": "GAP-02A — SYNTHETIC KAGGLE GPU QUALIFICATION",
+  "qualification_label": "SYNTHETIC_QUALIFICATION_ONLY",
+  "governance": {
+    "GAP-02": "NOT_COMPLETED (0/300)",
+    "GAP-02A": "IMPLEMENTATION_COMPLETE",
+    "SYNTHETIC_KAGGLE_QUALIFICATION": "COMPLETED",
+    "hing_roberta_cls": "EXPERIMENTAL_NOT_PROMOTED",
+    "real_dataset_accessed": false,
+    "external_processing_approved": false,
+    "attribution": "Built with glm-4"
+  },
+  "kaggle_username": "aviralsangal12",
+  "kernel_id": "aviralsangal12/nexus-gap02a-synthetic-qual",
+  "kaggle_notebook_url": "https://www.kaggle.com/code/aviralsangal12/nexus-gap02a-synthetic-qual",
+  "execution_version_id": 3,
+  "execution_status": "COMPLETE",
+  "executed_at_utc": "2026-12-16T07:16:41.035243+00:00",
+  "push_output": "Kernel version 3 successfully pushed.  Please check progress at https://www.kaggle.com/code/aviralsangal12/nexus-gap02a-synthetic-qual",
+  "actual_runtime": {
+    "device_count": 2,
+    "devices": [
+      {
+        "index": 0,
+        "name": "Tesla T4",
+        "compute_capability": "sm_75",
+        "sm_major": 7,
+        "sm_minor": 5,
+        "total_vram_gb": 14.56,
+        "free_vram_gb": 14.46,
+        "native_bf16": false
+      },
+      {
+        "index": 1,
+        "name": "Tesla T4",
+        "compute_capability": "sm_75",
+        "sm_major": 7,
+        "sm_minor": 5,
+        "total_vram_gb": 14.56,
+        "free_vram_gb": 14.46,
+        "native_bf16": false
+      }
+    ],
+    "cuda_version": "13.0",
+    "torch_version": "2.11.0+cu130",
+    "transformers_version": "4.57.6",
+    "accelerate_version": "1.15.0",
+    "bitsandbytes_version": "0.51.0"
+  },
+  "models": [
+    {
+      "judge_id": "judge_a",
+      "model_id": "Qwen/Qwen2.5-7B-Instruct",
+      "model_family": "qwen25",
+      "license_name": "Apache-2.0",
+      "revision_requested": "a09a35458c702b33eeacc393d103063234e8bc28",
+      "revision_resolved": "a09a35458c702b33eeacc393d103063234e8bc28",
+      "tokenizer_revision_resolved": "a09a35458c702b33eeacc393d103063234e8bc28",
+      "download_status": "DOWNLOADED_AND_VERIFIED",
+      "loading_status": "LOADED_OK",
+      "load_error": null,
+      "quantization": "4bit_nf4",
+      "compute_dtype": "float16",
+      "trust_remote_code": false,
+      "gpu_assignment": {
+        "hf_device_map_present": true,
+        "assigned_devices": [
+          "cuda:0"
+        ],
+        "cpu_or_disk_offload_detected": false,
+        "layer_count_by_device": {
+          "cuda:0": 1
+        }
+      },
+      "load_time_s": 135.8313,
+      "vram_after_load": {
+        "allocated_gb": 5.176,
+        "reserved_gb": 6.65,
+        "peak_allocated_gb": 6.586,
+        "peak_reserved_gb": 6.65,
+        "per_device": [
+          {
+            "device": "cuda:0",
+            "allocated_gb": 5.176,
+            "reserved_gb": 6.65,
+            "peak_allocated_gb": 6.586,
+            "peak_reserved_gb": 6.65
+          },
+          {
+            "device": "cuda:1",
+            "allocated_gb": 0.0,
+            "reserved_gb": 0.0,
+            "peak_allocated_gb": 0.0,
+            "peak_reserved_gb": 0.0
+          }
+        ]
+      },
+      "vram_before_unload": {
+        "allocated_gb": 5.185,
+        "reserved_gb": 6.711,
+        "peak_allocated_gb": 6.586,
+        "peak_reserved_gb": 6.711,
+        "per_device": [
+          {
+            "device": "cuda:0",
+            "allocated_gb": 5.185,
+            "reserved_gb": 6.711,
+            "peak_allocated_gb": 6.586,
+            "peak_reserved_gb": 6.711
+          },
+          {
+            "device": "cuda:1",
+            "allocated_gb": 0.0,
+            "reserved_gb": 0.0,
+            "peak_allocated_gb": 0.0,
+            "peak_reserved_gb": 0.0
+          }
+        ]
+      },
+      "vram_after_unload": {
+        "allocated_gb": 0.009,
+        "reserved_gb": 6.59,
+        "peak_allocated_gb": 6.586,
+        "peak_reserved_gb": 6.711,
+        "per_device": [
+          {
+            "device": "cuda:0",
+            "allocated_gb": 0.009,
+            "reserved_gb": 6.59,
+            "peak_allocated_gb": 6.586,
+            "peak_reserved_gb": 6.711
+          },
+          {
+            "device": "cuda:1",
+            "allocated_gb": 0.0,
+            "reserved_gb": 0.0,
+            "peak_allocated_gb": 0.0,
+            "peak_reserved_gb": 0.0
+          }
+        ]
+      },
+      "memory_released_cleanly": true
+    },
+    {
+      "judge_id": "judge_b",
+      "model_id": "swiss-ai/Apertus-8B-Instruct-2509",
+      "model_family": "apertus",
+      "license_name": "Apache-2.0",
+      "revision_requested": "b946d40447b2b597999b9c86d44bee0b452c919f",
+      "revision_resolved": "b946d40447b2b597999b9c86d44bee0b452c919f",
+      "tokenizer_revision_resolved": "b946d40447b2b597999b9c86d44bee0b452c919f",
+      "download_status": "DOWNLOADED_AND_VERIFIED",
+      "loading_status": "LOADED_OK",
+      "load_error": null,
+      "quantization": "4bit_nf4",
+      "compute_dtype": "float16",
+      "trust_remote_code": false,
+      "gpu_assignment": {
+        "hf_device_map_present": true,
+        "assigned_devices": [
+          "cuda:0"
+        ],
+        "cpu_or_disk_offload_detected": false,
+        "layer_count_by_device": {
+          "cuda:0": 1
+        }
+      },
+      "load_time_s": 127.8736,
+      "vram_after_load": {
+        "allocated_gb": 5.374,
+        "reserved_gb": 7.611,
+        "peak_allocated_gb": 6.332,
+        "peak_reserved_gb": 7.611,
+        "per_device": [
+          {
+            "device": "cuda:0",
+            "allocated_gb": 5.374,
+            "reserved_gb": 7.611,
+            "peak_allocated_gb": 6.332,
+            "peak_reserved_gb": 7.611
+          },
+          {
+            "device": "cuda:1",
+            "allocated_gb": 0.0,
+            "reserved_gb": 0.0,
+            "peak_allocated_gb": 0.0,
+            "peak_reserved_gb": 0.0
+          }
+        ]
+      },
+      "vram_before_unload": {
+        "allocated_gb": 5.374,
+        "reserved_gb": 7.613,
+        "peak_allocated_gb": 6.332,
+        "peak_reserved_gb": 7.613,
+        "per_device": [
+          {
+            "device": "cuda:0",
+            "allocated_gb": 5.374,
+            "reserved_gb": 7.613,
+            "peak_allocated_gb": 6.332,
+            "peak_reserved_gb": 7.613
+          },
+          {
+            "device": "cuda:1",
+            "allocated_gb": 0.0,
+            "reserved_gb": 0.0,
+            "peak_allocated_gb": 0.0,
+            "peak_reserved_gb": 0.0
+          }
+        ]
+      },
+      "vram_after_unload": {
+        "allocated_gb": 0.009,
+        "reserved_gb": 6.59,
+        "peak_allocated_gb": 6.332,
+        "peak_reserved_gb": 7.613,
+        "per_device": [
+          {
+            "device": "cuda:0",
+            "allocated_gb": 0.009,
+            "reserved_gb": 6.59,
+            "peak_allocated_gb": 6.332,
+            "peak_reserved_gb": 7.613
+          },
+          {
+            "device": "cuda:1",
+            "allocated_gb": 0.0,
+            "reserved_gb": 0.0,
+            "peak_allocated_gb": 0.0,
+            "peak_reserved_gb": 0.0
+          }
+        ]
+      },
+      "memory_released_cleanly": true
+    },
+    {
+      "judge_id": "judge_c",
+      "model_id": "zai-org/glm-4-9b-chat-hf",
+      "model_family": "glm",
+      "license_name": "glm-4-9b-license",
+      "revision_requested": "8599336fc6c125203efb2360bfaf4c80eef1d1bf",
+      "revision_resolved": "8599336fc6c125203efb2360bfaf4c80eef1d1bf",
+      "tokenizer_revision_resolved": "8599336fc6c125203efb2360bfaf4c80eef1d1bf",
+      "download_status": "DOWNLOADED_AND_VERIFIED",
+      "loading_status": "LOADED_OK",
+      "load_error": null,
+      "quantization": "4bit_nf4",
+      "compute_dtype": "float16",
+      "trust_remote_code": false,
+      "gpu_assignment": {
+        "hf_device_map_present": true,
+        "assigned_devices": [
+          "cuda:0"
+        ],
+        "cpu_or_disk_offload_detected": false,
+        "layer_count_by_device": {
+          "cuda:0": 1
+        }
+      },
+      "load_time_s": 153.5311,
+      "vram_after_load": {
+        "allocated_gb": 6.253,
+        "reserved_gb": 7.844,
+        "peak_allocated_gb": 6.738,
+        "peak_reserved_gb": 7.844,
+        "per_device": [
+          {
+            "device": "cuda:0",
+            "allocated_gb": 6.253,
+            "reserved_gb": 7.844,
+            "peak_allocated_gb": 6.738,
+            "peak_reserved_gb": 7.844
+          },
+          {
+            "device": "cuda:1",
+            "allocated_gb": 0.0,
+            "reserved_gb": 0.0,
+            "peak_allocated_gb": 0.0,
+            "peak_reserved_gb": 0.0
+          }
+        ]
+      },
+      "vram_before_unload": {
+        "allocated_gb": 6.253,
+        "reserved_gb": 7.887,
+        "peak_allocated_gb": 6.738,
+        "peak_reserved_gb": 7.887,
+        "per_device": [
+          {
+            "device": "cuda:0",
+            "allocated_gb": 6.253,
+            "reserved_gb": 7.887,
+            "peak_allocated_gb": 6.738,
+            "peak_reserved_gb": 7.887
+          },
+          {
+            "device": "cuda:1",
+            "allocated_gb": 0.0,
+            "reserved_gb": 0.0,
+            "peak_allocated_gb": 0.0,
+            "peak_reserved_gb": 0.0
+          }
+        ]
+      },
+      "vram_after_unload": {
+        "allocated_gb": 0.009,
+        "reserved_gb": 6.59,
+        "peak_allocated_gb": 6.738,
+        "peak_reserved_gb": 7.887,
+        "per_device": [
+          {
+            "device": "cuda:0",
+            "allocated_gb": 0.009,
+            "reserved_gb": 6.59,
+            "peak_allocated_gb": 6.738,
+            "peak_reserved_gb": 7.887
+          },
+          {
+            "device": "cuda:1",
+            "allocated_gb": 0.0,
+            "reserved_gb": 0.0,
+            "peak_allocated_gb": 0.0,
+            "peak_reserved_gb": 0.0
+          }
+        ]
+      },
+      "memory_released_cleanly": true
+    }
+  ],
+  "runtime_sessions": [
+    {
+      "judge_id": "judge_a",
+      "model_id": "Qwen/Qwen2.5-7B-Instruct",
+      "model_family": "qwen25",
+      "download_status": "DOWNLOADED_AND_VERIFIED",
+      "loading_status": "LOADED_OK",
+      "model_revision_requested": "a09a35458c702b33eeacc393d103063234e8bc28",
+      "model_revision_resolved": "a09a35458c702b33eeacc393d103063234e8bc28",
+      "tokenizer_revision_requested": "a09a35458c702b33eeacc393d103063234e8bc28",
+      "tokenizer_revision_resolved": "a09a35458c702b33eeacc393d103063234e8bc28",
+      "quantization": "4bit_nf4",
+      "compute_dtype": "float16",
+      "trust_remote_code": false,
+      "transformers_version": "4.57.6",
+      "accelerate_version": "1.15.0",
+      "bitsandbytes_version": "0.51.0",
+      "load_time_s": 135.8313,
+      "samples_evaluated": 9,
+      "total_input_tokens": 6839,
+      "total_output_tokens": 960,
+      "vram_before_load": {
+        "allocated_gb": 0.0,
+        "reserved_gb": 0.0,
+        "peak_allocated_gb": 0.0,
+        "peak_reserved_gb": 0.0,
+        "per_device": [
+          {
+            "device": "cuda:0",
+            "allocated_gb": 0.0,
+            "reserved_gb": 0.0,
+            "peak_allocated_gb": 0.0,
+            "peak_reserved_gb": 0.0
+          },
+          {
+            "device": "cuda:1",
+            "allocated_gb": 0.0,
+            "reserved_gb": 0.0,
+            "peak_allocated_gb": 0.0,
+            "peak_reserved_gb": 0.0
+          }
+        ]
+      },
+      "vram_after_load": {
+        "allocated_gb": 5.176,
+        "reserved_gb": 6.65,
+        "peak_allocated_gb": 6.586,
+        "peak_reserved_gb": 6.65,
+        "per_device": [
+          {
+            "device": "cuda:0",
+            "allocated_gb": 5.176,
+            "reserved_gb": 6.65,
+            "peak_allocated_gb": 6.586,
+            "peak_reserved_gb": 6.65
+          },
+          {
+            "device": "cuda:1",
+            "allocated_gb": 0.0,
+            "reserved_gb": 0.0,
+            "peak_allocated_gb": 0.0,
+            "peak_reserved_gb": 0.0
+          }
+        ]
+      },
+      "gpu_assignment": {
+        "hf_device_map_present": true,
+        "assigned_devices": [
+          "cuda:0"
+        ],
+        "cpu_or_disk_offload_detected": false,
+        "layer_count_by_device": {
+          "cuda:0": 1
+        }
+      },
+      "inference_wall_time_s": 64.4347,
+      "unload_time_s": 0.825,
+      "output_tokens_per_second": 14.9,
+      "vram_before_unload": {
+        "allocated_gb": 5.185,
+        "reserved_gb": 6.711,
+        "peak_allocated_gb": 6.586,
+        "peak_reserved_gb": 6.711,
+        "per_device": [
+          {
+            "device": "cuda:0",
+            "allocated_gb": 5.185,
+            "reserved_gb": 6.711,
+            "peak_allocated_gb": 6.586,
+            "peak_reserved_gb": 6.711
+          },
+          {
+            "device": "cuda:1",
+            "allocated_gb": 0.0,
+            "reserved_gb": 0.0,
+            "peak_allocated_gb": 0.0,
+            "peak_reserved_gb": 0.0
+          }
+        ]
+      },
+      "vram_after_unload": {
+        "allocated_gb": 0.009,
+        "reserved_gb": 6.59,
+        "peak_allocated_gb": 6.586,
+        "peak_reserved_gb": 6.711,
+        "per_device": [
+          {
+            "device": "cuda:0",
+            "allocated_gb": 0.009,
+            "reserved_gb": 6.59,
+            "peak_allocated_gb": 6.586,
+            "peak_reserved_gb": 6.711
+          },
+          {
+            "device": "cuda:1",
+            "allocated_gb": 0.0,
+            "reserved_gb": 0.0,
+            "peak_allocated_gb": 0.0,
+            "peak_reserved_gb": 0.0
+          }
+        ]
+      },
+      "vram_delta_after_unload_gb": 0.009,
+      "memory_released_cleanly": true
+    },
+    {
+      "judge_id": "judge_b",
+      "model_id": "swiss-ai/Apertus-8B-Instruct-2509",
+      "model_family": "apertus",
+      "download_status": "DOWNLOADED_AND_VERIFIED",
+      "loading_status": "LOADED_OK",
+      "model_revision_requested": "b946d40447b2b597999b9c86d44bee0b452c919f",
+      "model_revision_resolved": "b946d40447b2b597999b9c86d44bee0b452c919f",
+      "tokenizer_revision_requested": "b946d40447b2b597999b9c86d44bee0b452c919f",
+      "tokenizer_revision_resolved": "b946d40447b2b597999b9c86d44bee0b452c919f",
+      "quantization": "4bit_nf4",
+      "compute_dtype": "float16",
+      "trust_remote_code": false,
+      "transformers_version": "4.57.6",
+      "accelerate_version": "1.15.0",
+      "bitsandbytes_version": "0.51.0",
+      "load_time_s": 127.8736,
+      "samples_evaluated": 9,
+      "total_input_tokens": 22167,
+      "total_output_tokens": 8640,
+      "vram_before_load": {
+        "allocated_gb": 0.009,
+        "reserved_gb": 6.59,
+        "peak_allocated_gb": 0.009,
+        "peak_reserved_gb": 6.59,
+        "per_device": [
+          {
+            "device": "cuda:0",
+            "allocated_gb": 0.009,
+            "reserved_gb": 6.59,
+            "peak_allocated_gb": 0.009,
+            "peak_reserved_gb": 6.59
+          },
+          {
+            "device": "cuda:1",
+            "allocated_gb": 0.0,
+            "reserved_gb": 0.0,
+            "peak_allocated_gb": 0.0,
+            "peak_reserved_gb": 0.0
+          }
+        ]
+      },
+      "vram_after_load": {
+        "allocated_gb": 5.374,
+        "reserved_gb": 7.611,
+        "peak_allocated_gb": 6.332,
+        "peak_reserved_gb": 7.611,
+        "per_device": [
+          {
+            "device": "cuda:0",
+            "allocated_gb": 5.374,
+            "reserved_gb": 7.611,
+            "peak_allocated_gb": 6.332,
+            "peak_reserved_gb": 7.611
+          },
+          {
+            "device": "cuda:1",
+            "allocated_gb": 0.0,
+            "reserved_gb": 0.0,
+            "peak_allocated_gb": 0.0,
+            "peak_reserved_gb": 0.0
+          }
+        ]
+      },
+      "gpu_assignment": {
+        "hf_device_map_present": true,
+        "assigned_devices": [
+          "cuda:0"
+        ],
+        "cpu_or_disk_offload_detected": false,
+        "layer_count_by_device": {
+          "cuda:0": 1
+        }
+      },
+      "inference_wall_time_s": 655.5096,
+      "unload_time_s": 0.838,
+      "output_tokens_per_second": 13.18,
+      "vram_before_unload": {
+        "allocated_gb": 5.374,
+        "reserved_gb": 7.613,
+        "peak_allocated_gb": 6.332,
+        "peak_reserved_gb": 7.613,
+        "per_device": [
+          {
+            "device": "cuda:0",
+            "allocated_gb": 5.374,
+            "reserved_gb": 7.613,
+            "peak_allocated_gb": 6.332,
+            "peak_reserved_gb": 7.613
+          },
+          {
+            "device": "cuda:1",
+            "allocated_gb": 0.0,
+            "reserved_gb": 0.0,
+            "peak_allocated_gb": 0.0,
+            "peak_reserved_gb": 0.0
+          }
+        ]
+      },
+      "vram_after_unload": {
+        "allocated_gb": 0.009,
+        "reserved_gb": 6.59,
+        "peak_allocated_gb": 6.332,
+        "peak_reserved_gb": 7.613,
+        "per_device": [
+          {
+            "device": "cuda:0",
+            "allocated_gb": 0.009,
+            "reserved_gb": 6.59,
+            "peak_allocated_gb": 6.332,
+            "peak_reserved_gb": 7.613
+          },
+          {
+            "device": "cuda:1",
+            "allocated_gb": 0.0,
+            "reserved_gb": 0.0,
+            "peak_allocated_gb": 0.0,
+            "peak_reserved_gb": 0.0
+          }
+        ]
+      },
+      "vram_delta_after_unload_gb": 0.0,
+      "memory_released_cleanly": true
+    },
+    {
+      "judge_id": "judge_c",
+      "model_id": "zai-org/glm-4-9b-chat-hf",
+      "model_family": "glm",
+      "download_status": "DOWNLOADED_AND_VERIFIED",
+      "loading_status": "LOADED_OK",
+      "model_revision_requested": "8599336fc6c125203efb2360bfaf4c80eef1d1bf",
+      "model_revision_resolved": "8599336fc6c125203efb2360bfaf4c80eef1d1bf",
+      "tokenizer_revision_requested": "8599336fc6c125203efb2360bfaf4c80eef1d1bf",
+      "tokenizer_revision_resolved": "8599336fc6c125203efb2360bfaf4c80eef1d1bf",
+      "quantization": "4bit_nf4",
+      "compute_dtype": "float16",
+      "trust_remote_code": false,
+      "transformers_version": "4.57.6",
+      "accelerate_version": "1.15.0",
+      "bitsandbytes_version": "0.51.0",
+      "load_time_s": 153.5311,
+      "samples_evaluated": 9,
+      "total_input_tokens": 6746,
+      "total_output_tokens": 864,
+      "vram_before_load": {
+        "allocated_gb": 0.009,
+        "reserved_gb": 6.59,
+        "peak_allocated_gb": 0.009,
+        "peak_reserved_gb": 6.59,
+        "per_device": [
+          {
+            "device": "cuda:0",
+            "allocated_gb": 0.009,
+            "reserved_gb": 6.59,
+            "peak_allocated_gb": 0.009,
+            "peak_reserved_gb": 6.59
+          },
+          {
+            "device": "cuda:1",
+            "allocated_gb": 0.0,
+            "reserved_gb": 0.0,
+            "peak_allocated_gb": 0.0,
+            "peak_reserved_gb": 0.0
+          }
+        ]
+      },
+      "vram_after_load": {
+        "allocated_gb": 6.253,
+        "reserved_gb": 7.844,
+        "peak_allocated_gb": 6.738,
+        "peak_reserved_gb": 7.844,
+        "per_device": [
+          {
+            "device": "cuda:0",
+            "allocated_gb": 6.253,
+            "reserved_gb": 7.844,
+            "peak_allocated_gb": 6.738,
+            "peak_reserved_gb": 7.844
+          },
+          {
+            "device": "cuda:1",
+            "allocated_gb": 0.0,
+            "reserved_gb": 0.0,
+            "peak_allocated_gb": 0.0,
+            "peak_reserved_gb": 0.0
+          }
+        ]
+      },
+      "gpu_assignment": {
+        "hf_device_map_present": true,
+        "assigned_devices": [
+          "cuda:0"
+        ],
+        "cpu_or_disk_offload_detected": false,
+        "layer_count_by_device": {
+          "cuda:0": 1
+        }
+      },
+      "inference_wall_time_s": 85.3018,
+      "unload_time_s": 0.7857,
+      "output_tokens_per_second": 10.13,
+      "vram_before_unload": {
+        "allocated_gb": 6.253,
+        "reserved_gb": 7.887,
+        "peak_allocated_gb": 6.738,
+        "peak_reserved_gb": 7.887,
+        "per_device": [
+          {
+            "device": "cuda:0",
+            "allocated_gb": 6.253,
+            "reserved_gb": 7.887,
+            "peak_allocated_gb": 6.738,
+            "peak_reserved_gb": 7.887
+          },
+          {
+            "device": "cuda:1",
+            "allocated_gb": 0.0,
+            "reserved_gb": 0.0,
+            "peak_allocated_gb": 0.0,
+            "peak_reserved_gb": 0.0
+          }
+        ]
+      },
+      "vram_after_unload": {
+        "allocated_gb": 0.009,
+        "reserved_gb": 6.59,
+        "peak_allocated_gb": 6.738,
+        "peak_reserved_gb": 7.887,
+        "per_device": [
+          {
+            "device": "cuda:0",
+            "allocated_gb": 0.009,
+            "reserved_gb": 6.59,
+            "peak_allocated_gb": 6.738,
+            "peak_reserved_gb": 7.887
+          },
+          {
+            "device": "cuda:1",
+            "allocated_gb": 0.0,
+            "reserved_gb": 0.0,
+            "peak_allocated_gb": 0.0,
+            "peak_reserved_gb": 0.0
+          }
+        ]
+      },
+      "vram_delta_after_unload_gb": 0.0,
+      "memory_released_cleanly": true
+    }
+  ],
+  "synthetic_summary": {
+    "status": "SYNTHETIC_QUALIFICATION_COMPLETE",
+    "fixture_count": 9,
+    "total_recorded_evaluations": 27,
+    "failed_request_count": 9
+  },
+  "output_checksums_sha256": {
+    "gpu_environment.json": "24b8cb81cfc2d352b6e1e7ce29be760a566f85549eee1f59b10e99d08445a8d2",
+    "model_loading_report.json": "d7648d2042584d5d5e8539337d43b63e3e846f4ba292aa7fc2e9e346cda16eb7",
+    "runtime_gpu_report.json": "1f0a025447e092c54faa6ab3ec846f512fcb9d21df01eca268732cac66c7aee5",
+    "synthetic_predictions.jsonl": "1d14c6bdc2c2889be7526f8243295c6eb299157f5aaff66fb5f0fa0819f4c36e",
+    "synthetic_qualification_report.json": "d516c7732434cdc1435214b2f89494b815f5e39b0f67cf131000ee623467172c",
+    "synthetic_qualification_summary.md": "a9119222f38b468728b7b3a92a71839f170ccd29d3d1bf7bebf74e3054354a14",
+    "failed_requests.json": "07fde9a5ee845214b140301095f79f472c67015cbb89108968d6954e71dcf82a"
+  }
+}

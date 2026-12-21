@@ -1,0 +1,1406 @@
+{
+  "status": "SCAN_COMPLETED_FINDINGS_PRESENT",
+  "policy_passed": false,
+  "packages_scanned": 119,
+  "vulnerable_packages": 4,
+  "total_findings": 97,
+  "unwaived_findings": 97,
+  "waived_findings": 0,
+  "blocking_findings": 42,
+  "severity_counts": {
+    "HIGH": 34,
+    "MEDIUM": 28,
+    "LOW": 27,
+    "CRITICAL": 8
+  },
+  "unwaived_severity_counts": {
+    "HIGH": 34,
+    "MEDIUM": 28,
+    "LOW": 27,
+    "CRITICAL": 8
+  },
+  "findings": [
+    {
+      "package": "diskcache",
+      "version": "5.6.3",
+      "id": "PYSEC-2026-2447",
+      "aliases": [
+        "GHSA-w8v5-vhqr-4h9v",
+        "CVE-2025-69872"
+      ],
+      "fix_versions": [],
+      "severity": "HIGH",
+      "waived": false,
+      "waiver_reason": null
+    },
+    {
+      "package": "diskcache",
+      "version": "5.6.3",
+      "id": "PYSEC-2026-2447",
+      "aliases": [
+        "GHSA-w8v5-vhqr-4h9v",
+        "CVE-2025-69872"
+      ],
+      "fix_versions": [],
+      "severity": "HIGH",
+      "waived": false,
+      "waiver_reason": null
+    },
+    {
+      "package": "filelock",
+      "version": "4.1.0",
+      "id": "CVE-2026-112906",
+      "aliases": [
+        "GHSA-2g95-wg33-c5x2"
+      ],
+      "fix_versions": [
+        "4.2.1"
+      ],
+      "severity": "MEDIUM",
+      "waived": false,
+      "waiver_reason": null
+    },
+    {
+      "package": "filelock",
+      "version": "4.1.0",
+      "id": "CVE-2026-112940",
+      "aliases": [
+        "GHSA-v4x8-3wr5-3wq8"
+      ],
+      "fix_versions": [
+        "4.2.1"
+      ],
+      "severity": "HIGH",
+      "waived": false,
+      "waiver_reason": null
+    },
+    {
+      "package": "filelock",
+      "version": "4.1.0",
+      "id": "CVE-2026-112914",
+      "aliases": [
+        "GHSA-crv4-6mhj-j5jh"
+      ],
+      "fix_versions": [
+        "4.2.1"
+      ],
+      "severity": "MEDIUM",
+      "waived": false,
+      "waiver_reason": null
+    },
+    {
+      "package": "filelock",
+      "version": "4.1.0",
+      "id": "CVE-2026-112913",
+      "aliases": [
+        "GHSA-9vhv-jxww-xfm5"
+      ],
+      "fix_versions": [
+        "4.2.1"
+      ],
+      "severity": "LOW",
+      "waived": false,
+      "waiver_reason": null
+    },
+    {
+      "package": "filelock",
+      "version": "4.1.0",
+      "id": "CVE-2026-112937",
+      "aliases": [
+        "GHSA-jqc4-5cvw-7w85"
+      ],
+      "fix_versions": [
+        "4.2.1"
+      ],
+      "severity": "MEDIUM",
+      "waived": false,
+      "waiver_reason": null
+    },
+    {
+      "package": "filelock",
+      "version": "4.1.0",
+      "id": "CVE-2026-112907",
+      "aliases": [
+        "GHSA-567q-5qvw-pf92"
+      ],
+      "fix_versions": [
+        "4.2.1"
+      ],
+      "severity": "LOW",
+      "waived": false,
+      "waiver_reason": null
+    },
+    {
+      "package": "filelock",
+      "version": "4.1.0",
+      "id": "CVE-2026-112938",
+      "aliases": [
+        "GHSA-m462-7rxw-wvpg"
+      ],
+      "fix_versions": [
+        "4.2.1"
+      ],
+      "severity": "MEDIUM",
+      "waived": false,
+      "waiver_reason": null
+    },
+    {
+      "package": "filelock",
+      "version": "4.1.0",
+      "id": "CVE-2026-112910",
+      "aliases": [
+        "GHSA-8mx5-7m5m-r77g"
+      ],
+      "fix_versions": [
+        "4.2.1"
+      ],
+      "severity": "MEDIUM",
+      "waived": false,
+      "waiver_reason": null
+    },
+    {
+      "package": "filelock",
+      "version": "4.1.0",
+      "id": "CVE-2026-112934",
+      "aliases": [
+        "GHSA-fj95-fr6c-h845"
+      ],
+      "fix_versions": [
+        "4.2.1"
+      ],
+      "severity": "MEDIUM",
+      "waived": false,
+      "waiver_reason": null
+    },
+    {
+      "package": "filelock",
+      "version": "4.1.0",
+      "id": "CVE-2026-112909",
+      "aliases": [
+        "GHSA-69hj-f68j-2879"
+      ],
+      "fix_versions": [
+        "4.2.1"
+      ],
+      "severity": "MEDIUM",
+      "waived": false,
+      "waiver_reason": null
+    },
+    {
+      "package": "filelock",
+      "version": "4.1.0",
+      "id": "CVE-2026-112911",
+      "aliases": [
+        "GHSA-9c4x-gm8v-wgc4"
+      ],
+      "fix_versions": [
+        "4.2.1"
+      ],
+      "severity": "MEDIUM",
+      "waived": false,
+      "waiver_reason": null
+    },
+    {
+      "package": "filelock",
+      "version": "4.1.0",
+      "id": "CVE-2026-112939",
+      "aliases": [
+        "GHSA-rfpc-qcw5-3pc4"
+      ],
+      "fix_versions": [
+        "4.2.1"
+      ],
+      "severity": "MEDIUM",
+      "waived": false,
+      "waiver_reason": null
+    },
+    {
+      "package": "filelock",
+      "version": "4.1.0",
+      "id": "CVE-2026-112915",
+      "aliases": [
+        "GHSA-cwqr-hh33-gh44"
+      ],
+      "fix_versions": [
+        "4.2.1"
+      ],
+      "severity": "MEDIUM",
+      "waived": false,
+      "waiver_reason": null
+    },
+    {
+      "package": "filelock",
+      "version": "4.1.0",
+      "id": "CVE-2026-112935",
+      "aliases": [
+        "GHSA-fq56-3cx3-fjxp"
+      ],
+      "fix_versions": [
+        "4.2.1"
+      ],
+      "severity": "MEDIUM",
+      "waived": false,
+      "waiver_reason": null
+    },
+    {
+      "package": "filelock",
+      "version": "4.1.0",
+      "id": "CVE-2026-112912",
+      "aliases": [
+        "GHSA-9j6q-wvj5-jgjg"
+      ],
+      "fix_versions": [
+        "4.2.1"
+      ],
+      "severity": "LOW",
+      "waived": false,
+      "waiver_reason": null
+    },
+    {
+      "package": "filelock",
+      "version": "4.1.0",
+      "id": "CVE-2026-112908",
+      "aliases": [
+        "GHSA-6627-m3xw-93mp"
+      ],
+      "fix_versions": [
+        "4.2.1"
+      ],
+      "severity": "MEDIUM",
+      "waived": false,
+      "waiver_reason": null
+    },
+    {
+      "package": "filelock",
+      "version": "4.1.0",
+      "id": "CVE-2026-112941",
+      "aliases": [
+        "GHSA-wfhq-q4j2-c37m"
+      ],
+      "fix_versions": [
+        "4.2.1"
+      ],
+      "severity": "LOW",
+      "waived": false,
+      "waiver_reason": null
+    },
+    {
+      "package": "filelock",
+      "version": "4.1.0",
+      "id": "CVE-2026-144352",
+      "aliases": [
+        "GHSA-v72p-9mx4-gh3c"
+      ],
+      "fix_versions": [
+        "4.3.0"
+      ],
+      "severity": "LOW",
+      "waived": false,
+      "waiver_reason": null
+    },
+    {
+      "package": "filelock",
+      "version": "4.1.0",
+      "id": "CVE-2026-144336",
+      "aliases": [
+        "GHSA-qg3h-xpfc-449f"
+      ],
+      "fix_versions": [
+        "4.3.0"
+      ],
+      "severity": "LOW",
+      "waived": false,
+      "waiver_reason": null
+    },
+    {
+      "package": "filelock",
+      "version": "4.1.0",
+      "id": "CVE-2026-144404",
+      "aliases": [
+        "GHSA-qhq2-c99f-cqjv"
+      ],
+      "fix_versions": [
+        "4.3.0"
+      ],
+      "severity": "LOW",
+      "waived": false,
+      "waiver_reason": null
+    },
+    {
+      "package": "filelock",
+      "version": "4.1.0",
+      "id": "CVE-2026-144391",
+      "aliases": [
+        "GHSA-q5j8-xrw5-8mhf"
+      ],
+      "fix_versions": [
+        "4.3.0"
+      ],
+      "severity": "LOW",
+      "waived": false,
+      "waiver_reason": null
+    },
+    {
+      "package": "filelock",
+      "version": "4.1.0",
+      "id": "CVE-2026-144393",
+      "aliases": [
+        "GHSA-jw9g-h6rh-jp8v"
+      ],
+      "fix_versions": [
+        "4.3.0"
+      ],
+      "severity": "LOW",
+      "waived": false,
+      "waiver_reason": null
+    },
+    {
+      "package": "filelock",
+      "version": "4.1.0",
+      "id": "CVE-2026-144386",
+      "aliases": [
+        "GHSA-x3f4-g3q6-f985"
+      ],
+      "fix_versions": [
+        "4.3.0"
+      ],
+      "severity": "LOW",
+      "waived": false,
+      "waiver_reason": null
+    },
+    {
+      "package": "filelock",
+      "version": "4.1.0",
+      "id": "CVE-2026-144385",
+      "aliases": [
+        "GHSA-vggp-mrgc-7g8j"
+      ],
+      "fix_versions": [
+        "4.3.0"
+      ],
+      "severity": "LOW",
+      "waived": false,
+      "waiver_reason": null
+    },
+    {
+      "package": "filelock",
+      "version": "4.1.0",
+      "id": "CVE-2026-144333",
+      "aliases": [
+        "GHSA-f65c-c2qh-wf3m"
+      ],
+      "fix_versions": [
+        "4.3.0"
+      ],
+      "severity": "LOW",
+      "waived": false,
+      "waiver_reason": null
+    },
+    {
+      "package": "filelock",
+      "version": "4.1.0",
+      "id": "CVE-2026-144382",
+      "aliases": [
+        "GHSA-7mx6-8qvh-pvc4"
+      ],
+      "fix_versions": [
+        "4.3.0"
+      ],
+      "severity": "LOW",
+      "waived": false,
+      "waiver_reason": null
+    },
+    {
+      "package": "filelock",
+      "version": "4.1.0",
+      "id": "CVE-2026-144335",
+      "aliases": [
+        "GHSA-cx2x-xp53-fq3w"
+      ],
+      "fix_versions": [
+        "4.3.0"
+      ],
+      "severity": "MEDIUM",
+      "waived": false,
+      "waiver_reason": null
+    },
+    {
+      "package": "filelock",
+      "version": "4.1.0",
+      "id": "CVE-2026-144342",
+      "aliases": [
+        "GHSA-jcqr-c9r9-vgjh"
+      ],
+      "fix_versions": [
+        "4.3.0"
+      ],
+      "severity": "LOW",
+      "waived": false,
+      "waiver_reason": null
+    },
+    {
+      "package": "filelock",
+      "version": "4.1.0",
+      "id": "CVE-2026-144395",
+      "aliases": [
+        "GHSA-22wc-j8c9-7gxg"
+      ],
+      "fix_versions": [
+        "4.3.0"
+      ],
+      "severity": "MEDIUM",
+      "waived": false,
+      "waiver_reason": null
+    },
+    {
+      "package": "filelock",
+      "version": "4.1.0",
+      "id": "CVE-2026-144403",
+      "aliases": [
+        "GHSA-6w8w-m5rc-xhvp"
+      ],
+      "fix_versions": [
+        "4.3.0"
+      ],
+      "severity": "LOW",
+      "waived": false,
+      "waiver_reason": null
+    },
+    {
+      "package": "filelock",
+      "version": "4.1.0",
+      "id": "CVE-2026-144353",
+      "aliases": [
+        "GHSA-hjx8-83j4-9x3q"
+      ],
+      "fix_versions": [
+        "4.3.0"
+      ],
+      "severity": "LOW",
+      "waived": false,
+      "waiver_reason": null
+    },
+    {
+      "package": "filelock",
+      "version": "4.1.0",
+      "id": "CVE-2026-144394",
+      "aliases": [
+        "GHSA-fff3-xpx8-wvvv"
+      ],
+      "fix_versions": [
+        "4.3.0"
+      ],
+      "severity": "LOW",
+      "waived": false,
+      "waiver_reason": null
+    },
+    {
+      "package": "filelock",
+      "version": "4.1.0",
+      "id": "CVE-2026-144340",
+      "aliases": [
+        "GHSA-c7vg-7rqj-fjhq"
+      ],
+      "fix_versions": [
+        "4.3.0"
+      ],
+      "severity": "MEDIUM",
+      "waived": false,
+      "waiver_reason": null
+    },
+    {
+      "package": "filelock",
+      "version": "4.1.0",
+      "id": "CVE-2026-144387",
+      "aliases": [
+        "GHSA-j77v-qg7h-37qr"
+      ],
+      "fix_versions": [
+        "4.3.0"
+      ],
+      "severity": "LOW",
+      "waived": false,
+      "waiver_reason": null
+    },
+    {
+      "package": "filelock",
+      "version": "4.1.0",
+      "id": "CVE-2026-144405",
+      "aliases": [
+        "GHSA-386w-3w6q-9c53"
+      ],
+      "fix_versions": [
+        "4.2.12"
+      ],
+      "severity": "LOW",
+      "waived": false,
+      "waiver_reason": null
+    },
+    {
+      "package": "filelock",
+      "version": "4.1.0",
+      "id": "CVE-2026-144383",
+      "aliases": [
+        "GHSA-8gxc-gmm5-cjc4"
+      ],
+      "fix_versions": [
+        "4.3.0"
+      ],
+      "severity": "LOW",
+      "waived": false,
+      "waiver_reason": null
+    },
+    {
+      "package": "filelock",
+      "version": "4.1.0",
+      "id": "CVE-2026-144384",
+      "aliases": [
+        "GHSA-h4mc-mqxc-5vrm"
+      ],
+      "fix_versions": [
+        "4.3.0"
+      ],
+      "severity": "LOW",
+      "waived": false,
+      "waiver_reason": null
+    },
+    {
+      "package": "filelock",
+      "version": "4.1.0",
+      "id": "CVE-2026-144389",
+      "aliases": [
+        "GHSA-6hxh-7x44-pwfg"
+      ],
+      "fix_versions": [
+        "4.3.0"
+      ],
+      "severity": "LOW",
+      "waived": false,
+      "waiver_reason": null
+    },
+    {
+      "package": "filelock",
+      "version": "4.1.0",
+      "id": "CVE-2026-144392",
+      "aliases": [
+        "GHSA-f37p-fqrx-f498"
+      ],
+      "fix_versions": [
+        "4.3.0"
+      ],
+      "severity": "LOW",
+      "waived": false,
+      "waiver_reason": null
+    },
+    {
+      "package": "filelock",
+      "version": "4.1.0",
+      "id": "CVE-2026-144339",
+      "aliases": [
+        "GHSA-57mc-wxv7-332q"
+      ],
+      "fix_versions": [
+        "4.3.0"
+      ],
+      "severity": "LOW",
+      "waived": false,
+      "waiver_reason": null
+    },
+    {
+      "package": "filelock",
+      "version": "4.1.0",
+      "id": "CVE-2026-144334",
+      "aliases": [
+        "GHSA-fmp2-7mgr-gp5h"
+      ],
+      "fix_versions": [
+        "4.3.0"
+      ],
+      "severity": "MEDIUM",
+      "waived": false,
+      "waiver_reason": null
+    },
+    {
+      "package": "filelock",
+      "version": "4.1.0",
+      "id": "CVE-2026-144338",
+      "aliases": [
+        "GHSA-5qxg-3g64-7g62"
+      ],
+      "fix_versions": [
+        "4.3.0"
+      ],
+      "severity": "LOW",
+      "waived": false,
+      "waiver_reason": null
+    },
+    {
+      "package": "filelock",
+      "version": "4.1.0",
+      "id": "CVE-2026-144381",
+      "aliases": [
+        "GHSA-gqj6-5294-r46r"
+      ],
+      "fix_versions": [
+        "4.3.0"
+      ],
+      "severity": "LOW",
+      "waived": false,
+      "waiver_reason": null
+    },
+    {
+      "package": "filelock",
+      "version": "4.1.0",
+      "id": "CVE-2026-144388",
+      "aliases": [
+        "GHSA-8f2v-28m2-26xx"
+      ],
+      "fix_versions": [
+        "4.3.0"
+      ],
+      "severity": "LOW",
+      "waived": false,
+      "waiver_reason": null
+    },
+    {
+      "package": "pillow",
+      "version": "12.3.0",
+      "id": "PYSEC-2026-4327",
+      "aliases": [
+        "GHSA-4558-3h8r-v8xp",
+        "CVE-2026-112394"
+      ],
+      "fix_versions": [
+        "13.0.0"
+      ],
+      "severity": "HIGH",
+      "waived": false,
+      "waiver_reason": null
+    },
+    {
+      "package": "pillow",
+      "version": "12.3.0",
+      "id": "PYSEC-2026-4328",
+      "aliases": [
+        "CVE-2026-112396",
+        "GHSA-4rr5-89j8-mwwm"
+      ],
+      "fix_versions": [
+        "13.0.0"
+      ],
+      "severity": "HIGH",
+      "waived": false,
+      "waiver_reason": null
+    },
+    {
+      "package": "pillow",
+      "version": "12.3.0",
+      "id": "PYSEC-2026-4326",
+      "aliases": [
+        "GHSA-27h8-gf7j-v5hc",
+        "CVE-2026-112392"
+      ],
+      "fix_versions": [
+        "13.0.0"
+      ],
+      "severity": "HIGH",
+      "waived": false,
+      "waiver_reason": null
+    },
+    {
+      "package": "pillow",
+      "version": "12.3.0",
+      "id": "PYSEC-2026-4339",
+      "aliases": [
+        "GHSA-v9pv-5gc8-w2m6",
+        "CVE-2026-96639"
+      ],
+      "fix_versions": [
+        "13.0.0"
+      ],
+      "severity": "CRITICAL",
+      "waived": false,
+      "waiver_reason": null
+    },
+    {
+      "package": "pillow",
+      "version": "12.3.0",
+      "id": "PYSEC-2026-4340",
+      "aliases": [
+        "CVE-2026-96641",
+        "GHSA-4rm8-3hmm-39fg"
+      ],
+      "fix_versions": [
+        "13.0.0"
+      ],
+      "severity": "MEDIUM",
+      "waived": false,
+      "waiver_reason": null
+    },
+    {
+      "package": "pillow",
+      "version": "12.3.0",
+      "id": "PYSEC-2026-4343",
+      "aliases": [
+        "CVE-2026-96644",
+        "GHSA-9v9v-9qvf-h2hj"
+      ],
+      "fix_versions": [
+        "13.0.0"
+      ],
+      "severity": "HIGH",
+      "waived": false,
+      "waiver_reason": null
+    },
+    {
+      "package": "pillow",
+      "version": "12.3.0",
+      "id": "PYSEC-2026-4334",
+      "aliases": [
+        "CVE-2026-112896",
+        "GHSA-pchr-8j38-3x4p"
+      ],
+      "fix_versions": [
+        "13.0.0"
+      ],
+      "severity": "HIGH",
+      "waived": false,
+      "waiver_reason": null
+    },
+    {
+      "package": "pillow",
+      "version": "12.3.0",
+      "id": "PYSEC-2026-4337",
+      "aliases": [
+        "CVE-2026-96636",
+        "GHSA-p8hx-v2p6-rp84"
+      ],
+      "fix_versions": [
+        "13.0.0"
+      ],
+      "severity": "MEDIUM",
+      "waived": false,
+      "waiver_reason": null
+    },
+    {
+      "package": "pillow",
+      "version": "12.3.0",
+      "id": "PYSEC-2026-4341",
+      "aliases": [
+        "CVE-2026-96642",
+        "GHSA-3j72-p6qg-6xp7"
+      ],
+      "fix_versions": [
+        "13.0.0"
+      ],
+      "severity": "MEDIUM",
+      "waived": false,
+      "waiver_reason": null
+    },
+    {
+      "package": "pillow",
+      "version": "12.3.0",
+      "id": "PYSEC-2026-4330",
+      "aliases": [
+        "GHSA-5x8w-8jj5-q52h",
+        "CVE-2026-112398"
+      ],
+      "fix_versions": [
+        "13.0.0"
+      ],
+      "severity": "CRITICAL",
+      "waived": false,
+      "waiver_reason": null
+    },
+    {
+      "package": "pillow",
+      "version": "12.3.0",
+      "id": "PYSEC-2026-4338",
+      "aliases": [
+        "GHSA-g842-9rc4-69pw",
+        "CVE-2026-96637"
+      ],
+      "fix_versions": [
+        "13.0.0"
+      ],
+      "severity": "MEDIUM",
+      "waived": false,
+      "waiver_reason": null
+    },
+    {
+      "package": "pillow",
+      "version": "12.3.0",
+      "id": "PYSEC-2026-4335",
+      "aliases": [
+        "GHSA-xgh8-jp6q-p5x8",
+        "CVE-2026-112901"
+      ],
+      "fix_versions": [
+        "13.0.0"
+      ],
+      "severity": "HIGH",
+      "waived": false,
+      "waiver_reason": null
+    },
+    {
+      "package": "pillow",
+      "version": "12.3.0",
+      "id": "PYSEC-2026-4336",
+      "aliases": [
+        "CVE-2026-114501",
+        "GHSA-654x-cwwv-5j9c"
+      ],
+      "fix_versions": [
+        "13.0.0"
+      ],
+      "severity": "MEDIUM",
+      "waived": false,
+      "waiver_reason": null
+    },
+    {
+      "package": "pillow",
+      "version": "12.3.0",
+      "id": "PYSEC-2026-4331",
+      "aliases": [
+        "CVE-2026-112402",
+        "GHSA-7mwm-ghpf-9vrm"
+      ],
+      "fix_versions": [
+        "13.0.0"
+      ],
+      "severity": "HIGH",
+      "waived": false,
+      "waiver_reason": null
+    },
+    {
+      "package": "pillow",
+      "version": "12.3.0",
+      "id": "PYSEC-2026-4332",
+      "aliases": [
+        "GHSA-8g5g-8vmr-9782",
+        "CVE-2026-112403"
+      ],
+      "fix_versions": [
+        "13.0.0"
+      ],
+      "severity": "CRITICAL",
+      "waived": false,
+      "waiver_reason": null
+    },
+    {
+      "package": "pillow",
+      "version": "12.3.0",
+      "id": "PYSEC-2026-4329",
+      "aliases": [
+        "GHSA-58r4-6rv3-gfh8",
+        "CVE-2026-112397"
+      ],
+      "fix_versions": [
+        "13.0.0"
+      ],
+      "severity": "HIGH",
+      "waived": false,
+      "waiver_reason": null
+    },
+    {
+      "package": "pillow",
+      "version": "12.3.0",
+      "id": "PYSEC-2026-4333",
+      "aliases": [
+        "CVE-2026-112405",
+        "GHSA-cp9v-662q-vvx9"
+      ],
+      "fix_versions": [
+        "13.0.0"
+      ],
+      "severity": "HIGH",
+      "waived": false,
+      "waiver_reason": null
+    },
+    {
+      "package": "pillow",
+      "version": "12.3.0",
+      "id": "PYSEC-2026-4342",
+      "aliases": [
+        "GHSA-g4qv-2jxx-769h",
+        "CVE-2026-96643"
+      ],
+      "fix_versions": [
+        "13.0.0"
+      ],
+      "severity": "MEDIUM",
+      "waived": false,
+      "waiver_reason": null
+    },
+    {
+      "package": "pillow",
+      "version": "12.3.0",
+      "id": "PYSEC-2026-4363",
+      "aliases": [
+        "CVE-2026-112902",
+        "GHSA-xvh5-g6gv-559v"
+      ],
+      "fix_versions": [
+        "13.0.0"
+      ],
+      "severity": "CRITICAL",
+      "waived": false,
+      "waiver_reason": null
+    },
+    {
+      "package": "pillow",
+      "version": "12.3.0",
+      "id": "CVE-2026-112895",
+      "aliases": [
+        "GHSA-p4wg-p73j-c528"
+      ],
+      "fix_versions": [
+        "13.0.0"
+      ],
+      "severity": "HIGH",
+      "waived": false,
+      "waiver_reason": null
+    },
+    {
+      "package": "pillow",
+      "version": "12.3.0",
+      "id": "CVE-2026-112400",
+      "aliases": [
+        "GHSA-65qm-jvmh-6pqg"
+      ],
+      "fix_versions": [
+        "13.0.0"
+      ],
+      "severity": "HIGH",
+      "waived": false,
+      "waiver_reason": null
+    },
+    {
+      "package": "pillow",
+      "version": "12.3.0",
+      "id": "CVE-2026-112897",
+      "aliases": [
+        "GHSA-q45j-58j2-45rg"
+      ],
+      "fix_versions": [
+        "13.0.0"
+      ],
+      "severity": "HIGH",
+      "waived": false,
+      "waiver_reason": null
+    },
+    {
+      "package": "pillow",
+      "version": "12.3.0",
+      "id": "CVE-2026-112395",
+      "aliases": [
+        "GHSA-462x-pgg6-55fp"
+      ],
+      "fix_versions": [
+        "13.0.0"
+      ],
+      "severity": "MEDIUM",
+      "waived": false,
+      "waiver_reason": null
+    },
+    {
+      "package": "pillow",
+      "version": "12.3.0",
+      "id": "CVE-2026-112404",
+      "aliases": [
+        "GHSA-c6hw-5grf-ff96"
+      ],
+      "fix_versions": [
+        "13.0.0"
+      ],
+      "severity": "HIGH",
+      "waived": false,
+      "waiver_reason": null
+    },
+    {
+      "package": "pillow",
+      "version": "12.3.0",
+      "id": "CVE-2026-112899",
+      "aliases": [
+        "GHSA-vx6w-vv9f-6gvg"
+      ],
+      "fix_versions": [
+        "13.0.0"
+      ],
+      "severity": "MEDIUM",
+      "waived": false,
+      "waiver_reason": null
+    },
+    {
+      "package": "pillow",
+      "version": "12.3.0",
+      "id": "CVE-2026-112900",
+      "aliases": [
+        "GHSA-w889-685w-c8fh"
+      ],
+      "fix_versions": [
+        "13.0.0"
+      ],
+      "severity": "CRITICAL",
+      "waived": false,
+      "waiver_reason": null
+    },
+    {
+      "package": "pillow",
+      "version": "12.3.0",
+      "id": "CVE-2026-112893",
+      "aliases": [
+        "GHSA-j4m9-6w36-pw47"
+      ],
+      "fix_versions": [
+        "13.0.0"
+      ],
+      "severity": "HIGH",
+      "waived": false,
+      "waiver_reason": null
+    },
+    {
+      "package": "pillow",
+      "version": "12.3.0",
+      "id": "CVE-2026-112891",
+      "aliases": [
+        "GHSA-fc9g-5qg7-mf45"
+      ],
+      "fix_versions": [
+        "13.0.0"
+      ],
+      "severity": "MEDIUM",
+      "waived": false,
+      "waiver_reason": null
+    },
+    {
+      "package": "pillow",
+      "version": "12.3.0",
+      "id": "CVE-2026-112390",
+      "aliases": [
+        "GHSA-22hg-r758-rrw9"
+      ],
+      "fix_versions": [
+        "13.0.0"
+      ],
+      "severity": "HIGH",
+      "waived": false,
+      "waiver_reason": null
+    },
+    {
+      "package": "pillow",
+      "version": "12.3.0",
+      "id": "CVE-2026-112401",
+      "aliases": [
+        "GHSA-74r2-7ff9-mjj2"
+      ],
+      "fix_versions": [
+        "13.0.0"
+      ],
+      "severity": "MEDIUM",
+      "waived": false,
+      "waiver_reason": null
+    },
+    {
+      "package": "pillow",
+      "version": "12.3.0",
+      "id": "CVE-2026-112391",
+      "aliases": [
+        "GHSA-254f-3936-288h"
+      ],
+      "fix_versions": [
+        "13.0.0"
+      ],
+      "severity": "MEDIUM",
+      "waived": false,
+      "waiver_reason": null
+    },
+    {
+      "package": "pillow",
+      "version": "12.3.0",
+      "id": "CVE-2026-112894",
+      "aliases": [
+        "GHSA-jg86-v3jv-hrpm"
+      ],
+      "fix_versions": [
+        "13.0.0"
+      ],
+      "severity": "HIGH",
+      "waived": false,
+      "waiver_reason": null
+    },
+    {
+      "package": "pillow",
+      "version": "12.3.0",
+      "id": "CVE-2026-112406",
+      "aliases": [
+        "GHSA-f2g6-542v-9j58"
+      ],
+      "fix_versions": [
+        "13.0.0"
+      ],
+      "severity": "HIGH",
+      "waived": false,
+      "waiver_reason": null
+    },
+    {
+      "package": "pillow",
+      "version": "12.3.0",
+      "id": "CVE-2026-112399",
+      "aliases": [
+        "GHSA-5xm2-6676-qcp9"
+      ],
+      "fix_versions": [
+        "13.0.0"
+      ],
+      "severity": "HIGH",
+      "waived": false,
+      "waiver_reason": null
+    },
+    {
+      "package": "pillow",
+      "version": "12.3.0",
+      "id": "CVE-2026-112892",
+      "aliases": [
+        "GHSA-gg2r-wvfm-q9rx"
+      ],
+      "fix_versions": [
+        "13.0.0"
+      ],
+      "severity": "HIGH",
+      "waived": false,
+      "waiver_reason": null
+    },
+    {
+      "package": "pillow",
+      "version": "12.3.0",
+      "id": "CVE-2026-112393",
+      "aliases": [
+        "GHSA-332p-7hrc-92wf"
+      ],
+      "fix_versions": [
+        "13.0.0"
+      ],
+      "severity": "CRITICAL",
+      "waived": false,
+      "waiver_reason": null
+    },
+    {
+      "package": "pillow",
+      "version": "12.3.0",
+      "id": "CVE-2026-96638",
+      "aliases": [
+        "GHSA-24rc-8hj2-v98c"
+      ],
+      "fix_versions": [
+        "13.0.0"
+      ],
+      "severity": "MEDIUM",
+      "waived": false,
+      "waiver_reason": null
+    },
+    {
+      "package": "pillow",
+      "version": "12.3.0",
+      "id": "CVE-2026-96640",
+      "aliases": [
+        "GHSA-mrfp-p49p-3hf2"
+      ],
+      "fix_versions": [
+        "13.0.0"
+      ],
+      "severity": "HIGH",
+      "waived": false,
+      "waiver_reason": null
+    },
+    {
+      "package": "pillow",
+      "version": "12.3.0",
+      "id": "CVE-2026-96778",
+      "aliases": [
+        "GHSA-g7cr-3p24-7wf7"
+      ],
+      "fix_versions": [
+        "13.0.0"
+      ],
+      "severity": "HIGH",
+      "waived": false,
+      "waiver_reason": null
+    },
+    {
+      "package": "pillow",
+      "version": "12.3.0",
+      "id": "GHSA-78g4-xqwv-q3g8",
+      "aliases": [],
+      "fix_versions": [
+        "13.0.0"
+      ],
+      "severity": "HIGH",
+      "waived": false,
+      "waiver_reason": null
+    },
+    {
+      "package": "pillow",
+      "version": "12.3.0",
+      "id": "CVE-2026-128067",
+      "aliases": [
+        "GHSA-xcvg-w56q-r89m"
+      ],
+      "fix_versions": [
+        "13.0.0"
+      ],
+      "severity": "HIGH",
+      "waived": false,
+      "waiver_reason": null
+    },
+    {
+      "package": "pillow",
+      "version": "12.3.0",
+      "id": "CVE-2026-128066",
+      "aliases": [
+        "GHSA-wqgw-9xfh-qf2g"
+      ],
+      "fix_versions": [
+        "13.0.0"
+      ],
+      "severity": "HIGH",
+      "waived": false,
+      "waiver_reason": null
+    },
+    {
+      "package": "transformers",
+      "version": "4.57.6",
+      "id": "PYSEC-2025-217",
+      "aliases": [
+        "CVE-2025-14929"
+      ],
+      "fix_versions": [],
+      "severity": "HIGH",
+      "waived": false,
+      "waiver_reason": null
+    },
+    {
+      "package": "transformers",
+      "version": "4.57.6",
+      "id": "PYSEC-2026-2288",
+      "aliases": [
+        "CVE-2026-1839",
+        "GHSA-69w3-r845-3855"
+      ],
+      "fix_versions": [
+        "5.0.0rc3"
+      ],
+      "severity": "HIGH",
+      "waived": false,
+      "waiver_reason": null
+    },
+    {
+      "package": "transformers",
+      "version": "4.57.6",
+      "id": "PYSEC-2026-2289",
+      "aliases": [
+        "CVE-2026-4372",
+        "GHSA-29pf-2h5f-8g72"
+      ],
+      "fix_versions": [
+        "5.3.0"
+      ],
+      "severity": "HIGH",
+      "waived": false,
+      "waiver_reason": null
+    },
+    {
+      "package": "transformers",
+      "version": "4.57.6",
+      "id": "PYSEC-2026-2290",
+      "aliases": [
+        "CVE-2026-5241",
+        "GHSA-fgcw-684q-jj6r"
+      ],
+      "fix_versions": [],
+      "severity": "CRITICAL",
+      "waived": false,
+      "waiver_reason": null
+    },
+    {
+      "package": "transformers",
+      "version": "4.57.6",
+      "id": "PYSEC-2026-2288",
+      "aliases": [
+        "CVE-2026-1839",
+        "GHSA-69w3-r845-3855"
+      ],
+      "fix_versions": [
+        "5.0.0"
+      ],
+      "severity": "HIGH",
+      "waived": false,
+      "waiver_reason": null
+    },
+    {
+      "package": "transformers",
+      "version": "4.57.6",
+      "id": "PYSEC-2026-2289",
+      "aliases": [
+        "CVE-2026-4372",
+        "GHSA-29pf-2h5f-8g72"
+      ],
+      "fix_versions": [
+        "5.3.0"
+      ],
+      "severity": "HIGH",
+      "waived": false,
+      "waiver_reason": null
+    },
+    {
+      "package": "transformers",
+      "version": "4.57.6",
+      "id": "PYSEC-2026-2290",
+      "aliases": [
+        "CVE-2026-5241",
+        "GHSA-fgcw-684q-jj6r"
+      ],
+      "fix_versions": [
+        "5.5.0"
+      ],
+      "severity": "CRITICAL",
+      "waived": false,
+      "waiver_reason": null
+    },
+    {
+      "package": "transformers",
+      "version": "4.57.6",
+      "id": "PYSEC-2026-3929",
+      "aliases": [
+        "GHSA-xrqw-3rrv-vx5w",
+        "CVE-2026-9856"
+      ],
+      "fix_versions": [
+        "5.10.0"
+      ],
+      "severity": "HIGH",
+      "waived": false,
+      "waiver_reason": null
+    },
+    {
+      "package": "transformers",
+      "version": "4.57.6",
+      "id": "PYSEC-2026-4174",
+      "aliases": [
+        "GHSA-x9r9-c232-4q39",
+        "CVE-2026-80047"
+      ],
+      "fix_versions": [],
+      "severity": "HIGH",
+      "waived": false,
+      "waiver_reason": null
+    }
+  ],
+  "error": null,
+  "sbom": {
+    "valid": true,
+    "bom_format": "CycloneDX",
+    "spec_version": "1.4",
+    "component_count": 117
+  }
+}

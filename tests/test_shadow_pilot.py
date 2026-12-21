@@ -11,9 +11,14 @@ from src.pilot.evaluation_protocol import PilotEvaluationProtocol, compute_wilso
 # 1. SAFETY & ZERO CUSTOMER ACTION ENFORCEMENT
 # ==============================================================================
 
-def test_customer_facing_action_prevention():
+def test_customer_facing_action_prevention(tmp_path):
     """Verify that shadow pipeline strictly blocks any execution of customer-impacting actions."""
-    pipeline = ShadowPipeline()
+    pipeline = ShadowPipeline(
+        audit_log_path=str(tmp_path / "esc.jsonl"),
+        predictions_log_path=str(tmp_path / "pred.jsonl"),
+        reviews_log_path=str(tmp_path / "rev.jsonl"),
+        db_path=str(tmp_path / "shadow.sqlite3"),
+    )
     with pytest.raises(PermissionError) as exc_info:
         pipeline.execute_customer_action("refund", ticket_id="TKT-100", amount=50.0)
     assert "CRITICAL SAFETY VIOLATION" in str(exc_info.value)
@@ -61,9 +66,15 @@ def test_secrets_and_bearer_token_redaction():
 # 3. PIPELINE RESILIENCE & DEDUPLICATION TESTS
 # ==============================================================================
 
-def test_deduplication_of_replayed_events():
+def test_deduplication_of_replayed_events(tmp_path):
     """Verify duplicate webhooks and replay attacks are dropped."""
-    pipeline = ShadowPipeline(max_queue_size=10)
+    pipeline = ShadowPipeline(
+        max_queue_size=10,
+        audit_log_path=str(tmp_path / "esc.jsonl"),
+        predictions_log_path=str(tmp_path / "pred.jsonl"),
+        reviews_log_path=str(tmp_path / "rev.jsonl"),
+        db_path=str(tmp_path / "shadow.sqlite3"),
+    )
     status1, ok1 = pipeline.ingest_ticket("TKT-001", "Order package is delayed.")
     assert status1 == "ENQUEUED"
     assert ok1 is True
@@ -75,9 +86,15 @@ def test_deduplication_of_replayed_events():
     assert pipeline.metrics["duplicates_dropped"] == 1
 
 
-def test_queue_overflow_backpressure_drop():
+def test_queue_overflow_backpressure_drop(tmp_path):
     """Verify backpressure drop when shadow queue fills up to protect system."""
-    pipeline = ShadowPipeline(max_queue_size=2)
+    pipeline = ShadowPipeline(
+        max_queue_size=2,
+        audit_log_path=str(tmp_path / "esc.jsonl"),
+        predictions_log_path=str(tmp_path / "pred.jsonl"),
+        reviews_log_path=str(tmp_path / "rev.jsonl"),
+        db_path=str(tmp_path / "shadow.sqlite3"),
+    )
     pipeline.ingest_ticket("TKT-01", "First ticket.")
     pipeline.ingest_ticket("TKT-02", "Second ticket.")
 
@@ -89,7 +106,7 @@ def test_queue_overflow_backpressure_drop():
 
 
 @pytest.mark.asyncio
-async def test_authoritative_workflow_unaffected_by_model_timeout():
+async def test_authoritative_workflow_unaffected_by_model_timeout(tmp_path):
     """Verify model hang/timeout does not crash worker and records timeout cleanly."""
     def hanging_predictor(text: str):
         import time
@@ -97,7 +114,14 @@ async def test_authoritative_workflow_unaffected_by_model_timeout():
         return None
 
     # Pipeline with 0.1s timeout threshold
-    pipeline = ShadowPipeline(predictor_fn=hanging_predictor, timeout_seconds=0.1)
+    pipeline = ShadowPipeline(
+        predictor_fn=hanging_predictor,
+        timeout_seconds=0.1,
+        audit_log_path=str(tmp_path / "esc.jsonl"),
+        predictions_log_path=str(tmp_path / "pred.jsonl"),
+        reviews_log_path=str(tmp_path / "rev.jsonl"),
+        db_path=str(tmp_path / "shadow.sqlite3"),
+    )
     payload = {
         "ticket_id": "TKT-TIMEOUT-1",
         "redacted_text": "Slow inference ticket inquiry.",

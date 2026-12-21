@@ -1,0 +1,43 @@
+{
+  "is_kaggle_runtime": true,
+  "torch_available": true,
+  "torch_version": "2.11.0+cu130",
+  "transformers_available": true,
+  "transformers_version": "4.57.6",
+  "accelerate_available": true,
+  "accelerate_version": "1.15.0",
+  "bitsandbytes_available": true,
+  "bitsandbytes_version": "0.51.0",
+  "huggingface_hub_version": "0.36.2",
+  "cuda_available": true,
+  "cuda_version": "13.0",
+  "cuda_compatible": true,
+  "device_count": 2,
+  "devices": [
+    {
+      "index": 0,
+      "name": "Tesla T4",
+      "compute_capability": "sm_75",
+      "sm_major": 7,
+      "sm_minor": 5,
+      "total_vram_gb": 14.56,
+      "free_vram_gb": 14.46,
+      "native_bf16": false
+    },
+    {
+      "index": 1,
+      "name": "Tesla T4",
+      "compute_capability": "sm_75",
+      "sm_major": 7,
+      "sm_minor": 5,
+      "total_vram_gb": 14.56,
+      "free_vram_gb": 14.46,
+      "native_bf16": false
+    }
+  ],
+  "gpu_memory_is_per_device": true,
+  "bf16_supported": true,
+  "recommended_precision": "float16",
+  "quantization_4bit_ready": true,
+  "ready_for_gpu_inference": true
+}

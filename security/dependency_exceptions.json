@@ -1,0 +1,5 @@
+{
+  "schema_version": "nexus_dependency_exceptions_v1",
+  "policy_reference": "security/DEPENDENCY_SECURITY_POLICY.md",
+  "exceptions": []
+}

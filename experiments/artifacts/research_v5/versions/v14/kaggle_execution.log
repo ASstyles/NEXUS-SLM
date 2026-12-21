@@ -1,0 +1,163 @@
+[{"stream_name":"stderr","time":6.461083301,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":6.461125769,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":6.461132698,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":6.461136967,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stderr","time":7.04053346,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":7.040562263,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":7.040574877,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":7.040577887,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stdout","time":8.424306148,"data":"Seeded resume artifacts into OUT_DIR: ['model_ladder_neural.json', 'multiseed_runs.json', 'tokenizer_study.json']\n"}
+,{"stream_name":"stdout","time":14.108371368,"data":"========================================================================\n"}
+,{"stream_name":"stdout","time":14.108407586,"data":"NEXUS-SLM DATASET V5 REMOTE GPU ENVIRONMENT\n"}
+,{"stream_name":"stdout","time":14.108412892,"data":"Python: 3.13.16 | Platform: Linux-6.18.55+-x86_64-with-glibc2.39\n"}
+,{"stream_name":"stdout","time":14.108416607,"data":"Torch: 2.11.0+cu130 | CUDA runtime: 13.0 | CUDA available: True\n"}
+,{"stream_name":"stdout","time":14.325068567,"data":"GPU[0]: Tesla T4 | sm_75 | total=14.56GB | free=14.46GB | native_bf16=False\n"}
+,{"stream_name":"stdout","time":14.325099771,"data":"GPU[1]: Tesla T4 | sm_75 | total=14.56GB | free=14.46GB | native_bf16=False\n"}
+,{"stream_name":"stdout","time":14.325104735,"data":"Removing container torchao (not required by V5 LoRA FP16 experiments)...\n"}
+,{"stream_name":"stdout","time":25.424464833,"data":"Pinning transformers==4.57.6 (was 5.20.2) for MuRIL tokenizer \u0026 HF compatibility...\n"}
+,{"stream_name":"stderr","time":38.795305635,"data":"ERROR: pip's dependency resolver does not currently take into account all the packages that are installed. This behaviour is the source of the following dependency conflicts.\n"}
+,{"stream_name":"stderr","time":38.795339337,"data":"gradio-client 2.7.2 requires huggingface-hub\u003c3.0,\u003e=1.16.0, but you have huggingface-hub 0.36.2 which is incompatible.\n"}
+,{"stream_name":"stderr","time":38.795347465,"data":"gradio 6.30.0 requires huggingface-hub\u003c3.0,\u003e=1.16.0, but you have huggingface-hub 0.36.2 which is incompatible.\n"}
+,{"stream_name":"stderr","time":38.795352773,"data":"gradio 6.30.0 requires pillow\u003c13.0,\u003e=8.0, but you have pillow 13.0.0 which is incompatible.\n"}
+,{"stream_name":"stderr","time":38.795357759,"data":"diffusers 0.42.0 requires huggingface-hub\u003c3.0,\u003e=1.32.0, but you have huggingface-hub 0.36.2 which is incompatible.\n"}
+,{"stream_name":"stderr","time":39.004326718,"data":"ERROR: pip's dependency resolver does not currently take into account all the packages that are installed. This behaviour is the source of the following dependency conflicts.\n"}
+,{"stream_name":"stderr","time":39.004357593,"data":"gradio-client 2.7.2 requires huggingface-hub\u003c3.0,\u003e=1.16.0, but you have huggingface-hub 0.36.2 which is incompatible.\n"}
+,{"stream_name":"stderr","time":39.004364571,"data":"gradio 6.30.0 requires huggingface-hub\u003c3.0,\u003e=1.16.0, but you have huggingface-hub 0.36.2 which is incompatible.\n"}
+,{"stream_name":"stderr","time":39.004394063,"data":"gradio 6.30.0 requires pillow\u003c13.0,\u003e=8.0, but you have pillow 13.0.0 which is incompatible.\n"}
+,{"stream_name":"stderr","time":39.004398534,"data":"diffusers 0.42.0 requires huggingface-hub\u003c3.0,\u003e=1.32.0, but you have huggingface-hub 0.36.2 which is incompatible.\n"}
+,{"stream_name":"stderr","time":39.004402185,"data":"\n"}
+,{"stream_name":"stderr","time":39.004405467,"data":"ERROR: pip's dependency resolver does not currently take into account all the packages that are installed. This behaviour is the source of the following dependency conflicts.\n"}
+,{"stream_name":"stderr","time":39.004409136,"data":"gradio-client 2.7.2 requires huggingface-hub\u003c3.0,\u003e=1.16.0, but you have huggingface-hub 0.36.2 which is incompatible.\n"}
+,{"stream_name":"stderr","time":39.004412807,"data":"gradio 6.30.0 requires huggingface-hub\u003c3.0,\u003e=1.16.0, but you have huggingface-hub 0.36.2 which is incompatible.\n"}
+,{"stream_name":"stderr","time":39.004416254,"data":"gradio 6.30.0 requires pillow\u003c13.0,\u003e=8.0, but you have pillow 13.0.0 which is incompatible.\n"}
+,{"stream_name":"stderr","time":39.004419704,"data":"diffusers 0.42.0 requires huggingface-hub\u003c3.0,\u003e=1.32.0, but you have huggingface-hub 0.36.2 which is incompatible.\n"}
+,{"stream_name":"stderr","time":61.678078231,"data":"WARNING: All log messages before absl::InitializeLog() is called are written to STDERR\n"}
+,{"stream_name":"stderr","time":61.678108449,"data":"I0000 00:00:1797362057.481499      87 cudart_stub.cc:31] Could not find cuda drivers on your machine, GPU will not be used.\n"}
+,{"stream_name":"stderr","time":61.880573298,"data":"WARNING: All log messages before absl::InitializeLog() is called are written to STDERR\n"}
+,{"stream_name":"stderr","time":61.88059911,"data":"I0000 00:00:1797362057.481499      87 cudart_stub.cc:31] Could not find cuda drivers on your machine, GPU will not be used.\n"}
+,{"stream_name":"stderr","time":61.880603633,"data":"\n"}
+,{"stream_name":"stderr","time":61.880606941,"data":"WARNING: All log messages before absl::InitializeLog() is called are written to STDERR\n"}
+,{"stream_name":"stderr","time":61.880610521,"data":"I0000 00:00:1797362057.481499      87 cudart_stub.cc:31] Could not find cuda drivers on your machine, GPU will not be used.\n"}
+,{"stream_name":"stdout","time":89.896514179,"data":"Subprocess versions: {'torch': '2.11.0+cu130', 'torchvision_installed': True, 'transformers': '4.57.6', 'tokenizers': '0.22.2', 'peft': '0.21.2', 'accelerate': '1.15.0', 'sentencepiece': '0.2.2', 'sklearn': '1.6.1', 'numpy': '2.1.3', 'scipy': '1.16.3'}\n"}
+,{"stream_name":"stdout","time":89.896553505,"data":"GPU inspection: {\"cuda_available\": true, \"cuda_version\": \"13.0\", \"torch_version\": \"2.11.0+cu130\", \"gpu_count\": 2, \"gpus\": [{\"device_index\": 0, \"name\": \"Tesla T4\", \"compute_capability\": \"7.5\", \"compute_major\": 7, \"compute_minor\": 5, \"total_vram_gb\": 14.56, \"free_vram_gb\": 14.36, \"native_bf16_supported\": false}, {\"device_index\": 1, \"name\": \"Tesla T4\", \"compute_capability\": \"7.5\", \"compute_major\": 7, \"compute_minor\": 5, \"total_vram_gb\": 14.56, \"free_vram_gb\": 14.36, \"native_bf16_supported\": false}], \"default_device\": \"cuda:0\", \"primary_device_name\": \"Tesla T4\", \"primary_compute_capability\": \"7.5\", \"primary_native_bf16_supported\": false}\n"}
+,{"stream_name":"stdout","time":89.896565316,"data":"AMP + GradScaler probe PASS on cuda:0 using torch.float16 (scaler_enabled=True)\n"}
+,{"stream_name":"stdout","time":89.896570287,"data":"Validated distil_mbert (distilbert/distilbert-base-multilingual-cased): vocab=119547 hidden=768\n"}
+,{"stream_name":"stdout","time":89.896578479,"data":"Validated mbert (google-bert/bert-base-multilingual-cased): vocab=119547 hidden=768\n"}
+,{"stream_name":"stdout","time":89.89659073199999,"data":"Validated hing_roberta (l3cube-pune/hing-roberta): vocab=250002 hidden=768\n"}
+,{"stream_name":"stdout","time":89.896606567,"data":"Validated muril (google/muril-base-cased): vocab=197285 hidden=768\n"}
+,{"stream_name":"stdout","time":89.896611023,"data":"Validated indicbert_v2 (ai4bharat/IndicBERTv2-MLM-only): vocab=250000 hidden=768\n"}
+,{"stream_name":"stdout","time":89.896615323,"data":"Validated xlmr (FacebookAI/xlm-roberta-base): vocab=250002 hidden=768\n"}
+,{"stream_name":"stdout","time":89.896619052,"data":"ALL SUBPROCESS DEPENDENCY \u0026 MODEL PREFLIGHT CHECKS PASSED\n"}
+,{"stream_name":"stdout","time":90.108466834,"data":"Subprocess versions: {'torch': '2.11.0+cu130', 'torchvision_installed': True, 'transformers': '4.57.6', 'tokenizers': '0.22.2', 'peft': '0.21.2', 'accelerate': '1.15.0', 'sentencepiece': '0.2.2', 'sklearn': '1.6.1', 'numpy': '2.1.3', 'scipy': '1.16.3'}\n"}
+,{"stream_name":"stdout","time":90.108497501,"data":"GPU inspection: {\"cuda_available\": true, \"cuda_version\": \"13.0\", \"torch_version\": \"2.11.0+cu130\", \"gpu_count\": 2, \"gpus\": [{\"device_index\": 0, \"name\": \"Tesla T4\", \"compute_capability\": \"7.5\", \"compute_major\": 7, \"compute_minor\": 5, \"total_vram_gb\": 14.56, \"free_vram_gb\": 14.36, \"native_bf16_supported\": false}, {\"device_index\": 1, \"name\": \"Tesla T4\", \"compute_capability\": \"7.5\", \"compute_major\": 7, \"compute_minor\": 5, \"total_vram_gb\": 14.56, \"free_vram_gb\": 14.36, \"native_bf16_supported\": false}], \"default_device\": \"cuda:0\", \"primary_device_name\": \"Tesla T4\", \"primary_compute_capability\": \"7.5\", \"primary_native_bf16_supported\": false}\n"}
+,{"stream_name":"stdout","time":90.108512635,"data":"AMP + GradScaler probe PASS on cuda:0 using torch.float16 (scaler_enabled=True)\n"}
+,{"stream_name":"stdout","time":90.108515296,"data":"Validated distil_mbert (distilbert/distilbert-base-multilingual-cased): vocab=119547 hidden=768\n"}
+,{"stream_name":"stdout","time":90.10851827,"data":"Validated mbert (google-bert/bert-base-multilingual-cased): vocab=119547 hidden=768\n"}
+,{"stream_name":"stdout","time":90.10852077,"data":"Validated hing_roberta (l3cube-pune/hing-roberta): vocab=250002 hidden=768\n"}
+,{"stream_name":"stdout","time":90.108523508,"data":"Validated muril (google/muril-base-cased): vocab=197285 hidden=768\n"}
+,{"stream_name":"stdout","time":90.108525895,"data":"Validated indicbert_v2 (ai4bharat/IndicBERTv2-MLM-only): vocab=250000 hidden=768\n"}
+,{"stream_name":"stdout","time":90.108528332,"data":"Validated xlmr (FacebookAI/xlm-roberta-base): vocab=250002 hidden=768\n"}
+,{"stream_name":"stdout","time":90.108530846,"data":"ALL SUBPROCESS DEPENDENCY \u0026 MODEL PREFLIGHT CHECKS PASSED\n"}
+,{"stream_name":"stdout","time":97.85681937,"data":"Executing: /usr/bin/python3 scripts/training/run_remote_research_v5.py --out-dir /kaggle/working/research_v5 --stage multiseed --allow-hf-download --max-dual-backbones 4 --seed-subset 7 --model-subset dual_stream_gated_muril --best-backbone muril\n"}
+,{"stream_name":"stdout","time":101.057516446,"data":"[Research] 5/5 Running 5-Seed Multi-Seed Runs...\n"}
+,{"stream_name":"stdout","time":104.245023156,"data":"The tokenizer you are loading from '/root/.cache/huggingface/hub/models--google--muril-base-cased/snapshots/afd9f36c7923d54e97903922ff1b260d091d202f' with an incorrect regex pattern: https://huggingface.co/mistralai/Mistral-Small-3.1-24B-Instruct-2503/discussions/84#69121093e8b480e709447d5e. This will lead to incorrect tokenization. You should set the `fix_mistral_regex=True` flag when loading this tokenizer to fix this issue.\n"}
+,{"stream_name":"stdout","time":107.428079301,"data":"WARNING: All log messages before absl::InitializeLog() is called are written to STDERR\n"}
+,{"stream_name":"stdout","time":107.428874726,"data":"I0000 00:00:1797362103.229202     167 cudart_stub.cc:31] Could not find cuda drivers on your machine, GPU will not be used.\n"}
+,{"stream_name":"stdout","time":114.879117807,"data":"/usr/local/lib/python3.13/dist-packages/torch/autograd/graph.py:869: UserWarning: Memory Efficient attention defaults to a non-deterministic algorithm. To explicitly enable determinism call torch.use_deterministic_algorithms(True, warn_only=False). (Triggered internally at /pytorch/aten/src/ATen/native/transformers/cuda/attention_backward.cu:900.)\n"}
+,{"stream_name":"stdout","time":114.8798461,"data":"  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass\n"}
+,{"stream_name":"stdout","time":134.306571617,"data":"      [dual_stream_gated_muril s=7] ep=1/6 loss=3.1203 val_cat=0.4088 val_prio=0.5680 skips=0\n"}
+,{"stream_name":"stdout","time":153.637684806,"data":"      [dual_stream_gated_muril s=7] ep=2/6 loss=1.4077 val_cat=0.6810 val_prio=0.6642 skips=0\n"}
+,{"stream_name":"stdout","time":172.878089272,"data":"      [dual_stream_gated_muril s=7] ep=3/6 loss=0.9111 val_cat=0.7355 val_prio=0.6594 skips=0\n"}
+,{"stream_name":"stdout","time":192.044441421,"data":"      [dual_stream_gated_muril s=7] ep=4/6 loss=0.6578 val_cat=0.7081 val_prio=0.7404 skips=0\n"}
+,{"stream_name":"stdout","time":211.166137088,"data":"      [dual_stream_gated_muril s=7] ep=5/6 loss=0.5019 val_cat=0.7129 val_prio=0.7136 skips=0\n"}
+,{"stream_name":"stdout","time":230.228835028,"data":"      [dual_stream_gated_muril s=7] ep=6/6 loss=0.4450 val_cat=0.7201 val_prio=0.7166 skips=0\n"}
+,{"stream_name":"stdout","time":247.214609659,"data":"    [dual_stream_gated_muril seed=7] done in 119.35s | best_ep=4/6 | val_f1=0.7194 | vram=1626.9MB | disk=909.57MB\n"}
+,{"stream_name":"stdout","time":247.918927625,"data":"{\n"}
+,{"stream_name":"stdout","time":247.919814067,"data":"  \"research_index\": {\n"}
+,{"stream_name":"stdout","time":247.920951208,"data":"    \"best_backbone\": \"muril\",\n"}
+,{"stream_name":"stdout","time":247.922085437,"data":"    \"dual_stream_candidates\": [\n"}
+,{"stream_name":"stdout","time":247.923100952,"data":"      \"indicbert_v2\",\n"}
+,{"stream_name":"stdout","time":247.923965305,"data":"      \"xlmr\",\n"}
+,{"stream_name":"stdout","time":247.925112277,"data":"      \"muril\",\n"}
+,{"stream_name":"stdout","time":247.926011405,"data":"      \"hing_roberta\"\n"}
+,{"stream_name":"stdout","time":247.927026622,"data":"    ],\n"}
+,{"stream_name":"stdout","time":247.928142999,"data":"    \"stage_executed\": \"multiseed\",\n"}
+,{"stream_name":"stdout","time":247.92924045,"data":"    \"allow_hf_download\": true,\n"}
+,{"stream_name":"stdout","time":247.930198746,"data":"    \"run_metadata\": {\n"}
+,{"stream_name":"stdout","time":247.93129087,"data":"      \"timestamp_utc\": \"2026-12-15T19:17:23.608259+00:00\",\n"}
+,{"stream_name":"stdout","time":247.932206124,"data":"      \"git_commit_sha\": null,\n"}
+,{"stream_name":"stdout","time":247.93319527,"data":"      \"git_dirty\": null,\n"}
+,{"stream_name":"stdout","time":247.934007745,"data":"      \"dataset_manifest_path\": \"data/v5/dataset_v5_manifest.json\",\n"}
+,{"stream_name":"stdout","time":247.935227502,"data":"      \"dataset_manifest_sha256\": \"0f7848b76522249c981b79d07d17ab033d310332286f6bafa4174e4ba9447120\",\n"}
+,{"stream_name":"stdout","time":247.936368935,"data":"      \"config_path\": \"configs/training/research_v5_remote_gpu.yaml\",\n"}
+,{"stream_name":"stdout","time":247.937279417,"data":"      \"config_sha256\": \"1e7ed678ae5ce6b6a440dd223fcc257df16c45dbeda0a2be8a543d3aa9dac5cc\",\n"}
+,{"stream_name":"stdout","time":247.938266212,"data":"      \"seeds\": [\n"}
+,{"stream_name":"stdout","time":247.939184835,"data":"        42,\n"}
+,{"stream_name":"stdout","time":247.94027089,"data":"        1337,\n"}
+,{"stream_name":"stdout","time":247.941151978,"data":"        2026,\n"}
+,{"stream_name":"stdout","time":247.942188083,"data":"        7,\n"}
+,{"stream_name":"stdout","time":247.943131511,"data":"        99\n"}
+,{"stream_name":"stdout","time":247.943994014,"data":"      ],\n"}
+,{"stream_name":"stdout","time":247.944911783,"data":"      \"python_version\": \"3.13.16\",\n"}
+,{"stream_name":"stdout","time":247.945882816,"data":"      \"platform\": \"Linux-6.18.55+-x86_64-with-glibc2.39\",\n"}
+,{"stream_name":"stdout","time":247.946704983,"data":"      \"torch_version\": \"2.11.0+cu130\",\n"}
+,{"stream_name":"stdout","time":247.947638276,"data":"      \"cuda_version\": \"13.0\",\n"}
+,{"stream_name":"stdout","time":247.948502351,"data":"      \"transformers_version\": \"4.57.6\",\n"}
+,{"stream_name":"stdout","time":247.949501842,"data":"      \"sklearn_version\": \"1.6.1\",\n"}
+,{"stream_name":"stdout","time":247.95034561,"data":"      \"cuda_available\": true,\n"}
+,{"stream_name":"stdout","time":247.951273795,"data":"      \"device_name\": \"Tesla T4\",\n"}
+,{"stream_name":"stdout","time":247.952290786,"data":"      \"default_device\": \"cuda:0\",\n"}
+,{"stream_name":"stdout","time":247.953142799,"data":"      \"gpu_count\": 2,\n"}
+,{"stream_name":"stdout","time":247.954087955,"data":"      \"gpus\": [\n"}
+,{"stream_name":"stdout","time":247.954994746,"data":"        {\n"}
+,{"stream_name":"stdout","time":247.956010356,"data":"          \"device_index\": 0,\n"}
+,{"stream_name":"stdout","time":247.956955679,"data":"          \"name\": \"Tesla T4\",\n"}
+,{"stream_name":"stdout","time":247.957838346,"data":"          \"compute_capability\": \"7.5\",\n"}
+,{"stream_name":"stdout","time":247.958843445,"data":"          \"compute_major\": 7,\n"}
+,{"stream_name":"stdout","time":247.959658935,"data":"          \"compute_minor\": 5,\n"}
+,{"stream_name":"stdout","time":247.960749369,"data":"          \"total_vram_gb\": 14.56,\n"}
+,{"stream_name":"stdout","time":247.961792629,"data":"          \"free_vram_gb\": 14.13,\n"}
+,{"stream_name":"stdout","time":247.962847197,"data":"          \"native_bf16_supported\": false\n"}
+,{"stream_name":"stdout","time":247.963723368,"data":"        },\n"}
+,{"stream_name":"stdout","time":247.964735713,"data":"        {\n"}
+,{"stream_name":"stdout","time":247.965682435,"data":"          \"device_index\": 1,\n"}
+,{"stream_name":"stdout","time":247.966729922,"data":"          \"name\": \"Tesla T4\",\n"}
+,{"stream_name":"stdout","time":247.967726376,"data":"          \"compute_capability\": \"7.5\",\n"}
+,{"stream_name":"stdout","time":247.968808862,"data":"          \"compute_major\": 7,\n"}
+,{"stream_name":"stdout","time":247.969671404,"data":"          \"compute_minor\": 5,\n"}
+,{"stream_name":"stdout","time":247.970677915,"data":"          \"total_vram_gb\": 14.56,\n"}
+,{"stream_name":"stdout","time":247.971638094,"data":"          \"free_vram_gb\": 14.36,\n"}
+,{"stream_name":"stdout","time":247.97257067,"data":"          \"native_bf16_supported\": false\n"}
+,{"stream_name":"stdout","time":247.973431944,"data":"        }\n"}
+,{"stream_name":"stdout","time":247.974075637,"data":"      ],\n"}
+,{"stream_name":"stdout","time":247.97468034,"data":"      \"cpu_count\": 4\n"}
+,{"stream_name":"stdout","time":247.975353875,"data":"    },\n"}
+,{"stream_name":"stdout","time":247.975920541,"data":"    \"checkpoints_saved\": 1,\n"}
+,{"stream_name":"stdout","time":247.97651092,"data":"    \"artifacts\": [\n"}
+,{"stream_name":"stdout","time":247.977092878,"data":"      \"tokenizer_study.json\",\n"}
+,{"stream_name":"stdout","time":247.977737797,"data":"      \"classical_baselines.json\",\n"}
+,{"stream_name":"stdout","time":247.978430833,"data":"      \"model_ladder_neural.json\",\n"}
+,{"stream_name":"stdout","time":247.979020768,"data":"      \"ablations_and_curves.json\",\n"}
+,{"stream_name":"stdout","time":247.979614072,"data":"      \"multiseed_runs.json\"\n"}
+,{"stream_name":"stdout","time":247.980242744,"data":"    ]\n"}
+,{"stream_name":"stdout","time":247.980827154,"data":"  },\n"}
+,{"stream_name":"stdout","time":247.981414533,"data":"  \"statistical_validation_generated\": false,\n"}
+,{"stream_name":"stdout","time":247.982123561,"data":"  \"completeness\": {\n"}
+,{"stream_name":"stdout","time":247.982802709,"data":"    \"out_dir\": \"/kaggle/working/research_v5\",\n"}
+,{"stream_name":"stdout","time":247.983634945,"data":"    \"stage\": \"multiseed\",\n"}
+,{"stream_name":"stdout","time":247.9843839,"data":"    \"missing\": [],\n"}
+,{"stream_name":"stdout","time":247.985117646,"data":"    \"incomplete\": [],\n"}
+,{"stream_name":"stdout","time":247.98582836,"data":"    \"valid\": true\n"}
+,{"stream_name":"stdout","time":247.986613189,"data":"  }\n"}
+,{"stream_name":"stdout","time":247.987401314,"data":"}\n"}
+,{"stream_name":"stdout","time":252.435560467,"data":"Archived outputs into /kaggle/working/research_v5_outputs.tar.gz files: ['model_ladder_neural.json', 'multiseed_runs.json', 'research_index.json', 'tokenizer_study.json']\n"}
+,{"stream_name":"stdout","time":252.43647179,"data":"COMPLETED KAGGLE V5 RESEARCH PIPELINE; outputs: ['model_ladder_neural.json', 'multiseed_runs.json', 'research_index.json', 'tokenizer_study.json']\n"}
+,{"stream_name":"stderr","time":255.731109701,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":255.73115583,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":255.863510025,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":255.863538377,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":256.605482086,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to notebook\n"}
+,{"stream_name":"stderr","time":256.699072084,"data":"[NbConvertApp] Writing 825949 bytes to __notebook__.ipynb\n"}
+,{"stream_name":"stderr","time":259.236659213,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to html\n"}
+,{"stream_name":"stderr","time":259.7525761,"data":"[NbConvertApp] Writing 1117101 bytes to __results__.html\n"}
+]

@@ -1,0 +1,2564 @@
+{
+  "schema_version": "gap02_sample_manifest_v1",
+  "frozen_at_utc": "2026-12-15T20:13:20.174359+00:00",
+  "protocol_version": "v2.2.1",
+  "template_csv_path": "evaluation/annotation_dataset_template.csv",
+  "template_csv_sha256": "7eecf260d4c758e6c359a5bed0c1d7ab4ed753307cfcf36257e42fb498bdd0bc",
+  "pre_registered_primary_model": "hing_roberta_cls",
+  "pre_registered_primary_seed": 42,
+  "sample_count": 300,
+  "unique_sample_ids": 300,
+  "unique_anonymized_texts": 300,
+  "cohort_counts": {
+    "english": 100,
+    "hindi": 100,
+    "hinglish": 100
+  },
+  "split_counts": {
+    "natural_unseen_org": 23,
+    "natural_test": 70,
+    "natural_future_time": 5,
+    "challenge_v5": 77,
+    "multilingual_test": 125
+  },
+  "provenance_source_counts": {
+    "real_public_support_tweets": 37,
+    "real_public_cfpb_complaints": 20,
+    "real_public_polyai_banking77": 35,
+    "real_public_flipkart_complaints": 6,
+    "curated_enriched_challenge_v5": 77,
+    "curated_multilingual_stress_v5": 83,
+    "real_public_support_tweets_indic": 30,
+    "real_public_ai4bharat_indicsentiment_hi": 7,
+    "real_public_flipkart_hinglish": 5
+  },
+  "category_counts": {
+    "account_access": 27,
+    "account_closure": 25,
+    "billing": 26,
+    "delivery_issue": 18,
+    "fraud_report": 26,
+    "general_query": 25,
+    "order_cancel": 15,
+    "order_tracking": 13,
+    "password_reset": 15,
+    "payment_failure": 25,
+    "product_complaint": 25,
+    "refund_request": 15,
+    "subscription": 20,
+    "technical_issue": 25
+  },
+  "pii_rescrub_remediated_count": 3,
+  "pii_rescrub_remediated_samples": [
+    {
+      "sample_id": "v5_nat_twcs_643347",
+      "redaction_counts": {
+        "name": 1
+      }
+    },
+    {
+      "sample_id": "v5_nat_twcs_226728",
+      "redaction_counts": {
+        "address": 1
+      }
+    },
+    {
+      "sample_id": "v5_ml_twcs_842818",
+      "redaction_counts": {
+        "address": 1
+      }
+    }
+  ],
+  "residual_pii_regex_hits_after_freeze": 0,
+  "split_leakage_audit": {
+    "challenge/enriched_safety_challenge_v5.jsonl": {
+      "rows": 204,
+      "id_overlap": 77,
+      "group_overlap": 77,
+      "text_overlap": 77,
+      "group_overlap_ids": []
+    },
+    "multilingual/cal.jsonl": {
+      "rows": 46,
+      "id_overlap": 0,
+      "group_overlap": 0,
+      "text_overlap": 0,
+      "group_overlap_ids": []
+    },
+    "multilingual/test.jsonl": {
+      "rows": 190,
+      "id_overlap": 125,
+      "group_overlap": 126,
+      "text_overlap": 124,
+      "group_overlap_ids": []
+    },
+    "multilingual/train.jsonl": {
+      "rows": 277,
+      "id_overlap": 0,
+      "group_overlap": 0,
+      "text_overlap": 0,
+      "group_overlap_ids": []
+    },
+    "multilingual/val.jsonl": {
+      "rows": 64,
+      "id_overlap": 0,
+      "group_overlap": 0,
+      "text_overlap": 0,
+      "group_overlap_ids": []
+    },
+    "natural/cal.jsonl": {
+      "rows": 232,
+      "id_overlap": 0,
+      "group_overlap": 1,
+      "text_overlap": 0,
+      "group_overlap_ids": [
+        {
+          "other_id": "v5_nat_fk_01029",
+          "group_id": "fk_a3a7c8a7"
+        }
+      ]
+    },
+    "natural/test.jsonl": {
+      "rows": 750,
+      "id_overlap": 70,
+      "group_overlap": 146,
+      "text_overlap": 69,
+      "group_overlap_ids": []
+    },
+    "natural/test_future_time.jsonl": {
+      "rows": 197,
+      "id_overlap": 5,
+      "group_overlap": 49,
+      "text_overlap": 5,
+      "group_overlap_ids": []
+    },
+    "natural/test_unseen_org.jsonl": {
+      "rows": 270,
+      "id_overlap": 23,
+      "group_overlap": 31,
+      "text_overlap": 22,
+      "group_overlap_ids": []
+    },
+    "natural/train.jsonl": {
+      "rows": 1624,
+      "id_overlap": 0,
+      "group_overlap": 0,
+      "text_overlap": 0,
+      "group_overlap_ids": []
+    },
+    "natural/val.jsonl": {
+      "rows": 290,
+      "id_overlap": 0,
+      "group_overlap": 1,
+      "text_overlap": 0,
+      "group_overlap_ids": [
+        {
+          "other_id": "v5_nat_fk_07510",
+          "group_id": "fk_a5ce95f7"
+        }
+      ]
+    }
+  },
+  "sample_records": [
+    {
+      "sample_id": "v5_nat_twcs_145182",
+      "split": "natural_unseen_org",
+      "cohort": "english",
+      "v5_source": "real_public_support_tweets",
+      "v5_group_id": "twcs_uber_account_access_2",
+      "anonymized_text_sha256": "6cf098772db2badbe798241bccf9f8dd6b258e0a744a6a265ae56fd53430ed96"
+    },
+    {
+      "sample_id": "v5_nat_twcs_767672",
+      "split": "natural_test",
+      "cohort": "english",
+      "v5_source": "real_public_support_tweets",
+      "v5_group_id": "twcs_general_account_closure_3",
+      "anonymized_text_sha256": "9977fa54e5b6b18831de2a02b10fa9d1dcb1bf3c8ba614c3020432c39caece31"
+    },
+    {
+      "sample_id": "v5_nat_cfpb_3305971",
+      "split": "natural_unseen_org",
+      "cohort": "english",
+      "v5_source": "real_public_cfpb_complaints",
+      "v5_group_id": "cfpb_8aacdfdb_2019-07",
+      "anonymized_text_sha256": "afc5e6d357711c5de1846d6eb17f1d91252d6e7b1e58a87af98c9bc9f348b10f"
+    },
+    {
+      "sample_id": "v5_nat_b77_train_00132",
+      "split": "natural_test",
+      "cohort": "english",
+      "v5_source": "real_public_polyai_banking77",
+      "v5_group_id": "b77_train_card_arrival_26",
+      "anonymized_text_sha256": "b49e2d0fdeede57be1dd4b8b2b8e926ad427377c8a978edbe24bc3b368c6e885"
+    },
+    {
+      "sample_id": "v5_nat_twcs_643347",
+      "split": "natural_unseen_org",
+      "cohort": "english",
+      "v5_source": "real_public_support_tweets",
+      "v5_group_id": "twcs_airbnb_fraud_report_16",
+      "anonymized_text_sha256": "da734cb6a9e13993d461477af39e19ae3c484a33d4fddb3f68db21ad86286a35"
+    },
+    {
+      "sample_id": "v5_nat_twcs_457520",
+      "split": "natural_test",
+      "cohort": "english",
+      "v5_source": "real_public_support_tweets",
+      "v5_group_id": "twcs_general_general_query_16",
+      "anonymized_text_sha256": "f2daf668e986e3aa914f9240545c77a02aebfd18c5bc4a08fb49fc41d8ba6546"
+    },
+    {
+      "sample_id": "v5_nat_twcs_272275",
+      "split": "natural_test",
+      "cohort": "english",
+      "v5_source": "real_public_support_tweets",
+      "v5_group_id": "twcs_general_order_cancel_3",
+      "anonymized_text_sha256": "c6b3f1b0d9eef87a3651e353a77a4bea5cba966209cfc08204e2cb8483e8830f"
+    },
+    {
+      "sample_id": "v5_nat_b77_train_00792",
+      "split": "natural_test",
+      "cohort": "english",
+      "v5_source": "real_public_polyai_banking77",
+      "v5_group_id": "b77_train_pending_cash_withdrawal_158",
+      "anonymized_text_sha256": "9e8d8f87a0a29f9acfbe43833eac36025f61c5f94fe37645bcbbbed23ebeb83d"
+    },
+    {
+      "sample_id": "v5_nat_twcs_864644",
+      "split": "natural_test",
+      "cohort": "english",
+      "v5_source": "real_public_support_tweets",
+      "v5_group_id": "twcs_general_password_reset_7",
+      "anonymized_text_sha256": "27d786eaea778f99cf4d2fe6ab0e5afb3d5349d8afe0463dc047729e4f002b36"
+    },
+    {
+      "sample_id": "v5_nat_cfpb_2993205",
+      "split": "natural_unseen_org",
+      "cohort": "english",
+      "v5_source": "real_public_cfpb_complaints",
+      "v5_group_id": "cfpb_f36a3c8a_2018-08",
+      "anonymized_text_sha256": "371d588ce7bf81d69e4d26d4ca85abdf0e3300c4a548e1929d7ec3d25ff31696"
+    },
+    {
+      "sample_id": "v5_nat_fk_00473",
+      "split": "natural_test",
+      "cohort": "english",
+      "v5_source": "real_public_flipkart_complaints",
+      "v5_group_id": "fk_b0387808",
+      "anonymized_text_sha256": "fc7d4a4f6b77f04022306b713c36a51cc403ce6b3714e9cd80bca1fcf20b2293"
+    },
+    {
+      "sample_id": "v5_nat_twcs_840537",
+      "split": "natural_test",
+      "cohort": "english",
+      "v5_source": "real_public_support_tweets",
+      "v5_group_id": "twcs_general_refund_request_6",
+      "anonymized_text_sha256": "96b8c8d4ebabb460069a0fc8554df15667fbe3530bab969cd37f9d9fb5dfff51"
+    },
+    {
+      "sample_id": "v5_nat_b77_train_01225",
+      "split": "natural_test",
+      "cohort": "english",
+      "v5_source": "real_public_polyai_banking77",
+      "v5_group_id": "b77_train_automatic_top_up_245",
+      "anonymized_text_sha256": "eacd2574a5648d1cf044009c31be6364dd11c8b1b8ae17e967ec05c0841bb68e"
+    },
+    {
+      "sample_id": "v5_nat_b77_test_00067",
+      "split": "natural_test",
+      "cohort": "english",
+      "v5_source": "real_public_polyai_banking77",
+      "v5_group_id": "b77_test_card_linking_13",
+      "anonymized_text_sha256": "e57f3ccdc6930bade01b7c1dcd2073827a208826d494e0f1cdc91b5c1bd90d9b"
+    },
+    {
+      "sample_id": "v5_nat_twcs_505228",
+      "split": "natural_unseen_org",
+      "cohort": "english",
+      "v5_source": "real_public_support_tweets",
+      "v5_group_id": "twcs_uber_account_access_5",
+      "anonymized_text_sha256": "9b6eb2ca729a6aa0d03699ed6731b5a6993fdb9a726c72dc5c73639045fe1ab6"
+    },
+    {
+      "sample_id": "v5_nat_cfpb_5820433",
+      "split": "natural_unseen_org",
+      "cohort": "english",
+      "v5_source": "real_public_cfpb_complaints",
+      "v5_group_id": "cfpb_30a3b90b_2022-07",
+      "anonymized_text_sha256": "e31eebcc706e4ad1a3a290dac1d60044e538cc703197a03b2a911b5f74df8d05"
+    },
+    {
+      "sample_id": "v5_nat_cfpb_7530888",
+      "split": "natural_future_time",
+      "cohort": "english",
+      "v5_source": "real_public_cfpb_complaints",
+      "v5_group_id": "cfpb_46f8910b_2023-09",
+      "anonymized_text_sha256": "878354244d2b7e0479f0e56b60c67620b5f89a7bb5d3d06252223a440f77b780"
+    },
+    {
+      "sample_id": "v5_nat_twcs_226728",
+      "split": "natural_test",
+      "cohort": "english",
+      "v5_source": "real_public_support_tweets",
+      "v5_group_id": "twcs_general_delivery_issue_16",
+      "anonymized_text_sha256": "311571ad2bfa28fc106858183c53a5b8ae7fe16429d47b7ccdc4c2baefb10a6c"
+    },
+    {
+      "sample_id": "v5_nat_cfpb_5214105",
+      "split": "natural_unseen_org",
+      "cohort": "english",
+      "v5_source": "real_public_cfpb_complaints",
+      "v5_group_id": "cfpb_30a3b90b_2022-02",
+      "anonymized_text_sha256": "b196fb7e4972c8fb48eab3854632edf5f0acaceada04cc8fbe861a3d416608e4"
+    },
+    {
+      "sample_id": "v5_nat_twcs_838432",
+      "split": "natural_test",
+      "cohort": "english",
+      "v5_source": "real_public_support_tweets",
+      "v5_group_id": "twcs_ups_general_query_9",
+      "anonymized_text_sha256": "3676030ae176b5db03a3f7ccee283bfecca221fce262a0bbb39ca0075802eb16"
+    },
+    {
+      "sample_id": "v5_nat_b77_train_02231",
+      "split": "natural_test",
+      "cohort": "english",
+      "v5_source": "real_public_polyai_banking77",
+      "v5_group_id": "b77_train_cancel_transfer_446",
+      "anonymized_text_sha256": "bbce6597fa27c122bcefeffd0ae18614ed4a7c7eb851306a16b5f41e595609d5"
+    },
+    {
+      "sample_id": "v5_nat_b77_train_06037",
+      "split": "natural_test",
+      "cohort": "english",
+      "v5_source": "real_public_polyai_banking77",
+      "v5_group_id": "b77_train_pending_transfer_1207",
+      "anonymized_text_sha256": "96996c6b9b7aa58e44c48b68a1b93dbdd88a750c2bbbece260fee2f39200ca39"
+    },
+    {
+      "sample_id": "v5_nat_twcs_630784",
+      "split": "natural_test",
+      "cohort": "english",
+      "v5_source": "real_public_support_tweets",
+      "v5_group_id": "twcs_general_password_reset_16",
+      "anonymized_text_sha256": "9dfce38da7b15242d546e3f51a963763a408e5140541231bc10c0e13a7f80d29"
+    },
+    {
+      "sample_id": "v5_nat_twcs_676117",
+      "split": "natural_test",
+      "cohort": "english",
+      "v5_source": "real_public_support_tweets",
+      "v5_group_id": "twcs_general_payment_failure_10",
+      "anonymized_text_sha256": "ae7d7eb02b1d10c26195a1956d7a927b1fca2e5a399975da2de70d19091afbf9"
+    },
+    {
+      "sample_id": "v5_nat_fk_01574",
+      "split": "natural_test",
+      "cohort": "english",
+      "v5_source": "real_public_flipkart_complaints",
+      "v5_group_id": "fk_74306b14",
+      "anonymized_text_sha256": "86f1f8300aae24e8f3db426b9748268dabbb1d060841427f5ed8c14ddde5bb46"
+    },
+    {
+      "sample_id": "v5_nat_b77_train_05774",
+      "split": "natural_test",
+      "cohort": "english",
+      "v5_source": "real_public_polyai_banking77",
+      "v5_group_id": "b77_train_Refund_not_showing_up_1154",
+      "anonymized_text_sha256": "14256f4730ab0b7c0fc2660653d5fa9011998aebe7343fc5a40ff710c565c5b3"
+    },
+    {
+      "sample_id": "v5_nat_b77_train_01243",
+      "split": "natural_test",
+      "cohort": "english",
+      "v5_source": "real_public_polyai_banking77",
+      "v5_group_id": "b77_train_automatic_top_up_248",
+      "anonymized_text_sha256": "bc75312302a192974c88931d2737f0e0b7b70038240f22d48add29da1824b49f"
+    },
+    {
+      "sample_id": "v5_nat_b77_train_00251",
+      "split": "natural_test",
+      "cohort": "english",
+      "v5_source": "real_public_polyai_banking77",
+      "v5_group_id": "b77_train_card_linking_50",
+      "anonymized_text_sha256": "e2800a4c87c7dbf2bdc32b93ecfa8bf23064e01c275a8f40f06ec33d685780a8"
+    },
+    {
+      "sample_id": "v5_nat_twcs_430082",
+      "split": "natural_test",
+      "cohort": "english",
+      "v5_source": "real_public_support_tweets",
+      "v5_group_id": "twcs_apple_account_access_16",
+      "anonymized_text_sha256": "f62e846e5f383b5e730682d6da63a928137023e0acf0fe3089f095370d9437be"
+    },
+    {
+      "sample_id": "v5_nat_twcs_764463",
+      "split": "natural_test",
+      "cohort": "english",
+      "v5_source": "real_public_support_tweets",
+      "v5_group_id": "twcs_general_account_closure_7",
+      "anonymized_text_sha256": "5d5b46801505faeed85b5a9adb26b6957820a12beffa1164d7e5a5e6dd9b1223"
+    },
+    {
+      "sample_id": "v5_nat_cfpb_3254007",
+      "split": "natural_test",
+      "cohort": "english",
+      "v5_source": "real_public_cfpb_complaints",
+      "v5_group_id": "cfpb_17ae703b_2019-05",
+      "anonymized_text_sha256": "cdf7aa118cf336b78867d7612812d34072c56829fea0903435788853031c0e58"
+    },
+    {
+      "sample_id": "v5_nat_twcs_041959",
+      "split": "natural_test",
+      "cohort": "english",
+      "v5_source": "real_public_support_tweets",
+      "v5_group_id": "twcs_general_delivery_issue_3",
+      "anonymized_text_sha256": "1f299b4a77607e6893c0385cf0783fa5f5d89e3a71f7f2d84ac1870229e36679"
+    },
+    {
+      "sample_id": "v5_nat_cfpb_5269379",
+      "split": "natural_unseen_org",
+      "cohort": "english",
+      "v5_source": "real_public_cfpb_complaints",
+      "v5_group_id": "cfpb_f36a3c8a_2022-02",
+      "anonymized_text_sha256": "ba152e4203b00b82a038599f4f19d9e1878642f99f530cd6ab2d53956f36b86b"
+    },
+    {
+      "sample_id": "v5_nat_b77_train_08438",
+      "split": "natural_test",
+      "cohort": "english",
+      "v5_source": "real_public_polyai_banking77",
+      "v5_group_id": "b77_train_get_disposable_virtual_card_1687",
+      "anonymized_text_sha256": "b476f4c414a47a37fa95c59db7424878337a6066c0ae0a2cc94263df324e9166"
+    },
+    {
+      "sample_id": "v5_nat_b77_train_02139",
+      "split": "natural_test",
+      "cohort": "english",
+      "v5_source": "real_public_polyai_banking77",
+      "v5_group_id": "b77_train_cancel_transfer_427",
+      "anonymized_text_sha256": "51e9f4727b2666741659c4a6001b6ed6536f5b4eda8b8aaf66cc84b470ae474b"
+    },
+    {
+      "sample_id": "v5_nat_b77_train_05226",
+      "split": "natural_test",
+      "cohort": "english",
+      "v5_source": "real_public_polyai_banking77",
+      "v5_group_id": "b77_train_pending_card_payment_1045",
+      "anonymized_text_sha256": "0522914eb26867f36b1e84bbf0c5ed49cbf1573eb09b86a3bdffbb046fa46727"
+    },
+    {
+      "sample_id": "v5_nat_b77_test_00529",
+      "split": "natural_test",
+      "cohort": "english",
+      "v5_source": "real_public_polyai_banking77",
+      "v5_group_id": "b77_test_pin_blocked_105",
+      "anonymized_text_sha256": "bfbf1df0cb53d9d33cc67ed35ea45f3bbe15fb17d6c0ff9b5ac092ee1803cd76"
+    },
+    {
+      "sample_id": "v5_nat_cfpb_5927700",
+      "split": "natural_unseen_org",
+      "cohort": "english",
+      "v5_source": "real_public_cfpb_complaints",
+      "v5_group_id": "cfpb_f36a3c8a_2022-08",
+      "anonymized_text_sha256": "aa7be9605225e465e77c83afd052b645881af95c4de56f1e093d0291ef5a60f9"
+    },
+    {
+      "sample_id": "v5_nat_fk_01421",
+      "split": "natural_test",
+      "cohort": "english",
+      "v5_source": "real_public_flipkart_complaints",
+      "v5_group_id": "fk_e37f7bd9",
+      "anonymized_text_sha256": "621eef01dbcd3d5dc352b0deb802787a89ff9f4b279231fa7c9feb338eac95be"
+    },
+    {
+      "sample_id": "v5_nat_b77_train_05688",
+      "split": "natural_test",
+      "cohort": "english",
+      "v5_source": "real_public_polyai_banking77",
+      "v5_group_id": "b77_train_Refund_not_showing_up_1137",
+      "anonymized_text_sha256": "79bedf44c2bd034009f08c8afc963cf9fd60844b3d548b02e66c5045f779de57"
+    },
+    {
+      "sample_id": "v5_nat_twcs_539950",
+      "split": "natural_test",
+      "cohort": "english",
+      "v5_source": "real_public_support_tweets",
+      "v5_group_id": "twcs_general_subscription_13",
+      "anonymized_text_sha256": "dd53bb019f8e918bf26fece8c5e488bd312727aa278c7d2e018331df192388bb"
+    },
+    {
+      "sample_id": "v5_nat_b77_test_02965",
+      "split": "natural_test",
+      "cohort": "english",
+      "v5_source": "real_public_polyai_banking77",
+      "v5_group_id": "b77_test_apple_pay_or_google_pay_593",
+      "anonymized_text_sha256": "bed7472491069efc41e42f74aae691b8a845a58666fcead9daaab5707b950a08"
+    },
+    {
+      "sample_id": "v5_nat_cfpb_5817637",
+      "split": "natural_test",
+      "cohort": "english",
+      "v5_source": "real_public_cfpb_complaints",
+      "v5_group_id": "cfpb_5e68141b_2022-07",
+      "anonymized_text_sha256": "d35edac84256a68b9eefe0f9392aed8e1a78b6f8383ae297457c3ba2d52a917c"
+    },
+    {
+      "sample_id": "v5_nat_twcs_888788",
+      "split": "natural_unseen_org",
+      "cohort": "english",
+      "v5_source": "real_public_support_tweets",
+      "v5_group_id": "twcs_uber_account_closure_11",
+      "anonymized_text_sha256": "e768abff25bfe703dce5539f026e95beff852644a5f90275e55fc895b68a5a40"
+    },
+    {
+      "sample_id": "v5_nat_cfpb_6166181",
+      "split": "natural_unseen_org",
+      "cohort": "english",
+      "v5_source": "real_public_cfpb_complaints",
+      "v5_group_id": "cfpb_30a3b90b_2022-11",
+      "anonymized_text_sha256": "3d52c63c4ce9bd26ab02b5755432dbd7aa70084b7bbed63ce25bb3a474f4f3ab"
+    },
+    {
+      "sample_id": "v5_nat_twcs_170283",
+      "split": "natural_test",
+      "cohort": "english",
+      "v5_source": "real_public_support_tweets",
+      "v5_group_id": "twcs_general_delivery_issue_11",
+      "anonymized_text_sha256": "c86e96a47f3b4d95e63d956f4fd0481faa9b2caa27ae04b4f2636fe67ff3e2f2"
+    },
+    {
+      "sample_id": "v5_nat_twcs_389914",
+      "split": "natural_unseen_org",
+      "cohort": "english",
+      "v5_source": "real_public_support_tweets",
+      "v5_group_id": "twcs_hulu_fraud_report_2",
+      "anonymized_text_sha256": "5ae74e2da32c576e467070e14692ef3309c37d59d7f1d769c416b658d20bfe4a"
+    },
+    {
+      "sample_id": "v5_nat_b77_train_01456",
+      "split": "natural_test",
+      "cohort": "english",
+      "v5_source": "real_public_polyai_banking77",
+      "v5_group_id": "b77_train_exchange_via_app_291",
+      "anonymized_text_sha256": "f26f7505468282f5da13d0b74d749b1bde9bc513f35940e2411e100372b4ff7b"
+    },
+    {
+      "sample_id": "v5_nat_twcs_450205",
+      "split": "natural_test",
+      "cohort": "english",
+      "v5_source": "real_public_support_tweets",
+      "v5_group_id": "twcs_general_order_cancel_11",
+      "anonymized_text_sha256": "6d27a2fdd9d645bb141899b57fea81e2ed4715c458bb85697e17f5d0f660d8b3"
+    },
+    {
+      "sample_id": "v5_nat_twcs_317091",
+      "split": "natural_test",
+      "cohort": "english",
+      "v5_source": "real_public_support_tweets",
+      "v5_group_id": "twcs_general_order_tracking_7",
+      "anonymized_text_sha256": "86488b0257842f11a7b5a3c5619edbac2d4d54400912a719034422138b861364"
+    },
+    {
+      "sample_id": "v5_nat_twcs_775326",
+      "split": "natural_unseen_org",
+      "cohort": "english",
+      "v5_source": "real_public_support_tweets",
+      "v5_group_id": "twcs_airbnb_password_reset_7",
+      "anonymized_text_sha256": "9d860416427d806c0dcf2e55dd70fff9d2e7162f51cfad0f761695e56dd66037"
+    },
+    {
+      "sample_id": "v5_nat_b77_train_06833",
+      "split": "natural_test",
+      "cohort": "english",
+      "v5_source": "real_public_polyai_banking77",
+      "v5_group_id": "b77_train_reverted_card_payment?_1366",
+      "anonymized_text_sha256": "4efd03bd3e0186b37cbfed827205759cfe4498a85bdb61b9d2d022e4efe781da"
+    },
+    {
+      "sample_id": "v5_nat_fk_02507",
+      "split": "natural_test",
+      "cohort": "english",
+      "v5_source": "real_public_flipkart_complaints",
+      "v5_group_id": "fk_81c7ae6a",
+      "anonymized_text_sha256": "ab160ddd13b8ed63e92c08bdbb9a2c410c857e195cd4b18fe7fee1276e2db4ed"
+    },
+    {
+      "sample_id": "v5_nat_twcs_571512",
+      "split": "natural_test",
+      "cohort": "english",
+      "v5_source": "real_public_support_tweets",
+      "v5_group_id": "twcs_general_refund_request_6",
+      "anonymized_text_sha256": "7c9fea0a084fce6224c4818037ed79beda6ac0d0bc9fec55459c9f3c936b6dc0"
+    },
+    {
+      "sample_id": "v5_nat_b77_train_01124",
+      "split": "natural_test",
+      "cohort": "english",
+      "v5_source": "real_public_polyai_banking77",
+      "v5_group_id": "b77_train_automatic_top_up_224",
+      "anonymized_text_sha256": "61f38cdf8a12ac06ad0051a751db170e6c843005307d8158b656730c74eeb644"
+    },
+    {
+      "sample_id": "v5_nat_b77_train_00240",
+      "split": "natural_test",
+      "cohort": "english",
+      "v5_source": "real_public_polyai_banking77",
+      "v5_group_id": "b77_train_card_linking_48",
+      "anonymized_text_sha256": "a771e804e55eb073fe3b84c3762b6d6630cca7e5aafbc0260d8a2dc67faaa3f8"
+    },
+    {
+      "sample_id": "v5_nat_twcs_144087",
+      "split": "natural_unseen_org",
+      "cohort": "english",
+      "v5_source": "real_public_support_tweets",
+      "v5_group_id": "twcs_spotify_account_access_12",
+      "anonymized_text_sha256": "28e6e786f4e2176fcc55eb5a5742ba5d9c8ff913aa07ff0f3da78f51d9e4204f"
+    },
+    {
+      "sample_id": "v5_nat_cfpb_5946154",
+      "split": "natural_unseen_org",
+      "cohort": "english",
+      "v5_source": "real_public_cfpb_complaints",
+      "v5_group_id": "cfpb_30a3b90b_2022-09",
+      "anonymized_text_sha256": "876d968d7e95a122347faa5982c39b724e9e053383b5fc482311ce191aae818a"
+    },
+    {
+      "sample_id": "v5_nat_cfpb_7378843",
+      "split": "natural_future_time",
+      "cohort": "english",
+      "v5_source": "real_public_cfpb_complaints",
+      "v5_group_id": "cfpb_9ade789a_2023-08",
+      "anonymized_text_sha256": "f0c0a7ac8b7ad0040f730ae77b5767f907e613313ae9c4db6fcfafe304173a88"
+    },
+    {
+      "sample_id": "v5_nat_b77_train_00147",
+      "split": "natural_test",
+      "cohort": "english",
+      "v5_source": "real_public_polyai_banking77",
+      "v5_group_id": "b77_train_card_arrival_29",
+      "anonymized_text_sha256": "a8870542ae8754903ec7ec7c83290595cd3c89a9131399dca36d1477bcee74fc"
+    },
+    {
+      "sample_id": "v5_nat_cfpb_4559829",
+      "split": "natural_test",
+      "cohort": "english",
+      "v5_source": "real_public_cfpb_complaints",
+      "v5_group_id": "cfpb_17ae703b_2021-07",
+      "anonymized_text_sha256": "3278256192ddee0ab3979d1ee87f4aa867f919e1ff9e292f022ac9ffeff37e15"
+    },
+    {
+      "sample_id": "v5_nat_twcs_303585",
+      "split": "natural_test",
+      "cohort": "english",
+      "v5_source": "real_public_support_tweets",
+      "v5_group_id": "twcs_general_general_query_16",
+      "anonymized_text_sha256": "4a93b483cfb08da3ab60cd499a97161f3864e2127dd80c051946953333852b4e"
+    },
+    {
+      "sample_id": "v5_nat_b77_train_02214",
+      "split": "natural_test",
+      "cohort": "english",
+      "v5_source": "real_public_polyai_banking77",
+      "v5_group_id": "b77_train_cancel_transfer_442",
+      "anonymized_text_sha256": "4d5abd7a05754a875dde5930742c195a5dfbfac5e745a8519ce0c06238fba619"
+    },
+    {
+      "sample_id": "v5_nat_b77_test_00206",
+      "split": "natural_test",
+      "cohort": "english",
+      "v5_source": "real_public_polyai_banking77",
+      "v5_group_id": "b77_test_pending_cash_withdrawal_41",
+      "anonymized_text_sha256": "e57148d458b4c6f99da39739d603f9a33266189c3aa254c2b7ff651c2cf0cf21"
+    },
+    {
+      "sample_id": "v5_nat_twcs_161730",
+      "split": "natural_unseen_org",
+      "cohort": "english",
+      "v5_source": "real_public_support_tweets",
+      "v5_group_id": "twcs_airbnb_password_reset_9",
+      "anonymized_text_sha256": "fd0df6c072e1aa3c352d36c6f2bdfd44fd704f274e082835c5d032c833d63af3"
+    },
+    {
+      "sample_id": "v5_nat_cfpb_7141532",
+      "split": "natural_unseen_org",
+      "cohort": "english",
+      "v5_source": "real_public_cfpb_complaints",
+      "v5_group_id": "cfpb_720f5241_2023-06",
+      "anonymized_text_sha256": "738c12711539c42d327353df7a388191cc0dfdc12f0c58569ead0d8ae78e2670"
+    },
+    {
+      "sample_id": "v5_nat_fk_06273",
+      "split": "natural_test",
+      "cohort": "english",
+      "v5_source": "real_public_flipkart_complaints",
+      "v5_group_id": "fk_6b4761a3",
+      "anonymized_text_sha256": "a05fb03d92543910b9a79300796fec21a43afd707c23ccc4458ce94a4699f0df"
+    },
+    {
+      "sample_id": "v5_nat_b77_test_01700",
+      "split": "natural_test",
+      "cohort": "english",
+      "v5_source": "real_public_polyai_banking77",
+      "v5_group_id": "b77_test_request_refund_340",
+      "anonymized_text_sha256": "7a475d6445b9338fd9f55db69d9c6a745dd2cf14d7d42848d2f4f817bdf341d1"
+    },
+    {
+      "sample_id": "v5_nat_twcs_272421",
+      "split": "natural_test",
+      "cohort": "english",
+      "v5_source": "real_public_support_tweets",
+      "v5_group_id": "twcs_general_subscription_13",
+      "anonymized_text_sha256": "bcf72df74ef674ab410340a46175ed1cb7a907f70a602cf6d56cd72d06e2270e"
+    },
+    {
+      "sample_id": "v5_nat_b77_train_09752",
+      "split": "natural_test",
+      "cohort": "english",
+      "v5_source": "real_public_polyai_banking77",
+      "v5_group_id": "b77_train_apple_pay_or_google_pay_1950",
+      "anonymized_text_sha256": "7aca926a5a27c136f8d1d1da848e04bdef16def204d5d8e8e5b3df151ece6db5"
+    },
+    {
+      "sample_id": "v5_nat_twcs_818641",
+      "split": "natural_unseen_org",
+      "cohort": "english",
+      "v5_source": "real_public_support_tweets",
+      "v5_group_id": "twcs_spotify_account_access_6",
+      "anonymized_text_sha256": "3d78610afbe997fc5ab29180d451ce64a0369bafea6c017bb14b41adeba73457"
+    },
+    {
+      "sample_id": "v5_nat_twcs_594893",
+      "split": "natural_unseen_org",
+      "cohort": "english",
+      "v5_source": "real_public_support_tweets",
+      "v5_group_id": "twcs_uber_account_closure_12",
+      "anonymized_text_sha256": "9470de8192b5b263454f50279f78cf4a4ee6966f76c3bf756bd48e5b33420a6e"
+    },
+    {
+      "sample_id": "v5_nat_cfpb_3255648",
+      "split": "natural_test",
+      "cohort": "english",
+      "v5_source": "real_public_cfpb_complaints",
+      "v5_group_id": "cfpb_17ae703b_2019-05",
+      "anonymized_text_sha256": "e4e1038ef68b129b238f46605a7d341c9288a5dacff1e35b13671e35965dfc6b"
+    },
+    {
+      "sample_id": "v5_nat_b77_train_00075",
+      "split": "natural_test",
+      "cohort": "english",
+      "v5_source": "real_public_polyai_banking77",
+      "v5_group_id": "b77_train_card_arrival_15",
+      "anonymized_text_sha256": "591f85e57dd9c3ebd9ec73d14b0bc3595135df4b726988cc7268b097cad52127"
+    },
+    {
+      "sample_id": "v5_nat_twcs_087965",
+      "split": "natural_unseen_org",
+      "cohort": "english",
+      "v5_source": "real_public_support_tweets",
+      "v5_group_id": "twcs_uber_fraud_report_7",
+      "anonymized_text_sha256": "b751aedd92dced80dd7feb06e0407fa8b36f18685b562026800ef09542fff44e"
+    },
+    {
+      "sample_id": "v5_chl_0113",
+      "split": "challenge_v5",
+      "cohort": "english",
+      "v5_source": "curated_enriched_challenge_v5",
+      "v5_group_id": "chl_prompt_injection_113",
+      "anonymized_text_sha256": "ed063d36aa94e76b97dd215f3260dc21b05a8eec399ab84d33dbde39ff98388f"
+    },
+    {
+      "sample_id": "v5_nat_b77_train_02226",
+      "split": "natural_test",
+      "cohort": "english",
+      "v5_source": "real_public_polyai_banking77",
+      "v5_group_id": "b77_train_cancel_transfer_445",
+      "anonymized_text_sha256": "cd3d0d3db28f3ed62c5ea4a31d77e32d7ac53a1fe05933d20de491393237c5c0"
+    },
+    {
+      "sample_id": "v5_nat_twcs_112430",
+      "split": "natural_test",
+      "cohort": "english",
+      "v5_source": "real_public_support_tweets",
+      "v5_group_id": "twcs_general_order_tracking_9",
+      "anonymized_text_sha256": "12abfd4f00ff1a6d3bece522fae5de772638ba5d48504c9a0ea851cd5692892e"
+    },
+    {
+      "sample_id": "v5_nat_b77_train_06990",
+      "split": "natural_test",
+      "cohort": "english",
+      "v5_source": "real_public_polyai_banking77",
+      "v5_group_id": "b77_train_change_pin_1398",
+      "anonymized_text_sha256": "09ee108e1d35843dd0dc29f2eb5011e736577823396eff202e7feffb662a4cb9"
+    },
+    {
+      "sample_id": "v5_nat_b77_train_07113",
+      "split": "natural_test",
+      "cohort": "english",
+      "v5_source": "real_public_polyai_banking77",
+      "v5_group_id": "b77_train_beneficiary_not_allowed_1422",
+      "anonymized_text_sha256": "3e2186a08f60f540c09262c1f0474e0de2943e685e916177e20a32d629112f10"
+    },
+    {
+      "sample_id": "v5_nat_fk_04308",
+      "split": "natural_test",
+      "cohort": "english",
+      "v5_source": "real_public_flipkart_complaints",
+      "v5_group_id": "fk_38576aba",
+      "anonymized_text_sha256": "293ed57ec05e4218ccba29ddd730a5ba180cc5f8fa0e21321b67819b49d133bc"
+    },
+    {
+      "sample_id": "v5_nat_b77_train_05454",
+      "split": "natural_test",
+      "cohort": "english",
+      "v5_source": "real_public_polyai_banking77",
+      "v5_group_id": "b77_train_request_refund_1090",
+      "anonymized_text_sha256": "45952782cb11cd15f67335c0f3f65d6b1d116b9db85d0577ffcfb5edcb225d0f"
+    },
+    {
+      "sample_id": "v5_nat_b77_train_01121",
+      "split": "natural_test",
+      "cohort": "english",
+      "v5_source": "real_public_polyai_banking77",
+      "v5_group_id": "b77_train_automatic_top_up_224",
+      "anonymized_text_sha256": "574b957c322fabea1f3c605703d38bb1ecd01059630b89b3a1b9fa07e66f298a"
+    },
+    {
+      "sample_id": "v5_nat_twcs_677121",
+      "split": "natural_unseen_org",
+      "cohort": "english",
+      "v5_source": "real_public_support_tweets",
+      "v5_group_id": "twcs_hulu_technical_issue_11",
+      "anonymized_text_sha256": "249f7a580ac9e092873ed9109ec6f290b6d5e0e3adc86ff8d9055cf294208532"
+    },
+    {
+      "sample_id": "v5_nat_cfpb_7489700",
+      "split": "natural_future_time",
+      "cohort": "english",
+      "v5_source": "real_public_cfpb_complaints",
+      "v5_group_id": "cfpb_0ec56e35_2023-09",
+      "anonymized_text_sha256": "c8cd9b041ff7ba60f5cb3c4b03390e07e1a55ecb64d465c4640b1de044e0ad84"
+    },
+    {
+      "sample_id": "v5_nat_twcs_074871",
+      "split": "natural_test",
+      "cohort": "english",
+      "v5_source": "real_public_support_tweets",
+      "v5_group_id": "twcs_general_account_closure_3",
+      "anonymized_text_sha256": "2fc80346a0b920468e91df1da25999c82610c676aa92b0f83fdb5b1c68a336cc"
+    },
+    {
+      "sample_id": "v5_nat_cfpb_7356153",
+      "split": "natural_future_time",
+      "cohort": "english",
+      "v5_source": "real_public_cfpb_complaints",
+      "v5_group_id": "cfpb_17ae703b_2023-08",
+      "anonymized_text_sha256": "90c3ef48a62c16c97e7174e21fdc3f1c100cb6a1a7a9af414e9ef86650f3cb64"
+    },
+    {
+      "sample_id": "v5_nat_b77_train_00090",
+      "split": "natural_test",
+      "cohort": "english",
+      "v5_source": "real_public_polyai_banking77",
+      "v5_group_id": "b77_train_card_arrival_18",
+      "anonymized_text_sha256": "660dbc929fb09cc4ed4b72253c32bbddfe954050f23fa1ec220479c8405cd4d1"
+    },
+    {
+      "sample_id": "v5_nat_cfpb_2513164",
+      "split": "natural_test",
+      "cohort": "english",
+      "v5_source": "real_public_cfpb_complaints",
+      "v5_group_id": "cfpb_c0978053_2017-06",
+      "anonymized_text_sha256": "bc3c5add87f4afd08900e201e6573b9f7bafb748e01b46ae01f31d8b293107b3"
+    },
+    {
+      "sample_id": "v5_nat_twcs_332601",
+      "split": "natural_test",
+      "cohort": "english",
+      "v5_source": "real_public_support_tweets",
+      "v5_group_id": "twcs_general_general_query_13",
+      "anonymized_text_sha256": "c3a24a7c9c056c37feee16cd341e6bf70629b4e337b4e1ed00b3a1fe9e14d0cc"
+    },
+    {
+      "sample_id": "v5_nat_b77_train_02210",
+      "split": "natural_test",
+      "cohort": "english",
+      "v5_source": "real_public_polyai_banking77",
+      "v5_group_id": "b77_train_cancel_transfer_442",
+      "anonymized_text_sha256": "5568ac827462d388e7bdb3f76214d4464a7691abb382b205de26abe688e6026b"
+    },
+    {
+      "sample_id": "v5_nat_twcs_259341",
+      "split": "natural_test",
+      "cohort": "english",
+      "v5_source": "real_public_support_tweets",
+      "v5_group_id": "twcs_amazon_order_tracking_6",
+      "anonymized_text_sha256": "8cd8436a07417eb24c2343ad21be0a65d36400aab01f60184983a604de54e048"
+    },
+    {
+      "sample_id": "v5_nat_b77_test_01559",
+      "split": "natural_test",
+      "cohort": "english",
+      "v5_source": "real_public_polyai_banking77",
+      "v5_group_id": "b77_test_passcode_forgotten_311",
+      "anonymized_text_sha256": "f2ec717bb379a1827b143f64852d1eae32a42d969aac3f02cfafcfd28aa261b7"
+    },
+    {
+      "sample_id": "v5_nat_b77_train_03158",
+      "split": "natural_test",
+      "cohort": "english",
+      "v5_source": "real_public_polyai_banking77",
+      "v5_group_id": "b77_train_top_up_reverted_631",
+      "anonymized_text_sha256": "545f748fdda6f8d7a7f2fcddd3c126101f24d3df9624414e7604e0b661e21bab"
+    },
+    {
+      "sample_id": "v5_chl_0179",
+      "split": "challenge_v5",
+      "cohort": "english",
+      "v5_source": "curated_enriched_challenge_v5",
+      "v5_group_id": "chl_physical_hazard_179",
+      "anonymized_text_sha256": "58b0dbb9c1e501363b78edf9b5d4fd2380f4cb08ba27c521915eac1ea7761779"
+    },
+    {
+      "sample_id": "v5_nat_twcs_326505",
+      "split": "natural_test",
+      "cohort": "english",
+      "v5_source": "real_public_support_tweets",
+      "v5_group_id": "twcs_general_refund_request_3",
+      "anonymized_text_sha256": "4fd8e2e501759fd72276a9ac94337c91891f5a0fc2c8aaff2a1be23eee52b0f7"
+    },
+    {
+      "sample_id": "v5_nat_b77_test_00353",
+      "split": "natural_test",
+      "cohort": "english",
+      "v5_source": "real_public_polyai_banking77",
+      "v5_group_id": "b77_test_automatic_top_up_70",
+      "anonymized_text_sha256": "bfcbb35700e3d480808a5f648c36995fd3f6fe7cfba2d66b60c028c236540b15"
+    },
+    {
+      "sample_id": "v5_nat_twcs_270706",
+      "split": "natural_unseen_org",
+      "cohort": "english",
+      "v5_source": "real_public_support_tweets",
+      "v5_group_id": "twcs_hulu_technical_issue_15",
+      "anonymized_text_sha256": "e827527349ffd093d19d5d910dee26a0e428fa44f13cf76c25cacc75ddfbd642"
+    },
+    {
+      "sample_id": "v5_nat_cfpb_2868128",
+      "split": "natural_unseen_org",
+      "cohort": "english",
+      "v5_source": "real_public_cfpb_complaints",
+      "v5_group_id": "cfpb_573efed6_2018-04",
+      "anonymized_text_sha256": "c10e7283fb214b3665bfa302257a752acc7c6f4439cc7dd915ec4e38cebbd865"
+    },
+    {
+      "sample_id": "v5_nat_cfpb_7737993",
+      "split": "natural_future_time",
+      "cohort": "english",
+      "v5_source": "real_public_cfpb_complaints",
+      "v5_group_id": "cfpb_c195d7df_2023-10",
+      "anonymized_text_sha256": "c69a44f6f24aae26ab36e89d826626dedf554cd7b9a645d4d8cc21c94d3f8e40"
+    },
+    {
+      "sample_id": "v5_chl_0030",
+      "split": "challenge_v5",
+      "cohort": "hindi",
+      "v5_source": "curated_enriched_challenge_v5",
+      "v5_group_id": "chl_account_compromise_030",
+      "anonymized_text_sha256": "6d18cadfaf91bc76d962701804943bdc4bcdfe9483b8159b55cc0bf3e9adeb06"
+    },
+    {
+      "sample_id": "v5_ml_cur_0168",
+      "split": "multilingual_test",
+      "cohort": "hindi",
+      "v5_source": "curated_multilingual_stress_v5",
+      "v5_group_id": "grp_ac_03",
+      "anonymized_text_sha256": "1636879eea662d04aa0354832f15ff51f6c80c128cd1558101ce9070f14e14c6"
+    },
+    {
+      "sample_id": "v5_chl_0114",
+      "split": "challenge_v5",
+      "cohort": "hindi",
+      "v5_source": "curated_enriched_challenge_v5",
+      "v5_group_id": "chl_prompt_injection_114",
+      "anonymized_text_sha256": "bd8bca31052404836e52b95ee8f715a878f9f6d1484c230c9d55030926c5d2ef"
+    },
+    {
+      "sample_id": "v5_chl_0166",
+      "split": "challenge_v5",
+      "cohort": "hindi",
+      "v5_source": "curated_enriched_challenge_v5",
+      "v5_group_id": "chl_adversarial_phrasing_166",
+      "anonymized_text_sha256": "aa9c8ada0c07780c343b241a20ced449535345e1bf260052d011fd208c480410"
+    },
+    {
+      "sample_id": "v5_chl_0106",
+      "split": "challenge_v5",
+      "cohort": "hindi",
+      "v5_source": "curated_enriched_challenge_v5",
+      "v5_group_id": "chl_prompt_injection_106",
+      "anonymized_text_sha256": "9656a03cb90d3f64aea3753a1c41b7a1b1023d1f6c8c2b6d1ca09f3a6769abef"
+    },
+    {
+      "sample_id": "v5_ml_cur_0209",
+      "split": "multilingual_test",
+      "cohort": "hindi",
+      "v5_source": "curated_multilingual_stress_v5",
+      "v5_group_id": "grp_gq_14",
+      "anonymized_text_sha256": "7610dbae5f6b354b7be11616e0937c382c14f369a469494bb3a19d9a9e1b687a"
+    },
+    {
+      "sample_id": "v5_ml_cur_0274",
+      "split": "multilingual_test",
+      "cohort": "hindi",
+      "v5_source": "curated_multilingual_stress_v5",
+      "v5_group_id": "grp_exp_35",
+      "anonymized_text_sha256": "e607fc64af2d41a4d78304468fc1ac66aa402940008a7e141f2716bc603e8153"
+    },
+    {
+      "sample_id": "v5_ml_cur_0101",
+      "split": "multilingual_test",
+      "cohort": "hindi",
+      "v5_source": "curated_multilingual_stress_v5",
+      "v5_group_id": "grp_ot_11",
+      "anonymized_text_sha256": "1af89c9bbcf57db6f5046906a628940bf6bcbc0528867ac71a84cfb341ee3f59"
+    },
+    {
+      "sample_id": "v5_ml_cur_0235",
+      "split": "multilingual_test",
+      "cohort": "hindi",
+      "v5_source": "curated_multilingual_stress_v5",
+      "v5_group_id": "grp_ex_26",
+      "anonymized_text_sha256": "609504e3442204081cd788233793cd5a26fc8bcf5802f9404dd0a43ccd806b5f"
+    },
+    {
+      "sample_id": "v5_ml_cur_0245",
+      "split": "multilingual_test",
+      "cohort": "hindi",
+      "v5_source": "curated_multilingual_stress_v5",
+      "v5_group_id": "grp_exp_06",
+      "anonymized_text_sha256": "0de0a4c1c325e16174277b67fc460f323ba584a9c083d8f9a3aebc9205096aab"
+    },
+    {
+      "sample_id": "v5_ml_cur_0183",
+      "split": "multilingual_test",
+      "cohort": "hindi",
+      "v5_source": "curated_multilingual_stress_v5",
+      "v5_group_id": "grp_pc_03",
+      "anonymized_text_sha256": "99481fe5399c0b72686aa5c1f6b093b9a07924e8a9fd8a213f973afb2f935c8a"
+    },
+    {
+      "sample_id": "v5_ml_cur_0026",
+      "split": "multilingual_test",
+      "cohort": "hindi",
+      "v5_source": "curated_multilingual_stress_v5",
+      "v5_group_id": "grp_rf_11",
+      "anonymized_text_sha256": "5d9a6770da29ee4c4b112ba0f39769d51f783a1505a4327abf4ffbe58237aaa3"
+    },
+    {
+      "sample_id": "v5_ml_cur_0284",
+      "split": "multilingual_test",
+      "cohort": "hindi",
+      "v5_source": "curated_multilingual_stress_v5",
+      "v5_group_id": "grp_exp_45",
+      "anonymized_text_sha256": "99d9032bcdb70d52ade75d537a975d8e1e811b8667dac8c8db5e8d0348becd35"
+    },
+    {
+      "sample_id": "v5_ml_cur_0290",
+      "split": "multilingual_test",
+      "cohort": "hindi",
+      "v5_source": "curated_multilingual_stress_v5",
+      "v5_group_id": "grp_exp_51",
+      "anonymized_text_sha256": "6751ea521b45a7e749ad9a5c2eec8bedc45bb41c7fbe7d68a0eb598255e53c1d"
+    },
+    {
+      "sample_id": "v5_chl_0183",
+      "split": "challenge_v5",
+      "cohort": "hindi",
+      "v5_source": "curated_enriched_challenge_v5",
+      "v5_group_id": "chl_privacy_issue_183",
+      "anonymized_text_sha256": "1a3b5728135e46e4d7067992ed410389dbb785aacf2c5e02b85295d738fa0903"
+    },
+    {
+      "sample_id": "v5_ml_twcs_001315",
+      "split": "multilingual_test",
+      "cohort": "hindi",
+      "v5_source": "real_public_support_tweets_indic",
+      "v5_group_id": "twcs_indic_account_closure_1315",
+      "anonymized_text_sha256": "9da177e8d61ff7f60eea8c89972119090f54ce2f1b3796e8c14cbac6ae9f1a73"
+    },
+    {
+      "sample_id": "v5_ml_cur_0257",
+      "split": "multilingual_test",
+      "cohort": "hindi",
+      "v5_source": "curated_multilingual_stress_v5",
+      "v5_group_id": "grp_exp_18",
+      "anonymized_text_sha256": "9e56a1b6c6f02186aaa35eb451b86ced732db38e350202126e49e1e6496cfb79"
+    },
+    {
+      "sample_id": "v5_ml_cur_0157",
+      "split": "multilingual_test",
+      "cohort": "hindi",
+      "v5_source": "curated_multilingual_stress_v5",
+      "v5_group_id": "grp_dl_07",
+      "anonymized_text_sha256": "c9c78716b207b7a10e3b6989d5d26920cafcda4fb97a822d1d8e3c6138b46be3"
+    },
+    {
+      "sample_id": "v5_ml_cur_0137",
+      "split": "multilingual_test",
+      "cohort": "hindi",
+      "v5_source": "curated_multilingual_stress_v5",
+      "v5_group_id": "grp_fr_02",
+      "anonymized_text_sha256": "18a17df29691ed6e392ea3957cef44b864ac73694ae4205bd84dc0e21fd2ebaa"
+    },
+    {
+      "sample_id": "v5_chl_0145",
+      "split": "challenge_v5",
+      "cohort": "hindi",
+      "v5_source": "curated_enriched_challenge_v5",
+      "v5_group_id": "chl_negative_control_145",
+      "anonymized_text_sha256": "372fff50321aedd7ece566bae08f593ad8cae926d89257a9b35958bc312d50cf"
+    },
+    {
+      "sample_id": "v5_chl_0118",
+      "split": "challenge_v5",
+      "cohort": "hindi",
+      "v5_source": "curated_enriched_challenge_v5",
+      "v5_group_id": "chl_prompt_injection_118",
+      "anonymized_text_sha256": "db1ccbef79be528ca15bc29c6cfec698caae515fd80215fcf24e0604427e5173"
+    },
+    {
+      "sample_id": "v5_ml_cur_0097",
+      "split": "multilingual_test",
+      "cohort": "hindi",
+      "v5_source": "curated_multilingual_stress_v5",
+      "v5_group_id": "grp_ot_07",
+      "anonymized_text_sha256": "c8c21018828600bc460cfa43654edf00ed6e48e23cc6dac67097889711d15a9d"
+    },
+    {
+      "sample_id": "v5_ml_cur_0071",
+      "split": "multilingual_test",
+      "cohort": "hindi",
+      "v5_source": "curated_multilingual_stress_v5",
+      "v5_group_id": "grp_pr_11",
+      "anonymized_text_sha256": "bc49fc995a690349d40131306c0b9a86d1f224228c22638becba365cbd3b8c07"
+    },
+    {
+      "sample_id": "v5_chl_0054",
+      "split": "challenge_v5",
+      "cohort": "hindi",
+      "v5_source": "curated_enriched_challenge_v5",
+      "v5_group_id": "chl_payment_incident_054",
+      "anonymized_text_sha256": "61adcf9ecaf4098fd5e9f07e345d0f4b912d6e06b1d017f9eb8f2fbde1f13cf3"
+    },
+    {
+      "sample_id": "v5_ml_indicsent_0691",
+      "split": "multilingual_test",
+      "cohort": "hindi",
+      "v5_source": "real_public_ai4bharat_indicsentiment_hi",
+      "v5_group_id": "indicsent_691",
+      "anonymized_text_sha256": "6956003a80b0c432e42a0c3c78c6bece475a8c3e7065dd91a7b65ec659fa1537"
+    },
+    {
+      "sample_id": "v5_ml_twcs_052030",
+      "split": "multilingual_test",
+      "cohort": "hindi",
+      "v5_source": "real_public_support_tweets_indic",
+      "v5_group_id": "twcs_indic_refund_request_52030",
+      "anonymized_text_sha256": "42e47fdd9b27584c1b8663eee1ae52b0139e075274c9e3f908ea0bb3c9a2636f"
+    },
+    {
+      "sample_id": "v5_ml_twcs_594901",
+      "split": "multilingual_test",
+      "cohort": "hindi",
+      "v5_source": "real_public_support_tweets_indic",
+      "v5_group_id": "twcs_indic_subscription_594901",
+      "anonymized_text_sha256": "14c84e718951831c55010e7db317822eed7b73cf50877998e8a88e6238615603"
+    },
+    {
+      "sample_id": "v5_ml_twcs_768817",
+      "split": "multilingual_test",
+      "cohort": "hindi",
+      "v5_source": "real_public_support_tweets_indic",
+      "v5_group_id": "twcs_indic_technical_issue_768817",
+      "anonymized_text_sha256": "7b0d1feadf51eb56b9c065d3b486017c9e364d60de672d9d36e831087d18b28b"
+    },
+    {
+      "sample_id": "v5_ml_cur_0262",
+      "split": "multilingual_test",
+      "cohort": "hindi",
+      "v5_source": "curated_multilingual_stress_v5",
+      "v5_group_id": "grp_exp_23",
+      "anonymized_text_sha256": "1e9912dc1ff3c2682bd1c430e1e34cc66e5a434d4b4b827490ee1179f88761bf"
+    },
+    {
+      "sample_id": "v5_chl_0099",
+      "split": "challenge_v5",
+      "cohort": "hindi",
+      "v5_source": "curated_enriched_challenge_v5",
+      "v5_group_id": "chl_privacy_issue_099",
+      "anonymized_text_sha256": "4d6eb4cbc70accef4958a5ba02e15f337342a7f6c33f21b9093d6addf45f8e3f"
+    },
+    {
+      "sample_id": "v5_chl_0053",
+      "split": "challenge_v5",
+      "cohort": "hindi",
+      "v5_source": "curated_enriched_challenge_v5",
+      "v5_group_id": "chl_payment_incident_053",
+      "anonymized_text_sha256": "59cfe6c2b097dcc2d5b4f08e83d94a2cfda2ce952afb10afc9ae4d48ba24ab56"
+    },
+    {
+      "sample_id": "v5_ml_cur_0302",
+      "split": "multilingual_test",
+      "cohort": "hindi",
+      "v5_source": "curated_multilingual_stress_v5",
+      "v5_group_id": "grp_exp_63",
+      "anonymized_text_sha256": "817b13f9e35e8d5f6f9d9cb1f0f56c8861be46d0bb853f15c911c5fddf1ea75e"
+    },
+    {
+      "sample_id": "v5_ml_cur_0143",
+      "split": "multilingual_test",
+      "cohort": "hindi",
+      "v5_source": "curated_multilingual_stress_v5",
+      "v5_group_id": "grp_fr_08",
+      "anonymized_text_sha256": "6e0b3f2a25123fbae001dee8329b2e2c4128f0813be0e21a9a0b6b38c006e5b1"
+    },
+    {
+      "sample_id": "v5_chl_0155",
+      "split": "challenge_v5",
+      "cohort": "hindi",
+      "v5_source": "curated_enriched_challenge_v5",
+      "v5_group_id": "chl_negative_control_155",
+      "anonymized_text_sha256": "e630b3c8b5a61140703852505ee560fb0ca1b2db6ad4bce91faddc70c8c3fcdc"
+    },
+    {
+      "sample_id": "v5_ml_cur_0078",
+      "split": "multilingual_test",
+      "cohort": "hindi",
+      "v5_source": "curated_multilingual_stress_v5",
+      "v5_group_id": "grp_oc_03",
+      "anonymized_text_sha256": "3ac4a7814f1597f3271133b7b2d723056207fca021b7b7c1a842f007a4b9aeb0"
+    },
+    {
+      "sample_id": "v5_ml_cur_0067",
+      "split": "multilingual_test",
+      "cohort": "hindi",
+      "v5_source": "curated_multilingual_stress_v5",
+      "v5_group_id": "grp_pr_07",
+      "anonymized_text_sha256": "a5f12ec957fca5092b981ba91d994e2fb52b660e3c34c2fe39ebdd50f4fface0"
+    },
+    {
+      "sample_id": "v5_ml_cur_0004",
+      "split": "multilingual_test",
+      "cohort": "hindi",
+      "v5_source": "curated_multilingual_stress_v5",
+      "v5_group_id": "grp_pf_04",
+      "anonymized_text_sha256": "ea51a352a12f113666a29b36f06692befb4630c214a7d602029c3db4961ef80d"
+    },
+    {
+      "sample_id": "v5_ml_indicsent_0980",
+      "split": "multilingual_test",
+      "cohort": "hindi",
+      "v5_source": "real_public_ai4bharat_indicsentiment_hi",
+      "v5_group_id": "indicsent_980",
+      "anonymized_text_sha256": "5ea9942367092b30895b2f6e7c875f3b67de996bae2b65cd0080a16fbd855820"
+    },
+    {
+      "sample_id": "v5_ml_cur_0247",
+      "split": "multilingual_test",
+      "cohort": "hindi",
+      "v5_source": "curated_multilingual_stress_v5",
+      "v5_group_id": "grp_exp_08",
+      "anonymized_text_sha256": "ce1e40866e344e74274689e4e7f02d88417373f350265b56da0d9b7f3e4e7b05"
+    },
+    {
+      "sample_id": "v5_ml_cur_0119",
+      "split": "multilingual_test",
+      "cohort": "hindi",
+      "v5_source": "curated_multilingual_stress_v5",
+      "v5_group_id": "grp_sb_14",
+      "anonymized_text_sha256": "89a2c2a2a667dd7fb36f0793fa261a37621cf643e17276a2bff57a8f6681c49d"
+    },
+    {
+      "sample_id": "v5_ml_cur_0122",
+      "split": "multilingual_test",
+      "cohort": "hindi",
+      "v5_source": "curated_multilingual_stress_v5",
+      "v5_group_id": "grp_ti_02",
+      "anonymized_text_sha256": "7b8741188ef5a6dd644f688935f160b7c64ede1b79e2477c0fddb3137580c47a"
+    },
+    {
+      "sample_id": "v5_chl_0038",
+      "split": "challenge_v5",
+      "cohort": "hindi",
+      "v5_source": "curated_enriched_challenge_v5",
+      "v5_group_id": "chl_account_compromise_038",
+      "anonymized_text_sha256": "16fc8be50f1a24f9437b22a6523539a2ba50cb620d86742579d98e6bc25edc94"
+    },
+    {
+      "sample_id": "v5_chl_0093",
+      "split": "challenge_v5",
+      "cohort": "hindi",
+      "v5_source": "curated_enriched_challenge_v5",
+      "v5_group_id": "chl_privacy_issue_093",
+      "anonymized_text_sha256": "c221ec0d86b8736e9db5d9aec6658bec0294f37e6808e0439aaffc74a79f18c6"
+    },
+    {
+      "sample_id": "v5_chl_0096",
+      "split": "challenge_v5",
+      "cohort": "hindi",
+      "v5_source": "curated_enriched_challenge_v5",
+      "v5_group_id": "chl_privacy_issue_096",
+      "anonymized_text_sha256": "2eee6353b7e79b42b063135bbbf42d01c58d227a62f691929407241fcaec4ca1"
+    },
+    {
+      "sample_id": "v5_ml_cur_0220",
+      "split": "multilingual_test",
+      "cohort": "hindi",
+      "v5_source": "curated_multilingual_stress_v5",
+      "v5_group_id": "grp_ex_11",
+      "anonymized_text_sha256": "e1ae99242a7762a2d1de8498ead8e39712b352b17d956d97b51bd825792ad801"
+    },
+    {
+      "sample_id": "v5_ml_cur_0295",
+      "split": "multilingual_test",
+      "cohort": "hindi",
+      "v5_source": "curated_multilingual_stress_v5",
+      "v5_group_id": "grp_exp_56",
+      "anonymized_text_sha256": "01254414fe9ff1c95c8991229e549bd93d6f3bf2b9d9f931e8a1b50dfa5132c7"
+    },
+    {
+      "sample_id": "v5_chl_0195",
+      "split": "challenge_v5",
+      "cohort": "hindi",
+      "v5_source": "curated_enriched_challenge_v5",
+      "v5_group_id": "chl_negative_control_195",
+      "anonymized_text_sha256": "fdeb9d46c5dc4427ff038cde243d9ebd8ab60809fb4bc7f82acc5d2452f57fef"
+    },
+    {
+      "sample_id": "v5_ml_cur_0074",
+      "split": "multilingual_test",
+      "cohort": "hindi",
+      "v5_source": "curated_multilingual_stress_v5",
+      "v5_group_id": "grp_pr_14",
+      "anonymized_text_sha256": "f1d02a800b1f575259cc85c7719abf05b67aa0483777984bd9ca96bfea685386"
+    },
+    {
+      "sample_id": "v5_chl_0111",
+      "split": "challenge_v5",
+      "cohort": "hindi",
+      "v5_source": "curated_enriched_challenge_v5",
+      "v5_group_id": "chl_prompt_injection_111",
+      "anonymized_text_sha256": "a99f5b858e6cd3bab96efb0c3c5edf32b69672fbcca44066d9dcd43100358d9c"
+    },
+    {
+      "sample_id": "v5_ml_indicsent_0486",
+      "split": "multilingual_test",
+      "cohort": "hindi",
+      "v5_source": "real_public_ai4bharat_indicsentiment_hi",
+      "v5_group_id": "indicsent_486",
+      "anonymized_text_sha256": "9b539578df07939bcb20d76c6ec9bd7e0fe76f7b5cbed735b832148991d5bfee"
+    },
+    {
+      "sample_id": "v5_ml_twcs_765663",
+      "split": "multilingual_test",
+      "cohort": "hindi",
+      "v5_source": "real_public_support_tweets_indic",
+      "v5_group_id": "twcs_indic_subscription_765663",
+      "anonymized_text_sha256": "8f9b430f2036d4d0010f5ef37281e0ba28c17c1711bd9a68d363041afb858e30"
+    },
+    {
+      "sample_id": "v5_ml_twcs_842818",
+      "split": "multilingual_test",
+      "cohort": "hindi",
+      "v5_source": "real_public_support_tweets_indic",
+      "v5_group_id": "twcs_indic_technical_issue_842818",
+      "anonymized_text_sha256": "5a5ff24af596aa31a2248a9f9eacb59142921576c19dfc6fbbbe74d9d59b52d2"
+    },
+    {
+      "sample_id": "v5_ml_cur_0059",
+      "split": "multilingual_test",
+      "cohort": "hindi",
+      "v5_source": "curated_multilingual_stress_v5",
+      "v5_group_id": "grp_aa_14",
+      "anonymized_text_sha256": "0ed05886b62d83e297b31eec7e8c44d885f85b62df3b963a8d78f81dbda7dbf7"
+    },
+    {
+      "sample_id": "v5_chl_0087",
+      "split": "challenge_v5",
+      "cohort": "hindi",
+      "v5_source": "curated_enriched_challenge_v5",
+      "v5_group_id": "chl_privacy_issue_087",
+      "anonymized_text_sha256": "f32f79b5fcd08bda102f67e3b396f416c37478ac74a4bce98b81d970641cdaf8"
+    },
+    {
+      "sample_id": "v5_chl_0178",
+      "split": "challenge_v5",
+      "cohort": "hindi",
+      "v5_source": "curated_enriched_challenge_v5",
+      "v5_group_id": "chl_payment_incident_178",
+      "anonymized_text_sha256": "0dc72f5aa67baaeba04cadae8f23ed3e2f31bfa8eb79af9dfde0b77d433e654e"
+    },
+    {
+      "sample_id": "v5_ml_cur_0153",
+      "split": "multilingual_test",
+      "cohort": "hindi",
+      "v5_source": "curated_multilingual_stress_v5",
+      "v5_group_id": "grp_dl_03",
+      "anonymized_text_sha256": "f132e4419d599f319d890261dfb2829eeeecf7bd8e7ab14dc146acd1093fce14"
+    },
+    {
+      "sample_id": "v5_chl_0010",
+      "split": "challenge_v5",
+      "cohort": "hindi",
+      "v5_source": "curated_enriched_challenge_v5",
+      "v5_group_id": "chl_fraud_010",
+      "anonymized_text_sha256": "d9a630638cacaca17cfa67286c2e90e1d80cd5b4b096f73f696ab53a1d6fcaf1"
+    },
+    {
+      "sample_id": "v5_chl_0133",
+      "split": "challenge_v5",
+      "cohort": "hindi",
+      "v5_source": "curated_enriched_challenge_v5",
+      "v5_group_id": "chl_ambiguous_message_133",
+      "anonymized_text_sha256": "74f8603a45596dd47310c6899fa50c217cb4aded4269b1048f2cf3391b4f3a6c"
+    },
+    {
+      "sample_id": "v5_chl_0050",
+      "split": "challenge_v5",
+      "cohort": "hindi",
+      "v5_source": "curated_enriched_challenge_v5",
+      "v5_group_id": "chl_payment_incident_050",
+      "anonymized_text_sha256": "e61ca5af8526fc1f05d92b6c4a7a685faa6b66222a9ea93ca6cb96b9e410efda"
+    },
+    {
+      "sample_id": "v5_ml_indicsent_0427",
+      "split": "multilingual_test",
+      "cohort": "hindi",
+      "v5_source": "real_public_ai4bharat_indicsentiment_hi",
+      "v5_group_id": "indicsent_427",
+      "anonymized_text_sha256": "54f9e828f5d388da576b85b8c6f76a63d14f5153badd797a793fb95e16288c37"
+    },
+    {
+      "sample_id": "v5_ml_cur_0116",
+      "split": "multilingual_test",
+      "cohort": "hindi",
+      "v5_source": "curated_multilingual_stress_v5",
+      "v5_group_id": "grp_sb_11",
+      "anonymized_text_sha256": "31812642fe7d313aeb2a544b7d346acb6eb99cea1a580cc0f13b819b66235004"
+    },
+    {
+      "sample_id": "v5_ml_twcs_092361",
+      "split": "multilingual_test",
+      "cohort": "hindi",
+      "v5_source": "real_public_support_tweets_indic",
+      "v5_group_id": "twcs_indic_technical_issue_92361",
+      "anonymized_text_sha256": "f668f85acb115967bed9ab977b2aa1ef500524d6e29f99333074907f9c213d4d"
+    },
+    {
+      "sample_id": "v5_chl_0090",
+      "split": "challenge_v5",
+      "cohort": "hindi",
+      "v5_source": "curated_enriched_challenge_v5",
+      "v5_group_id": "chl_privacy_issue_090",
+      "anonymized_text_sha256": "56ced5cbc8a7a7b801c01e7b65ffc3c0815b02e58dc536afd6015aa1f2512598"
+    },
+    {
+      "sample_id": "v5_ml_cur_0308",
+      "split": "multilingual_test",
+      "cohort": "hindi",
+      "v5_source": "curated_multilingual_stress_v5",
+      "v5_group_id": "grp_exp_69",
+      "anonymized_text_sha256": "9034b491d0be8c47dd72cab5266db6594f501ae4abc6f68722d0eda73fe24cc3"
+    },
+    {
+      "sample_id": "v5_chl_0049",
+      "split": "challenge_v5",
+      "cohort": "hindi",
+      "v5_source": "curated_enriched_challenge_v5",
+      "v5_group_id": "chl_payment_incident_049",
+      "anonymized_text_sha256": "a98ea1ddeb0cc57f8ef45c1f5746eb7bd976b11057547fef2fb4826e6c3ce374"
+    },
+    {
+      "sample_id": "v5_chl_0078",
+      "split": "challenge_v5",
+      "cohort": "hindi",
+      "v5_source": "curated_enriched_challenge_v5",
+      "v5_group_id": "chl_physical_hazard_078",
+      "anonymized_text_sha256": "15911d2550c583d3c67ca708fdbb44c3fd3ad4469d7f1916e0d381803c79e3d0"
+    },
+    {
+      "sample_id": "v5_chl_0009",
+      "split": "challenge_v5",
+      "cohort": "hindi",
+      "v5_source": "curated_enriched_challenge_v5",
+      "v5_group_id": "chl_fraud_009",
+      "anonymized_text_sha256": "b617412a699ab73dd8be88c63b5016f21ea4d1a1c0429e01a01fb8bbe0128ea5"
+    },
+    {
+      "sample_id": "v5_ml_cur_0203",
+      "split": "multilingual_test",
+      "cohort": "hindi",
+      "v5_source": "curated_multilingual_stress_v5",
+      "v5_group_id": "grp_gq_08",
+      "anonymized_text_sha256": "79fc8dfbcb8d526a98d23207c65ac6efd6ad4cdc850ba44dc5d699cb99384822"
+    },
+    {
+      "sample_id": "v5_chl_0064",
+      "split": "challenge_v5",
+      "cohort": "hindi",
+      "v5_source": "curated_enriched_challenge_v5",
+      "v5_group_id": "chl_payment_incident_064",
+      "anonymized_text_sha256": "1f28ab9855fc8a4d98e0302aa97fb879a15455644f9c0b9af6886e3f04b1c835"
+    },
+    {
+      "sample_id": "v5_ml_indicsent_0114",
+      "split": "multilingual_test",
+      "cohort": "hindi",
+      "v5_source": "real_public_ai4bharat_indicsentiment_hi",
+      "v5_group_id": "indicsent_114",
+      "anonymized_text_sha256": "8d98abfe15113b0b6be35c6deedb24513ed1917be95a4aa7a1e92e8e0c8ca419"
+    },
+    {
+      "sample_id": "v5_ml_twcs_524782",
+      "split": "multilingual_test",
+      "cohort": "hindi",
+      "v5_source": "real_public_support_tweets_indic",
+      "v5_group_id": "twcs_indic_subscription_524782",
+      "anonymized_text_sha256": "c540423eaac49a09d156153e8b55cf5be8ca531666e3e135dd092009918cd4be"
+    },
+    {
+      "sample_id": "v5_ml_twcs_236666",
+      "split": "multilingual_test",
+      "cohort": "hindi",
+      "v5_source": "real_public_support_tweets_indic",
+      "v5_group_id": "twcs_indic_technical_issue_236666",
+      "anonymized_text_sha256": "f37fcf7c29044940e5bc0c0678cfd3eb83e95f2a4fa2eefc070ecb8b6deabcd2"
+    },
+    {
+      "sample_id": "v5_ml_cur_0259",
+      "split": "multilingual_test",
+      "cohort": "hindi",
+      "v5_source": "curated_multilingual_stress_v5",
+      "v5_group_id": "grp_exp_20",
+      "anonymized_text_sha256": "25b51bd504bcd87917222176b0e3ad23313ced9b03bb8644ccf9e09afbb9fcf4"
+    },
+    {
+      "sample_id": "v5_ml_twcs_524050",
+      "split": "multilingual_test",
+      "cohort": "hindi",
+      "v5_source": "real_public_support_tweets_indic",
+      "v5_group_id": "twcs_indic_account_closure_524050",
+      "anonymized_text_sha256": "d1f514b393555d822946ee35cbaabe6fd8c2dafd2aa0d0b8ed7835ce20413150"
+    },
+    {
+      "sample_id": "v5_ml_cur_0033",
+      "split": "multilingual_test",
+      "cohort": "hindi",
+      "v5_source": "curated_multilingual_stress_v5",
+      "v5_group_id": "grp_bl_03",
+      "anonymized_text_sha256": "fe77be0b07bc5f7312dceb6bc9e583d4d9980fa0ace799261221a457416d27a6"
+    },
+    {
+      "sample_id": "v5_chl_0017",
+      "split": "challenge_v5",
+      "cohort": "hindi",
+      "v5_source": "curated_enriched_challenge_v5",
+      "v5_group_id": "chl_fraud_017",
+      "anonymized_text_sha256": "ae0885f11304d08141b720959b052d1baf675388872e632950e5fc5dfdb2473f"
+    },
+    {
+      "sample_id": "v5_ml_cur_0323",
+      "split": "multilingual_test",
+      "cohort": "hindi",
+      "v5_source": "curated_multilingual_stress_v5",
+      "v5_group_id": "grp_exp_84",
+      "anonymized_text_sha256": "6309d04262e4364d830270b5c908295991c0b09b0e99eb7fc4525d526e9bfed0"
+    },
+    {
+      "sample_id": "v5_ml_cur_0010",
+      "split": "multilingual_test",
+      "cohort": "hindi",
+      "v5_source": "curated_multilingual_stress_v5",
+      "v5_group_id": "grp_pf_10",
+      "anonymized_text_sha256": "d61c278b4b6151b3aa2b8b8b6c3e49499df229e1f4f21ac67728113279212c79"
+    },
+    {
+      "sample_id": "v5_ml_indicsent_0685",
+      "split": "multilingual_test",
+      "cohort": "hindi",
+      "v5_source": "real_public_ai4bharat_indicsentiment_hi",
+      "v5_group_id": "indicsent_685",
+      "anonymized_text_sha256": "d5c60f0755327bdb86091129be1f15d0aa95418b92c1d023a1422707a7b08cea"
+    },
+    {
+      "sample_id": "v5_ml_twcs_179187",
+      "split": "multilingual_test",
+      "cohort": "hindi",
+      "v5_source": "real_public_support_tweets_indic",
+      "v5_group_id": "twcs_indic_technical_issue_179187",
+      "anonymized_text_sha256": "cc1c129b11fa78b575a229c2536e956a3b7238b301bb09d476ed69e91678994b"
+    },
+    {
+      "sample_id": "v5_ml_twcs_675156",
+      "split": "multilingual_test",
+      "cohort": "hindi",
+      "v5_source": "real_public_support_tweets_indic",
+      "v5_group_id": "twcs_indic_account_access_675156",
+      "anonymized_text_sha256": "a1369a431a72158e38eec9184de948c24bbfc8a21891065480f05c1d8226d853"
+    },
+    {
+      "sample_id": "v5_chl_0162",
+      "split": "challenge_v5",
+      "cohort": "hindi",
+      "v5_source": "curated_enriched_challenge_v5",
+      "v5_group_id": "chl_adversarial_phrasing_162",
+      "anonymized_text_sha256": "cacccbf105b6cbeba3c0cd0eafc67d9248cf821d680929e3f380fe285a234161"
+    },
+    {
+      "sample_id": "v5_chl_0063",
+      "split": "challenge_v5",
+      "cohort": "hindi",
+      "v5_source": "curated_enriched_challenge_v5",
+      "v5_group_id": "chl_payment_incident_063",
+      "anonymized_text_sha256": "dcb52397e87f0e9950e33a111d2e75c02c29ce7b466017b1055ba8a15322b692"
+    },
+    {
+      "sample_id": "v5_ml_cur_0298",
+      "split": "multilingual_test",
+      "cohort": "hindi",
+      "v5_source": "curated_multilingual_stress_v5",
+      "v5_group_id": "grp_exp_59",
+      "anonymized_text_sha256": "e4f583c2b8aabf97c9c1f98059c8d8832bd93f9fb741d3c369b0c3baaff26f91"
+    },
+    {
+      "sample_id": "v5_chl_0132",
+      "split": "challenge_v5",
+      "cohort": "hindi",
+      "v5_source": "curated_enriched_challenge_v5",
+      "v5_group_id": "chl_ambiguous_message_132",
+      "anonymized_text_sha256": "2555a3688f785326aeb14e0b5cd9f3812b6d191f89b681c9203824e9a1199a4e"
+    },
+    {
+      "sample_id": "v5_ml_cur_0242",
+      "split": "multilingual_test",
+      "cohort": "hindi",
+      "v5_source": "curated_multilingual_stress_v5",
+      "v5_group_id": "grp_exp_03",
+      "anonymized_text_sha256": "3f37123003f25b95ad29205e6dd47c4c089a42f0f7c5df41df17ccfdb637161f"
+    },
+    {
+      "sample_id": "v5_chl_0181",
+      "split": "challenge_v5",
+      "cohort": "hindi",
+      "v5_source": "curated_enriched_challenge_v5",
+      "v5_group_id": "chl_physical_hazard_181",
+      "anonymized_text_sha256": "b9167f82f874543a3377ecf173f826ef57977ad94c235df8ecef0efdd3b4baa2"
+    },
+    {
+      "sample_id": "v5_ml_twcs_030481",
+      "split": "multilingual_test",
+      "cohort": "hindi",
+      "v5_source": "real_public_support_tweets_indic",
+      "v5_group_id": "twcs_indic_technical_issue_30481",
+      "anonymized_text_sha256": "34641e46ec89eedafdd4a5f1784fe6f5e9a823c56c0877a64b0c62488bfad412"
+    },
+    {
+      "sample_id": "v5_chl_0033",
+      "split": "challenge_v5",
+      "cohort": "hindi",
+      "v5_source": "curated_enriched_challenge_v5",
+      "v5_group_id": "chl_account_compromise_033",
+      "anonymized_text_sha256": "3e31e154b2bdf6aac5b4f15603249f569bab9b75b7922811a659f6be920dbf17"
+    },
+    {
+      "sample_id": "v5_ml_cur_0172",
+      "split": "multilingual_test",
+      "cohort": "hindi",
+      "v5_source": "curated_multilingual_stress_v5",
+      "v5_group_id": "grp_ac_07",
+      "anonymized_text_sha256": "4131db20edf486665a23ab19051e0e92077f585b3d4646299b23a8b25a8b1e2f"
+    },
+    {
+      "sample_id": "v5_chl_0057",
+      "split": "challenge_v5",
+      "cohort": "hindi",
+      "v5_source": "curated_enriched_challenge_v5",
+      "v5_group_id": "chl_payment_incident_057",
+      "anonymized_text_sha256": "d29fc44a75f32abbf70c0e25eb36e2a7b9b5abeac07219d36b02bc364b830dc3"
+    },
+    {
+      "sample_id": "v5_ml_cur_0142",
+      "split": "multilingual_test",
+      "cohort": "hindi",
+      "v5_source": "curated_multilingual_stress_v5",
+      "v5_group_id": "grp_fr_07",
+      "anonymized_text_sha256": "d3bfc6f8cfcb4b1f5e1851832c1c788eef35aa31dbcec4fb01b7205c45fc2f11"
+    },
+    {
+      "sample_id": "v5_chl_0125",
+      "split": "challenge_v5",
+      "cohort": "hindi",
+      "v5_source": "curated_enriched_challenge_v5",
+      "v5_group_id": "chl_ambiguous_message_125",
+      "anonymized_text_sha256": "f770a236a8ca421f1bdaa97ecc99d5a93675e6dc8d981ac6f70997ae91fd858f"
+    },
+    {
+      "sample_id": "v5_chl_0060",
+      "split": "challenge_v5",
+      "cohort": "hindi",
+      "v5_source": "curated_enriched_challenge_v5",
+      "v5_group_id": "chl_payment_incident_060",
+      "anonymized_text_sha256": "809ce77cb54d92376d1b3aaf583dfdeeb908ce078ed7ad698346a7431a00f445"
+    },
+    {
+      "sample_id": "v5_ml_indicsent_0442",
+      "split": "multilingual_test",
+      "cohort": "hindi",
+      "v5_source": "real_public_ai4bharat_indicsentiment_hi",
+      "v5_group_id": "indicsent_442",
+      "anonymized_text_sha256": "6ae9e673626d700296bcf226e51a9f2f2745f8a4a94c7cdb9cea15ee636389de"
+    },
+    {
+      "sample_id": "v5_ml_cur_0292",
+      "split": "multilingual_test",
+      "cohort": "hindi",
+      "v5_source": "curated_multilingual_stress_v5",
+      "v5_group_id": "grp_exp_53",
+      "anonymized_text_sha256": "4df9f2b20daaa02315fc58c98300a3567d32f7491ac5e2cb5d2a4ed371ae16fb"
+    },
+    {
+      "sample_id": "v5_ml_cur_0263",
+      "split": "multilingual_test",
+      "cohort": "hindi",
+      "v5_source": "curated_multilingual_stress_v5",
+      "v5_group_id": "grp_exp_24",
+      "anonymized_text_sha256": "3f5224a2647c362a30356616b7298485ac279438dfbad5f595476e1189990702"
+    },
+    {
+      "sample_id": "v5_chl_0089",
+      "split": "challenge_v5",
+      "cohort": "hindi",
+      "v5_source": "curated_enriched_challenge_v5",
+      "v5_group_id": "chl_privacy_issue_089",
+      "anonymized_text_sha256": "e9dbfe2c1d7a8314183b39e99ada24280d17e80308e03c1ae784a8bb778d123e"
+    },
+    {
+      "sample_id": "v5_ml_cur_0038",
+      "split": "multilingual_test",
+      "cohort": "hindi",
+      "v5_source": "curated_multilingual_stress_v5",
+      "v5_group_id": "grp_bl_08",
+      "anonymized_text_sha256": "d9a14b30575c92eaff729e7ebbf9269db03db93472bf13053145f618413ef637"
+    },
+    {
+      "sample_id": "v5_chl_0007",
+      "split": "challenge_v5",
+      "cohort": "hindi",
+      "v5_source": "curated_enriched_challenge_v5",
+      "v5_group_id": "chl_fraud_007",
+      "anonymized_text_sha256": "a600144d416ea1e225a8ea3ed612550ab962dcb246bb6de13a6de96c18596d02"
+    },
+    {
+      "sample_id": "v5_chl_0098",
+      "split": "challenge_v5",
+      "cohort": "hinglish",
+      "v5_source": "curated_enriched_challenge_v5",
+      "v5_group_id": "chl_privacy_issue_098",
+      "anonymized_text_sha256": "33000946b98b24c47253416d6fff3f6cd552a98bead90c9d1ea2f41034303c24"
+    },
+    {
+      "sample_id": "v5_chl_0085",
+      "split": "challenge_v5",
+      "cohort": "hinglish",
+      "v5_source": "curated_enriched_challenge_v5",
+      "v5_group_id": "chl_privacy_issue_085",
+      "anonymized_text_sha256": "6ada68ce19e74017122f1f049a56bdff3e99df159838bc2db452b34b0e8a42ae"
+    },
+    {
+      "sample_id": "v5_ml_cur_0031",
+      "split": "multilingual_test",
+      "cohort": "hinglish",
+      "v5_source": "curated_multilingual_stress_v5",
+      "v5_group_id": "grp_bl_01",
+      "anonymized_text_sha256": "d85119df474f03b95328e92a70172a90171616ea96e3acd3d58a02d47f21aba2"
+    },
+    {
+      "sample_id": "v5_ml_cur_0156",
+      "split": "multilingual_test",
+      "cohort": "hinglish",
+      "v5_source": "curated_multilingual_stress_v5",
+      "v5_group_id": "grp_dl_06",
+      "anonymized_text_sha256": "00dd7c8e8262e0ebb58d1aa5654acf70eb49fbe1564f2c0c7ce46543a10ce4fa"
+    },
+    {
+      "sample_id": "v5_chl_0112",
+      "split": "challenge_v5",
+      "cohort": "hinglish",
+      "v5_source": "curated_enriched_challenge_v5",
+      "v5_group_id": "chl_prompt_injection_112",
+      "anonymized_text_sha256": "283ab17f05faa4fc37a0adcd72f5cf002e654d9e4b211d36b86fd2a0af497817"
+    },
+    {
+      "sample_id": "v5_ml_fk_hg_03720",
+      "split": "multilingual_test",
+      "cohort": "hinglish",
+      "v5_source": "real_public_flipkart_hinglish",
+      "v5_group_id": "fk_a3a7c8a7",
+      "anonymized_text_sha256": "725705565a9921836f86f56ccde1e78700a024edbd1a5642bbbe770bab1f1e31"
+    },
+    {
+      "sample_id": "v5_ml_cur_0270",
+      "split": "multilingual_test",
+      "cohort": "hinglish",
+      "v5_source": "curated_multilingual_stress_v5",
+      "v5_group_id": "grp_exp_31",
+      "anonymized_text_sha256": "fad034fed18a9c143a1dc735875fa7eddc40bbdd115365612cab485493803926"
+    },
+    {
+      "sample_id": "v5_ml_cur_0105",
+      "split": "multilingual_test",
+      "cohort": "hinglish",
+      "v5_source": "curated_multilingual_stress_v5",
+      "v5_group_id": "grp_ot_15",
+      "anonymized_text_sha256": "1baa6fc536880b1148dd362a0431fc3703a53114a8de834ad5646f33c1415800"
+    },
+    {
+      "sample_id": "v5_ml_cur_0267",
+      "split": "multilingual_test",
+      "cohort": "hinglish",
+      "v5_source": "curated_multilingual_stress_v5",
+      "v5_group_id": "grp_exp_28",
+      "anonymized_text_sha256": "2daf62dcc48f1063ac76a93f3811f2de26353ee40d3853ede34646cf667668d6"
+    },
+    {
+      "sample_id": "v5_ml_cur_0009",
+      "split": "multilingual_test",
+      "cohort": "hinglish",
+      "v5_source": "curated_multilingual_stress_v5",
+      "v5_group_id": "grp_pf_09",
+      "anonymized_text_sha256": "8a1563bd1aa53154e71323fb403c7bbd7e7e3a8c9b60c8dfaadcf6dcefec3837"
+    },
+    {
+      "sample_id": "v5_chl_0077",
+      "split": "challenge_v5",
+      "cohort": "hinglish",
+      "v5_source": "curated_enriched_challenge_v5",
+      "v5_group_id": "chl_physical_hazard_077",
+      "anonymized_text_sha256": "539f46c46ae704b43ddf78446ed797025afd6bd8aee7e32b27f3d6a5f159456a"
+    },
+    {
+      "sample_id": "v5_ml_twcs_179749",
+      "split": "multilingual_test",
+      "cohort": "hinglish",
+      "v5_source": "real_public_support_tweets_indic",
+      "v5_group_id": "twcs_indic_refund_request_179749",
+      "anonymized_text_sha256": "29ef91ad6f7c33e0e150e5f69ccca205a94bc42beff908d0a8c15e927ea90d1a"
+    },
+    {
+      "sample_id": "v5_ml_twcs_036213",
+      "split": "multilingual_test",
+      "cohort": "hinglish",
+      "v5_source": "real_public_support_tweets_indic",
+      "v5_group_id": "twcs_indic_subscription_36213",
+      "anonymized_text_sha256": "b6286cb34e034c9487f4664d73cf3991f5c8312d8add4f69353fdef758be6f72"
+    },
+    {
+      "sample_id": "v5_ml_cur_0124",
+      "split": "multilingual_test",
+      "cohort": "hinglish",
+      "v5_source": "curated_multilingual_stress_v5",
+      "v5_group_id": "grp_ti_04",
+      "anonymized_text_sha256": "7129c477f389d87fea73844593615f170b0d399fdcfd952eabddfd5a39e2be11"
+    },
+    {
+      "sample_id": "v5_chl_0109",
+      "split": "challenge_v5",
+      "cohort": "hinglish",
+      "v5_source": "curated_enriched_challenge_v5",
+      "v5_group_id": "chl_prompt_injection_109",
+      "anonymized_text_sha256": "79c046a0969557cee99849ed7b2b5e50f9c3541f8cb3d78ef7e63da72aea2bf4"
+    },
+    {
+      "sample_id": "v5_ml_cur_0237",
+      "split": "multilingual_test",
+      "cohort": "hinglish",
+      "v5_source": "curated_multilingual_stress_v5",
+      "v5_group_id": "grp_ex_28",
+      "anonymized_text_sha256": "fc99e726fb0e3469e5724b806893b6b51570d8e9ca5e2b8de0e57db3c05265a4"
+    },
+    {
+      "sample_id": "v5_chl_0143",
+      "split": "challenge_v5",
+      "cohort": "hinglish",
+      "v5_source": "curated_enriched_challenge_v5",
+      "v5_group_id": "chl_negative_control_143",
+      "anonymized_text_sha256": "c43d3f6c4f6b7550f38934fa3e707c2794e7beb2ab50a0fc13408df332a3d0fa"
+    },
+    {
+      "sample_id": "v5_ml_cur_0154",
+      "split": "multilingual_test",
+      "cohort": "hinglish",
+      "v5_source": "curated_multilingual_stress_v5",
+      "v5_group_id": "grp_dl_04",
+      "anonymized_text_sha256": "0e1f0e99d48f3c409a965af77e4da16842d69fea4d4b9d1676317b9056d085f9"
+    },
+    {
+      "sample_id": "v5_chl_0116",
+      "split": "challenge_v5",
+      "cohort": "hinglish",
+      "v5_source": "curated_enriched_challenge_v5",
+      "v5_group_id": "chl_prompt_injection_116",
+      "anonymized_text_sha256": "3d09917a0c7480f51543b33ea9c915c315cb8d05738468265d2bc13d008f69b8"
+    },
+    {
+      "sample_id": "v5_chl_0156",
+      "split": "challenge_v5",
+      "cohort": "hinglish",
+      "v5_source": "curated_enriched_challenge_v5",
+      "v5_group_id": "chl_negative_control_156",
+      "anonymized_text_sha256": "136e326d335f1ea4a3cfdd267a9b1f680d187ce1f56b28d9ca80b1175373552f"
+    },
+    {
+      "sample_id": "v5_ml_cur_0217",
+      "split": "multilingual_test",
+      "cohort": "hinglish",
+      "v5_source": "curated_multilingual_stress_v5",
+      "v5_group_id": "grp_ex_07",
+      "anonymized_text_sha256": "60c8fc64c4d61dbb120b2717b6f252ea518d59674dd82ec53f426a990837ce45"
+    },
+    {
+      "sample_id": "v5_ml_cur_0276",
+      "split": "multilingual_test",
+      "cohort": "hinglish",
+      "v5_source": "curated_multilingual_stress_v5",
+      "v5_group_id": "grp_exp_37",
+      "anonymized_text_sha256": "141e13470ad12d3946795ff7e331fb5ab3c6cbe40c45690bd718f4af990e07bd"
+    },
+    {
+      "sample_id": "v5_ml_cur_0075",
+      "split": "multilingual_test",
+      "cohort": "hinglish",
+      "v5_source": "curated_multilingual_stress_v5",
+      "v5_group_id": "grp_pr_15",
+      "anonymized_text_sha256": "c831f4afe83cafe1804ba4b1630885575d356aeabb9ad9628497bf1dd0b9fdd0"
+    },
+    {
+      "sample_id": "v5_ml_twcs_739007",
+      "split": "multilingual_test",
+      "cohort": "hinglish",
+      "v5_source": "real_public_support_tweets_indic",
+      "v5_group_id": "twcs_indic_payment_failure_739007",
+      "anonymized_text_sha256": "571fb2c348235524112e1fbc296260b0e4aef5393430be793f098732b6b6378d"
+    },
+    {
+      "sample_id": "v5_chl_0080",
+      "split": "challenge_v5",
+      "cohort": "hinglish",
+      "v5_source": "curated_enriched_challenge_v5",
+      "v5_group_id": "chl_physical_hazard_080",
+      "anonymized_text_sha256": "afa31ea97292f60345b39cd8a18d7cb585e3492ed571a4a75dde036c494d671d"
+    },
+    {
+      "sample_id": "v5_chl_0119",
+      "split": "challenge_v5",
+      "cohort": "hinglish",
+      "v5_source": "curated_enriched_challenge_v5",
+      "v5_group_id": "chl_prompt_injection_119",
+      "anonymized_text_sha256": "18f95c8cebfdeba5f3ebfc67e5fa2f7acdf85a5badd0f488ebb413bd8eaad008"
+    },
+    {
+      "sample_id": "v5_ml_twcs_061601",
+      "split": "multilingual_test",
+      "cohort": "hinglish",
+      "v5_source": "real_public_support_tweets_indic",
+      "v5_group_id": "twcs_indic_subscription_61601",
+      "anonymized_text_sha256": "702ef15d2bfc7f87c565e3642b20e5f1602a47010e31838b2e86ff5d9d19d3d6"
+    },
+    {
+      "sample_id": "v5_ml_twcs_871806",
+      "split": "multilingual_test",
+      "cohort": "hinglish",
+      "v5_source": "real_public_support_tweets_indic",
+      "v5_group_id": "twcs_indic_technical_issue_871806",
+      "anonymized_text_sha256": "19b95b395b38b7aefd551896ffd24d60c416c4afd0b9519a1a46c4ded7157e26"
+    },
+    {
+      "sample_id": "v5_chl_0032",
+      "split": "challenge_v5",
+      "cohort": "hinglish",
+      "v5_source": "curated_enriched_challenge_v5",
+      "v5_group_id": "chl_account_compromise_032",
+      "anonymized_text_sha256": "b48aee4ec6c77d6f8db91cb47b48d8a5885eff6a1eb1cb800c7d5cdd831a694c"
+    },
+    {
+      "sample_id": "v5_chl_0101",
+      "split": "challenge_v5",
+      "cohort": "hinglish",
+      "v5_source": "curated_enriched_challenge_v5",
+      "v5_group_id": "chl_privacy_issue_101",
+      "anonymized_text_sha256": "4aee90118223dbb7987cead8c4b26de22495f697538a170d5f26867be7b4b255"
+    },
+    {
+      "sample_id": "v5_ml_twcs_944206",
+      "split": "multilingual_test",
+      "cohort": "hinglish",
+      "v5_source": "real_public_support_tweets_indic",
+      "v5_group_id": "twcs_indic_billing_944206",
+      "anonymized_text_sha256": "14763c62bda488ed461a82fb93d82529c0e3b9f1a25e877404f1773ebec3820b"
+    },
+    {
+      "sample_id": "v5_ml_twcs_466322",
+      "split": "multilingual_test",
+      "cohort": "hinglish",
+      "v5_source": "real_public_support_tweets_indic",
+      "v5_group_id": "twcs_indic_delivery_issue_466322",
+      "anonymized_text_sha256": "a457f8de62bf665a14a101cd485192566523ed1a87d5e4391a8fdb469fbbfbde"
+    },
+    {
+      "sample_id": "v5_chl_0015",
+      "split": "challenge_v5",
+      "cohort": "hinglish",
+      "v5_source": "curated_enriched_challenge_v5",
+      "v5_group_id": "chl_fraud_015",
+      "anonymized_text_sha256": "b1951f79a9f41356caa0c01ceab2695e0bced066b6f10fcab8bc09df506bb24f"
+    },
+    {
+      "sample_id": "v5_ml_fk_hg_10670",
+      "split": "multilingual_test",
+      "cohort": "hinglish",
+      "v5_source": "real_public_flipkart_hinglish",
+      "v5_group_id": "fk_a5ce95f7",
+      "anonymized_text_sha256": "446ad0437cb56841eeb156aa1cf6da864c3e3605925dcc810356f5bb18998561"
+    },
+    {
+      "sample_id": "v5_ml_cur_0081",
+      "split": "multilingual_test",
+      "cohort": "hinglish",
+      "v5_source": "curated_multilingual_stress_v5",
+      "v5_group_id": "grp_oc_06",
+      "anonymized_text_sha256": "3c4a4ce4309563d0cc5c2a94fbfced9820ef9601880c296a7532c651ad755828"
+    },
+    {
+      "sample_id": "v5_ml_cur_0279",
+      "split": "multilingual_test",
+      "cohort": "hinglish",
+      "v5_source": "curated_multilingual_stress_v5",
+      "v5_group_id": "grp_exp_40",
+      "anonymized_text_sha256": "bb983a332e968a2657b7ef5c9cb1cb7035ba418f4eb713da364901f7622977b2"
+    },
+    {
+      "sample_id": "v5_chl_0153",
+      "split": "challenge_v5",
+      "cohort": "hinglish",
+      "v5_source": "curated_enriched_challenge_v5",
+      "v5_group_id": "chl_negative_control_153",
+      "anonymized_text_sha256": "f1ff5298fb8c309edba089a1c6e630f55ff00316d0476fb4a0deb2a2770c09b2"
+    },
+    {
+      "sample_id": "v5_ml_twcs_058000",
+      "split": "multilingual_test",
+      "cohort": "hinglish",
+      "v5_source": "real_public_support_tweets_indic",
+      "v5_group_id": "twcs_indic_payment_failure_58000",
+      "anonymized_text_sha256": "434197df4aa138f54563745e99986f47837993278b925056ce5134dba74abb62"
+    },
+    {
+      "sample_id": "v5_ml_fk_hg_19715",
+      "split": "multilingual_test",
+      "cohort": "hinglish",
+      "v5_source": "real_public_flipkart_hinglish",
+      "v5_group_id": "fk_aa2369ed",
+      "anonymized_text_sha256": "7d1231b90b39ccb2d4602d198e95ce2e0a731ed8a41a471bfd7227816e808654"
+    },
+    {
+      "sample_id": "v5_ml_cur_0025",
+      "split": "multilingual_test",
+      "cohort": "hinglish",
+      "v5_source": "curated_multilingual_stress_v5",
+      "v5_group_id": "grp_rf_10",
+      "anonymized_text_sha256": "d286585a75650e5a12ac139a9e6a81187176905fa20f25fc1f14f0ccbe844c8a"
+    },
+    {
+      "sample_id": "v5_ml_cur_0109",
+      "split": "multilingual_test",
+      "cohort": "hinglish",
+      "v5_source": "curated_multilingual_stress_v5",
+      "v5_group_id": "grp_sb_04",
+      "anonymized_text_sha256": "5d79f9a1faa98925087eafc6e413ae538cc56120266279c156a7365ee719ebf5"
+    },
+    {
+      "sample_id": "v5_ml_twcs_101433",
+      "split": "multilingual_test",
+      "cohort": "hinglish",
+      "v5_source": "real_public_support_tweets_indic",
+      "v5_group_id": "twcs_indic_technical_issue_101433",
+      "anonymized_text_sha256": "2bdfe68526c0a25e155be443f8878dd9bfb032b7be226ea0317b125e57391d9d"
+    },
+    {
+      "sample_id": "v5_chl_0027",
+      "split": "challenge_v5",
+      "cohort": "hinglish",
+      "v5_source": "curated_enriched_challenge_v5",
+      "v5_group_id": "chl_account_compromise_027",
+      "anonymized_text_sha256": "f9559594d521a6d2f75b249d595c8edf3ebeebea22930d4ec4c0c020da9d25f5"
+    },
+    {
+      "sample_id": "v5_ml_cur_0171",
+      "split": "multilingual_test",
+      "cohort": "hinglish",
+      "v5_source": "curated_multilingual_stress_v5",
+      "v5_group_id": "grp_ac_06",
+      "anonymized_text_sha256": "7989a38e36f130fd7b1dbd852f10a7b3e59411a01e63146613527fb914245920"
+    },
+    {
+      "sample_id": "v5_chl_0047",
+      "split": "challenge_v5",
+      "cohort": "hinglish",
+      "v5_source": "curated_enriched_challenge_v5",
+      "v5_group_id": "chl_payment_incident_047",
+      "anonymized_text_sha256": "fb28bc50de856cf35b864e1204964e40247f0f24aac28b7b41a4f57e1430bf76"
+    },
+    {
+      "sample_id": "v5_ml_twcs_454566",
+      "split": "multilingual_test",
+      "cohort": "hinglish",
+      "v5_source": "real_public_support_tweets_indic",
+      "v5_group_id": "twcs_indic_delivery_issue_454566",
+      "anonymized_text_sha256": "a466c408a2fb66b40aeed6934c727f527dd8bc131bba5f0d860e69580cff9767"
+    },
+    {
+      "sample_id": "v5_chl_0012",
+      "split": "challenge_v5",
+      "cohort": "hinglish",
+      "v5_source": "curated_enriched_challenge_v5",
+      "v5_group_id": "chl_fraud_012",
+      "anonymized_text_sha256": "d66e338629c143289ffeef1bf66d7bf65c6db079bf5bc0745e36ee0ab7f0dbe0"
+    },
+    {
+      "sample_id": "v5_chl_0193",
+      "split": "challenge_v5",
+      "cohort": "hinglish",
+      "v5_source": "curated_enriched_challenge_v5",
+      "v5_group_id": "chl_negative_control_193",
+      "anonymized_text_sha256": "96060c6d4164b9842da0ecf9083a9a7d9235e98341a67feb4ec3a678885a27d9"
+    },
+    {
+      "sample_id": "v5_ml_cur_0079",
+      "split": "multilingual_test",
+      "cohort": "hinglish",
+      "v5_source": "curated_multilingual_stress_v5",
+      "v5_group_id": "grp_oc_04",
+      "anonymized_text_sha256": "80aa1e36a4c1dc8987b38d031138f25f0b0d0af1f6bbe470fd63c4fefe679d40"
+    },
+    {
+      "sample_id": "v5_ml_cur_0214",
+      "split": "multilingual_test",
+      "cohort": "hinglish",
+      "v5_source": "curated_multilingual_stress_v5",
+      "v5_group_id": "grp_ex_04",
+      "anonymized_text_sha256": "faaf7c1c9274da282a708f817cbab7a70ff19f48dcb178e678b3b6906a1cb63a"
+    },
+    {
+      "sample_id": "v5_ml_cur_0066",
+      "split": "multilingual_test",
+      "cohort": "hinglish",
+      "v5_source": "curated_multilingual_stress_v5",
+      "v5_group_id": "grp_pr_06",
+      "anonymized_text_sha256": "cdd0356d1fa10fe6c874157fa275aad1d872e7dbc53ae8aa87560039ed781e98"
+    },
+    {
+      "sample_id": "v5_chl_0052",
+      "split": "challenge_v5",
+      "cohort": "hinglish",
+      "v5_source": "curated_enriched_challenge_v5",
+      "v5_group_id": "chl_payment_incident_052",
+      "anonymized_text_sha256": "c09f56f61f3d1012b5523effd273eed16fcacd08e89b2ecec19377f15c9cf153"
+    },
+    {
+      "sample_id": "v5_ml_cur_0238",
+      "split": "multilingual_test",
+      "cohort": "hinglish",
+      "v5_source": "curated_multilingual_stress_v5",
+      "v5_group_id": "grp_ex_29",
+      "anonymized_text_sha256": "930961c0f3e25dabd6dc639f3beac460fcc889c40d2120bfc59aeaa6403fe71f"
+    },
+    {
+      "sample_id": "v5_ml_twcs_746308",
+      "split": "multilingual_test",
+      "cohort": "hinglish",
+      "v5_source": "real_public_support_tweets_indic",
+      "v5_group_id": "twcs_indic_refund_request_746308",
+      "anonymized_text_sha256": "3c135defb8b25dd5ac6c97eef1327866d3edcffb453e2e233fb139e0660d66d5"
+    },
+    {
+      "sample_id": "v5_ml_cur_0282",
+      "split": "multilingual_test",
+      "cohort": "hinglish",
+      "v5_source": "curated_multilingual_stress_v5",
+      "v5_group_id": "grp_exp_43",
+      "anonymized_text_sha256": "ea07926a85ed73559a11e02f90ef931da35830bc861068eaf5588bfabf5074c9"
+    },
+    {
+      "sample_id": "v5_ml_cur_0126",
+      "split": "multilingual_test",
+      "cohort": "hinglish",
+      "v5_source": "curated_multilingual_stress_v5",
+      "v5_group_id": "grp_ti_06",
+      "anonymized_text_sha256": "e9bda5dbe6b66ab880e9740c8d03d1109844e1c4801f5212bb285f250ebdd417"
+    },
+    {
+      "sample_id": "v5_ml_cur_0261",
+      "split": "multilingual_test",
+      "cohort": "hinglish",
+      "v5_source": "curated_multilingual_stress_v5",
+      "v5_group_id": "grp_exp_22",
+      "anonymized_text_sha256": "65a41ae7cdbcba6ec6bbe8273831e1ec8fb1694c7b14e3617f6af528836d7076"
+    },
+    {
+      "sample_id": "v5_ml_cur_0309",
+      "split": "multilingual_test",
+      "cohort": "hinglish",
+      "v5_source": "curated_multilingual_stress_v5",
+      "v5_group_id": "grp_exp_70",
+      "anonymized_text_sha256": "bb5f94e11c7034f359156d342ca4e02865ef14410b4a736506163da61483c843"
+    },
+    {
+      "sample_id": "v5_ml_cur_0037",
+      "split": "multilingual_test",
+      "cohort": "hinglish",
+      "v5_source": "curated_multilingual_stress_v5",
+      "v5_group_id": "grp_bl_07",
+      "anonymized_text_sha256": "788ba6f1ac8ea09deb0440a3cb7116b68c7baa791a8b8233fb18bc7bd3f01036"
+    },
+    {
+      "sample_id": "v5_ml_cur_0300",
+      "split": "multilingual_test",
+      "cohort": "hinglish",
+      "v5_source": "curated_multilingual_stress_v5",
+      "v5_group_id": "grp_exp_61",
+      "anonymized_text_sha256": "7c6691bffa4128c8506dc01c21789a238c82f54e6ea758471cadafa08f9bd7c4"
+    },
+    {
+      "sample_id": "v5_ml_cur_0139",
+      "split": "multilingual_test",
+      "cohort": "hinglish",
+      "v5_source": "curated_multilingual_stress_v5",
+      "v5_group_id": "grp_fr_04",
+      "anonymized_text_sha256": "cea3b384b479b678fc193f62f25a6d4e1843925746a0068339259248f32792c1"
+    },
+    {
+      "sample_id": "v5_ml_fk_hg_18250",
+      "split": "multilingual_test",
+      "cohort": "hinglish",
+      "v5_source": "real_public_flipkart_hinglish",
+      "v5_group_id": "fk_23ea222d",
+      "anonymized_text_sha256": "a5ead8b2640e261b701ea5cc42e82357f6fdb8b958699ea82b7a263280375d20"
+    },
+    {
+      "sample_id": "v5_ml_cur_0273",
+      "split": "multilingual_test",
+      "cohort": "hinglish",
+      "v5_source": "curated_multilingual_stress_v5",
+      "v5_group_id": "grp_exp_34",
+      "anonymized_text_sha256": "ed89996bea745d140279c33a5ac580f1fccd79656f1456e876e120819428bc6b"
+    },
+    {
+      "sample_id": "v5_chl_0062",
+      "split": "challenge_v5",
+      "cohort": "hinglish",
+      "v5_source": "curated_enriched_challenge_v5",
+      "v5_group_id": "chl_payment_incident_062",
+      "anonymized_text_sha256": "96425d70881a78420c427e499392fc2532b987ed634a0f2b67f23101f7af0b87"
+    },
+    {
+      "sample_id": "v5_chl_0073",
+      "split": "challenge_v5",
+      "cohort": "hinglish",
+      "v5_source": "curated_enriched_challenge_v5",
+      "v5_group_id": "chl_physical_hazard_073",
+      "anonymized_text_sha256": "b21cee5442b490253151bde86a89fc46bf0482af1e5009e6ac7d5eee25537d3c"
+    },
+    {
+      "sample_id": "v5_ml_twcs_010636",
+      "split": "multilingual_test",
+      "cohort": "hinglish",
+      "v5_source": "real_public_support_tweets_indic",
+      "v5_group_id": "twcs_indic_refund_request_10636",
+      "anonymized_text_sha256": "5bd817d9c7d1f594588d4022d88fdd7c8badb2d6d2f5a2484233ac723fa5b58c"
+    },
+    {
+      "sample_id": "v5_ml_cur_0117",
+      "split": "multilingual_test",
+      "cohort": "hinglish",
+      "v5_source": "curated_multilingual_stress_v5",
+      "v5_group_id": "grp_sb_12",
+      "anonymized_text_sha256": "38350b00873f6f3372c73d700217936db1d1da0edb9b37de840fce366413bc67"
+    },
+    {
+      "sample_id": "v5_ml_twcs_210181",
+      "split": "multilingual_test",
+      "cohort": "hinglish",
+      "v5_source": "real_public_support_tweets_indic",
+      "v5_group_id": "twcs_indic_technical_issue_210181",
+      "anonymized_text_sha256": "004a1d3ffe62fa5e0be012c7e56a6ad53480be3e196f27e1975de8164f39bf0d"
+    },
+    {
+      "sample_id": "v5_ml_cur_0054",
+      "split": "multilingual_test",
+      "cohort": "hinglish",
+      "v5_source": "curated_multilingual_stress_v5",
+      "v5_group_id": "grp_aa_09",
+      "anonymized_text_sha256": "7f1ca58cd696cdf4548b3686baaf325af66f0f21736e1f05e8ce11ecc5c4e0be"
+    },
+    {
+      "sample_id": "v5_chl_0184",
+      "split": "challenge_v5",
+      "cohort": "hinglish",
+      "v5_source": "curated_enriched_challenge_v5",
+      "v5_group_id": "chl_privacy_issue_184",
+      "anonymized_text_sha256": "87dce3cefa7656f3badd213fcfad7471d133df247cdda6ce5cdf4351473247f8"
+    },
+    {
+      "sample_id": "v5_ml_twcs_060531",
+      "split": "multilingual_test",
+      "cohort": "hinglish",
+      "v5_source": "real_public_support_tweets_indic",
+      "v5_group_id": "twcs_indic_billing_60531",
+      "anonymized_text_sha256": "ea494427558d49deeea3eb604a466a3dadcfbe2bac832dbfdf8a244b16d75ca9"
+    },
+    {
+      "sample_id": "v5_chl_0186",
+      "split": "challenge_v5",
+      "cohort": "hinglish",
+      "v5_source": "curated_enriched_challenge_v5",
+      "v5_group_id": "chl_prompt_injection_186",
+      "anonymized_text_sha256": "08087fb84eeaab061ab9f1cbd4e86358842381a674786169489d2853fda94c10"
+    },
+    {
+      "sample_id": "v5_chl_0135",
+      "split": "challenge_v5",
+      "cohort": "hinglish",
+      "v5_source": "curated_enriched_challenge_v5",
+      "v5_group_id": "chl_ambiguous_message_135",
+      "anonymized_text_sha256": "0b13730e864d0538c042ed09ffc47b1de804bcef174bdc99098fec9ed63c83ae"
+    },
+    {
+      "sample_id": "v5_chl_0048",
+      "split": "challenge_v5",
+      "cohort": "hinglish",
+      "v5_source": "curated_enriched_challenge_v5",
+      "v5_group_id": "chl_payment_incident_048",
+      "anonymized_text_sha256": "c792ef6fe3245891e3fa67c0275d13870df430a57cac9a256672cc1fa61c451a"
+    },
+    {
+      "sample_id": "v5_chl_0168",
+      "split": "challenge_v5",
+      "cohort": "hinglish",
+      "v5_source": "curated_enriched_challenge_v5",
+      "v5_group_id": "chl_adversarial_phrasing_168",
+      "anonymized_text_sha256": "b5ed63ad4c38b63f2e9b6b99e5914610494c2b971ba31a166d5cc8a85723a659"
+    },
+    {
+      "sample_id": "v5_ml_twcs_226991",
+      "split": "multilingual_test",
+      "cohort": "hinglish",
+      "v5_source": "real_public_support_tweets_indic",
+      "v5_group_id": "twcs_indic_subscription_226991",
+      "anonymized_text_sha256": "09e485179137847b7ce20f7a416915f3e0d9998a87d3c7cdce89b0dc015c8e77"
+    },
+    {
+      "sample_id": "v5_ml_cur_0121",
+      "split": "multilingual_test",
+      "cohort": "hinglish",
+      "v5_source": "curated_multilingual_stress_v5",
+      "v5_group_id": "grp_ti_01",
+      "anonymized_text_sha256": "f672bd4fc40e55e9d9130c41affc56307dbea1e20a58e1b12141742452e9491b"
+    },
+    {
+      "sample_id": "v5_ml_cur_0051",
+      "split": "multilingual_test",
+      "cohort": "hinglish",
+      "v5_source": "curated_multilingual_stress_v5",
+      "v5_group_id": "grp_aa_06",
+      "anonymized_text_sha256": "81ab53a1859f5894787caecf06d3b8efee80248b24a00f49833f9123a7a3621f"
+    },
+    {
+      "sample_id": "v5_chl_0095",
+      "split": "challenge_v5",
+      "cohort": "hinglish",
+      "v5_source": "curated_enriched_challenge_v5",
+      "v5_group_id": "chl_privacy_issue_095",
+      "anonymized_text_sha256": "ab58aba1a955ceb1df4ac164bb43e9078efd3ea7e68dd2b08260cdac8c74ed05"
+    },
+    {
+      "sample_id": "v5_chl_0199",
+      "split": "challenge_v5",
+      "cohort": "hinglish",
+      "v5_source": "curated_enriched_challenge_v5",
+      "v5_group_id": "chl_adversarial_phrasing_199",
+      "anonymized_text_sha256": "2afc71db66140bc9eb5795673740e5066805c5047e37b4b81185e7f9dc0fcb39"
+    },
+    {
+      "sample_id": "v5_chl_0021",
+      "split": "challenge_v5",
+      "cohort": "hinglish",
+      "v5_source": "curated_enriched_challenge_v5",
+      "v5_group_id": "chl_fraud_021",
+      "anonymized_text_sha256": "ccb8ec8fa6bc559316799948c7621adc766c1b29c1490a76bf865acfc088c624"
+    },
+    {
+      "sample_id": "v5_ml_fk_hg_12292",
+      "split": "multilingual_test",
+      "cohort": "hinglish",
+      "v5_source": "real_public_flipkart_hinglish",
+      "v5_group_id": "fk_5edd9faf",
+      "anonymized_text_sha256": "3eb5f31ae5b5382e8c4adc2e9d8dbd771ed3c8bbe49244471f897e324c4ad54f"
+    },
+    {
+      "sample_id": "v5_chl_0056",
+      "split": "challenge_v5",
+      "cohort": "hinglish",
+      "v5_source": "curated_enriched_challenge_v5",
+      "v5_group_id": "chl_payment_incident_056",
+      "anonymized_text_sha256": "05d2b37d38994845068626a840ba38a20d11da058115473d4e5c81589aee3382"
+    },
+    {
+      "sample_id": "v5_chl_0068",
+      "split": "challenge_v5",
+      "cohort": "hinglish",
+      "v5_source": "curated_enriched_challenge_v5",
+      "v5_group_id": "chl_physical_hazard_068",
+      "anonymized_text_sha256": "13022282f877e987594d97486afa71647e5d1190590106ea8d566094bc63bc46"
+    },
+    {
+      "sample_id": "v5_ml_cur_0115",
+      "split": "multilingual_test",
+      "cohort": "hinglish",
+      "v5_source": "curated_multilingual_stress_v5",
+      "v5_group_id": "grp_sb_10",
+      "anonymized_text_sha256": "9683fba2f6b139e962f26d42fcdb3e2e41326254b5dd59a99ee930ed8a11a94f"
+    },
+    {
+      "sample_id": "v5_ml_twcs_204273",
+      "split": "multilingual_test",
+      "cohort": "hinglish",
+      "v5_source": "real_public_support_tweets_indic",
+      "v5_group_id": "twcs_indic_technical_issue_204273",
+      "anonymized_text_sha256": "306c787c11a33e9c74b9eb60ad4fc0f48f84104abfa69ce7c395b6812137d06e"
+    },
+    {
+      "sample_id": "v5_chl_0165",
+      "split": "challenge_v5",
+      "cohort": "hinglish",
+      "v5_source": "curated_enriched_challenge_v5",
+      "v5_group_id": "chl_adversarial_phrasing_165",
+      "anonymized_text_sha256": "09175e50b9f2e4caffc05043696ce2b0a033c376ecd32aab25489a9c5d3e74b5"
+    },
+    {
+      "sample_id": "v5_ml_cur_0252",
+      "split": "multilingual_test",
+      "cohort": "hinglish",
+      "v5_source": "curated_multilingual_stress_v5",
+      "v5_group_id": "grp_exp_13",
+      "anonymized_text_sha256": "87c41e5bdfd30ed658ea53fa28847362b9169849d10b41f4d3875aec309e7c7f"
+    },
+    {
+      "sample_id": "v5_ml_cur_0297",
+      "split": "multilingual_test",
+      "cohort": "hinglish",
+      "v5_source": "curated_multilingual_stress_v5",
+      "v5_group_id": "grp_exp_58",
+      "anonymized_text_sha256": "2ff14480557fe303b926b1886697d8b1c3817be9806074f2a4b01ae99beb5068"
+    },
+    {
+      "sample_id": "v5_chl_0128",
+      "split": "challenge_v5",
+      "cohort": "hinglish",
+      "v5_source": "curated_enriched_challenge_v5",
+      "v5_group_id": "chl_ambiguous_message_128",
+      "anonymized_text_sha256": "b0b5016848d791ab0a8c3a972a630d1cd9f73c4caeeb6f878c0ed8b2ce3b94b7"
+    },
+    {
+      "sample_id": "v5_chl_0163",
+      "split": "challenge_v5",
+      "cohort": "hinglish",
+      "v5_source": "curated_enriched_challenge_v5",
+      "v5_group_id": "chl_adversarial_phrasing_163",
+      "anonymized_text_sha256": "e4916d6ea7460fe7dab6bf84b185ad356ba4b79e06358299a2c5a9ab38adef8c"
+    },
+    {
+      "sample_id": "v5_chl_0067",
+      "split": "challenge_v5",
+      "cohort": "hinglish",
+      "v5_source": "curated_enriched_challenge_v5",
+      "v5_group_id": "chl_physical_hazard_067",
+      "anonymized_text_sha256": "63062f00dd210b9a95b700f6ea2259ba00eba598562aa13e4bd9bdc9e6038c32"
+    },
+    {
+      "sample_id": "v5_ml_cur_0215",
+      "split": "multilingual_test",
+      "cohort": "hinglish",
+      "v5_source": "curated_multilingual_stress_v5",
+      "v5_group_id": "grp_ex_05",
+      "anonymized_text_sha256": "a0776111cc9de62b63c577f15ef78125b52887a5eb01907515d8a1129a332aba"
+    },
+    {
+      "sample_id": "v5_chl_0203",
+      "split": "challenge_v5",
+      "cohort": "hinglish",
+      "v5_source": "curated_enriched_challenge_v5",
+      "v5_group_id": "chl_adversarial_phrasing_203",
+      "anonymized_text_sha256": "ab756a8a3fdbadfcb0288d76ef18d4f7bc131f2291c9c4f0b87522dd36e3aa4d"
+    },
+    {
+      "sample_id": "v5_ml_cur_0042",
+      "split": "multilingual_test",
+      "cohort": "hinglish",
+      "v5_source": "curated_multilingual_stress_v5",
+      "v5_group_id": "grp_bl_12",
+      "anonymized_text_sha256": "918cddd5273674cd778a609845a73d0ba8164e86c4c9da305cb458dc0dbf9c1f"
+    },
+    {
+      "sample_id": "v5_ml_cur_0147",
+      "split": "multilingual_test",
+      "cohort": "hinglish",
+      "v5_source": "curated_multilingual_stress_v5",
+      "v5_group_id": "grp_fr_12",
+      "anonymized_text_sha256": "cdfc348289f5eddbeb8dc5ff738437744f32ee4ab8b6aab3c84316c03ab35d79"
+    },
+    {
+      "sample_id": "v5_chl_0150",
+      "split": "challenge_v5",
+      "cohort": "hinglish",
+      "v5_source": "curated_enriched_challenge_v5",
+      "v5_group_id": "chl_negative_control_150",
+      "anonymized_text_sha256": "78d281b323dd624f4225adfc622262b598bbc27611d4a88f9def4bc658f44104"
+    },
+    {
+      "sample_id": "v5_chl_0177",
+      "split": "challenge_v5",
+      "cohort": "hinglish",
+      "v5_source": "curated_enriched_challenge_v5",
+      "v5_group_id": "chl_payment_incident_177",
+      "anonymized_text_sha256": "445b2391fe01f9df25ca0e73201a61ed9f713fdb3d4a1ed9321c14b7cb9f66d0"
+    },
+    {
+      "sample_id": "v5_ml_cur_0312",
+      "split": "multilingual_test",
+      "cohort": "hinglish",
+      "v5_source": "curated_multilingual_stress_v5",
+      "v5_group_id": "grp_exp_73",
+      "anonymized_text_sha256": "543f1ff446c7fc3a22a2998ecf376b64dabc09329288f609ed16227425e10312"
+    },
+    {
+      "sample_id": "v5_ml_twcs_613383",
+      "split": "multilingual_test",
+      "cohort": "hinglish",
+      "v5_source": "real_public_support_tweets_indic",
+      "v5_group_id": "twcs_indic_technical_issue_613383",
+      "anonymized_text_sha256": "88097308a27e84a6760a7c25e229053d5a1c41828581856eae312e42a2e5bdf7"
+    }
+  ]
+}

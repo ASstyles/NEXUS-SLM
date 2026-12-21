@@ -1,0 +1,71 @@
+# Kaggle GPU Open-Weight Three-Judge Configuration for NEXUS-SLM GAP-02A
+# Zero commercial API keys required. Sequential one-model-at-a-time GPU loading.
+# External cloud dataset processing still requires explicit NEXUS_AI_JUDGE_EXTERNAL_PROCESSING_APPROVED=true.
+# Notice for Judge C (zai-org/glm-4-9b-chat-hf): Built with glm-4 (academic research permitted; commercial use requires registration).
+
+schema_version: nexus_ai_judge_config_v2
+rubric_path: evaluation/ai_judge/rubric.yaml
+prompt_version: gap02a_blind_v1
+
+execution_controls:
+  dry_run_default: true
+  sequential_execution: true
+  sequential_model_loading: true
+  pilot_max_samples: 20
+  full_max_samples: 300
+  max_requests: 900
+  max_cost_usd: 0.0
+  max_retries_per_request: 2
+  timeout_seconds: 120.0
+  require_external_processing_env: NEXUS_AI_JUDGE_EXTERNAL_PROCESSING_APPROVED
+  expected_dataset_sha256: 7eecf260d4c758e6c359a5bed0c1d7ab4ed753307cfcf36257e42fb498bdd0bc
+
+judges:
+  - judge_id: judge_a
+    provider: kaggle_hf
+    model_family: qwen25
+    model_id: Qwen/Qwen2.5-7B-Instruct
+    revision: a09a35458c702b33eeacc393d103063234e8bc28
+    tokenizer_revision: a09a35458c702b33eeacc393d103063234e8bc28
+    quantization: 4bit_nf4
+    torch_dtype: float16
+    trust_remote_code: false
+    device_map: cuda:0
+    license_name: Apache-2.0
+    gated: false
+    temperature: 0.0
+    max_tokens: 320
+    max_input_tokens: 2048
+
+  - judge_id: judge_b
+    provider: kaggle_hf
+    model_family: arcee
+    model_id: arcee-ai/AFM-4.5B
+    revision: e84d19711eca5817c1608cb344d931bf05c966dd
+    tokenizer_revision: e84d19711eca5817c1608cb344d931bf05c966dd
+    quantization: 4bit_nf4
+    torch_dtype: float16
+    trust_remote_code: false
+    device_map: cuda:0
+    license_name: Apache-2.0
+    gated: false
+    temperature: 0.0
+    max_tokens: 320
+    max_input_tokens: 2048
+    use_cache: true
+
+  - judge_id: judge_c
+    provider: kaggle_hf
+    model_family: glm
+    model_id: zai-org/glm-4-9b-chat-hf
+    revision: 8599336fc6c125203efb2360bfaf4c80eef1d1bf
+    tokenizer_revision: 8599336fc6c125203efb2360bfaf4c80eef1d1bf
+    quantization: 4bit_nf4
+    torch_dtype: float16
+    trust_remote_code: false
+    device_map: cuda:0
+    license_name: glm-4-9b-license
+    gated: false
+    temperature: 0.0
+    max_tokens: 320
+    max_input_tokens: 2048

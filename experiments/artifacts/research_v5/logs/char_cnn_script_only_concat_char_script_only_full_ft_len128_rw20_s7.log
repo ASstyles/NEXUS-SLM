@@ -1,0 +1,16 @@
+experiment_id=char_cnn_script_only_concat_char_script_only_full_ft_len128_rw20_s7
+seed_config={"seed": 7, "deterministic_cudnn": true, "use_deterministic_algorithms": true, "warn_only": true, "cublas_workspace_config": ":4096:8", "python_hash_seed": "7", "cuda_available": true, "cuda_device_count": 1}
+device=cuda:0 amp_dtype=torch.float16 precision_mode=fp16_gradscaler
+[char_cnn_script_only s=7] ep=1/12 loss=3.6318 val_cat=0.0585 val_prio=0.2306 skips=0
+[char_cnn_script_only s=7] ep=2/12 loss=3.3205 val_cat=0.1764 val_prio=0.3320 skips=0
+[char_cnn_script_only s=7] ep=3/12 loss=2.6855 val_cat=0.3018 val_prio=0.2968 skips=0
+[char_cnn_script_only s=7] ep=4/12 loss=2.1014 val_cat=0.3988 val_prio=0.3863 skips=0
+[char_cnn_script_only s=7] ep=5/12 loss=1.5969 val_cat=0.4457 val_prio=0.4957 skips=0
+[char_cnn_script_only s=7] ep=6/12 loss=1.2365 val_cat=0.4952 val_prio=0.5151 skips=0
+[char_cnn_script_only s=7] ep=7/12 loss=0.9549 val_cat=0.4729 val_prio=0.5256 skips=0
+[char_cnn_script_only s=7] ep=8/12 loss=0.7553 val_cat=0.5395 val_prio=0.5204 skips=0
+[char_cnn_script_only s=7] ep=9/12 loss=0.6270 val_cat=0.5066 val_prio=0.4959 skips=0
+[char_cnn_script_only s=7] ep=10/12 loss=0.5269 val_cat=0.5447 val_prio=0.5272 skips=0
+[char_cnn_script_only s=7] ep=11/12 loss=0.4759 val_cat=0.5338 val_prio=0.5265 skips=0
+[char_cnn_script_only s=7] ep=12/12 loss=0.4548 val_cat=0.5476 val_prio=0.5319 skips=0
+[char_cnn_script_only seed=7] done in 88.5s | best_ep=12/12 | val_f1=0.5421 | vram=341.1MB | disk=3.11MB

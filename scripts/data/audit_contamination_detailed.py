@@ -156,7 +156,7 @@ def create_clean_template_grouped_dataset_v2():
     import hashlib
     for tmpl in sorted_templates:
         cluster = template_groups[tmpl]
-        h = int(hashlib.md5(tmpl.encode("utf-8")).hexdigest(), 16) % 100
+        h = int(hashlib.md5(tmpl.encode("utf-8"), usedforsecurity=False).hexdigest(), 16) % 100
         if h < 80:
             train_recs.extend(cluster)
         elif h < 90:

@@ -1,0 +1,43 @@
+============================= test session starts =============================
+platform win32 -- Python 3.10.11, pytest-9.1.1, pluggy-1.6.0 -- C:\Users\avira\Desktop\NEXUS-SLM\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\avira\Desktop\NEXUS-SLM
+configfile: pyproject.toml
+plugins: anyio-4.15.1, platformdirs-4.12.4, asyncio-1.4.0, cov-7.1.0
+asyncio: mode=auto, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... collected 22 items
+
+tests/test_phase7_documentation_and_evidence.py::test_phase7_documentation_and_manifest_pass_cleanly PASSED [  4%]
+tests/test_phase7_documentation_and_evidence.py::test_phase7_detects_broken_links_and_local_file_uris PASSED [  9%]
+tests/test_phase7_documentation_and_evidence.py::test_phase7_blocks_unsupported_milestone_inflation PASSED [ 13%]
+tests/test_phase7_documentation_and_evidence.py::test_completion_tracker_stays_honest_on_external_blockers PASSED [ 18%]
+tests/test_evaluation_consistency.py::test_evaluation_artifact_exists_and_valid[eval_human_holdout_baseline_v1.json] PASSED [ 22%]
+tests/test_evaluation_consistency.py::test_evaluation_artifact_exists_and_valid[eval_human_holdout_refined_v2.json] PASSED [ 27%]
+tests/test_evaluation_consistency.py::test_evaluation_artifact_exists_and_valid[eval_synthetic_test_baseline_v1.json] PASSED [ 31%]
+tests/test_evaluation_consistency.py::test_evaluation_artifact_exists_and_valid[eval_synthetic_test_refined_v2.json] PASSED [ 36%]
+tests/test_evaluation_consistency.py::test_human_eval_v2_metrics_match_canonical_sprint_report PASSED [ 40%]
+tests/test_evaluation_consistency.py::test_baseline_v1_policy_forces_100_percent_escalation PASSED [ 45%]
+tests/test_evaluation_consistency.py::test_true_base_qwen_artifact_and_no_contamination PASSED [ 50%]
+tests/test_evaluation_consistency.py::test_documentation_consistency_and_dataset_hashes PASSED [ 54%]
+tests/test_phase5_mlops.py::test_experiment_index_preserves_provenance_and_matrix_counts PASSED [ 59%]
+tests/test_phase5_mlops.py::test_streaming_v5_dataset_integrity_and_tamper_detection PASSED [ 63%]
+tests/test_phase5_mlops.py::test_model_registry_lifecycle_and_promotion_gate_enforcement PASSED [ 68%]
+tests/test_phase5_mlops.py::test_regression_report_separates_floors_from_promotion_gates PASSED [ 72%]
+tests/test_phase5_mlops.py::test_pyproject_markers_and_dependency_sync PASSED [ 77%]
+tests/test_nexus_governance_cli.py::test_v4_and_v3_builder_core_functions_and_temp_build PASSED [ 81%]
+tests/test_nexus_governance_cli.py::test_audit_data_metrics_and_cross_split_leakage PASSED [ 86%]
+tests/test_nexus_governance_cli.py::test_canonical_evaluator_and_uncertainty PASSED [ 90%]
+tests/test_nexus_governance_cli.py::test_baselines_helpers_and_multitask_heads PASSED [ 95%]
+tests/test_nexus_governance_cli.py::test_models_fetch_validate_reports_and_cli PASSED [100%]
+
+============================== warnings summary ===============================
+tests/test_nexus_governance_cli.py: 28 warnings
+  C:\Users\avira\Desktop\NEXUS-SLM\.venv\lib\site-packages\sklearn\metrics\_classification.py:98: UserWarning: The number of unique classes is greater than 50% of the number of samples. `y` could represent a regression problem, not a classification problem.
+    type_true = type_of_target(y_true, input_name="y_true")
+
+tests/test_nexus_governance_cli.py: 24 warnings
+  C:\Users\avira\Desktop\NEXUS-SLM\.venv\lib\site-packages\sklearn\utils\multiclass.py:79: UserWarning: The number of unique classes is greater than 50% of the number of samples. `y` could represent a regression problem, not a classification problem.
+    ys_types = set(type_of_target(x) for x in ys)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+================= 22 passed, 52 warnings in 66.21s (0:01:06) ==================

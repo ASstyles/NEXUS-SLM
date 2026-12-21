@@ -1,0 +1,122 @@
+{
+  "schema_version": "nexus_dataset_verification_v1",
+  "generated_at_utc": "2026-12-14T14:36:03.373476+00:00",
+  "dataset_version": "dataset_v5.0.0",
+  "manifest_sha256": "955436759b2b570689d0b2bb862c57210dbae53448fc9df9083ee8fe795d5d5c",
+  "verified": true,
+  "splits_checked": 11,
+  "errors": [],
+  "cross_split_train_overlaps": {
+    "natural_val": 0,
+    "natural_cal": 0,
+    "natural_test": 0,
+    "natural_test_unseen_org": 0,
+    "natural_test_future_time": 0,
+    "ml_train": 0,
+    "ml_val": 0,
+    "ml_cal": 0,
+    "ml_test": 0,
+    "challenge": 0
+  },
+  "splits": {
+    "natural_train": {
+      "path": "data/v5/natural/train.jsonl",
+      "sha256": "52cf6fcf955a8cb90ab85603018c9a16bdc59c0ba8aadc5e80a34538f54c4dea",
+      "sha256_verified": true,
+      "row_count": 1624,
+      "expected_count": 1624,
+      "missing_fields": 0,
+      "intra_split_duplicate_texts": 0
+    },
+    "natural_val": {
+      "path": "data/v5/natural/val.jsonl",
+      "sha256": "70a27558f31ad28184dfc03d01ef4474965127b15c4b1338fc396133fab93fc0",
+      "sha256_verified": true,
+      "row_count": 290,
+      "expected_count": 290,
+      "missing_fields": 0,
+      "intra_split_duplicate_texts": 0
+    },
+    "natural_cal": {
+      "path": "data/v5/natural/cal.jsonl",
+      "sha256": "ce7c8b557c67772332c6eda84e4aa1c1f5258d79773bebb672ed97fbccee4af4",
+      "sha256_verified": true,
+      "row_count": 232,
+      "expected_count": 232,
+      "missing_fields": 0,
+      "intra_split_duplicate_texts": 0
+    },
+    "natural_test": {
+      "path": "data/v5/natural/test.jsonl",
+      "sha256": "84bb4573a46531a4a89481d1d311414852a7ec86940de73bbd6d2524b0e90838",
+      "sha256_verified": true,
+      "row_count": 750,
+      "expected_count": 750,
+      "missing_fields": 0,
+      "intra_split_duplicate_texts": 0
+    },
+    "natural_test_unseen_org": {
+      "path": "data/v5/natural/test_unseen_org.jsonl",
+      "sha256": "d48b724c5cb350191012d901c50486a480e6b37f20f8e5d3dc089bdbd341a52f",
+      "sha256_verified": true,
+      "row_count": 270,
+      "expected_count": 270,
+      "missing_fields": 0,
+      "intra_split_duplicate_texts": 0
+    },
+    "natural_test_future_time": {
+      "path": "data/v5/natural/test_future_time.jsonl",
+      "sha256": "cab35cd43be368ee032e9b9a4e71b01f653e0016f5e075c037f3f4c5a0a777db",
+      "sha256_verified": true,
+      "row_count": 197,
+      "expected_count": 197,
+      "missing_fields": 0,
+      "intra_split_duplicate_texts": 0
+    },
+    "ml_train": {
+      "path": "data/v5/multilingual/train.jsonl",
+      "sha256": "1505e55865b7a3221d56bbdce0aaa44bd232b7eafb99cce5ce5fd878a9ad0438",
+      "sha256_verified": true,
+      "row_count": 277,
+      "expected_count": 277,
+      "missing_fields": 0,
+      "intra_split_duplicate_texts": 0
+    },
+    "ml_val": {
+      "path": "data/v5/multilingual/val.jsonl",
+      "sha256": "6fd11401814a97d0172b25409c0f4c994be79688ba451f7e3633b0723fdbdfce",
+      "sha256_verified": true,
+      "row_count": 64,
+      "expected_count": 64,
+      "missing_fields": 0,
+      "intra_split_duplicate_texts": 0
+    },
+    "ml_cal": {
+      "path": "data/v5/multilingual/cal.jsonl",
+      "sha256": "3df5bfc787e7418a21367baf37d752e96d367947b6c310eb03f6a11b791975f7",
+      "sha256_verified": true,
+      "row_count": 46,
+      "expected_count": 46,
+      "missing_fields": 0,
+      "intra_split_duplicate_texts": 0
+    },
+    "ml_test": {
+      "path": "data/v5/multilingual/test.jsonl",
+      "sha256": "a4bae4e8904570feb2fba1e2d4ca3dd4f6b61c445126703f42a1e296dea8b5b6",
+      "sha256_verified": true,
+      "row_count": 190,
+      "expected_count": 190,
+      "missing_fields": 0,
+      "intra_split_duplicate_texts": 0
+    },
+    "challenge": {
+      "path": "data/v5/challenge/enriched_safety_challenge_v5.jsonl",
+      "sha256": "6176b89b584772d184463e81f02104ca7ccea96558c7fb33765281ffd863fe5d",
+      "sha256_verified": true,
+      "row_count": 204,
+      "expected_count": 204,
+      "missing_fields": 0,
+      "intra_split_duplicate_texts": 0
+    }
+  }
+}

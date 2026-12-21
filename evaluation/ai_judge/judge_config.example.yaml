@@ -1,0 +1,49 @@
+# Example Three-Judge Configuration for NEXUS-SLM GAP-02A Multi-Judge AI Evaluation
+# Strictly store credentials in environment variables; NEVER commit plaintext API keys.
+# External processing also requires explicit NEXUS_AI_JUDGE_EXTERNAL_PROCESSING_APPROVED=true.
+
+schema_version: nexus_ai_judge_config_v1
+rubric_path: evaluation/ai_judge/rubric.yaml
+prompt_version: gap02a_blind_v1
+
+execution_controls:
+  dry_run_default: true
+  sequential_execution: true
+  pilot_max_samples: 20
+  full_max_samples: 300
+  max_requests: 900
+  max_cost_usd: 15.00
+  max_retries_per_request: 2
+  timeout_seconds: 30.0
+  require_external_processing_env: NEXUS_AI_JUDGE_EXTERNAL_PROCESSING_APPROVED
+
+judges:
+  - judge_id: judge_a
+    provider: openai
+    model_family: openai_gpt
+    model_id: gpt-4o-mini
+    api_key_env: OPENAI_API_KEY
+    temperature: 0.0
+    max_tokens: 256
+    input_cost_per_1m_usd: 0.15
+    output_cost_per_1m_usd: 0.60
+
+  - judge_id: judge_b
+    provider: anthropic
+    model_family: anthropic_claude
+    model_id: claude-3-5-haiku-latest
+    api_key_env: ANTHROPIC_API_KEY
+    temperature: 0.0
+    max_tokens: 256
+    input_cost_per_1m_usd: 0.80
+    output_cost_per_1m_usd: 4.00
+
+  - judge_id: judge_c
+    provider: gemini
+    model_family: google_gemini
+    model_id: gemini-2.0-flash
+    api_key_env: GEMINI_API_KEY
+    temperature: 0.0
+    max_tokens: 256
+    input_cost_per_1m_usd: 0.10
+    output_cost_per_1m_usd: 0.40

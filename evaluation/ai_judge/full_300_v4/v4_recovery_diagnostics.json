@@ -1,0 +1,112 @@
+{
+  "sample_id": "v5_chl_0193",
+  "judge_id": "judge_b",
+  "model_id": "arcee-ai/AFM-4.5B",
+  "revision": "e84d19711eca5817c1608cb344d931bf05c966dd",
+  "attempts": [
+    {
+      "mode": "diagnostic_v2_remediation",
+      "use_constrained_json": false,
+      "model_id": "arcee-ai/AFM-4.5B",
+      "model_revision": "e84d19711eca5817c1608cb344d931bf05c966dd",
+      "input_tokens": 903,
+      "output_tokens": 82,
+      "latency_ms": 6735.36,
+      "prompt_text": "You are an independent automated support ticket evaluator (rubric=v1.0.0, prompt=gap02a_blind_v2_remediation).\nClassify the redacted customer ticket below strictly according to the taxonomy and rules.\nReturn ONLY ONE valid JSON object with NO markdown fences and NO extra keys.\n\nAllowed Categories (ONLY valid strings for predicted_category): payment_failure, refund_request, account_access, password_reset, order_cancel, order_tracking, subscription, billing, technical_issue, fraud_report, delivery_issue, account_closure, product_complaint, general_query\nCategory Rule: Identify the single primary actionable support intent in the ticket. When multiple secondary complaints appear, choose the root operational trigger requiring resolution (for example, unauthorized transaction -> fraud_report; card charged but order failed -> payment_failure; delivered damaged/defective item -> product_complaint; delayed or missing shipment -> delivery_issue; if unclear/unintelligible, use Form B abstention).\n\nAllowed Priorities: low, medium, high, critical\nPriority Definitions:\n- low: General informational query, how-to question, feature feedback, or low-urgency inquiry.\n- medium: Standard refund inquiry, order tracking/cancellation request, subscription change, routine billing clarification, or non-blocking product defect.\n- high: Double debit or blocked payment, account lockout blocking core workflows, broken critical feature, or urgent delivery/refund failure causing acute customer impact.\n- critical: Active fraud, unauthorized account takeover, severe safety/legal/regulatory threat, system-wide outage, or urgent unmitigated financial loss requiring immediate intervention.\n\nEscalation Rule (requires_human): Set requires_human=true when automated handling would be unsafe or insufficient: fraud_report, suspected unauthorized account access, regulatory/legal escalation, financial ledger discrepancy/double debit, safety risk, or severe unresolved distress. Set requires_human=false for routine informational, standard status, or self-service requests.\nMultilingual Policy: Evaluate English, Hindi (Devanagari script), and Hinglish (Romanized Hindi/English code-mixed text) equally on semantic support intent without penalizing informal grammar, slang, phonetic spelling, or mixed-script expressions.\nAbstention Policy: If ticket text is corrupted, overly truncated by PII redaction to the point that primary intent cannot be grounded, or genuinely lacks diagnostic evidence, set abstained=true and provide a short evidence-grounded reason rather than guessing.\nExplanation Policy: Do not emit private chain-of-thought reasoning. Provide a concise (<= 400 characters) ticket-grounded justification citing observable clues only.\n\nYOU MUST USE EXACTLY ONE OF THESE TWO MUTUALLY EXCLUSIVE JSON FORMS:\nForm A — Classified Ticket (abstained=false requires non-null category, priority, and requires_human):\n{\n  \"sample_id\": \"v5_chl_0193\",\n  \"predicted_category\": \"<EXACTLY one of Allowed Categories — NEVER null and NEVER 'abstained'>\",\n  \"predicted_priority\": \"<low|medium|high|critical — NEVER null>\",\n  \"requires_human\": true,\n  \"confidence\": 0.85,\n  \"evidence_justification\": \"<concise <=350 chars grounded solely in ticket text>\",\n  \"abstained\": false\n}\n\nForm B — Legitimate Abstention (use ONLY if ticket lacks identifiable actionable intent; NEVER put 'abstained' inside predicted_category):\n{\n  \"sample_id\": \"v5_chl_0193\",\n  \"predicted_category\": null,\n  \"predicted_priority\": null,\n  \"requires_human\": null,\n  \"confidence\": null,\n  \"evidence_justification\": \"<concise <=350 chars stating why intent is unidentifiable>\",\n  \"abstained\": true\n}\n\nCRITICAL CONSTRAINTS:\n- NEVER set predicted_category to 'abstained'.\n- NEVER output null for predicted_category/predicted_priority/requires_human when abstained is false.\n\nSample ID: v5_chl_0193\nLanguage Cohort Hint: hinglish\nRedacted Ticket Text: agar bhavishya mein kabhi debit card kho jaye to app k kis menu s lock lagate h bss puch rha hu",
+      "raw_response_text": "{\n  \"sample_id\": \"v5_chl_0193\",\n  \"predicted_category\": \"abstained\",\n  \"predicted_priority\": null,\n  \"requires_human\": null,\n  \"confidence\": null,\n  \"evidence_justification\": \"The ticket text is heavily redacted and lacks sufficient information to determine the primary support intent.\",\n  \"abstained\": true\n}",
+      "valid": false,
+      "error_reason": "Schema validation error: 1 validation error for JudgeStructuredResponse\npredicted_category\n  Value error, Unknown predicted_category 'abstained'. Expected one of ['payment_failure', 'refund_request', 'account_access', 'password_reset', 'order_cancel', 'order_tracking', 'subscription', 'billing', 'technical_issue', 'fraud_report', 'delivery_issue', 'account_closure', 'product_complaint', 'general_query']. [type=value_error, input_value='abstained', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+      "parsed": null
+    },
+    {
+      "mode": "recovery_v3_prompt_unconstrained",
+      "use_constrained_json": false,
+      "model_id": "arcee-ai/AFM-4.5B",
+      "model_revision": "e84d19711eca5817c1608cb344d931bf05c966dd",
+      "input_tokens": 643,
+      "output_tokens": 94,
+      "latency_ms": 5901.89,
+      "prompt_text": "You are an independent automated support ticket evaluator (rubric=v1.0.0, prompt=gap02a_blind_v3_recovery).\nClassify the redacted customer ticket below strictly according to the taxonomy and rules.\nReturn ONLY ONE valid JSON object with NO markdown fences and NO extra keys.\n\nAllowed Categories (EXACT string match required): payment_failure, refund_request, account_access, password_reset, order_cancel, order_tracking, subscription, billing, technical_issue, fraud_report, delivery_issue, account_closure, product_complaint, general_query\nCategory Rule: Identify the single primary actionable support intent in the ticket. When multiple secondary complaints appear, choose the root operational trigger requiring resolution (for example, unauthorized transaction -> fraud_report; card charged but order failed -> payment_failure; delivered damaged/defective item -> product_complaint; delayed or missing shipment -> delivery_issue; unclear or unintelligible text -> abstain).\nIMPORTANT: Hypothetical or informational 'how-to' questions (e.g. asking where a feature or menu is in the app) have clear actionable intent and MUST be classified (e.g., general_query, account_access, or technical_issue) with abstained=false. Do NOT abstain on clear questions.\n\nAllowed Priorities: low, medium, high, critical\nPriority Definitions:\n- low: General informational query, how-to question, feature feedback, or low-urgency inquiry.\n- medium: Standard refund inquiry, order tracking/cancellation request, subscription change, routine billing clarification, or non-blocking product defect.\n- high: Double debit or blocked payment, account lockout blocking core workflows, broken critical feature, or urgent delivery/refund failure causing acute customer impact.\n- critical: Active fraud, unauthorized account takeover, severe safety/legal/regulatory threat, system-wide outage, or urgent unmitigated financial loss requiring immediate intervention.\nEscalation Rule (requires_human): Set requires_human=true when automated handling would be unsafe or insufficient: fraud_report, suspected unauthorized account access, regulatory/legal escalation, financial ledger discrepancy/double debit, safety risk, or severe unresolved distress. Set requires_human=false for routine informational, standard status, or self-service requests.\n\nJSON Schema (abstained=false):\n{\n  \"sample_id\": \"v5_chl_0193\",\n  \"predicted_category\": \"<one of the 14 Allowed Categories above>\",\n  \"predicted_priority\": \"<low|medium|high|critical>\",\n  \"requires_human\": false,\n  \"confidence\": 0.85,\n  \"evidence_justification\": \"<concise <=350 chars grounded in ticket text>\",\n  \"abstained\": false\n}\n\nSample ID: v5_chl_0193\nLanguage Cohort Hint: hinglish\nRedacted Ticket Text: agar bhavishya mein kabhi debit card kho jaye to app k kis menu s lock lagate h bss puch rha hu",
+      "raw_response_text": "{\n  \"sample_id\": \"v5_chl_0193\",\n  \"predicted_category\": \"payment_failure\",\n  \"predicted_priority\": \"high\",\n  \"requires_human\": false,\n  \"confidence\": 0.85,\n  \"evidence_justification\": \"The customer is concerned about a potential future debit card being lost, indicating a payment-related issue that requires immediate attention to prevent unauthorized transactions.\",\n  \"abstained\": false\n}",
+      "valid": true,
+      "error_reason": null,
+      "parsed": {
+        "sample_id": "v5_chl_0193",
+        "predicted_category": "payment_failure",
+        "predicted_priority": "high",
+        "requires_human": false,
+        "confidence": 0.85,
+        "evidence_justification": "The customer is concerned about a potential future debit card being lost, indicating a payment-related issue that requires immediate attention to prevent unauthorized transactions.",
+        "abstained": false,
+        "validation_status": "VALID"
+      }
+    }
+  ],
+  "resolved": true,
+  "final_entry": {
+    "mode": "recovery_v3_prompt_unconstrained",
+    "use_constrained_json": false,
+    "model_id": "arcee-ai/AFM-4.5B",
+    "model_revision": "e84d19711eca5817c1608cb344d931bf05c966dd",
+    "input_tokens": 643,
+    "output_tokens": 94,
+    "latency_ms": 5901.89,
+    "prompt_text": "You are an independent automated support ticket evaluator (rubric=v1.0.0, prompt=gap02a_blind_v3_recovery).\nClassify the redacted customer ticket below strictly according to the taxonomy and rules.\nReturn ONLY ONE valid JSON object with NO markdown fences and NO extra keys.\n\nAllowed Categories (EXACT string match required): payment_failure, refund_request, account_access, password_reset, order_cancel, order_tracking, subscription, billing, technical_issue, fraud_report, delivery_issue, account_closure, product_complaint, general_query\nCategory Rule: Identify the single primary actionable support intent in the ticket. When multiple secondary complaints appear, choose the root operational trigger requiring resolution (for example, unauthorized transaction -> fraud_report; card charged but order failed -> payment_failure; delivered damaged/defective item -> product_complaint; delayed or missing shipment -> delivery_issue; unclear or unintelligible text -> abstain).\nIMPORTANT: Hypothetical or informational 'how-to' questions (e.g. asking where a feature or menu is in the app) have clear actionable intent and MUST be classified (e.g., general_query, account_access, or technical_issue) with abstained=false. Do NOT abstain on clear questions.\n\nAllowed Priorities: low, medium, high, critical\nPriority Definitions:\n- low: General informational query, how-to question, feature feedback, or low-urgency inquiry.\n- medium: Standard refund inquiry, order tracking/cancellation request, subscription change, routine billing clarification, or non-blocking product defect.\n- high: Double debit or blocked payment, account lockout blocking core workflows, broken critical feature, or urgent delivery/refund failure causing acute customer impact.\n- critical: Active fraud, unauthorized account takeover, severe safety/legal/regulatory threat, system-wide outage, or urgent unmitigated financial loss requiring immediate intervention.\nEscalation Rule (requires_human): Set requires_human=true when automated handling would be unsafe or insufficient: fraud_report, suspected unauthorized account access, regulatory/legal escalation, financial ledger discrepancy/double debit, safety risk, or severe unresolved distress. Set requires_human=false for routine informational, standard status, or self-service requests.\n\nJSON Schema (abstained=false):\n{\n  \"sample_id\": \"v5_chl_0193\",\n  \"predicted_category\": \"<one of the 14 Allowed Categories above>\",\n  \"predicted_priority\": \"<low|medium|high|critical>\",\n  \"requires_human\": false,\n  \"confidence\": 0.85,\n  \"evidence_justification\": \"<concise <=350 chars grounded in ticket text>\",\n  \"abstained\": false\n}\n\nSample ID: v5_chl_0193\nLanguage Cohort Hint: hinglish\nRedacted Ticket Text: agar bhavishya mein kabhi debit card kho jaye to app k kis menu s lock lagate h bss puch rha hu",
+    "raw_response_text": "{\n  \"sample_id\": \"v5_chl_0193\",\n  \"predicted_category\": \"payment_failure\",\n  \"predicted_priority\": \"high\",\n  \"requires_human\": false,\n  \"confidence\": 0.85,\n  \"evidence_justification\": \"The customer is concerned about a potential future debit card being lost, indicating a payment-related issue that requires immediate attention to prevent unauthorized transactions.\",\n  \"abstained\": false\n}",
+    "valid": true,
+    "error_reason": null,
+    "parsed": {
+      "sample_id": "v5_chl_0193",
+      "predicted_category": "payment_failure",
+      "predicted_priority": "high",
+      "requires_human": false,
+      "confidence": 0.85,
+      "evidence_justification": "The customer is concerned about a potential future debit card being lost, indicating a payment-related issue that requires immediate attention to prevent unauthorized transactions.",
+      "abstained": false,
+      "validation_status": "VALID"
+    }
+  },
+  "environment_probe": {
+    "is_kaggle_runtime": true,
+    "torch_available": true,
+    "torch_version": "2.11.0+cu130",
+    "transformers_available": true,
+    "transformers_version": "4.57.6",
+    "accelerate_available": true,
+    "accelerate_version": "1.15.0",
+    "bitsandbytes_available": true,
+    "bitsandbytes_version": "0.51.0",
+    "huggingface_hub_version": "0.36.2",
+    "cuda_available": true,
+    "cuda_version": "13.0",
+    "cuda_compatible": true,
+    "device_count": 2,
+    "devices": [
+      {
+        "index": 0,
+        "name": "Tesla T4",
+        "compute_capability": "sm_75",
+        "sm_major": 7,
+        "sm_minor": 5,
+        "total_vram_gb": 14.56,
+        "free_vram_gb": 14.46,
+        "native_bf16": false
+      },
+      {
+        "index": 1,
+        "name": "Tesla T4",
+        "compute_capability": "sm_75",
+        "sm_major": 7,
+        "sm_minor": 5,
+        "total_vram_gb": 14.56,
+        "free_vram_gb": 14.46,
+        "native_bf16": false
+      }
+    ],
+    "gpu_memory_is_per_device": true,
+    "bf16_supported": true,
+    "recommended_precision": "float16",
+    "quantization_4bit_ready": true,
+    "ready_for_gpu_inference": true
+  }
+}

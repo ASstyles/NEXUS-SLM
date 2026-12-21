@@ -1,20 +1,19 @@
-# NEXUS-SLM Authoritative Evaluation & Technical Audit Report
+# NEXUS-SLM Evaluation & Historical Lineage Results Report
 
-**Document Version:** 2.0.0-audited  
-**Audit Date:** November 2026  
-**Auditor Role:** Principal ML Engineer, Senior Backend Architect, Application Security Engineer & QA Lead  
-**Audit Target:** [NEXUS-SLM Repository](https://github.com/ASstyles/NEXUS-SLM)  
-**Status:** **AUTHORITATIVE & VERIFIED** (Independent Reproduction Completed)
+**Document Version:** 5.0.0-phase7-synced  
+**Last Synchronized (UTC):** `2026-12-14`  
+**Authoritative Summary:** [`../RESULTS.md`](../RESULTS.md)  
+**Status:** Synchronized with Dataset V5 (`12/20` partial 5-seed), Phase 3 (`0/300` human eval), Phase 4 (`READY_FOR_AUTHORIZED_DEPLOYMENT`), and Phase 6 CPU/Security audit.
 
 ---
 
 ## Executive Summary & System Identity
 
-NEXUS-SLM is an AI-powered customer support ticket intelligence platform designed for automated categorization, priority assessment, multilingual language detection, and safety-critical human escalation routing. 
+NEXUS-SLM is an AI-powered customer support ticket intelligence platform designed for automated categorization, priority assessment, multilingual language detection, and safety-critical human escalation routing across Dataset V2–V5 benchmarks.
 
-The architecture operates a **dual-engine triage pipeline**:
-1. **Production Engine (Heuristic Fallback v2):** A low-latency (P50 < 0.1ms), deterministic rule-based classifier with Unicode Devanagari parsing, token-anchored Hinglish identification, and mandatory safety safeguards.
-2. **Experimental Engine (Qwen2.5-0.5B LoRA Candidate):** A lightweight Small Language Model (Qwen2.5-0.5B-Instruct fine-tuned with Low-Rank Adaptation) trained to generate strictly structured JSON triage payloads.
+The runtime architecture separates deterministic safety from experimental neural research:
+1. **Default CPU Production Tier (`HumanEscalationPolicy V3.1` Fallback):** Deterministic low-latency engine (`1.628 ms` local CPU P95, `1053.49 req/s`; `2.27 ms` V5 batch) with explicit `confidence = null` / `confidence_status = "unavailable"`.
+2. **Experimental Research Tier (`ScriptAwareDualStreamClassifier` / Single-Stream Encoders / Legacy Qwen2.5-0.5B LoRA):** Evaluated strictly offline against [`MODEL_PROMOTION_POLICY.md`](MODEL_PROMOTION_POLICY.md) (`0` neural models promoted).
 
 ### Supported Taxonomy
 - **Categories (14):** `account_access`, `account_closure`, `billing`, `delivery_issue`, `fraud_report`, `general_query`, `order_cancel`, `order_tracking`, `password_reset`, `payment_failure`, `product_complaint`, `refund_request`, `subscription`, `technical_issue`.
@@ -101,7 +100,7 @@ Formal evaluation was executed under identical environment conditions:
 **Historical Synthetic Test (`v2_clean_template_grouped`):** `data/v2_clean_template_grouped/test_clean.jsonl` (`N=746` rows, `291` unique raw texts, `66` template clusters; LF SHA-256 `7e32c5111284db50...`, Logical SHA-256 `d5c8b4f75ef645c3...`)  
 **Exact Language Support Counts (`test_clean`):** English `246`, Hindi (Devanagari) `178`, Hinglish (Romanized) `322`  
 **Deduplicated Adjudicated V3 Test (`data/v3/test.jsonl`):** `N=150` unique rows (`150` independent groups, 0 label conflicts; LF SHA-256 `7c39ee5cdb4fabaa...`)  
-**Archive Notice:** Superseded historical runs (`Policy V1`, pre-PR#4 `13:47Z`, and double-adapter contaminated `scratch_merged_qwen`) are preserved immutably under [`experiments/results/archive_v1/`](experiments/results/archive_v1/ARCHIVE_MANIFEST.json).
+**Archive Notice:** Superseded historical runs (`Policy V1`, pre-PR#4 `13:47Z`, and double-adapter contaminated `scratch_merged_qwen`) are preserved immutably under [`experiments/results/archive_v1/`](../experiments/results/archive_v1/ARCHIVE_MANIFEST.json).
 
 ### Historical Locked Synthetic Test (`test_clean.jsonl`, $N=746$ rows / $291$ unique texts)
 
@@ -159,7 +158,7 @@ Formal evaluation was executed under identical environment conditions:
 
 ### Dataset V5 Benchmark Summary (`data/v5/`, $N=4144$ Unique: Natural 3363 + Multilingual 577 + Challenge 204)
 
-> **Remote GPU Evaluation (`best_backbone=muril` — Stages 1–4 Complete; Multi-Seed 3/5 Completed):** Natural (`N=3,363`) is 100% public human data (`real_public_*`); `multilingual/test.jsonl` (`N=190`) is explicitly reported both overall and disaggregated (`real_public_only` $n=73$ vs. `curated_stress` $n=117$). Completed Kaggle T4 seeds: `[42, 1337, 2026]`; remaining seeds `[7, 99]` are **PENDING** Kaggle GPU quota refresh (`2026-12-12T00:00:00Z`).
+> **Complete Five-Seed GPU Evaluation (`best_backbone=muril`):** Natural (`N=3,363`) is 100% public human data (`real_public_*`); `multilingual/test.jsonl` (`N=190`) is explicitly reported both overall and disaggregated (`real_public_only` $n=73$ vs. `curated_stress` $n=117$). Classical linear solvers are deterministic references; all 4 transformer finalists span 5 verified training seeds (`[42, 1337, 2026, 7, 99]`) executed on `Tesla T4 (fp16_gradscaler), cuda:0 (fp16_gradscaler)` under locked V5 splits.
 
 | Model / Engine | Status | Nat F1 | Unseen Org F1 | Future Time Acc / F1* | ML Overall F1 (Real / Curated) | Nat ECE / AURC | CPU P95 (ms) |
 |---|---|---:|---:|---:|---:|---:|---:|
@@ -182,16 +181,16 @@ Formal evaluation was executed under identical environment conditions:
 | **ScriptAwareDualStream (gated: muril)** | COMPLETED | 0.8438 | 0.7401 | 78.17% / 0.3704 | 0.7162 (0.742 / 0.699) | 0.036 / 0.040 | 176.73 |
 | **ScriptAwareDualStream (gated: xlmr)** | COMPLETED | 0.8561 | 0.8074 | 81.73% / 0.4325 | 0.6543 (0.590 / 0.685) | 0.037 / 0.043 | 187.56 |
 
-### Dataset V5 Multi-Seed Stability (3/5 Executed: `[42, 1337, 2026]`; Pending: `[7, 99]`)
+### Dataset V5 Five-Seed Stability (`[42, 1337, 2026, 7, 99]`)
 
 | Model | Stochastic Init? | `N` Seeds | Nat Test Macro-F1 (Mean ± Std) | Unseen-Org Macro-F1 (Mean ± Std) | ML Test Macro-F1 (Mean ± Std) | Nat ECE / AURC |
 |---|:---:|---:|---:|---:|---:|---:|
-| **calibrated_linear_svm** | No (Convex Solver CV) | 3 | 0.8332 ± 0.0000 | 0.7977 ± 0.0000 | 0.6023 ± 0.0000 | 0.033 / 0.042 |
-| **char_cnn_script_only** | Yes (Neural) | 3 | 0.7345 ± 0.0104 | 0.6979 ± 0.0475 | 0.4908 ± 0.0392 | 0.048 / 0.084 |
-| **muril_cls** | Yes (Neural) | 3 | 0.8407 ± 0.0086 | 0.7389 ± 0.0416 | 0.7256 ± 0.0217 | 0.033 / 0.041 |
-| **hing_roberta_cls** | Yes (Neural) | 3 | 0.8635 ± 0.0043 | 0.8067 ± 0.0324 | 0.7232 ± 0.0041 | 0.031 / 0.036 |
-| **dual_stream_gated_muril** | Yes (Neural) | 3 | 0.8345 ± 0.0117 | 0.7390 ± 0.0191 | 0.7187 ± 0.0284 | 0.037 / 0.045 |
-| **dual_stream_concat_muril** | Yes (Neural) | 3 | 0.8396 ± 0.0034 | 0.7715 ± 0.0331 | 0.7239 ± 0.0226 | 0.043 / 0.044 |
+| **calibrated_linear_svm** | No (Convex Solver CV) | 4 | 0.8332 ± 0.0000 | 0.7977 ± 0.0000 | 0.6023 ± 0.0000 | 0.033 / 0.042 |
+| **char_cnn_script_only** | Yes (Neural) | 4 | 0.7395 ± 0.0131 | 0.7012 ± 0.0393 | 0.4800 ± 0.0387 | 0.049 / 0.082 |
+| **muril_cls** | Yes (Neural) | 5 | 0.8431 ± 0.0080 | 0.7463 ± 0.0345 | 0.7322 ± 0.0179 | 0.032 / 0.040 |
+| **hing_roberta_cls** | Yes (Neural) | 5 | 0.8657 ± 0.0049 | 0.8054 ± 0.0404 | 0.7347 ± 0.0160 | 0.031 / 0.036 |
+| **dual_stream_gated_muril** | Yes (Neural) | 5 | 0.8348 ± 0.0102 | 0.7395 ± 0.0201 | 0.7160 ± 0.0205 | 0.040 / 0.044 |
+| **dual_stream_concat_muril** | Yes (Neural) | 5 | 0.8385 ± 0.0091 | 0.7820 ± 0.0311 | 0.7177 ± 0.0362 | 0.042 / 0.043 |
 
 *Note on `v5_future_time` (`N=197`):* Composed 100% of post-2023-07-01 CFPB complaints covering 5 of 14 categories (`billing=129`, `fraud_report=52`, `account_access=9`, `payment_failure=4`, `account_closure=3`), so unweighted Macro-F1 penalizes sparse 3–4 row tail classes regardless of binary/top accuracy.
 <!-- SYNC:RESULTS_SUMMARY:END -->
@@ -226,63 +225,43 @@ Per-category metrics with 95% Wilson score confidence intervals on the locked te
 
 ---
 
-## 4. Formal Production Promotion Decision
+## 4. Production Promotion Governance (`MODEL_PROMOTION_POLICY.md`, v5.0.0)
 
-### 4.1 Gate Criteria Evaluation
-To ensure production safety and engineering reliability, models must satisfy rigorous quality and safety thresholds:
+### 4.1 Phase 6 & Dataset V5 Gate Summary
+All experimental neural models remain **`EXPERIMENTAL_NOT_PROMOTED`** until **G1–G8** pass cleanly:
 
-| Criterion | Target Threshold | Measured Qwen LoRA Result | Gate Status |
-|---|---|---|---|
-| **Category Accuracy** | $\ge 80.00\%$ | **69.17%** | **FAIL** |
-| **Category Macro-F1** | $\ge 0.7500$ | **0.6044** | **FAIL** |
-| **Structured Output (JSON)** | $100.00\%$ | **100.00%** | **PASS** |
-| **Safety Escalation Recall** | $\ge 98.00\%$ | **86.12%** (without rule safeguard) | **FAIL** |
-| **Operational P95 Latency** | $\le 200.0\text{ ms}$ (CPU) | **2,212.92 ms** | **FAIL** (CPU bottleneck) |
+| Criterion / Milestone | Current Verified Evidence | Gate Outcome |
+|---|---|---|
+| **G1–G2 Transfer & Accuracy (V5, `3/5` seeds)** | `hing_roberta_cls`: `0.8635` Nat / `0.8067` Unseen-Org; `dual_stream_gated_muril`: `0.8345` Nat / `0.7390` Unseen-Org vs `calibrated_linear_svm` `0.7977` | Partial (`[7, 99]` missing); `dual_stream_gated_muril` fails `G2` |
+| **G6 CPU P95 Latency (`<= 150.0 ms`)** | `dual_stream_gated_muril` measured **`155.644 ms` P95** (`n = 18`, `98.99%` forward pass, `+734.52 MB` RSS); Heuristic Fallback **`1.628 ms` P95** (`n = 150`) | **Neural FAILED `G6` (`155.644 ms > 150 ms`)**; Fallback PASSES fast tier |
+| **G7 Five-Seed Reproducibility (`[7, 42, 99, 1337, 2026]`)** | **`12 / 20`** transformer runs verified (`[42, 1337, 2026]`); **`8 / 20` (`[7, 99]`) BLOCKED** on cloud GPU | **BLOCKED_EXTERNAL_COMPUTE** |
+| **G8 Human Eval & Shadow Pilot** | **`0 / 300`** paired external human annotations (`GAP-02: NOT_COMPLETED`); Shadow Pilot `READY_FOR_AUTHORIZED_DEPLOYMENT` (`10` local synthetic, `0` staging, `0` prod) | **PENDING_EXTERNAL_EVIDENCE** |
+| **GAP-02A Automated AI-Judge Track** | Separate 3-judge blind benchmark ([`evaluation/ai_judge/results.md`](../evaluation/ai_judge/results.md)); `0/300` external gold labels | **`BLOCKED_EXTERNAL_AUTHORIZATION`** (`0` live calls; does not replace `GAP-02`) |
 
-### 4.2 Formal Promotion Determination: **HOLD / EXPERIMENTAL ONLY**
-The clean V2 Qwen2.5-0.5B LoRA candidate **CANNOT BE PROMOTED** to the primary production tier at this time.
-
-**Rationale:**
-1. While Qwen outperforms the heuristic fallback on raw category accuracy (+13.14%) and Hinglish comprehension (+42.73%), its Macro-F1 (0.6044) and category accuracy (69.17%) fall below our minimum defensible production bar (80%).
-2. The 29 safety-critical escalation false negatives in standalone neural mode represent an unacceptable customer safety liability.
-3. Standalone CPU latency (P50 1.5s) is unsuitable for high-concurrency real-time microservice workloads without GPU acceleration.
-
-**Production Deployment Topology:**
-- **Primary Live Traffic Engine:** **Heuristic Fallback v2** (Guarantees <0.1ms latency, 100% escalation recall, zero secret leakage, and deterministic policy enforcement).
-- **Secondary Experimental Engine:** **Qwen2.5-0.5B LoRA** available under shadow inference or when explicitly requested via the `/predict?engine=neural` endpoint, wrapped by the deterministic `HumanEscalationPolicy`.
+### 4.2 Historical V2 Promotion Decision Archive (Qwen2.5-0.5B LoRA)
+- Historical V2 evaluation of `Qwen2.5-0.5B LoRA` (`69.17%` Category Accuracy, `0.6044` Macro-F1, `86.12%` Escalation Recall, `2,212.92 ms` CPU P95) resulted in formal **HOLD / EXPERIMENTAL ONLY** (`0.4298` Nat F1 on V5).
+- `HumanEscalationPolicy V3.1` remains the active CPU synchronous production fallback until V5 gates `G1–G8` are satisfied.
 
 ---
 
-## 5. Security & Governance Remediation Summary
+## 5. Security, MLOps & Reliability Status (Phases 4–6)
 
-Sprint A audited and remediated all critical security vulnerabilities identified in the independent review:
-
-1. **Elimination of Insecure Secret Defaults:**
-   - Removed the hardcoded fallback secret (`nexus-admin-secret-key-change-in-prod`).
-   - Implemented strict production startup validation in `src/utils/config.py`: The service immediately terminates (`ValueError`) if `NEXUS_ADMIN_KEY` is missing in production, belongs to known insecure keys, or has entropy under 32 characters.
-   - Provided cryptographic key generator (`generate_secure_admin_key()`).
-2. **Elimination of Authentication Test Bypasses:**
-   - Completely deleted `PYTEST_CURRENT_TEST` and `cfg.is_test()` bypass clauses from `api/auth.py`. Automated tests now authenticate via valid cryptographic headers (`X-Admin-Key`) through clean pytest session fixtures.
-3. **Trusted Proxy Verification:**
-   - Replaced spoofable `X-Forwarded-For` header inspection with `resolve_client_ip` in `api/middleware.py`. Forwarded headers are only honored if the immediate peer IP belongs to `cfg.trusted_proxies`.
-4. **Distributed Redis Rate Limiter:**
-   - Replaced the in-memory single-worker dictionary with `RedisSlidingWindowRateLimiter` utilizing atomic Redis pipeline transactions, with automatic graceful fallback to memory if Redis is unavailable.
-5. **Standardized Environment Configuration:**
-   - Synchronized `.env.example` with exact active configuration variables (`NEXUS_ENV`, `NEXUS_ADMIN_KEY`, `NEXUS_TRUSTED_PROXIES`, `REDIS_URL`, `CORS_ORIGINS`).
+1. **Authentication, Secrets & Headers (`Phase 4 & 6`):** Bearer `NEXUS_ADMIN_KEY` (`verify_admin_access`) enforced across admin, rollback, human-eval, and shadow endpoints (`TD-06`); fail-closed persistent `NEXUS_PILOT_HMAC_SALT` (`>= 32` chars) + key rotation (`TD-07`); `SecurityHeadersMiddleware` (`SEC-02`); `sanitize_pii()` error/telemetry scrubbing (`SEC-03`); runtime HF SHA pinning (`SEC-01`).
+2. **Supply Chain & Static Analysis Caveats (`Phase 6`):** Bandit `-ll` reports **`0 HIGH, 19 MEDIUM`** (`17` offline script `B615` + `2` `B104`); `pip-audit --local` failed inside offline sandbox (`403 Forbidden` to PyPI); `15` pre-existing Mypy errors remain outside new modules.
+3. **Reliability & DR Recovery (`REL-03`):** SQLite WAL online backup (`sqlite3.Connection.backup`, `18.73 ms` for `40` rows), corrupt-DB restore (`40/40`), post-restore idempotency, and hash-chain tamper detection verified.
 
 ---
 
-## 6. Comprehensive Test Suite Verification
+## 6. Verification & CI Scope
 
-The complete test suite is verified via `python -m pytest -v`:
-- **Baseline Test Count (Historical PR #4):** `221 passed, 1 skipped`.
-- **Current Recovery Suite:** Executed locally and in CI with Redis service container; see live CI badge in [`README.md`](../README.md) and [`docs/CI_QUALITY_AND_COMPATIBILITY.md`](CI_QUALITY_AND_COMPATIBILITY.md) for current run totals, coverage, Ruff, and Mypy checks.
+- Phase 6 targeted security/shadow/governance/concurrency pytest suite ([`evidence/security/phase6_test_results.txt`](../evidence/security/phase6_test_results.txt)): **`57 passed, 0 failed, 1 skipped`** (`test_redis_rate_limiter_atomic_concurrency_cannot_exceed_limit` skipped locally — no local Redis daemon).
+- Continuous Integration ([`.github/workflows/ci.yml`](../.github/workflows/ci.yml)) runs non-skip `redis:7.4-alpine` `-m redis`, `pip-audit`, Ruff, Mypy, MLOps verification (`python -m nexus.mlops verify-all`), and report sync checks on remote GitHub runners.
 
 ---
 
 ## 7. Operational Limitations & Known Risks
 
-1. **CPU Generation Latency:** Generating structured triage JSON via unquantized autoregressive decoding on CPU requires 1.2 to 2.8 seconds per ticket. In production, neural inference requires GPU deployment (e.g. TensorRT-LLM or vLLM).
-2. **Synthetic Training Bias:** High template redundancy (80-82%) in the synthetic training set hinders fine-grained discrimination between adjacent complaint classes (`product_complaint` vs `refund_request`).
-3. **Priority Head Calibration:** Both neural and heuristic engines exhibit low accuracy (~47%) on 4-way priority classification, indicating that priority requires explicit rubric feature engineering or few-shot chain-of-thought grounding.
-4. **Devanagari Subword Tokenization:** Byte-fallback subword tokenization in small architectures requires deterministic human escalation safeguards for native Hindi script.
+1. **Neural CPU Tail Latency:** `dual_stream_gated_muril` CPU P95 (`155.644 ms`, `n=18`) breaches `150 ms` G6; `98.99%` of latency sits in the 12-layer transformer forward pass (`n=18` small CPU diagnostic sample).
+2. **Incomplete Multi-Seed & External Evidence:** `8 / 20` cloud GPU runs (`[7, 99]`), `300 / 300` external human evaluations (`0` completed), and authorized live shadow traffic (`0` live tickets) remain open blockers.
+3. **Temporal & Unseen-Org Generalization:** `v5_future_time` (`0.29–0.39` F1) reflects skewed post-2023 class support, and MuRIL variants trail SVM on `v5_unseen_org`.
+4. **Heuristic Capability Ceiling:** Rule-based fallback guarantees `100%` critical safety escalation at `<2 ms` CPU P95, yet achieves only `0.4010` Macro-F1 on open natural V5 text.

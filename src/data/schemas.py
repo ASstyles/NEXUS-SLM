@@ -1,6 +1,6 @@
 """Pydantic data schemas for NEXUS-SLM."""
 
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Any, Dict, List, Literal, Optional
 from pydantic import BaseModel, Field, field_validator
 
@@ -43,7 +43,7 @@ class TicketRecord(BaseModel):
         description="Whether this sample has passed human or expert schema audit"
     )
     created_at: Optional[str] = Field(
-        default_factory=lambda: datetime.utcnow().isoformat(),
+        default_factory=lambda: datetime.now(timezone.utc).isoformat(),
         description="Timestamp of record creation"
     )
 
@@ -105,7 +105,7 @@ class DatasetQualityReport(BaseModel):
     mean_char_length: float
     min_char_length: int
     max_char_length: int
-    generated_at: str = Field(default_factory=lambda: datetime.utcnow().isoformat())
+    generated_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
 
 
 class LeakageReport(BaseModel):
@@ -120,4 +120,4 @@ class LeakageReport(BaseModel):
     template_leakages: List[Dict[str, Any]] = Field(default_factory=list)
     leakage_detected: bool
     status: str
-    inspected_at: str = Field(default_factory=lambda: datetime.utcnow().isoformat())
+    inspected_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())

@@ -1,0 +1,135 @@
+# Isolated Staging Shadow Deployment Compose Stack for NEXUS-SLM (GAP-04B / GAP-04C)
+# Strictly isolated from local development (`docker-compose.yml`) and production volumes/networks.
+# Requires external provisioning of Vault/secret files, KMS volume/key metadata, Redis password, and TLS 1.3 certs.
+
+services:
+  nexus-staging-redis:
+    image: redis:7.4-alpine
+    container_name: nexus-staging-redis
+    command:
+      - redis-server
+      - --appendonly
+      - "yes"
+      - --save
+      - "60"
+      - "100"
+      - --maxclients
+      - "256"
+      - --requirepass
+      - "${NEXUS_STAGING_REDIS_PASSWORD:?Set NEXUS_STAGING_REDIS_PASSWORD from Vault/secret store}"
+    volumes:
+      - redis-staging-data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "REDISCLI_AUTH=\"$NEXUS_STAGING_REDIS_PASSWORD\" redis-cli ping | grep -q PONG"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+    restart: unless-stopped
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - nexus-staging-internal
+
+  nexus-staging-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: nexus-staging-api
+    # Single-writer guarantee for SQLite WAL; scale >1 requires migrating shadow store to PostgreSQL.
+    expose:
+      - "8000"
+    depends_on:
+      nexus-staging-redis:
+        condition: service_healthy
+    volumes:
+      - shadow-staging-data:/var/log/nexus-shadow-staging
+      - staging-logs:/app/logs
+      - ${NEXUS_VAULT_SECRETS_HOST_DIR:-/run/nexus-staging-secrets}:/run/secrets:ro
+    environment:
+      - ENVIRONMENT=production
+      - NEXUS_ENV=production
+      - NEXUS_PILOT_ENVIRONMENT_MODE=AUTHORIZED_STAGING
+      - NEXUS_PILOT_AUTHORIZED=${NEXUS_PILOT_AUTHORIZED:-false}
+      - NEXUS_PARTNER_AUTH_REF=${NEXUS_PARTNER_AUTH_REF:-}
+      - NEXUS_DPA_APPROVED=${NEXUS_DPA_APPROVED:-false}
+      - NEXUS_REPLICA_COUNT=1
+      - NEXUS_SHADOW_DB_BACKEND=sqlite_wal
+      - NEXUS_SHADOW_LOG_DIR=/var/log/nexus-shadow-staging
+      - NEXUS_VAULT_SECRETS_DIR=/run/secrets
+      - NEXUS_KMS_KEY_ID=${NEXUS_KMS_KEY_ID:-}
+      - NEXUS_KMS_ROTATION_ENABLED=${NEXUS_KMS_ROTATION_ENABLED:-true}
+      - NEXUS_STORAGE_ENCRYPTION_AT_REST=${NEXUS_STORAGE_ENCRYPTION_AT_REST:-true}
+      - NEXUS_BACKUP_ENCRYPTION_ENABLED=${NEXUS_BACKUP_ENCRYPTION_ENABLED:-true}
+      - NEXUS_INGRESS_TLS_MIN_VERSION=1.3
+      - NEXUS_PILOT_REQUIRE_PERSISTENT_HMAC=true
+      - NEXUS_PILOT_REQUIRE_SIGNATURE=true
+      - NEXUS_PILOT_HMAC_KEY_VERSION=${NEXUS_PILOT_HMAC_KEY_VERSION:-v1}
+      - NEXUS_ENFORCE_ADMIN_AUTH=true
+      - ALLOWED_ORIGINS=${STAGING_ALLOWED_ORIGINS:-https://nexus-staging.internal}
+      - REDIS_URL=redis://:${NEXUS_STAGING_REDIS_PASSWORD}@nexus-staging-redis:6379/0
+      - NEXUS_RATE_LIMITING_BACKEND=redis
+      - RATE_LIMIT_FAIL_CLOSED=true
+      - NEXUS_SHADOW_RETENTION_DAYS=${NEXUS_SHADOW_RETENTION_DAYS:-30}
+      - NEXUS_LOG_FORMAT=json
+      - NEXUS_FALLBACK_ONLY=${NEXUS_FALLBACK_ONLY:-true}
+      - NEXUS_PREFER_ONNX_RUNTIME=true
+      - NEXUS_CPU_THREADS=4
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/shadow/health', timeout=4).read()"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    deploy:
+      resources:
+        limits:
+          memory: 1536M
+    restart: unless-stopped
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - nexus-staging-internal
+
+  nexus-staging-ingress:
+    image: nginx:1.27-alpine
+    container_name: nexus-staging-ingress
+    ports:
+      - "8443:8443"
+    depends_on:
+      nexus-staging-api:
+        condition: service_healthy
+    volumes:
+      - ./deploy/nginx/staging_tls13.conf:/etc/nginx/conf.d/default.conf:ro
+      - ${NEXUS_TLS_CERTS_HOST_DIR:-/etc/nexus-staging/certs}:/etc/nginx/certs:ro
+    deploy:
+      resources:
+        limits:
+          memory: 128M
+    restart: unless-stopped
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - nexus-staging-internal
+      - nexus-staging-edge
+
+volumes:
+  redis-staging-data:
+  shadow-staging-data:
+  staging-logs:
+
+networks:
+  nexus-staging-internal:
+    driver: bridge
+    internal: true
+  nexus-staging-edge:
+    driver: bridge

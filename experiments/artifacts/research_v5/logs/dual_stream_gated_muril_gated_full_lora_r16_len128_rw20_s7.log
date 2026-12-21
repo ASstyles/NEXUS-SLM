@@ -1,0 +1,10 @@
+experiment_id=dual_stream_gated_muril_gated_full_lora_r16_len128_rw20_s7
+seed_config={"seed": 7, "deterministic_cudnn": true, "use_deterministic_algorithms": true, "warn_only": true, "cublas_workspace_config": ":4096:8", "python_hash_seed": "7", "cuda_available": true, "cuda_device_count": 2}
+device=cuda:0 amp_dtype=torch.float16 precision_mode=auto
+[dual_stream_gated_muril s=7] ep=1/6 loss=3.1203 val_cat=0.4088 val_prio=0.5680 skips=0
+[dual_stream_gated_muril s=7] ep=2/6 loss=1.4077 val_cat=0.6810 val_prio=0.6642 skips=0
+[dual_stream_gated_muril s=7] ep=3/6 loss=0.9111 val_cat=0.7355 val_prio=0.6594 skips=0
+[dual_stream_gated_muril s=7] ep=4/6 loss=0.6578 val_cat=0.7081 val_prio=0.7404 skips=0
+[dual_stream_gated_muril s=7] ep=5/6 loss=0.5019 val_cat=0.7129 val_prio=0.7136 skips=0
+[dual_stream_gated_muril s=7] ep=6/6 loss=0.4450 val_cat=0.7201 val_prio=0.7166 skips=0
+[dual_stream_gated_muril seed=7] done in 119.35s | best_ep=4/6 | val_f1=0.7194 | vram=1626.9MB | disk=909.57MB

@@ -78,7 +78,13 @@ def validate_remote_plan(config_path: Path, out_dir: Path) -> Dict[str, Any]:
     }
 
 
-def validate_research_outputs(out_dir: Path, stage: str) -> Dict[str, Any]:
+def validate_research_outputs(
+    out_dir: Path,
+    stage: str,
+    *,
+    seed_subset: list[int] | None = None,
+    model_subset: list[str] | None = None,
+) -> Dict[str, Any]:
     """Verify completed artifact JSONs contain finite metrics and expected coverage."""
     import math
 
@@ -119,8 +125,11 @@ def validate_research_outputs(out_dir: Path, stage: str) -> Dict[str, Any]:
 
     if stage in ("all", "multiseed", "multiseed_full") and (out_dir / "multiseed_runs.json").exists():
         ms = json.loads((out_dir / "multiseed_runs.json").read_text(encoding="utf-8"))
-        req_seeds = set(ms.get("seeds", []))
-        for mkey, runs in ms.get("models", {}).items():
+        req_seeds = set(seed_subset) if seed_subset else set(ms.get("seeds", []))
+        models_map = ms.get("models", {})
+        target_models = list(model_subset) if model_subset else list(models_map.keys())
+        for mkey in target_models:
+            runs = models_map.get(mkey, [])
             done = {r.get("seed") for r in runs if r.get("status") == "COMPLETED" or r.get("is_stochastic_baseline") is False}
             if req_seeds - done:
                 checks["incomplete"].append(f"multiseed_missing_seeds:{mkey}:{sorted(req_seeds - done)}")
@@ -153,6 +162,13 @@ def main() -> None:
     ap.add_argument("--max-dual-backbones", type=int, default=4, help="Number of backbones for Dual-Stream evaluation.")
     ap.add_argument("--best-backbone", default=None, help="Optional backbone override for ablations/multiseed.")
     ap.add_argument("--seed-subset", default=None, help="Optional comma-separated subset of [42,1337,2026,7,99].")
+    ap.add_argument("--model-subset", default=None, help="Optional comma-separated model keys for single-model multiseed execution.")
+    ap.add_argument(
+        "--precision-mode",
+        default="auto",
+        choices=["auto", "fp16_gradscaler", "fp32"],
+        help="Training/eval precision mode on GPU (auto, fp16_gradscaler, fp32).",
+    )
     args = ap.parse_args()
 
     plan = validate_remote_plan(args.config, args.out_dir)
@@ -173,6 +189,7 @@ def main() -> None:
     from nexus.statistical_postprocess import run_statistical_synthesis
 
     parsed_seeds = [int(x.strip()) for x in args.seed_subset.split(",") if x.strip()] if args.seed_subset else None
+    parsed_models = [x.strip() for x in args.model_subset.split(",") if x.strip()] if args.model_subset else None
     run_res = run_all_research_experiments(
         out_dir=args.out_dir,
         resume=not args.no_resume,
@@ -181,12 +198,19 @@ def main() -> None:
         max_dual_backbones=args.max_dual_backbones,
         best_backbone_override=args.best_backbone,
         seed_subset=parsed_seeds,
+        model_subset=parsed_models,
+        precision_mode=args.precision_mode,
     )
     stat_res = None
     if (args.out_dir / "multiseed_runs.json").exists() and (args.out_dir / "classical_baselines.json").exists() and (args.out_dir / "model_ladder_neural.json").exists():
         stat_res = run_statistical_synthesis(args.out_dir)
 
-    completeness = validate_research_outputs(args.out_dir, args.stage)
+    completeness = validate_research_outputs(
+        args.out_dir,
+        args.stage,
+        seed_subset=parsed_seeds,
+        model_subset=parsed_models,
+    )
     if not completeness["valid"]:
         raise RuntimeError(f"Research output validation failed: {completeness}")
 

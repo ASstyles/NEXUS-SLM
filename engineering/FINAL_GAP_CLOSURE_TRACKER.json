@@ -1,0 +1,388 @@
+{
+  "schema_version": "nexus_final_gap_closure_tracker_v1",
+  "generated_at_utc": "2026-12-15T20:26:00Z",
+  "branch": "feat/nexus-slm-final-evidence-closure",
+  "phase8_baseline_score_100": 75.0,
+  "active_gap": "GAP-04",
+  "next_gap": "EXTERNAL_EXECUTION_GATES",
+  "gaps": [
+    {
+      "gap_id": "GAP-08",
+      "execution_order": 1,
+      "title": "Clean and commit the repository",
+      "status": "COMPLETED",
+      "baseline": "29 modified tracked files + untracked Phase 1-8 files on df7265e2acbca36933a606f48c47ee98bbf6e9f3",
+      "changes_made": [
+        "Verified Phase 0-8 mega-commit a85d0ddec95e2dec0948ed98da14de21ed7045a6 (177 files; 0 binary weights/DBs/secrets)",
+        "Created non-destructive scratch backup of leftover diff + shadow_local_sim/",
+        "Added experiments/artifacts/shadow_local_sim/ to .gitignore",
+        "Preserved 3 tracked ephemeral runtime JSONL appends unstaged without destructive reset",
+        "Committed .gitignore and FINAL_GAP_CLOSURE_* tracking deliverables cleanly"
+      ],
+      "tests_executed": [
+        "pytest tests/test_evaluation_package.py -q (5 passed)",
+        "CI ruff check across src api nexus tests evaluation scripts/ci (0 errors)",
+        "CI mypy across 38 source files (0 errors)",
+        "python -m nexus.validate_documentation (valid=true, 46 artifacts, 0 errors)",
+        "python scripts/ci/check_dependency_sync.py (PASS)"
+      ],
+      "evidence_paths": [
+        "engineering/FINAL_GAP_CLOSURE_TRACKER.md",
+        "engineering/FINAL_GAP_CLOSURE_TRACKER.json",
+        "engineering/FINAL_GAP_CLOSURE_EXECUTION_LOG.md",
+        ".gitignore"
+      ],
+      "external_dependencies": [
+        "User-authorized git push from local Windows terminal with trusted GitHub TLS root certificate"
+      ],
+      "remaining_blockers": [
+        "git push blocked inside environment by schannel: SEC_E_UNTRUSTED_ROOT (0x80090325)",
+        "3 tracked runtime JSONL files (monitoring/telemetry.jsonl, shadow_escalations.jsonl, shadow_predictions.jsonl) retained unstaged intentionally"
+      ],
+      "verification_timestamp": "2026-12-14T15:28:00Z"
+    },
+    {
+      "gap_id": "GAP-07",
+      "execution_order": 2,
+      "title": "Bandit and Mypy remediation",
+      "status": "COMPLETED",
+      "baseline": "Bandit core: 0 HIGH, 19 MEDIUM (17 B615, 2 B104); Scripts: 1 HIGH (B324), 67 MEDIUM; Mypy: 15 Phase 6 / 33 full-repo errors (0 in narrow 38-file CI scope)",
+      "changes_made": [
+        "Reconciled Phase 6 (15 errors) vs CI 38-file scope (0 errors) vs full 80-file scan (33 errors across 10 files)",
+        "Added [tool.mypy] to pyproject.toml and upgraded CI mypy + Bandit (-ll without --exit-zero)",
+        "Pinned runtime and V5 dataset Hugging Face downloads with 40-char SHAs via resolve_hf_revision(..., repo_type=...) and trust_remote_code=False",
+        "Changed AppConfig.host default from 0.0.0.0 to 127.0.0.1 while preserving container HOST=0.0.0.0 overrides",
+        "Eliminated scripts HIGH B324 (usedforsecurity=False), B614 (weights_only=True), 8x B310 (requests), and Phase 6 B615 findings",
+        "Resolved all 33 Mypy errors cleanly across api/main.py, src/models/loader.py, api/middleware.py, src/inference/engine.py, src/training/trainer.py, src/models/calibration.py, src/evaluation/evaluator.py, src/evaluation/robustness.py, src/training/experiments.py, and src/benchmarking/large_llm_adapter.py",
+        "Created scripts/ci/run_security_and_typing_checks.py and tests/test_gap07_security_and_typing.py"
+      ],
+      "tests_executed": [
+        "python scripts/ci/run_security_and_typing_checks.py (overall_passed=true; bandit_core_medium_plus=0, bandit_core_low=38, bandit_scripts_high=0, bandit_scripts_medium=56)",
+        "mypy src api nexus evaluation monitoring scripts/ci/run_security_and_typing_checks.py tests/test_gap07_security_and_typing.py (Success: no issues found in 82 source files)",
+        "ruff check src api nexus tests evaluation monitoring scripts/ci scripts/training/run_remote_research_v5.py scripts/deployment/run_shadow_local_simulation.py (All checks passed!)",
+        "pytest --strict-markers tests/test_gap07_security_and_typing.py tests/test_phase6_security_perf_reliability.py tests/test_security_remediation.py tests/test_phase4_shadow_security.py tests/test_phase5_mlops.py -v (59 passed, 1 skipped redis locally)",
+        "python -m nexus.validate_documentation (valid=true, 24 files, 234 links, 46 artifacts)"
+      ],
+      "evidence_paths": [
+        "security/GAP07_BANDIT_AUDIT.md",
+        "security/GAP07_SECURITY_REMEDIATION_REPORT.md",
+        "security/GAP07_BANDIT_RESULTS.json",
+        "engineering/GAP07_MYPY_AUDIT.md",
+        "engineering/GAP07_TYPING_REMEDIATION_REPORT.md",
+        "engineering/GAP07_EXECUTION_REPORT.md",
+        "evidence/security/gap07/security_typing_summary.json",
+        "evidence/security/gap07/gap07_pytest_results.txt",
+        "evidence/reproducibility/gap07/mypy_full_post.txt"
+      ],
+      "external_dependencies": [
+        "Optional historical Hugging Face hub SHA verification if legacy offline V1/V2/V4 scripts are later revived"
+      ],
+      "remaining_blockers": [
+        "56 legacy B615 findings isolated in 27 unimported offline V1/V2/V4 scripts left unpinned rather than inventing SHAs",
+        "Live Redis test skipped locally (tracked in GAP-05); pip-audit network scan tracked in GAP-06"
+      ],
+      "verification_timestamp": "2026-12-14T15:39:00Z"
+    },
+    {
+      "gap_id": "GAP-06",
+      "execution_order": 3,
+      "title": "Complete dependency vulnerability scanning",
+      "status": "VERIFIED",
+      "baseline": "pip-audit blocked by sandbox 403; baseline live PyPI scan found 92 entries (114 OSV) across 4 packages in Python 3.10 .venv; requirements-lock.txt conflicted with pyproject.toml",
+      "changes_made": [
+        "Hardened pyproject.toml & requirements-runtime.txt with filelock>=4.1.0 (<3.11), filelock>=4.3.0 (>=3.11), and [training] pillow>=13.0.0 + transformers>=5.20.2,<6.0.0 (>=3.11)",
+        "Added --allow-unsafe to scripts/ci/generate_lockfile.py and regenerated zero-CVE SHA-256 hashed requirements-lock.txt (43 packages) on Python 3.14",
+        "Created scripts/ci/evaluate_dependency_audit.py (SCAN_PASSED_NO_FINDINGS / SCAN_COMPLETED_FINDINGS_PRESENT / SCAN_BLOCKED_NETWORK / SCAN_FAILED_EXECUTION + CVSS v3.1/v4.0 + CycloneDX SBOM checks)",
+        "Updated .github/workflows/ci.yml & codeql.yml with 40-char Action SHAs, weekly cron schedule, contents:read permissions, SBOM artifact upload, and failing pip-audit policy gates",
+        "Upgraded local .venv filelock 3.32.3->4.1.0 (pip check clean) and added tests/test_gap06_dependency_security.py"
+      ],
+      "tests_executed": [
+        "pip-audit --disable-pip --require-hashes -r requirements-lock.txt on Python 3.14 (SCAN_PASSED_NO_FINDINGS: 43 packages, 0 CVEs)",
+        "npm --prefix dashboard audit --json (0 vulnerabilities across 467 packages)",
+        "pip-audit --local --skip-editable on Python 3.10.11 .venv + evaluate_dependency_audit.py (SCAN_COMPLETED_FINDINGS_PRESENT: 119 packages, 4 vulnerable packages, 8 CRITICAL / 34 HIGH / 28 MEDIUM / 27 LOW)",
+        "python scripts/ci/check_dependency_sync.py (PASS: 19 core specs)",
+        "mypy across 85 files (Success: no issues found in 85 source files) & ruff check (All checks passed!)",
+        "pytest --strict-markers tests/test_gap06_dependency_security.py tests/test_gap07_security_and_typing.py tests/test_phase6_security_perf_reliability.py tests/test_security_remediation.py tests/test_phase5_mlops.py -v (60 passed, 1 skipped redis)",
+        "python -m nexus.validate_documentation (valid=true, 24 files, 234 links, 46 artifacts)"
+      ],
+      "evidence_paths": [
+        "security/FINAL_DEPENDENCY_AUDIT.md",
+        "security/DEPENDENCY_INVENTORY.md",
+        "security/DEPENDENCY_REMEDIATION_REPORT.md",
+        "security/DEPENDENCY_SECURITY_POLICY.md",
+        "security/GAP06_EXECUTION_REPORT.md",
+        "evidence/security/dependency_scan.json",
+        "evidence/security/dependency_inventory.json",
+        "evidence/security/sbom.cdx.json",
+        "evidence/security/gap06/pip_audit_lockfile_post.json",
+        "evidence/security/gap06/gap06_pytest_results.txt"
+      ],
+      "external_dependencies": [
+        "Upstream PyPI patch for diskcache 5.6.3 (CVE-2025-69872, isolated to optional [llamacpp] extra)",
+        "Remote CI Trivy container scan on Ubuntu runner (covered under GAP-05)"
+      ],
+      "remaining_blockers": [
+        "Python 3.10 mixed .venv retains filelock 4.1.0, pillow 12.3.0, transformers 4.57.6 due to upstream Requires-Python >=3.11 & optimum-onnx <4.58.0",
+        "diskcache 5.6.3 ([llamacpp] only) has no upstream fix on PyPI"
+      ],
+      "verification_timestamp": "2026-12-14T17:17:00Z"
+    },
+    {
+      "gap_id": "GAP-05",
+      "execution_order": 4,
+      "title": "Remote Redis CI verification & Trivy container security",
+      "status": "PENDING_REMOTE_VERIFICATION",
+      "redis_implementation_status": "IMPLEMENTED",
+      "redis_local_verification_status": "PASSED_MOCKED_SKIPPED_LIVE_NO_LOCAL_DAEMON",
+      "redis_remote_verification_status": "PENDING_REMOTE_VERIFICATION",
+      "trivy_implementation_status": "IMPLEMENTED",
+      "trivy_local_verification_status": "PASSED_POLICY_AND_CONFIG_UNIT_TESTS_NO_LOCAL_DOCKER_TRIVY",
+      "trivy_remote_verification_status": "PENDING_REMOTE_VERIFICATION",
+      "container_vulnerabilities_status": "PENDING_REMOTE_VERIFICATION",
+      "baseline": "PENDING_REMOTE_VERIFICATION (test_redis_rate_limiter_atomic_concurrency_cannot_exceed_limit skipped locally; no CI trivy config/secret scan)",
+      "changes_made": [
+        "Hardened tests/test_security_remediation.py with NEXUS_REDIS_TEST_REQUIRED=true fail-closed guard, socket timeouts, TTL verification, and cleanup",
+        "Upgraded scripts/ci/evaluate_trivy_report.py for Trivy image, config, and secret JSON parsing, container CycloneDX SBOM checks, digest validation, baseline regression comparison, and network failure handling",
+        "Hardened mlflow-server in docker-compose.yml (cap_drop ALL, no-new-privileges, 512M memory limit)",
+        "Added dedicated redis-integration and trivy-config-and-secret-scan jobs + dashboard container SBOM/digest gates in .github/workflows/ci.yml",
+        "Created security/GAP05_CONTAINER_SECURITY_POLICY.md, security/trivy_exceptions.json, and tests/test_gap05_redis_and_trivy.py"
+      ],
+      "tests_executed": [
+        "ruff check CI scope (All checks passed!)",
+        "mypy across 83 source files (Success: no issues found in 83 source files)",
+        "pytest --strict-markers tests/test_gap05_redis_and_trivy.py tests/test_redis_production_acceptance.py tests/test_gap06_dependency_security.py tests/test_gap07_security_and_typing.py tests/test_phase6_security_perf_reliability.py tests/test_security_remediation.py tests/test_phase4_shadow_security.py -v (71 passed, 1 skipped locally)"
+      ],
+      "evidence_paths": [
+        "security/GAP05_REDIS_CI_REPORT.md",
+        "security/GAP05_TRIVY_CONTAINER_AUDIT.md",
+        "security/GAP05_CONTAINER_SECURITY_POLICY.md",
+        "security/GAP05_EXECUTION_REPORT.md",
+        "evidence/ci/gap05/remote_github_state.json",
+        "evidence/ci/gap05/mypy_gap05.txt",
+        "evidence/security/gap05/gap05_pytest_results.txt"
+      ],
+      "external_dependencies": [
+        "User-authorized git push origin feat/nexus-slm-final-evidence-closure",
+        "GitHub Actions ubuntu-latest runner with redis:7.4-alpine, Docker build daemon, and ghcr.io/aquasecurity/trivy:0.77.0"
+      ],
+      "remaining_blockers": [
+        "No local Redis daemon, Docker daemon, or Trivy binary on development laptop",
+        "Remote origin/feat/nexus-slm-final-evidence-closure sits at df7265e; push unauthorized in this session"
+      ],
+      "verification_timestamp": "2026-12-14T17:24:00Z"
+    },
+    {
+      "gap_id": "GAP-03",
+      "execution_order": 5,
+      "title": "Resolve neural CPU performance G6",
+      "status": "COMPLETED",
+      "g6_verdict": "G6_REMEDIATED_FOR_ONNX_FP32_AND_FALLBACK",
+      "baseline": "Phase 6 n=18 reported 155.644 ms; GAP-03 n=1000 PyTorch FP32 (threads=8, torch.no_grad) baseline measured P95=336.340 ms (95% CI [320.338, 357.252]) FAILED G6",
+      "changes_made": [
+        "Profiled dual_stream_gated_muril on Intel i5-12450H (46.02% CharMorphologyEncoder 512/256-step BiGRUs, 52.33% BERT encoder, E-core contention under >=6 threads)",
+        "Fixed Dynamic INT8 weight.dtype AttributeError via _work_dtype() in src/models/multilingual_dual_stream.py and proved MuRIL Dynamic INT8 collapses Nat F1 (0.8438->0.1476 PyTorch, 0.2236 ORT)",
+        "Upgraded src/inference/engine.py with configure_cpu_threads() P-core cap <=4, torch.inference_mode(), FP32 ONNX Runtime auto-load (ORT_ENABLE_ALL) + export_onnx(), and src/utils/config.py tuning flags",
+        "Measured n=1000 sequential CPU benchmarks achieving P95=92.794 ms (95% CI [85.935, 101.590]) with 100.0% parity via ONNX Runtime FP32 (t=4), plus pure-PyTorch muril_cls P95=136.887 ms",
+        "Created scripts/evaluation/run_gap03_cpu_benchmark.py, tests/test_gap03_cpu_optimization.py, and all 7 performance deliverables"
+      ],
+      "tests_executed": [
+        "pytest --strict-markers tests/test_gap03_cpu_optimization.py tests/test_phase6_security_perf_reliability.py tests/test_evaluation_package.py -v (18 passed)",
+        "ruff check CI + GAP-03 scope (All checks passed!)",
+        "mypy src api nexus evaluation monitoring scripts/evaluation/run_gap03_cpu_benchmark.py tests/test_gap03_cpu_optimization.py (Success: no issues found in 82 source files)",
+        "python -m nexus.validate_documentation"
+      ],
+      "evidence_paths": [
+        "performance/CPU_OPTIMIZATION_BENCHMARK.json",
+        "performance/GAP03_BASELINE_REBENCHMARK.md",
+        "performance/GAP03_PROFILING_REPORT.md",
+        "performance/GAP03_OPTIMIZATION_RESULTS.md",
+        "performance/GAP03_CPU_MODEL_COMPARISON.md",
+        "performance/GAP03_FINAL_REMEDIATION_REPORT.md",
+        "performance/G6_FINAL_REMEDIATION_REPORT.md",
+        "evidence/performance/gap03/rebaseline_n1000.json",
+        "evidence/performance/gap03/profile_muril.json",
+        "evidence/performance/gap03/thread_sweep.json",
+        "evidence/performance/gap03/exp_inference_opt.json",
+        "evidence/performance/gap03/exp_quantize_int8.json",
+        "evidence/performance/gap03/exp_onnx.json",
+        "evidence/performance/gap03/model_comparison_n1000.json",
+        "evidence/performance/gap03/fallback_n1000.json"
+      ],
+      "external_dependencies": [],
+      "remaining_blockers": [
+        "Deploy-time export_onnx() materializes 907.66 MB FP32 ONNX artifact (+918.33 MB RSS) outside Git",
+        "Overall model promotion stays EXPERIMENTAL_NOT_PROMOTED pending GAP-01, GAP-02, GAP-04, GAP-05, and G2 multilingual macro-F1"
+      ],
+      "verification_timestamp": "2026-12-15T18:52:00Z"
+    },
+    {
+      "gap_id": "GAP-01",
+      "execution_order": 6,
+      "title": "Complete the eight missing transformer experiments",
+      "status": "VERIFIED",
+      "matrix_verified": 20,
+      "matrix_total": 20,
+      "baseline": "12/20 verified ([42, 1337, 2026]); seeds [7, 99] x 4 finalists BLOCKED_EXTERNAL_COMPUTE",
+      "changes_made": [
+        "Verified all 12/12 existing transformer checkpoints and SHA-256 digests prior to cloud submission",
+        "Guarded submit_kaggle_research_v5.py partial retrieval against overwriting upstream summary JSONs and fixed empty pending_seeds=[] fallback in nexus/mlops.py",
+        "Executed all 8 remaining (model, seed) jobs sequentially on Kaggle NvidiaTeslaT4 (v12 through v19, cuda:0 fp16_gradscaler): muril_cls/7, hing_roberta_cls/7, dual_stream_gated_muril/7, dual_stream_concat_muril/7, muril_cls/99, hing_roberta_cls/99, dual_stream_gated_muril/99, dual_stream_concat_muril/99",
+        "Verified 8/8 new checkpoints (SHA-256), execution logs, and 7-split evaluations; recompiled 20/20 five_seed_results.json, seed_manifest.json, experiment_matrix.json, experiment_index.json, and statistical_validation_report.json",
+        "Created tests/test_gap01_five_seed_matrix.py, evidence/experiments/gap01/gap01_verification_audit.json, and engineering/GAP01_* reports"
+      ],
+      "tests_executed": [
+        "python scripts/experiments/compile_five_seed_report.py (Completed=[7, 42, 99, 1337, 2026], Pending=[], AllComplete=True)",
+        "python -m nexus.mlops verify-experiments (total=20, verified=20, blocked_or_pending=0, pending_seeds=[])",
+        "python -m nexus.statistical_postprocess --research-dir experiments/artifacts/research_v5",
+        "Post-edit pytest, ruff, mypy, and validate_documentation verification"
+      ],
+      "evidence_paths": [
+        "experiments/experiment_matrix.json",
+        "experiments/seed_manifest.json",
+        "experiments/experiment_index.json",
+        "experiments/five_seed_results.json",
+        "experiments/five_seed_comparison.csv",
+        "experiments/five_seed_report.md",
+        "experiments/reproduce_experiments.md",
+        "evidence/experiments/gap01/gap01_verification_audit.json",
+        "engineering/GAP01_EXECUTION_REPORT.md",
+        "engineering/GAP01_MODEL_COMPARISON.md",
+        "engineering/GAP01_REPRODUCIBILITY_REPORT.md"
+      ],
+      "external_dependencies": [],
+      "remaining_blockers": [
+        "Overall model promotion remains EXPERIMENTAL_NOT_PROMOTED pending GAP-02 (0/300 human eval), GAP-04 (authorized pilot), GAP-05 (remote CI), and G2 0.85 multilingual threshold"
+      ],
+      "verification_timestamp": "2026-12-15T19:56:00Z"
+    },
+    {
+      "gap_id": "GAP-02",
+      "execution_order": 7,
+      "title": "Complete independent human evaluation",
+      "status": "BLOCKED_EXTERNAL_ANNOTATORS",
+      "baseline": "0/300 paired external annotations (v2.2.0); stored dual_stream_gated_muril predictions and 3 legacy PII regex hits",
+      "changes_made": [
+        "Audited 300/300 cohort uniqueness and V5 train/val/cal group overlap; scrubbed 3 residual PII hits via PrivacyRedactor to 0 remaining triggers",
+        "Froze hing_roberta_cls (seed=42) as pre-registered primary model in template and archived all 4 finalists offline in evidence/human_evaluation/gap02/frozen_model_predictions.json",
+        "Added assign_balanced_cohort() + accept_assignment() in canonical_store.py, dashboard routes in annotation_dashboard.py, and per-cohort + multi-model breakdowns in inter_annotator_agreement.py",
+        "Froze protocol v2.2.1, refreshed iaa_summary.json & human_evaluation_report.md (honestly 0/300 PENDING), added synthetic tests in tests/test_gap02_human_evaluation.py, and generated all 8 evaluation/GAP02_*.md reports"
+      ],
+      "tests_executed": [
+        "pytest --strict-markers tests/test_gap02_human_evaluation.py tests/test_phase3_human_eval.py tests/test_evaluation_package.py -v (12 passed)",
+        "ruff check CI scope (All checks passed!)",
+        "mypy src api nexus evaluation monitoring tests/test_gap02_human_evaluation.py tests/test_phase3_human_eval.py",
+        "python -m nexus.validate_documentation (valid=true, 0 errors)"
+      ],
+      "evidence_paths": [
+        "evaluation/human_evaluation_protocol.md",
+        "evaluation/annotation_dataset_template.csv",
+        "evaluation/iaa_summary.json",
+        "evaluation/human_evaluation_report.md",
+        "evidence/human_evaluation/gap02/sample_selection_manifest.json",
+        "evidence/human_evaluation/gap02/frozen_model_predictions.json",
+        "evidence/human_evaluation/gap02/annotator_onboarding_checklist.json",
+        "evaluation/GAP02_SAMPLE_SELECTION_REPORT.md",
+        "evaluation/GAP02_ANNOTATOR_ASSIGNMENT_REPORT.md",
+        "evaluation/GAP02_COLLECTION_PROGRESS.md",
+        "evaluation/GAP02_INTER_ANNOTATOR_AGREEMENT.md",
+        "evaluation/GAP02_ADJUDICATION_REPORT.md",
+        "evaluation/GAP02_MODEL_VS_HUMAN_REPORT.md",
+        "evaluation/GAP02_FINAL_HUMAN_EVALUATION_REPORT.md",
+        "evaluation/GAP02_EXECUTION_REPORT.md"
+      ],
+      "external_dependencies": ["Independent bilingual EN/HI/HG external annotators & third-party adjudicator"],
+      "remaining_blockers": ["0/300 genuine paired external human annotations collected"],
+      "verification_timestamp": "2026-12-15T20:16:00Z"
+    },
+    {
+      "gap_id": "GAP-04",
+      "execution_order": 8,
+      "title": "Authorized staging and production shadow pilot",
+      "status": "AUTHORIZATION_PENDING",
+      "technical_readiness": "READY_FOR_AUTHORIZED_DEPLOYMENT — EXTERNAL AUTHORIZATION REQUIRED",
+      "ticket_counters": {
+        "LOCAL_SIMULATION": 10,
+        "AUTHORIZED_STAGING": 0,
+        "AUTHORIZED_PRODUCTION_SHADOW": 0
+      },
+      "baseline": "READY_FOR_AUTHORIZED_DEPLOYMENT (10 local synthetic, 0 staging, 0 prod)",
+      "changes_made": [
+        "Created src/pilot/secret_manager.py (Vault file / KMS envelope secret resolution, KMS validation, TLS 1.3 & X.509 cert expiry check) and extended src/utils/config.py",
+        "Created isolated staging compose (docker-compose.staging.yml) & TLS 1.3 NGINX reverse proxy (deploy/nginx/staging_tls13.conf) enforcing single-writer sqlite_wal (replica=1)",
+        "Created 12-check preflight engine (src/pilot/preflight.py, scripts/deployment/run_staging_preflight.py) measuring 4/12 local AUTHORIZATION_PENDING vs 12/12 synthetic full pass",
+        "Created ShadowQARoster (src/pilot/qa_roster.py) separate from GAP-02, added PII-free /shadow/review/queue + /shadow/roster/{register,status}, separated monitoring counters, and fixed versioned-prefix HMAC rotation in ShadowPipeline",
+        "Created tests/test_gap04_deployment_readiness.py, partner_authorization_template.json, and all 8 GAP-04 reports"
+      ],
+      "tests_executed": [
+        "python scripts/deployment/run_staging_preflight.py --target AUTHORIZED_STAGING (AUTHORIZATION_PENDING: 4/12 local checks passed)",
+        "pytest --strict-markers tests/test_gap04_deployment_readiness.py tests/test_phase4_shadow_security.py -v",
+        "ruff check CI + GAP-04 scope",
+        "mypy across src api nexus evaluation monitoring tests/test_gap04_deployment_readiness.py scripts/deployment/run_staging_preflight.py",
+        "python -m nexus.validate_documentation"
+      ],
+      "evidence_paths": [
+        "evidence/shadow_pilot/local_simulation_results.json",
+        "evidence/shadow_pilot/gap04/staging_preflight_results.json",
+        "evidence/shadow_pilot/gap04/partner_authorization_template.json",
+        "pilot/GAP04_AUTHORIZATION_CHECKLIST.md",
+        "pilot/GAP04_DEPLOYMENT_PREFLIGHT_REPORT.md",
+        "pilot/GAP04_STAGING_DEPLOYMENT_GUIDE.md",
+        "pilot/GAP04_PRODUCTION_DEPLOYMENT_GUIDE.md",
+        "pilot/GAP04_QA_REVIEWER_ROSTER.md",
+        "pilot/GAP04_INCIDENT_RESPONSE_PLAN.md",
+        "pilot/GAP04_FINAL_READINESS_REPORT.md",
+        "engineering/GAP04_EXECUTION_REPORT.md"
+      ],
+      "external_dependencies": ["Written partner DPA/authorization, TLS 1.3 CA certs, live Vault/KMS/Redis staging env, QA reviewer staffing"],
+      "remaining_blockers": ["AUTHORIZATION_PENDING: 0 authorized staging tickets; 0 authorized production tickets; 0 onboarded QA reviewers"],
+      "verification_timestamp": "2026-12-15T20:26:00Z"
+    },
+    {
+      "gap_id": "GAP-02A",
+      "execution_order": 9,
+      "title": "Automated Multi-Judge AI Evaluation Framework",
+      "track": "AUTOMATED_AI_EVALUATION",
+      "status": "BLOCKED_EXTERNAL_AUTHORIZATION",
+      "secondary_status": "BLOCKED_PROVIDER_CONFIGURATION",
+      "implementation_complete": true,
+      "original_human_track_status": "GAP-02: NOT_COMPLETED (0/300)",
+      "primary_candidate_status": "hing_roberta_cls: EXPERIMENTAL_NOT_PROMOTED",
+      "provenance_audit": {
+        "total_samples": 300,
+        "verified_external_human_gold_labels": 0,
+        "author_curated_labels": 160,
+        "deterministic_source_mapped_labels": 140,
+        "reference_gate": "BLOCKED_REFERENCE_LABEL_PROVENANCE"
+      },
+      "live_execution": {
+        "samples_evaluated": 0,
+        "api_requests_made": 0,
+        "actual_cost_usd": 0.0,
+        "invalid_responses": 0
+      },
+      "evidence_paths": [
+        "evaluation/ai_judge/protocol.md",
+        "evaluation/ai_judge/rubric.yaml",
+        "evaluation/ai_judge/judge_config.example.yaml",
+        "evaluation/ai_judge/provenance_audit.md",
+        "evaluation/ai_judge/run_manifest.json",
+        "evaluation/ai_judge/judge_predictions.jsonl",
+        "evaluation/ai_judge/agreement_report.json",
+        "evaluation/ai_judge/disagreements.csv",
+        "evaluation/ai_judge/model_comparison.json",
+        "evaluation/ai_judge/results.md",
+        "evaluation/ai_judge/limitations.md",
+        "evaluation/ai_judge/checksums.sha256"
+      ],
+      "external_dependencies": [
+        "Explicit NEXUS_AI_JUDGE_EXTERNAL_PROCESSING_APPROVED=true authorization",
+        "External API credentials (OPENAI_API_KEY, ANTHROPIC_API_KEY, GEMINI_API_KEY)"
+      ],
+      "remaining_blockers": [
+        "BLOCKED_EXTERNAL_AUTHORIZATION and BLOCKED_PROVIDER_CONFIGURATION; 0 live API calls executed",
+        "GAP-02 human evaluation remains NOT_COMPLETED (0/300)"
+      ],
+      "verification_timestamp": "2026-12-15T20:34:00Z"
+    }
+  ]
+}

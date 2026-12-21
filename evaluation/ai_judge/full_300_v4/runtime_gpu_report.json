@@ -1,0 +1,17 @@
+{
+  "schema_version": "gap02a_full_300_runtime_gpu_report_v1",
+  "generated_at_utc": "2026-12-18T12:23:04.548574+00:00",
+  "backend_mode": "kaggle_open_weight_hf",
+  "sequential_batched_kaggle_versions": {
+    "judge_a": null,
+    "judge_b": null,
+    "judge_c": null
+  },
+  "total_load_time_s": 0,
+  "total_inference_wall_time_s": 0,
+  "total_unload_time_s": 0,
+  "combined_gpu_wall_time_s": 0,
+  "peak_allocated_vram_gb_across_batches": 0.0,
+  "environment_probe": {},
+  "judge_sessions": []
+}

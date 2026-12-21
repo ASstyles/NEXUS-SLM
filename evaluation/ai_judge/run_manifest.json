@@ -1,0 +1,80 @@
+{
+  "schema_version": "gap02a_run_manifest_v1",
+  "track_id": "GAP-02A \u2014 AUTOMATED MULTI-JUDGE AI EVALUATION",
+  "original_human_track_status": "GAP-02: NOT_COMPLETED (0/300)",
+  "run_status": "BLOCKED_EXTERNAL_AUTHORIZATION",
+  "generated_at_utc": "2026-12-15T20:32:13.825173+00:00",
+  "dry_run": true,
+  "external_processing_approved": false,
+  "dataset_csv_path": "evaluation/annotation_dataset_template.csv",
+  "dataset_csv_sha256": "7eecf260d4c758e6c359a5bed0c1d7ab4ed753307cfcf36257e42fb498bdd0bc",
+  "dataset_total_rows": 300,
+  "selected_sample_count": 300,
+  "selected_sample_ids_sha256": "62efcc8d18f91168381e8efd2d8282f9504adc5a919b40e52d1669164f1fdb86",
+  "rubric_path": "evaluation/ai_judge/rubric.yaml",
+  "rubric_sha256": "0b8e7d9e87c0242b809be2a480bf51888d311de257d0c04b72462ea86ebf3b83",
+  "prompt_hashes_sample": [
+    "ada9be5234c4a514",
+    "69ef41e20c5979d0",
+    "5b193cdc12dc1f2d",
+    "70062f28a9b1d222",
+    "a3518c7efe4c57ae"
+  ],
+  "pii_redaction_triggers_during_build": 0,
+  "judge_independence": {
+    "judge_count": 3,
+    "distinct_model_families": 3,
+    "distinct_providers": 3,
+    "has_shared_model_family": false,
+    "has_shared_provider": false,
+    "independence_warning": "Distinct model families and providers configured; correlated systematic LLM bias can still persist."
+  },
+  "judges": [
+    {
+      "judge_id": "judge_a",
+      "provider": "openai",
+      "model_family": "openai_gpt",
+      "model_id": "gpt-4o-mini",
+      "api_key_env": "OPENAI_API_KEY",
+      "credentials_present": false,
+      "external_processing_approved": false,
+      "ready_for_live_calls": false
+    },
+    {
+      "judge_id": "judge_b",
+      "provider": "anthropic",
+      "model_family": "anthropic_claude",
+      "model_id": "claude-3-5-haiku-latest",
+      "api_key_env": "ANTHROPIC_API_KEY",
+      "credentials_present": false,
+      "external_processing_approved": false,
+      "ready_for_live_calls": false
+    },
+    {
+      "judge_id": "judge_c",
+      "provider": "gemini",
+      "model_family": "google_gemini",
+      "model_id": "gemini-2.0-flash",
+      "api_key_env": "GEMINI_API_KEY",
+      "credentials_present": false,
+      "external_processing_approved": false,
+      "ready_for_live_calls": false
+    }
+  ],
+  "execution_metrics": {
+    "api_requests_this_run": 0,
+    "logical_evaluations_this_run": 0,
+    "new_records_written": 0,
+    "total_persisted_records": 0,
+    "successful_evaluations": 0,
+    "invalid_or_error_responses": 0,
+    "actual_cost_usd": 0.0,
+    "max_requests_limit": 900,
+    "max_cost_usd_limit": 15.0,
+    "stop_reason": null
+  },
+  "reference_provenance": {
+    "verified_external_human_labels": 0,
+    "provenance_verified": false
+  }
+}

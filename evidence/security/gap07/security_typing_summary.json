@@ -1,0 +1,67 @@
+{
+  "timestamp_utc": "2026-12-14T15:35:24.021945+00:00",
+  "overall_passed": true,
+  "mypy": {
+    "command": "C:\\Users\\avira\\Desktop\\NEXUS-SLM\\.venv\\Scripts\\mypy.exe src api nexus evaluation monitoring",
+    "returncode": 0,
+    "summary": "Success: no issues found in 80 source files"
+  },
+  "ruff": {
+    "command": "C:\\Users\\avira\\Desktop\\NEXUS-SLM\\.venv\\Scripts\\ruff.exe check src api nexus evaluation monitoring scripts/ci",
+    "returncode": 0,
+    "summary": "All checks passed!"
+  },
+  "bandit_core_medium_plus": {
+    "targets": [
+      "src",
+      "api",
+      "nexus",
+      "evaluation"
+    ],
+    "total": 0,
+    "severity_counts": {},
+    "test_id_counts": {}
+  },
+  "bandit_core_all_levels": {
+    "targets": [
+      "src",
+      "api",
+      "nexus",
+      "evaluation"
+    ],
+    "total": 38,
+    "severity_counts": {
+      "LOW": 38
+    },
+    "test_id_counts": {
+      "B110": 11,
+      "B105": 5,
+      "B311": 7,
+      "B404": 3,
+      "B607": 4,
+      "B603": 4,
+      "B101": 4
+    }
+  },
+  "bandit_scripts_medium_plus": {
+    "targets": [
+      "scripts"
+    ],
+    "total": 56,
+    "severity_counts": {
+      "MEDIUM": 56
+    },
+    "test_id_counts": {
+      "B615": 56
+    }
+  },
+  "secret_scan": {
+    "passed": true,
+    "matches": []
+  },
+  "config_defaults": {
+    "passed": true,
+    "default_host": "127.0.0.1",
+    "default_port": 8000
+  }
+}

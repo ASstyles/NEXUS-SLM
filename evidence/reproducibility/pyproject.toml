@@ -1,0 +1,139 @@
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "nexus-slm"
+version = "1.0.0"
+description = "Neural EXecution for Unified Support Intelligence — Multilingual Support Ticket Triage SLM"
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [{ name = "NEXUS-SLM AI Research Team" }]
+license = { text = "Apache-2.0" }
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+]
+# Core runtime: API service, deterministic safety guardrails, classical ML & torch head inference.
+# Install PyTorch CPU wheel explicitly first via `--index-url https://download.pytorch.org/whl/cpu`
+# on CPU-only hosts, then `pip install -e .`.
+dependencies = [
+    "torch>=2.2.0,<2.16.0; python_version < '3.13'",
+    "torch>=2.5.0,<2.16.0; python_version >= '3.13'",
+    "scikit-learn>=1.4.0",
+    "scipy>=1.12.0",
+    "numpy>=1.26.0,<2.4.0",
+    "joblib>=1.3.0",
+    "fastapi>=0.112.0",
+    "uvicorn[standard]>=0.30.0",
+    "pydantic>=2.8.0",
+    "pyyaml>=6.0.1",
+    "python-dotenv>=1.0.1",
+    "httpx>=0.27.0,<0.29.0",
+    "requests>=2.32.0",
+    "psutil>=5.9.0",
+    "redis>=5.0.0",
+    "certifi>=2026.10.18",
+    "filelock>=4.2.1; python_version >= '3.11'",
+    "opentelemetry-api>=1.45.2; python_version >= '3.11'",
+]
+
+[project.optional-dependencies]
+# Testing & developer quality tooling
+test = [
+    "pytest>=8.3.0",
+    "pytest-asyncio>=0.23.8",
+    "pytest-cov>=5.0.0",
+]
+dev = [
+    "pytest>=8.3.0",
+    "pytest-asyncio>=0.23.8",
+    "pytest-cov>=5.0.0",
+    "ruff>=0.6.0",
+    "mypy>=1.11.0",
+    "bandit>=1.7.9",
+    "pip-audit>=2.7.0",
+    "pip-tools>=7.4.0",
+]
+# Neural transformer/PEFT inference & encoder stack (Python 3.10 uses transformers 4.x; >=3.11 uses 5.x)
+neural = [
+    "transformers>=4.44.0,<5.0.0; python_version < '3.11'",
+    "transformers>=5.20.2,<6.0.0; python_version >= '3.11'",
+    "huggingface-hub>=0.34.0,<1.0; python_version < '3.11'",
+    "huggingface-hub>=2.4.0,<3.0; python_version >= '3.11'",
+    "peft>=0.12.0",
+    "accelerate>=0.33.0",
+]
+# Isolated ONNX inference stack (optimum-onnx requires transformers<4.58.0; do not combine with `neural` on Python >=3.11)
+onnx = [
+    "optimum[onnxruntime]>=1.20.0",
+    "transformers>=4.44.0,<4.58.0",
+    "huggingface-hub>=0.34.0,<1.0",
+]
+# Isolated GGUF inference stack (install prebuilt CPU wheels via abetlen index or build in dedicated environment)
+llamacpp = [
+    "llama-cpp-python>=0.2.80",
+    "transformers>=4.44.0,<5.0.0; python_version < '3.11'",
+    "transformers>=5.20.2,<6.0.0; python_version >= '3.11'",
+    "huggingface-hub>=0.34.0,<1.0; python_version < '3.11'",
+    "huggingface-hub>=2.4.0,<3.0; python_version >= '3.11'",
+]
+# Training, data curation & visualization tooling (use alongside `neural`, never mixed with `onnx`)
+training = [
+    "datasets>=2.20.0",
+    "trl>=0.9.6",
+    "mlflow>=2.15.0",
+    "pandas>=2.2.0",
+    "matplotlib>=3.8.0",
+    "seaborn>=0.13.0",
+    "bitsandbytes>=0.43.0; sys_platform != 'win32'",
+    "huggingface-hub>=0.34.0",
+]
+
+[project.scripts]
+nexus = "nexus.cli:main"
+nexus-data = "src.data.pipeline:main"
+nexus-train = "src.training.trainer:main"
+nexus-eval = "src.evaluation.evaluator:main"
+nexus-api = "api.main:start"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["nexus*", "src*", "api*", "monitoring*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+python_files = ["test_*.py"]
+python_functions = ["test_*"]
+asyncio_mode = "auto"
+markers = [
+    "unit: fast CPU-only isolated unit tests",
+    "integration: multi-component integration tests",
+    "api: FastAPI HTTP contract and middleware tests",
+    "data: dataset integrity, schema, and zero-leakage validation tests",
+    "inference: model loading, fallback rules, and prediction contract smoke tests",
+    "neural: tests requiring optional transformers/peft/accelerate stack",
+    "gpu: tests requiring CUDA GPU hardware",
+    "onnx: tests requiring optional optimum[onnxruntime] inference stack",
+    "llamacpp: tests requiring optional llama-cpp-python GGUF inference stack",
+    "redis: integration tests requiring a live reachable Redis instance",
+    "security: authentication, authorization, PII redaction, HMAC, and RBAC regression tests",
+]
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W"]
+ignore = ["E501"]
+
+[tool.black]
+line-length = 100
+target-version = ["py310"]

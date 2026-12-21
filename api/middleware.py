@@ -368,7 +368,9 @@ def get_active_rate_limiter_status() -> Dict[str, object]:
             "rate_limit_rejections_total": _rate_limit_429_total,
         }
     st = dict(_active_rate_limiter_instance.get_status())
-    st["rate_limit_rejections_total"] = _rate_limit_429_total + int(st.get("strict_rejections", 0) or 0)
+    raw_strict = st.get("strict_rejections", 0)
+    strict_rejs = int(raw_strict) if isinstance(raw_strict, (int, float, str)) else 0
+    st["rate_limit_rejections_total"] = _rate_limit_429_total + strict_rejs
     return st
 
 
@@ -595,3 +597,19 @@ class MaxRequestBodySizeMiddleware(BaseHTTPMiddleware):
                 },
             )
         return await call_next(request)
+
+
+class SecurityHeadersMiddleware(BaseHTTPMiddleware):
+    """Attach defensive HTTP security headers to all API responses."""
+
+    async def dispatch(self, request: Request, call_next: Callable) -> Response:
+        response = await call_next(request)
+        response.headers.setdefault("X-Content-Type-Options", "nosniff")
+        response.headers.setdefault("X-Frame-Options", "DENY")
+        response.headers.setdefault("Referrer-Policy", "no-referrer")
+        response.headers.setdefault("Permissions-Policy", "geolocation=(), microphone=(), camera=()")
+        response.headers.setdefault("Cache-Control", "no-store")
+        response.headers.setdefault("Pragma", "no-cache")
+        if get_config().is_production():
+            response.headers.setdefault("Strict-Transport-Security", "max-age=31536000; includeSubDomains")
+        return response

@@ -1,0 +1,15 @@
+{
+  "schema_version": "1.0.0",
+  "sample_id": "v5_chl_0193",
+  "judge_id": "judge_b",
+  "model_id": "arcee-ai/AFM-4.5B",
+  "revision": "e84d19711eca5817c1608cb344d931bf05c966dd",
+  "resolved": true,
+  "disposition": "VALID",
+  "final_counts": {
+    "VALID": 835,
+    "ABSTAINED": 65,
+    "FAILED": 0
+  },
+  "total_slots": 900
+}

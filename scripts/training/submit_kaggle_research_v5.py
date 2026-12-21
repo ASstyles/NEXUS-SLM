@@ -259,10 +259,14 @@ def generate_kaggle_runner_source(
     *,
     resume_remote: bool = False,
     seed_subset: Optional[str] = None,
+    model_subset: Optional[str] = None,
+    best_backbone: Optional[str] = None,
 ) -> List[str]:
     """Generate clean self-contained Python cells for Kaggle GPU execution with fresh-subprocess verification."""
     resume_flag_str = "" if resume_remote else '    "--no-resume",\n'
     seed_flag_str = f'    "--seed-subset",\n    "{seed_subset}",\n' if seed_subset else ""
+    model_flag_str = f'    "--model-subset",\n    "{model_subset}",\n' if model_subset else ""
+    bb_flag_str = f'    "--best-backbone",\n    "{best_backbone}",\n' if best_backbone else ""
     cell1_tmpl = '''import base64
 import importlib.util
 import io
@@ -401,7 +405,7 @@ cmd = [
     "--allow-hf-download",
     "--max-dual-backbones",
     "{max_dual_backbones}",
-{seed_flag_str}{resume_flag_str}]
+{seed_flag_str}{model_flag_str}{bb_flag_str}{resume_flag_str}]
 print("Executing:", " ".join(cmd), flush=True)
 rc = 1
 try:
@@ -420,6 +424,10 @@ finally:
         if ckpt_dir.exists():
             for cf in sorted(ckpt_dir.glob("*.pt")):
                 tf.add(cf, arcname=f"checkpoints/{{cf.name}}")
+        logs_dir = out_dir / "logs"
+        if logs_dir.exists():
+            for lf in sorted(logs_dir.glob("*.log")):
+                tf.add(lf, arcname=f"logs/{{lf.name}}")
     print("Archived outputs into", bundle_tar, "files:", [p.name for p in sorted(out_dir.glob("*.json"))], flush=True)
 
 if rc != 0:
@@ -441,6 +449,8 @@ def prepare_research_v5_bundle(
     resume_artifacts_dir: Optional[Path] = None,
     docker_pinning: Optional[str] = None,
     seed_subset: Optional[str] = None,
+    model_subset: Optional[str] = None,
+    best_backbone: Optional[str] = None,
 ) -> Tuple[Path, int, int]:
     """Create isolated Kaggle notebook + kernel-metadata.json bundle."""
     b64_payload, file_count, b64_len = build_code_and_data_tar_b64(
@@ -453,6 +463,8 @@ def prepare_research_v5_bundle(
         b64_payload=b64_payload,
         resume_remote=bool(resume_artifacts_dir),
         seed_subset=seed_subset,
+        model_subset=model_subset,
+        best_backbone=best_backbone,
     )
 
     nb = {
@@ -690,7 +702,17 @@ def retrieve_v5_outputs(
                 existing_obj = json.loads(c_dest.read_text(encoding="utf-8"))
                 incoming_obj = json.loads(src_bytes.decode("utf-8"))
                 merged_obj = _merge_multiseed_payload(existing_obj, incoming_obj)
-                c_dest.write_text(json.dumps(merged_obj, indent=2) + "\n", encoding="utf-8")
+                tmp_dest = c_dest.with_suffix(".json.tmp")
+                tmp_dest.write_text(json.dumps(merged_obj, indent=2) + "\n", encoding="utf-8")
+                os.replace(tmp_dest, c_dest)
+            elif (
+                clean_rel.parent == Path(".")
+                and clean_rel.suffix == ".json"
+                and clean_rel.name != "multiseed_runs.json"
+                and c_dest.exists()
+            ):
+                # Preserve existing complete canonical summary JSONs when retrieving partial single-seed batches
+                pass
             else:
                 c_dest.write_bytes(src_bytes)
             extracted.append(clean_rel.as_posix())
@@ -703,7 +725,7 @@ def retrieve_v5_outputs(
                     if m.isfile()
                     and not m.name.startswith(("/", "\\"))
                     and ".." not in Path(m.name).parts
-                    and (m.name.endswith(".json") or m.name.endswith(".pt"))
+                    and (m.name.endswith(".json") or m.name.endswith(".pt") or m.name.endswith(".log"))
                 ]
                 for m in safe_members:
                     src_f = tf.extractfile(m)
@@ -751,6 +773,8 @@ def main() -> None:
     ap.add_argument("--timeout-sec", type=int, default=None, help="Optional Kaggle batch timeout seconds (omitted unless > 0)")
     ap.add_argument("--docker-pinning", default=None, choices=["original", "latest"], help="Optional Kaggle docker_image_pinning_type")
     ap.add_argument("--seed-subset", default=None, help="Optional comma-separated subset of [42,1337,2026,7,99] for multiseed batches")
+    ap.add_argument("--model-subset", default=None, help="Optional comma-separated model keys for single-model multiseed execution")
+    ap.add_argument("--best-backbone", default=None, help="Optional backbone override (e.g. muril)")
     ap.add_argument("--max-wait-sec", type=int, default=14400)
     ap.add_argument("--prepare-only", action="store_true")
     ap.add_argument("--status-only", action="store_true")
@@ -788,6 +812,8 @@ def main() -> None:
         resume_artifacts_dir=args.resume_artifacts_dir,
         docker_pinning=args.docker_pinning,
         seed_subset=args.seed_subset,
+        model_subset=args.model_subset,
+        best_backbone=args.best_backbone,
     )
     print(f"Prepared Kaggle bundle in {bdir}: {n_files} files archived ({b64_len} base64 bytes)")
     if args.prepare_only:

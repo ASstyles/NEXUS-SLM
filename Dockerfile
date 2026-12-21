@@ -91,6 +91,7 @@ COPY configs/ ./configs/
 COPY requirements-runtime.txt pyproject.toml ./
 COPY models/registry.json models/artifact_manifest.json ./models/
 COPY experiments/results/ ./experiments/results/
+COPY data/demo_fixtures.json ./data/demo_fixtures.json
 
 RUN mkdir -p /app/logs /app/experiments/artifacts \
     && chown -R nexususer:nexusgroup /app

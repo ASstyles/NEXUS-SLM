@@ -1,0 +1,87 @@
+{
+  "schema_version": "1.0.0",
+  "generated_at_utc": "2026-12-18T12:23:50.460662+00:00",
+  "protocol_path": "evaluation/human_evaluation_protocol.md",
+  "protocol_sha256": "74cc58384ddcaee68cc49ac0d59a649fab73d41d51e97ba53f8c48739bae9293",
+  "annotation_schema_path": "evaluation/annotation_schema.json",
+  "annotation_schema_version": "v2.2.0",
+  "annotation_schema_sha256": "4143c440af1b8c6f170048d8b38fb1e6a8597c7161a46b3c7858dea82c99972a",
+  "template_csv_path": "evaluation/annotation_dataset_template.csv",
+  "template_csv_sha256": "7eecf260d4c758e6c359a5bed0c1d7ab4ed753307cfcf36257e42fb498bdd0bc",
+  "pilot_dataset_csv_path": "evaluation/ai_judge/clean_full_v1/pilot_dataset.csv",
+  "pilot_dataset_csv_sha256": "6400676f019f200fdbd16204520e1d7776fe4d7241e35d5ac5b4ec41b3528385",
+  "sample_count": 300,
+  "unique_sample_ids": 300,
+  "comparison_with_clean_full_v1_ai_dataset": {
+    "exact_id_match": false,
+    "shared_sample_ids": 195,
+    "only_in_human_template_count": 105,
+    "only_in_ai_clean_full_v1_count": 105,
+    "explanation": "AI track clean_full_v1 replaced 105 human-template rows (including third-party Flipkart/TWCS licence-restricted rows such as v5_ml_fk_hg_*) with licence-cleared Apache-2.0/CC-BY-4.0 rows before Kaggle transmission; original frozen human annotation_dataset_template.csv remains intact."
+  },
+  "cohort_distribution": {
+    "english": 100,
+    "hindi": 100,
+    "hinglish": 100
+  },
+  "split_distribution": {
+    "natural_unseen_org": 23,
+    "natural_test": 70,
+    "natural_future_time": 5,
+    "challenge_v5": 77,
+    "multilingual_test": 125
+  },
+  "provenance_counts": {
+    "unknown": 300
+  },
+  "licence_counts": {
+    "unknown": 300
+  },
+  "pii_scan": {
+    "total_rows_scanned": 300,
+    "rows_triggering_privacy_redactor": 0,
+    "trigger_counts_by_entity": {},
+    "flagged_sample_ids": [],
+    "note": "Deterministic regex scan via src.pilot.privacy_redactor.PrivacyRedactor; template rows use anonymized_ticket placeholders where applicable."
+  },
+  "label_taxonomy": {
+    "categories": [
+      "payment_failure",
+      "refund_request",
+      "account_access",
+      "password_reset",
+      "order_cancel",
+      "order_tracking",
+      "subscription",
+      "billing",
+      "technical_issue",
+      "fraud_report",
+      "delivery_issue",
+      "account_closure",
+      "product_complaint",
+      "general_query"
+    ],
+    "priorities": [
+      "low",
+      "medium",
+      "high",
+      "critical"
+    ],
+    "languages": [
+      "english",
+      "hindi",
+      "hinglish",
+      "mixed_language"
+    ],
+    "sentiments": [
+      "positive",
+      "neutral",
+      "negative",
+      "frustrated"
+    ],
+    "requires_human": [
+      "true",
+      "false"
+    ]
+  }
+}

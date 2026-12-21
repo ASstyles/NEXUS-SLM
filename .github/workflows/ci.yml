@@ -5,6 +5,12 @@ on:
     branches: ["main", "sprint/**", "fix/**", "feat/**"]
   pull_request:
     branches: ["main"]
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   lint-and-tests:
@@ -28,12 +34,16 @@ jobs:
 
     steps:
       - name: Checkout Codebase
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: Set up Python ${{ matrix.python-version }}
-        uses: actions/setup-python@v7
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
           python-version: ${{ matrix.python-version }}
+          cache: "pip"
+          cache-dependency-path: |
+            pyproject.toml
+            requirements-runtime.txt
 
       - name: Install CPU PyTorch (Scoped CPU Index) & Core Dev Dependencies
         run: |
@@ -52,53 +62,85 @@ jobs:
 
       - name: Lint & Static Type Checking
         run: |
-          ruff check src api nexus tests scripts/ci scripts/training/run_remote_research_v5.py
-          mypy nexus src/utils/hashing.py src/inference/policy.py src/inference/rules.py --ignore-missing-imports --follow-imports=silent
+          ruff check src api nexus tests evaluation monitoring scripts/ci scripts/training/run_remote_research_v5.py scripts/deployment/run_shadow_local_simulation.py
+          mypy src api nexus evaluation monitoring --explicit-package-bases --ignore-missing-imports --follow-imports=silent
 
       - name: Security Static Scan (Bandit), Dependency Audit, & Secret Hygiene Check
         run: |
-          bandit -r src api nexus -lll -q
-          bandit -r src api nexus -ll -f json -o bandit-medium-report.json --exit-zero
-          if grep -rnE "BEGIN RSA PRIVATE KEY|AIza[0-9A-Za-z_-]{35}|hf_[0-9A-Za-z]{25,}|ghp_[0-9A-Za-z]{30,}" src api nexus scripts docs; then
-            echo "Potential hardcoded secret detected!"
-            exit 1
-          fi
-          pip-audit --local --format json -o pip-audit-local-report.json || echo "Dev matrix local advisories archived (non-runtime dev tooling)"
+          bandit -r src api nexus evaluation -ll -f json -o bandit-medium-report.json
+          python scripts/ci/run_security_and_typing_checks.py --secret-only
+          pip-audit --local --skip-editable --progress-spinner off -f json -o pip-audit-local-report.json 2> pip-audit-local.stderr || LOCAL_RC=$?
           if python -c "import sys; raise SystemExit(0 if sys.version_info >= (3, 11) else 1)"; then
-            pip-audit -r requirements-runtime.txt --format json -o pip-audit-runtime.json
+            python scripts/ci/evaluate_dependency_audit.py --report pip-audit-local-report.json --stderr-file pip-audit-local.stderr --scan-exit-code "${LOCAL_RC:-0}" --output dependency-local-summary.json
+            pip-audit -r requirements-runtime.txt --progress-spinner off -f json -o pip-audit-runtime.json 2> pip-audit-runtime.stderr || RT_RC=$?
+            pip-audit --local --skip-editable --progress-spinner off -f cyclonedx-json -o sbom-ci.cdx.json
+            python scripts/ci/evaluate_dependency_audit.py --report pip-audit-runtime.json --stderr-file pip-audit-runtime.stderr --scan-exit-code "${RT_RC:-0}" --sbom sbom-ci.cdx.json --output dependency-runtime-summary.json
+          else
+            # Python 3.10 runner archives local scan via policy parser so network blocks fail closed
+            python scripts/ci/evaluate_dependency_audit.py --report pip-audit-local-report.json --stderr-file pip-audit-local.stderr --scan-exit-code "${LOCAL_RC:-0}" --output dependency-local-summary.json || STATUS_CODE=$?
+            if [ "${STATUS_CODE:-0}" = "2" ] || [ "${STATUS_CODE:-0}" = "3" ]; then
+              exit "${STATUS_CODE}"
+            fi
           fi
 
       - name: Upload Dependency & Static Security Reports
         if: always()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: security-reports-py${{ matrix.python-version }}
           path: |
             bandit-medium-report.json
             pip-audit-local-report.json
             pip-audit-runtime.json
+            sbom-ci.cdx.json
+            dependency-local-summary.json
+            dependency-runtime-summary.json
           if-no-files-found: ignore
 
-      - name: Run Core Pytest Suite with Coverage & Real Redis Rate Limiter
+      - name: Run Lightweight CPU Core, MLOps & Security Pytest Suite (Strict Markers)
+        env:
+          NEXUS_ENV: test
+          NEXUS_ADMIN_KEY: ci-ephemeral-test-admin-key-min-32-chars
+        run: |
+          pytest --strict-markers -m "not neural and not onnx and not llamacpp and not redis and not gpu" -v --tb=short --cov=src --cov=api --cov=nexus --cov-fail-under=60 --cov-report=xml --cov-report=term-missing
+
+      - name: Run Live Redis Atomic Concurrency Integration Test (No Skips Permitted)
         env:
           NEXUS_ENV: test
           REDIS_URL: redis://localhost:6379/0
           NEXUS_RATE_LIMITING_BACKEND: redis
           NEXUS_RATE_LIMIT_PER_MINUTE: "1000"
-          ADMIN_API_KEY: ci-ephemeral-test-admin-key-min-32-chars
+          NEXUS_REDIS_TEST_REQUIRED: "true"
+          NEXUS_ADMIN_KEY: ci-ephemeral-test-admin-key-min-32-chars
         run: |
-          pytest -m "not neural and not onnx and not llamacpp" -v --tb=short --cov=src --cov=api --cov=nexus --cov-fail-under=60 --cov-report=xml --cov-report=term-missing
+          pytest --strict-markers -m redis -v --tb=short --junitxml=matrix-redis-junit.xml -W "error:coroutine .* was never awaited:RuntimeWarning" -W error::pytest.PytestUnraisableExceptionWarning
+          python -c "import xml.etree.ElementTree as ET, sys; root = ET.parse('matrix-redis-junit.xml').getroot(); suite = root.find('testsuite') if root.tag != 'testsuite' else root; t=int(suite.attrib['tests']); s=int(suite.attrib['skipped']); f=int(suite.attrib['failures']); e=int(suite.attrib['errors']); print(f'Redis JUnit: tests={t} skipped={s} failures={f} errors={e}'); sys.exit(0 if (t >= 1 and s == 0 and f == 0 and e == 0) else 1)"
 
-      - name: Verify Canonical Results, Dataset Integrity, & Auto-Synced Documentation
+      - name: Verify Canonical Results, Streaming Dataset V5, Registry Lifecycle & Evidence Generation
         run: |
+          python -m nexus.mlops verify-all --generate-evidence
           python -m nexus validate-results
           python -m nexus generate-reports
           git diff --exit-code README.md docs/RESULTS.md docs/dataset_card.md docs/model_card.md docs/BASELINE_MODEL_COMPARISON.md docs/DATASET_V3_RESULTS.md docs/PRIORITY_MODEL_RESEARCH.md
+
+      - name: Upload MLOps & CI Evidence Artifacts
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: mlops-evidence-py${{ matrix.python-version }}
+          path: |
+            evidence/ci/
+            evidence/reproducibility/
+            evidence/experiments/model_regression_report.json
+            experiments/experiment_index.json
+          if-no-files-found: ignore
 
       - name: Run Governance & Security Policy Audits
         run: |
           python scripts/deployment/run_security_audit.py
           python scripts/evaluation/run_multilingual_and_safety_audit.py
+          python -m nexus audit-data
+          python scripts/deployment/run_shadow_local_simulation.py
 
   neural-compatibility:
     name: Neural Stack Compatibility (Python ${{ matrix.python-version }})
@@ -110,12 +152,16 @@ jobs:
 
     steps:
       - name: Checkout Codebase
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: Set up Python ${{ matrix.python-version }}
-        uses: actions/setup-python@v7
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
           python-version: ${{ matrix.python-version }}
+          cache: "pip"
+          cache-dependency-path: |
+            pyproject.toml
+            requirements-runtime.txt
 
       - name: Install CPU PyTorch & Neural Optional Extra (.[test,neural])
         run: |
@@ -138,10 +184,10 @@ jobs:
 
     steps:
       - name: Checkout Codebase
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: Set up Python 3.11
-        uses: actions/setup-python@v7
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
           python-version: "3.11"
 
@@ -177,10 +223,10 @@ jobs:
 
     steps:
       - name: Checkout Codebase
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: Set up Python 3.11
-        uses: actions/setup-python@v7
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
           python-version: "3.11"
 
@@ -208,21 +254,117 @@ jobs:
 
       - name: Upload Generated Lockfile & Audit Artifacts
         if: always()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: generated-requirements-lock-py311
           path: |
             /tmp/requirements-lock.generated.txt
             pip-audit-locked-venv.json
 
-  docker-production-smoke:
-    name: Multi-Stage Docker, Compose & Non-Root Container Audit
+  redis-integration:
+    name: Dedicated Live Redis 7.4 Integration Gate (Python 3.11)
     runs-on: ubuntu-latest
-    needs: [lint-and-tests, neural-compatibility, optional-inference-compatibility, lockfile-verification]
+
+    services:
+      redis:
+        image: redis:7.4-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 5
 
     steps:
       - name: Checkout Codebase
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: "3.11"
+          cache: "pip"
+          cache-dependency-path: |
+            pyproject.toml
+            requirements-runtime.txt
+
+      - name: Install Core Dependencies & Redis Client
+        run: |
+          python -m pip install --upgrade pip setuptools wheel
+          python -m pip install --index-url https://download.pytorch.org/whl/cpu "torch>=2.5.0,<2.16.0"
+          python -m pip install -e ".[dev]"
+
+      - name: Verify Live Redis 7.4 Readiness & Health
+        run: |
+          python -c "import time, redis; r = redis.from_url('redis://localhost:6379/0'); [time.sleep(1) for _ in range(15) if not (r.ping() if hasattr(r,'ping') else False)]; assert r.ping() is True; ver = r.info('server').get('redis_version'); print(f'Redis {ver} PONG verified')"
+
+      - name: Execute Mandatory Redis Concurrency Tests (Zero Skips Enforced)
+        env:
+          NEXUS_ENV: test
+          REDIS_URL: redis://localhost:6379/0
+          NEXUS_RATE_LIMITING_BACKEND: redis
+          NEXUS_RATE_LIMIT_PER_MINUTE: "1000"
+          NEXUS_REDIS_TEST_REQUIRED: "true"
+          NEXUS_ADMIN_KEY: ci-ephemeral-test-admin-key-min-32-chars
+        run: |
+          pytest --strict-markers -m redis -v --tb=short --junitxml=redis-integration-junit.xml -W "error:coroutine .* was never awaited:RuntimeWarning" -W error::pytest.PytestUnraisableExceptionWarning
+          python -c "import xml.etree.ElementTree as ET, sys; root = ET.parse('redis-integration-junit.xml').getroot(); suite = root.find('testsuite') if root.tag != 'testsuite' else root; t=int(suite.attrib['tests']); s=int(suite.attrib['skipped']); f=int(suite.attrib['failures']); e=int(suite.attrib['errors']); print(f'Redis Integration JUnit: tests={t} skipped={s} failures={f} errors={e}'); sys.exit(0 if (t >= 1 and s == 0 and f == 0 and e == 0) else 1)"
+
+      - name: Upload Redis Integration JUnit Evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: redis-integration-evidence
+          path: redis-integration-junit.xml
+          if-no-files-found: warn
+
+  trivy-config-and-secret-scan:
+    name: Trivy IaC Configuration & Secret Scan
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Codebase
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: "3.11"
+
+      - name: Run Trivy Configuration Scan (Dockerfile, Compose, Dashboard Dockerfile)
+        run: |
+          docker run --rm -v "$PWD:/src" ghcr.io/aquasecurity/trivy:0.77.0 config \
+            --format json --output /src/trivy-config-report.json /src
+          python3 scripts/ci/evaluate_trivy_report.py trivy-config-report.json --exceptions security/trivy_exceptions.json --output trivy-config-summary.json
+
+      - name: Run Trivy Filesystem Secret Scan
+        run: |
+          docker run --rm -v "$PWD:/src" ghcr.io/aquasecurity/trivy:0.77.0 fs \
+            --scanners secret --skip-dirs tests,data,experiments,models,.venv,node_modules,.next \
+            --format json --output /src/trivy-secret-report.json /src
+          python3 scripts/ci/evaluate_trivy_report.py trivy-secret-report.json --exceptions security/trivy_exceptions.json --output trivy-secret-summary.json
+
+      - name: Upload Trivy Config & Secret Reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: trivy-config-and-secret-reports
+          path: |
+            trivy-config-report.json
+            trivy-config-summary.json
+            trivy-secret-report.json
+            trivy-secret-summary.json
+          if-no-files-found: ignore
+
+  docker-production-smoke:
+    name: Multi-Stage Docker, Compose & Non-Root Container Audit
+    runs-on: ubuntu-latest
+    needs: [lint-and-tests, redis-integration, trivy-config-and-secret-scan, neural-compatibility, optional-inference-compatibility, lockfile-verification]
+
+    steps:
+      - name: Checkout Codebase
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: Free Runner Disk Space
         run: |
@@ -284,7 +426,7 @@ jobs:
               ghcr.io/aquasecurity/trivy:0.77.0 image --debug --format table nexus-slm-api:ci > trivy-debug.log 2>&1 || true;
             exit 1;
           }
-          python3 scripts/ci/evaluate_trivy_report.py trivy-runtime-full.json
+          python3 scripts/ci/evaluate_trivy_report.py trivy-runtime-full.json --exceptions security/trivy_exceptions.json --require-digest --sbom sbom-runtime.cdx.json --output trivy-runtime-summary.json
           docker run --rm -v /var/run/docker.sock:/var/run/docker.sock \
             ghcr.io/aquasecurity/trivy:0.77.0 image \
             --format table --exit-code 1 --ignore-unfixed --severity CRITICAL,HIGH nexus-slm-api:ci
@@ -361,12 +503,18 @@ jobs:
           done
 
           docker build --no-cache --pull -t nexus-slm-dashboard:ci ./dashboard
+          docker inspect --format='DashboardId={{.Id}} Created={{.Created}} RepoDigests={{.RepoDigests}}' nexus-slm-dashboard:ci | tee -a docker-image-digest.txt
           docker run --rm \
             -v /var/run/docker.sock:/var/run/docker.sock \
             -v "$PWD:/reports" \
             ghcr.io/aquasecurity/trivy:0.77.0 image \
             --format json --output /reports/trivy-dashboard-full.json nexus-slm-dashboard:ci
-          python3 scripts/ci/evaluate_trivy_report.py trivy-dashboard-full.json
+          docker run --rm \
+            -v /var/run/docker.sock:/var/run/docker.sock \
+            -v "$PWD:/reports" \
+            ghcr.io/aquasecurity/trivy:0.77.0 image \
+            --format cyclonedx --output /reports/sbom-dashboard-container.cdx.json nexus-slm-dashboard:ci
+          python3 scripts/ci/evaluate_trivy_report.py trivy-dashboard-full.json --exceptions security/trivy_exceptions.json --require-digest --sbom sbom-dashboard-container.cdx.json --output trivy-dashboard-summary.json
           docker run --rm -v /var/run/docker.sock:/var/run/docker.sock \
             ghcr.io/aquasecurity/trivy:0.77.0 image \
             --format table --exit-code 1 --ignore-unfixed --severity CRITICAL,HIGH nexus-slm-dashboard:ci
@@ -425,15 +573,18 @@ jobs:
 
       - name: Upload Docker Inspection & Trivy Vulnerability Reports
         if: always()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: docker-security-and-trivy-reports
           path: |
             trivy-runtime-full.json
             trivy-runtime-full.txt
+            trivy-runtime-summary.json
             sbom-runtime.cdx.json
             trivy-builder-report.json
             trivy-dashboard-full.json
+            trivy-dashboard-summary.json
+            sbom-dashboard-container.cdx.json
             docker-image-inspection.json
             docker-root-audit.json
             docker-image-digest.txt
@@ -452,10 +603,10 @@ jobs:
 
     steps:
       - name: Checkout Codebase
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: Setup Node.js 22 LTS
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: "22"
           cache: "npm"

@@ -1,0 +1,20 @@
+{
+  "schema_version": "gap02a_afm_kv_comparison_v1",
+  "generated_at_utc": "2026-12-16T09:21:19.559017+00:00",
+  "model_id": "arcee-ai/AFM-4.5B",
+  "pinned_revision": "e84d19711eca5817c1608cb344d931bf05c966dd",
+  "baseline_v5_use_cache_default": false,
+  "candidate_use_cache_override": true,
+  "fixtures_compared": 9,
+  "exact_structured_label_matches": 9,
+  "exact_raw_text_matches": 9,
+  "v5_inference_wall_time_s": 500.7366,
+  "kv_inference_wall_time_s": 57.8486,
+  "speedup_factor": 8.66,
+  "v5_tokens_per_s": 1.76,
+  "kv_tokens_per_s": 14.97,
+  "v5_peak_allocated_vram_gb": 3.997,
+  "kv_peak_allocated_vram_gb": 3.997,
+  "kv_memory_released_cleanly": true,
+  "differences": []
+}

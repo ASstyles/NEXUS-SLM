@@ -1,0 +1,109 @@
+{
+  "schema_version": "nexus_model_regression_report_v1",
+  "generated_at_utc": "2026-12-14T14:36:03.773260+00:00",
+  "policy_version": "v5.0.0",
+  "all_observed_regression_floors_pass": true,
+  "any_neural_model_promoted": false,
+  "models": [
+    {
+      "model": "muril_cls",
+      "dataset_version": "dataset_v5",
+      "seed_count_verified": 3,
+      "target_seeds": 5,
+      "metrics": {
+        "v5_natural_test_macro_f1_mean": 0.8407,
+        "v5_unseen_org_macro_f1_mean": 0.7389,
+        "v5_multilingual_test_macro_f1_mean": 0.7256,
+        "v5_natural_min_escalation_recall": 0.8182
+      },
+      "baselines": {
+        "calibrated_linear_svm_nat_macro_f1": 0.8332,
+        "calibrated_linear_svm_uorg_macro_f1": 0.7977
+      },
+      "observed_regression_floors_pass": true,
+      "promotion_gates": {
+        "G1_nat_beats_svm_threshold": true,
+        "G2_unseen_org_non_inferiority": false,
+        "G7_five_seed_complete": false,
+        "per_seed_escalation_recall_ge_0_80": true
+      },
+      "promotion_eligible": false,
+      "evidence_source": "experiments/artifacts/research_v5/multiseed_runs.json"
+    },
+    {
+      "model": "hing_roberta_cls",
+      "dataset_version": "dataset_v5",
+      "seed_count_verified": 3,
+      "target_seeds": 5,
+      "metrics": {
+        "v5_natural_test_macro_f1_mean": 0.8635,
+        "v5_unseen_org_macro_f1_mean": 0.8067,
+        "v5_multilingual_test_macro_f1_mean": 0.7232,
+        "v5_natural_min_escalation_recall": 0.7857
+      },
+      "baselines": {
+        "calibrated_linear_svm_nat_macro_f1": 0.8332,
+        "calibrated_linear_svm_uorg_macro_f1": 0.7977
+      },
+      "observed_regression_floors_pass": true,
+      "promotion_gates": {
+        "G1_nat_beats_svm_threshold": true,
+        "G2_unseen_org_non_inferiority": true,
+        "G7_five_seed_complete": false,
+        "per_seed_escalation_recall_ge_0_80": false
+      },
+      "promotion_eligible": false,
+      "evidence_source": "experiments/artifacts/research_v5/multiseed_runs.json"
+    },
+    {
+      "model": "dual_stream_gated_muril",
+      "dataset_version": "dataset_v5",
+      "seed_count_verified": 3,
+      "target_seeds": 5,
+      "metrics": {
+        "v5_natural_test_macro_f1_mean": 0.8345,
+        "v5_unseen_org_macro_f1_mean": 0.739,
+        "v5_multilingual_test_macro_f1_mean": 0.7187,
+        "v5_natural_min_escalation_recall": 0.7987
+      },
+      "baselines": {
+        "calibrated_linear_svm_nat_macro_f1": 0.8332,
+        "calibrated_linear_svm_uorg_macro_f1": 0.7977
+      },
+      "observed_regression_floors_pass": true,
+      "promotion_gates": {
+        "G1_nat_beats_svm_threshold": true,
+        "G2_unseen_org_non_inferiority": false,
+        "G7_five_seed_complete": false,
+        "per_seed_escalation_recall_ge_0_80": false
+      },
+      "promotion_eligible": false,
+      "evidence_source": "experiments/artifacts/research_v5/multiseed_runs.json"
+    },
+    {
+      "model": "dual_stream_concat_muril",
+      "dataset_version": "dataset_v5",
+      "seed_count_verified": 3,
+      "target_seeds": 5,
+      "metrics": {
+        "v5_natural_test_macro_f1_mean": 0.8396,
+        "v5_unseen_org_macro_f1_mean": 0.7715,
+        "v5_multilingual_test_macro_f1_mean": 0.7239,
+        "v5_natural_min_escalation_recall": 0.7987
+      },
+      "baselines": {
+        "calibrated_linear_svm_nat_macro_f1": 0.8332,
+        "calibrated_linear_svm_uorg_macro_f1": 0.7977
+      },
+      "observed_regression_floors_pass": true,
+      "promotion_gates": {
+        "G1_nat_beats_svm_threshold": true,
+        "G2_unseen_org_non_inferiority": false,
+        "G7_five_seed_complete": false,
+        "per_seed_escalation_recall_ge_0_80": false
+      },
+      "promotion_eligible": false,
+      "evidence_source": "experiments/artifacts/research_v5/multiseed_runs.json"
+    }
+  ]
+}

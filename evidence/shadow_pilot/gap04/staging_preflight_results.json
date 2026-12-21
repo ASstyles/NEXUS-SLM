@@ -1,0 +1,177 @@
+{
+  "schema_version": "gap04_preflight_v1",
+  "generated_at_utc": "2026-12-15T20:25:31.078901+00:00",
+  "target_environment": "AUTHORIZED_STAGING",
+  "overall_status": "AUTHORIZATION_PENDING",
+  "passed_checks": 4,
+  "total_checks": 12,
+  "all_passed": false,
+  "checks": {
+    "1_partner_authorization_and_dpa": {
+      "passed": false,
+      "authorization_granted": false,
+      "partner_auth_ref_present": false,
+      "dpa_approved": false,
+      "issues": [
+        "NEXUS_PILOT_AUTHORIZED is false (external written partner approval required).",
+        "NEXUS_PARTNER_AUTH_REF is missing.",
+        "NEXUS_DPA_APPROVED is false (signed Data Processing Agreement required)."
+      ]
+    },
+    "2_environment_mode_and_isolation": {
+      "passed": true,
+      "target_environment": "AUTHORIZED_STAGING",
+      "shadow_log_dir": "experiments/artifacts/shadow_staging",
+      "issues": []
+    },
+    "3_admin_authentication_and_cors": {
+      "passed": false,
+      "enforce_admin_auth": true,
+      "admin_key_meta": {
+        "name": "NEXUS_ADMIN_KEY",
+        "present": false,
+        "source": "missing",
+        "length": 0,
+        "entropy_ok": false,
+        "kms_key_id": null
+      },
+      "cors_wildcard_blocked": true,
+      "issues": [
+        "NEXUS_ADMIN_KEY failed entropy/placeholder validation (source=missing)."
+      ]
+    },
+    "4_hmac_secret_and_signatures": {
+      "passed": false,
+      "hmac_meta": {
+        "name": "NEXUS_PILOT_HMAC_SALT",
+        "present": false,
+        "source": "missing",
+        "length": 0,
+        "entropy_ok": false,
+        "kms_key_id": null
+      },
+      "key_version": "v1",
+      "require_webhook_signature": false,
+      "issues": [
+        "Security configuration error: Mandatory NEXUS_PILOT_HMAC_SALT is missing in AUTHORIZED_STAGING. Generate a persistent >= 32-character secret using src.utils.config.generate_secure_admin_key().",
+        "NEXUS_PILOT_REQUIRE_SIGNATURE should be true for external partner webhooks."
+      ]
+    },
+    "5_tls_ingress_configuration": {
+      "status": "BLOCKED_EXTERNAL_INFRASTRUCTURE",
+      "min_tls_version": "1.3",
+      "nginx_tls13_only_verified": true,
+      "cert_configured": false,
+      "cert_valid": false,
+      "days_remaining": null,
+      "not_after_utc": null,
+      "subject": null,
+      "trust_boundary_note": "TLS 1.3 terminates at NGINX ingress; internal Docker/cluster hop stays isolated behind private bridge/network.",
+      "issues": [
+        "NEXUS_TLS_CERT_PATH is not configured (external CA/ingress certificate unavailable)."
+      ],
+      "passed": false
+    },
+    "6_kms_encryption_at_rest": {
+      "status": "BLOCKED_EXTERNAL_INFRASTRUCTURE",
+      "kms_key_configured": false,
+      "kms_key_valid_format": false,
+      "kms_rotation_enabled": false,
+      "storage_encryption_at_rest": false,
+      "backup_encryption_enabled": false,
+      "issues": [
+        "NEXUS_KMS_KEY_ID is not configured.",
+        "NEXUS_KMS_ROTATION_ENABLED is not true.",
+        "NEXUS_STORAGE_ENCRYPTION_AT_REST is not true.",
+        "NEXUS_BACKUP_ENCRYPTION_ENABLED is not true."
+      ],
+      "passed": false
+    },
+    "7_vault_secret_management": {
+      "passed": false,
+      "vault_secrets_dir": "/run/secrets",
+      "vault_dir_present": false,
+      "vault_addr_set": false,
+      "resolved_secrets": {
+        "admin_key": {
+          "name": "NEXUS_ADMIN_KEY",
+          "present": false,
+          "source": "missing",
+          "length": 0,
+          "entropy_ok": false,
+          "kms_key_id": null
+        },
+        "hmac_salt": {
+          "name": "NEXUS_PILOT_HMAC_SALT",
+          "present": false,
+          "source": "missing",
+          "length": 0,
+          "entropy_ok": false,
+          "kms_key_id": null
+        }
+      },
+      "issues": [
+        "External Vault integration not active (VAULT_ADDR unset and secrets dir '/run/secrets' absent)."
+      ]
+    },
+    "8_redis_readiness": {
+      "passed": false,
+      "backend": "memory",
+      "redis_url_configured": false,
+      "tls_scheme": false,
+      "failure_mode": "degraded_local",
+      "ping_ok": null,
+      "ping_error": null,
+      "issues": [
+        "NEXUS_RATE_LIMITING_BACKEND='memory' must be 'redis' for isolated staging/production.",
+        "REDIS_URL is not configured.",
+        "RATE_LIMIT_FAIL_CLOSED / NEXUS_RATE_LIMIT_FAILURE_MODE must fail closed (`strict_reject`) in staging/prod."
+      ]
+    },
+    "9_database_persistence_and_scaling": {
+      "passed": true,
+      "db_backend": "sqlite_wal",
+      "replica_count": 1,
+      "horizontal_scaling_supported": false,
+      "issues": []
+    },
+    "10_model_artifact_integrity": {
+      "passed": true,
+      "production_active_engine": "heuristic_fallback_v3 (hardened_policy_v3_1 deterministic Python modules under src/inference/, 0 external binary weights required for clean clone)",
+      "verified_present_artifacts": 8,
+      "absent_gitignored_artifacts": 0,
+      "hash_mismatches": [],
+      "primary_eval_comparator_status": "hing_roberta_cls (EXPERIMENTAL_NOT_PROMOTED)",
+      "issues": []
+    },
+    "11_pii_redaction_self_test": {
+      "passed": true,
+      "patterns_verified": [
+        "credit_card",
+        "email",
+        "aadhaar",
+        "upi_vpa"
+      ],
+      "issues": []
+    },
+    "12_monitoring_backup_and_qa_roster": {
+      "passed": false,
+      "telemetry_dir_ready": true,
+      "backup_restore_audit_chain_verified": true,
+      "qa_roster": {
+        "active_reviewer_count": 0,
+        "by_role": {
+          "shadow_reviewer": 0,
+          "shadow_lead": 0,
+          "incident_responder": 0
+        },
+        "by_scope": {},
+        "staffing_ready": false,
+        "members": []
+      },
+      "issues": [
+        "QA reviewer roster unstaffed (active=0; requires >=1 shadow_reviewer and >=1 shadow_lead)."
+      ]
+    }
+  }
+}

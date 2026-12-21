@@ -1,0 +1,86 @@
+{
+  "count": 9,
+  "failures": [
+    {
+      "sample_id": "syn_qual_en_001",
+      "cohort": "english",
+      "judge_id": "judge_b",
+      "model_id": "swiss-ai/Apertus-8B-Instruct-2509",
+      "validation_status": "INVALID_SCHEMA",
+      "attempts": 3,
+      "error_reason": "Empty response text from AI judge."
+    },
+    {
+      "sample_id": "syn_qual_en_002",
+      "cohort": "english",
+      "judge_id": "judge_b",
+      "model_id": "swiss-ai/Apertus-8B-Instruct-2509",
+      "validation_status": "INVALID_SCHEMA",
+      "attempts": 3,
+      "error_reason": "Empty response text from AI judge."
+    },
+    {
+      "sample_id": "syn_qual_en_003",
+      "cohort": "english",
+      "judge_id": "judge_b",
+      "model_id": "swiss-ai/Apertus-8B-Instruct-2509",
+      "validation_status": "INVALID_SCHEMA",
+      "attempts": 3,
+      "error_reason": "Empty response text from AI judge."
+    },
+    {
+      "sample_id": "syn_qual_hi_001",
+      "cohort": "hindi",
+      "judge_id": "judge_b",
+      "model_id": "swiss-ai/Apertus-8B-Instruct-2509",
+      "validation_status": "INVALID_SCHEMA",
+      "attempts": 3,
+      "error_reason": "Empty response text from AI judge."
+    },
+    {
+      "sample_id": "syn_qual_hi_002",
+      "cohort": "hindi",
+      "judge_id": "judge_b",
+      "model_id": "swiss-ai/Apertus-8B-Instruct-2509",
+      "validation_status": "INVALID_SCHEMA",
+      "attempts": 3,
+      "error_reason": "Empty response text from AI judge."
+    },
+    {
+      "sample_id": "syn_qual_hi_003",
+      "cohort": "hindi",
+      "judge_id": "judge_b",
+      "model_id": "swiss-ai/Apertus-8B-Instruct-2509",
+      "validation_status": "INVALID_SCHEMA",
+      "attempts": 3,
+      "error_reason": "Empty response text from AI judge."
+    },
+    {
+      "sample_id": "syn_qual_hg_001",
+      "cohort": "hinglish",
+      "judge_id": "judge_b",
+      "model_id": "swiss-ai/Apertus-8B-Instruct-2509",
+      "validation_status": "INVALID_SCHEMA",
+      "attempts": 3,
+      "error_reason": "Empty response text from AI judge."
+    },
+    {
+      "sample_id": "syn_qual_hg_002",
+      "cohort": "hinglish",
+      "judge_id": "judge_b",
+      "model_id": "swiss-ai/Apertus-8B-Instruct-2509",
+      "validation_status": "INVALID_SCHEMA",
+      "attempts": 3,
+      "error_reason": "Empty response text from AI judge."
+    },
+    {
+      "sample_id": "syn_qual_hg_003",
+      "cohort": "hinglish",
+      "judge_id": "judge_b",
+      "model_id": "swiss-ai/Apertus-8B-Instruct-2509",
+      "validation_status": "INVALID_SCHEMA",
+      "attempts": 3,
+      "error_reason": "Empty response text from AI judge."
+    }
+  ]
+}

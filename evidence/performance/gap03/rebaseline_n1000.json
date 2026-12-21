@@ -1,0 +1,137 @@
+{
+  "hardware": {
+    "captured_at_utc": "2026-12-15T18:12:30.239292+00:00",
+    "os": "Windows-10-10.0.26300-SP0",
+    "cpu_model": "12th Gen Intel(R) Core(TM) i5-12450H",
+    "logical_cpus": 12,
+    "physical_cpus": 8,
+    "ram_total_gb": 15.65,
+    "ram_available_gb": 1.97,
+    "python_version": "3.10.11",
+    "torch_version": "2.14.1+cpu",
+    "torch_num_threads": 8,
+    "torch_num_interop_threads": 8,
+    "checkpoint": "experiments/artifacts/research_v5/checkpoints/dual_stream_gated_muril_gated_full_lora_r16_len128_rw20_s42.pt",
+    "hf_revision": "afd9f36c7923d54e97903922ff1b260d091d202f",
+    "precision": "fp32_no_grad",
+    "batch_size": 1,
+    "max_seq_len": 128
+  },
+  "model_meta": {
+    "checkpoint": "experiments/artifacts/research_v5/checkpoints/dual_stream_gated_muril_gated_full_lora_r16_len128_rw20_s42.pt",
+    "encoder_repo": "google/muril-base-cased",
+    "hf_revision": "afd9f36c7923d54e97903922ff1b260d091d202f",
+    "ablation_mode": "full",
+    "fusion_type": "gated",
+    "load_seconds": 43.57,
+    "total_params": 238438838
+  },
+  "token_length_stats": {
+    "p50": 20,
+    "p95": 81,
+    "max": 128
+  },
+  "latency": {
+    "count": 1000,
+    "mean_ms": 210.339,
+    "std_ms": 78.125,
+    "min_ms": 90.753,
+    "p50_ms": 194.624,
+    "p90_ms": 295.496,
+    "p95_ms": 336.34,
+    "p95_ci95_ms": [
+      320.338,
+      357.252
+    ],
+    "p99_ms": 445.395,
+    "max_ms": 1136.525,
+    "round_p95_ms": [
+      398.885,
+      332.412,
+      288.377,
+      275.487
+    ]
+  },
+  "passes_g6_cpu_gate_150ms": false,
+  "rss_before_mb": 1090.61,
+  "rss_after_mb": 1119.3,
+  "rss_delta_mb": 28.69,
+  "failures": 0,
+  "quality": {
+    "overall": {
+      "n": 1000,
+      "category_accuracy": 0.826,
+      "category_macro_f1": 0.818,
+      "category_weighted_f1": 0.8254,
+      "priority_macro_f1": 0.8175,
+      "escalation_recall": 0.7682,
+      "ece_15bin": 0.0344,
+      "per_class_f1": {
+        "payment_failure": 0.7111,
+        "refund_request": 0.8496,
+        "account_access": 0.7651,
+        "password_reset": 0.8702,
+        "order_cancel": 0.9194,
+        "order_tracking": 0.6889,
+        "subscription": 0.8448,
+        "billing": 0.8617,
+        "technical_issue": 0.8343,
+        "fraud_report": 0.8079,
+        "delivery_issue": 0.7413,
+        "account_closure": 0.9167,
+        "product_complaint": 0.8936,
+        "general_query": 0.748
+      }
+    },
+    "v5_natural_test": {
+      "n": 750,
+      "category_accuracy": 0.8507,
+      "category_macro_f1": 0.8438,
+      "category_weighted_f1": 0.8497,
+      "priority_macro_f1": 0.832,
+      "escalation_recall": 0.7662,
+      "ece_15bin": 0.0363,
+      "per_class_f1": {
+        "payment_failure": 0.7273,
+        "refund_request": 0.88,
+        "account_access": 0.8393,
+        "password_reset": 0.9072,
+        "order_cancel": 0.9434,
+        "order_tracking": 0.6842,
+        "subscription": 0.9024,
+        "billing": 0.8814,
+        "technical_issue": 0.9216,
+        "fraud_report": 0.7706,
+        "delivery_issue": 0.748,
+        "account_closure": 0.961,
+        "product_complaint": 0.9355,
+        "general_query": 0.7111
+      }
+    },
+    "v5_multilingual_test": {
+      "n": 190,
+      "category_accuracy": 0.7263,
+      "category_macro_f1": 0.7162,
+      "category_weighted_f1": 0.7194,
+      "priority_macro_f1": 0.7484,
+      "escalation_recall": 0.6842,
+      "ece_15bin": 0.0516,
+      "per_class_f1": {
+        "payment_failure": 0.7273,
+        "refund_request": 0.6154,
+        "account_access": 0.4,
+        "password_reset": 0.72,
+        "order_cancel": 0.75,
+        "order_tracking": 0.7143,
+        "subscription": 0.64,
+        "billing": 0.7429,
+        "technical_issue": 0.6557,
+        "fraud_report": 0.9474,
+        "delivery_issue": 0.7,
+        "account_closure": 0.75,
+        "product_complaint": 0.8254,
+        "general_query": 0.8387
+      }
+    }
+  }
+}

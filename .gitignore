@@ -29,6 +29,7 @@ MANIFEST
 
 # Virtual environments
 .venv/
+.venv-gpu/
 venv/
 ENV/
 env/
@@ -86,11 +87,13 @@ Thumbs.db
 # SQLite DBs and scratch directories
 mlflow.db
 *.db
+*.sqlite3
 scratch/
 experiments/tmp_v2_training/
 experiments/reproduced/
 experiments/artifacts/training_runs/
 experiments/artifacts/v2_models/
+experiments/artifacts/shadow_local_sim/
 notebooks/kaggle_clean_v2_bundle/
 monitoring/telemetry_eval_archive.jsonl
 monitoring/*.bak

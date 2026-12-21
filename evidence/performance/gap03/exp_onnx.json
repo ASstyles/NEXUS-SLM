@@ -1,0 +1,233 @@
+{
+  "export_seconds": 13.68,
+  "fp32_ort": {
+    "variant": "onnxruntime_fp32",
+    "onnx_size_mb": 907.66,
+    "load_seconds": 1.964,
+    "max_abs_logit_diff_sample": 7e-06,
+    "threads": 4,
+    "latency": {
+      "count": 1000,
+      "mean_ms": 43.596,
+      "std_ms": 23.121,
+      "min_ms": 17.065,
+      "p50_ms": 35.833,
+      "p90_ms": 74.695,
+      "p95_ms": 92.794,
+      "p95_ci95_ms": [
+        85.935,
+        101.59
+      ],
+      "p99_ms": 134.679,
+      "max_ms": 170.875,
+      "round_p95_ms": [
+        80.737,
+        108.62,
+        99.204,
+        87.632
+      ]
+    },
+    "passes_g6_cpu_gate_150ms": true,
+    "rss_delta_mb": 918.33,
+    "quality": {
+      "overall": {
+        "n": 1000,
+        "category_accuracy": 0.826,
+        "category_macro_f1": 0.818,
+        "category_weighted_f1": 0.8254,
+        "priority_macro_f1": 0.8175,
+        "escalation_recall": 0.7682,
+        "ece_15bin": 0.0344,
+        "per_class_f1": {
+          "payment_failure": 0.7111,
+          "refund_request": 0.8496,
+          "account_access": 0.7651,
+          "password_reset": 0.8702,
+          "order_cancel": 0.9194,
+          "order_tracking": 0.6889,
+          "subscription": 0.8448,
+          "billing": 0.8617,
+          "technical_issue": 0.8343,
+          "fraud_report": 0.8079,
+          "delivery_issue": 0.7413,
+          "account_closure": 0.9167,
+          "product_complaint": 0.8936,
+          "general_query": 0.748
+        }
+      },
+      "v5_natural_test": {
+        "n": 750,
+        "category_accuracy": 0.8507,
+        "category_macro_f1": 0.8438,
+        "category_weighted_f1": 0.8497,
+        "priority_macro_f1": 0.832,
+        "escalation_recall": 0.7662,
+        "ece_15bin": 0.0363,
+        "per_class_f1": {
+          "payment_failure": 0.7273,
+          "refund_request": 0.88,
+          "account_access": 0.8393,
+          "password_reset": 0.9072,
+          "order_cancel": 0.9434,
+          "order_tracking": 0.6842,
+          "subscription": 0.9024,
+          "billing": 0.8814,
+          "technical_issue": 0.9216,
+          "fraud_report": 0.7706,
+          "delivery_issue": 0.748,
+          "account_closure": 0.961,
+          "product_complaint": 0.9355,
+          "general_query": 0.7111
+        }
+      },
+      "v5_multilingual_test": {
+        "n": 190,
+        "category_accuracy": 0.7263,
+        "category_macro_f1": 0.7162,
+        "category_weighted_f1": 0.7194,
+        "priority_macro_f1": 0.7484,
+        "escalation_recall": 0.6842,
+        "ece_15bin": 0.0516,
+        "per_class_f1": {
+          "payment_failure": 0.7273,
+          "refund_request": 0.6154,
+          "account_access": 0.4,
+          "password_reset": 0.72,
+          "order_cancel": 0.75,
+          "order_tracking": 0.7143,
+          "subscription": 0.64,
+          "billing": 0.7429,
+          "technical_issue": 0.6557,
+          "fraud_report": 0.9474,
+          "delivery_issue": 0.7,
+          "account_closure": 0.75,
+          "product_complaint": 0.8254,
+          "general_query": 0.8387
+        }
+      },
+      "parity_vs_fp32_baseline": {
+        "category_agreement_pct": 100.0,
+        "priority_agreement_pct": 100.0,
+        "escalation_agreement_pct": 100.0,
+        "max_confidence_diff": 1e-05
+      }
+    }
+  },
+  "int8_ort": {
+    "executed": false,
+    "error": "[ONNXRuntimeError] : 9 : NOT_IMPLEMENTED : Could not find an implementation for ConvInteger(10) node with name '/base/char_stream/convs.0/Conv_quant'"
+  },
+  "int8_ort_matmul_gemm": {
+    "variant": "onnxruntime_dynamic_int8_matmul_gemm",
+    "onnx_size_mb": 662.95,
+    "load_seconds": 1.239,
+    "max_abs_logit_diff_sample": 2.381066,
+    "threads": 4,
+    "latency": {
+      "count": 1000,
+      "mean_ms": 19.537,
+      "std_ms": 9.257,
+      "min_ms": 9.089,
+      "p50_ms": 16.646,
+      "p90_ms": 32.977,
+      "p95_ms": 39.356,
+      "p95_ci95_ms": [
+        37.463,
+        41.127
+      ],
+      "p99_ms": 54.629,
+      "max_ms": 70.826,
+      "round_p95_ms": [
+        35.24,
+        35.387,
+        39.581,
+        42.049
+      ]
+    },
+    "passes_g6_cpu_gate_150ms": true,
+    "rss_delta_mb": 678.73,
+    "quality": {
+      "overall": {
+        "n": 1000,
+        "category_accuracy": 0.278,
+        "category_macro_f1": 0.2126,
+        "category_weighted_f1": 0.2535,
+        "priority_macro_f1": 0.4015,
+        "escalation_recall": 0.7545,
+        "ece_15bin": 0.194,
+        "per_class_f1": {
+          "payment_failure": 0.0816,
+          "refund_request": 0.2609,
+          "account_access": 0.2424,
+          "password_reset": 0.0,
+          "order_cancel": 0.0923,
+          "order_tracking": 0.1224,
+          "subscription": 0.1613,
+          "billing": 0.4558,
+          "technical_issue": 0.28,
+          "fraud_report": 0.1064,
+          "delivery_issue": 0.2,
+          "account_closure": 0.04,
+          "product_complaint": 0.6857,
+          "general_query": 0.2476
+        }
+      },
+      "v5_natural_test": {
+        "n": 750,
+        "category_accuracy": 0.272,
+        "category_macro_f1": 0.2236,
+        "category_weighted_f1": 0.2585,
+        "priority_macro_f1": 0.4349,
+        "escalation_recall": 0.7403,
+        "ece_15bin": 0.195,
+        "per_class_f1": {
+          "payment_failure": 0.1081,
+          "refund_request": 0.2903,
+          "account_access": 0.243,
+          "password_reset": 0.0,
+          "order_cancel": 0.0741,
+          "order_tracking": 0.1429,
+          "subscription": 0.186,
+          "billing": 0.503,
+          "technical_issue": 0.2517,
+          "fraud_report": 0.0857,
+          "delivery_issue": 0.2278,
+          "account_closure": 0.05,
+          "product_complaint": 0.7273,
+          "general_query": 0.24
+        }
+      },
+      "v5_multilingual_test": {
+        "n": 190,
+        "category_accuracy": 0.2789,
+        "category_macro_f1": 0.1204,
+        "category_weighted_f1": 0.1957,
+        "priority_macro_f1": 0.2458,
+        "escalation_recall": 0.8421,
+        "ece_15bin": 0.2154,
+        "per_class_f1": {
+          "payment_failure": 0.0,
+          "refund_request": 0.0,
+          "account_access": 0.1081,
+          "password_reset": 0.0,
+          "order_cancel": 0.2,
+          "order_tracking": 0.0,
+          "subscription": 0.1333,
+          "billing": 0.0,
+          "technical_issue": 0.3182,
+          "fraud_report": 0.0,
+          "delivery_issue": 0.0,
+          "account_closure": 0.0,
+          "product_complaint": 0.64,
+          "general_query": 0.2857
+        }
+      },
+      "parity_vs_fp32_baseline": {
+        "category_agreement_pct": 29.8,
+        "priority_agreement_pct": 59.3,
+        "escalation_agreement_pct": 43.0,
+        "max_confidence_diff": 0.7846
+      }
+    }
+  }
+}

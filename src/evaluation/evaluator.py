@@ -2,7 +2,7 @@
 
 import json
 import time
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable, Dict, List
 import psutil
@@ -74,17 +74,18 @@ class NexusEvaluator:
             # Check JSON validity from raw generation using strict parser
             raw_gen = getattr(pred, "raw_output", None)
             if raw_gen:
-                is_v, _, _ = self.parser.parse_and_validate(raw_gen)
-                json_valid_flags.append(is_v)
+                parsed_ok, _, _ = self.parser.parse_and_validate(raw_gen)
+                json_valid_flags.append(bool(parsed_ok))
             else:
-                confidence = getattr(pred, "confidence", 0.0)
-                json_valid_flags.append(confidence > 0.0)
+                confidence = getattr(pred, "confidence", None)
+                is_v = getattr(pred, "is_valid", None)
+                json_valid_flags.append(bool(is_v) if is_v is not None else ((confidence or 0.0) > 0.0))
 
-            p_dict = {
-                "category": getattr(pred, "category", "unknown"),
-                "priority": getattr(pred, "priority", "unknown"),
-                "language": getattr(pred, "language", "unknown"),
-                "requires_human": getattr(pred, "requires_human", False),
+            p_dict: Dict[str, Any] = {
+                "category": str(getattr(pred, "category", "unknown")),
+                "priority": str(getattr(pred, "priority", "unknown")),
+                "language": str(getattr(pred, "language", "unknown")),
+                "requires_human": bool(getattr(pred, "requires_human", False)),
             }
             predictions.append(p_dict)
             ground_truths.append(rec)
@@ -95,8 +96,8 @@ class NexusEvaluator:
 
         # Compute Metrics
         # 1. Classification Metrics (Category)
-        y_true_cat = [r["category"] for r in ground_truths]
-        y_pred_cat = [p["category"] for p in predictions]
+        y_true_cat: List[str] = [str(r["category"]) for r in ground_truths]
+        y_pred_cat: List[str] = [str(p["category"]) for p in predictions]
         cat_metrics = EvaluationMetrics.calculate_classification_metrics(
             y_true=y_true_cat,
             y_pred=y_pred_cat,
@@ -105,13 +106,13 @@ class NexusEvaluator:
 
         # 2. Priority & Language & Human Classification Metrics
         prio_metrics = EvaluationMetrics.calculate_classification_metrics(
-            y_true=[r["priority"] for r in ground_truths],
-            y_pred=[p["priority"] for p in predictions],
+            y_true=[str(r["priority"]) for r in ground_truths],
+            y_pred=[str(p["priority"]) for p in predictions],
             labels=PRIORITIES,
         )
         lang_metrics = EvaluationMetrics.calculate_classification_metrics(
-            y_true=[r["language"] for r in ground_truths],
-            y_pred=[p["language"] for p in predictions],
+            y_true=[str(r["language"]) for r in ground_truths],
+            y_pred=[str(p["language"]) for p in predictions],
             labels=LANGUAGES,
         )
 
@@ -131,7 +132,7 @@ class NexusEvaluator:
 
         eval_result = {
             "model_name": model_name,
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
             "test_sample_count": len(records),
             "macro_f1": cat_metrics["macro_f1"],
             "weighted_f1": cat_metrics["weighted_f1"],
@@ -155,7 +156,7 @@ class NexusEvaluator:
 
         # Save Report
         tag = "baseline" if is_baseline else f"eval_{model_name.replace('/', '_')}"
-        out_file = self.output_dir / f"{tag}_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.json"
+        out_file = self.output_dir / f"{tag}_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.json"
         with open(out_file, "w", encoding="utf-8") as f:
             json.dump(eval_result, f, indent=2)
 

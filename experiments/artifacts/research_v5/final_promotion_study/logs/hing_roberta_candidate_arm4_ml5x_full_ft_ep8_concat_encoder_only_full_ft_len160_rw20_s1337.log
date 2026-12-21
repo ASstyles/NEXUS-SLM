@@ -1,0 +1,12 @@
+experiment_id=hing_roberta_candidate_arm4_ml5x_full_ft_ep8_concat_encoder_only_full_ft_len160_rw20_s1337
+seed_config={"seed": 1337, "deterministic_cudnn": true, "use_deterministic_algorithms": true, "warn_only": true, "cublas_workspace_config": ":4096:8", "python_hash_seed": "1337", "cuda_available": true, "cuda_device_count": 2}
+device=cuda:0 amp_dtype=torch.float16 precision_mode=auto
+[hing_roberta_candidate_arm4_ml5x_full_ft_ep8 s=1337] ep=1/8 loss=2.5782 val_cat=0.6339 val_prio=0.6728 skips=0
+[hing_roberta_candidate_arm4_ml5x_full_ft_ep8 s=1337] ep=2/8 loss=0.8090 val_cat=0.7842 val_prio=0.7235 skips=1
+[hing_roberta_candidate_arm4_ml5x_full_ft_ep8 s=1337] ep=3/8 loss=0.4397 val_cat=0.7638 val_prio=0.7085 skips=0
+[hing_roberta_candidate_arm4_ml5x_full_ft_ep8 s=1337] ep=4/8 loss=0.3078 val_cat=0.7623 val_prio=0.7312 skips=0
+[hing_roberta_candidate_arm4_ml5x_full_ft_ep8 s=1337] ep=5/8 loss=0.2464 val_cat=0.7752 val_prio=0.7378 skips=0
+[hing_roberta_candidate_arm4_ml5x_full_ft_ep8 s=1337] ep=6/8 loss=0.2251 val_cat=0.7732 val_prio=0.7613 skips=0
+[hing_roberta_candidate_arm4_ml5x_full_ft_ep8 s=1337] ep=7/8 loss=0.2127 val_cat=0.7795 val_prio=0.7663 skips=0
+[hing_roberta_candidate_arm4_ml5x_full_ft_ep8 s=1337] ep=8/8 loss=0.2093 val_cat=0.7778 val_prio=0.7803 skips=0
+[hing_roberta_candidate_arm4_ml5x_full_ft_ep8 seed=1337] done in 311.25s | best_ep=8/8 | val_f1=0.7787 | vram=5400.0MB | disk=1064.26MB

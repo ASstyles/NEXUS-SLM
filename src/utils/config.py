@@ -13,6 +13,10 @@ KNOWN_INSECURE_KEYS = {
     "nexus-admin-secret-key-change-in-prod",
     "nexus-test-environment-key-min-32-chars-long",
     "nexus-dev-environment-key-min-32-chars-long",
+    "nexus-pilot-hmac-salt-change-in-prod",
+    "replace_with_secure_random_hmac_salt_min_32_chars",
+    "replace_with_secure_random_secret_key_min_32_chars",
+    "unit-test-salt",
     "admin",
     "secret",
     "password",
@@ -24,10 +28,52 @@ KNOWN_INSECURE_KEYS = {
     "root",
 }
 
+VALID_PILOT_ENVIRONMENTS = (
+    "LOCAL_SIMULATION",
+    "AUTHORIZED_STAGING",
+    "AUTHORIZED_PRODUCTION_SHADOW",
+)
+
+
+def validate_hmac_secret(secret: Optional[str], *, context: str = "production") -> str:
+    """Validate that a persistent HMAC secret meets minimum entropy and non-placeholder rules."""
+    cleaned = (secret or "").strip()
+    if not cleaned:
+        raise ValueError(
+            f"Security configuration error: Mandatory NEXUS_PILOT_HMAC_SALT is missing in {context}. "
+            "Generate a persistent >= 32-character secret using src.utils.config.generate_secure_admin_key()."
+        )
+    low = cleaned.lower()
+    if low in KNOWN_INSECURE_KEYS or "change-in-prod" in low or low.startswith("replace_with"):
+        raise ValueError(
+            f"Security configuration error: NEXUS_PILOT_HMAC_SALT in {context} matches a known insecure or placeholder default."
+        )
+    if len(cleaned) < 32:
+        raise ValueError(
+            f"Security configuration error: NEXUS_PILOT_HMAC_SALT in {context} is too short ({len(cleaned)} chars). "
+            "Requires >= 32 characters of cryptographic entropy."
+        )
+    return cleaned
+
 
 def generate_secure_admin_key() -> str:
     """Generates a cryptographically strong 256-bit URL-safe token using secrets module."""
     return secrets.token_urlsafe(32)
+
+
+def _read_vault_file_fallback(names: tuple[str, ...]) -> str:
+    """Resolve mounted Vault/Docker secret file values without logging plaintext."""
+    root = Path(os.getenv("NEXUS_VAULT_SECRETS_DIR") or "/run/secrets")
+    if not root.exists() or not root.is_dir():
+        return ""
+    for cname in names:
+        for fname in (cname, cname.lower()):
+            fpath = root / fname
+            if fpath.is_file():
+                val = fpath.read_text(encoding="utf-8").strip()
+                if val:
+                    return val
+    return ""
 
 
 def _expand_env_vars(obj: Any) -> Any:
@@ -74,9 +120,9 @@ class AppConfig:
     active_model_version: str = field(default_factory=lambda: os.getenv("ACTIVE_MODEL_VERSION", "nexus-qlora-v1"))
     adapter_path_override: Optional[str] = field(default_factory=lambda: os.getenv("NEXUS_ADAPTER_PATH"))
 
-    # API & Networking
+    # API & Networking (safe localhost default outside containers; Dockerfile/env overrides explicitly to 0.0.0.0)
     host: str = field(
-        default_factory=lambda: os.getenv("NEXUS_HOST", os.getenv("API_HOST", "0.0.0.0"))
+        default_factory=lambda: os.getenv("NEXUS_HOST") or os.getenv("API_HOST") or os.getenv("HOST") or "127.0.0.1"
     )
     port: int = field(
         default_factory=lambda: int(os.getenv("NEXUS_PORT", os.getenv("API_PORT", "8000")))
@@ -95,8 +141,16 @@ class AppConfig:
     )
 
     # Security & Administration
+    vault_secrets_dir: str = field(
+        default_factory=lambda: os.getenv("NEXUS_VAULT_SECRETS_DIR", "/run/secrets").strip() or "/run/secrets"
+    )
     admin_api_key: str = field(
-        default_factory=lambda: os.getenv("NEXUS_ADMIN_KEY") or os.getenv("ADMIN_API_KEY") or ""
+        default_factory=lambda: (
+            os.getenv("NEXUS_ADMIN_KEY")
+            or os.getenv("ADMIN_API_KEY")
+            or _read_vault_file_fallback(("NEXUS_ADMIN_KEY", "ADMIN_API_KEY"))
+            or ""
+        )
     )
     enforce_admin_auth: bool = field(
         default_factory=lambda: os.getenv("NEXUS_ENFORCE_ADMIN_AUTH", "true").lower() in ("true", "1", "yes")
@@ -144,6 +198,57 @@ class AppConfig:
         default_factory=lambda: os.getenv("NEXUS_STRICT_NEURAL_MODE", "false").lower() in ("true", "1", "yes")
     )
 
+    # Shadow Pilot Security & Environment Configuration
+    pilot_environment_mode: str = field(
+        default_factory=lambda: os.getenv("NEXUS_PILOT_ENVIRONMENT_MODE", "LOCAL_SIMULATION").strip().upper()
+    )
+    pilot_authorized: bool = field(
+        default_factory=lambda: os.getenv("NEXUS_PILOT_AUTHORIZED", "false").strip().lower() in ("true", "1", "yes")
+    )
+    pilot_hmac_salt: str = field(
+        default_factory=lambda: (
+            os.getenv("NEXUS_PILOT_HMAC_SALT")
+            or _read_vault_file_fallback(("NEXUS_PILOT_HMAC_SALT",))
+            or ""
+        )
+    )
+    kms_key_id: str = field(default_factory=lambda: os.getenv("NEXUS_KMS_KEY_ID", "").strip())
+    kms_rotation_enabled: bool = field(
+        default_factory=lambda: os.getenv("NEXUS_KMS_ROTATION_ENABLED", "false").strip().lower() in ("true", "1", "yes")
+    )
+    storage_encryption_at_rest: bool = field(
+        default_factory=lambda: os.getenv("NEXUS_STORAGE_ENCRYPTION_AT_REST", "false").strip().lower() in ("true", "1", "yes")
+    )
+    ingress_tls_min_version: str = field(
+        default_factory=lambda: os.getenv("NEXUS_INGRESS_TLS_MIN_VERSION", "1.3").strip() or "1.3"
+    )
+    ingress_tls_cert_path: str = field(default_factory=lambda: os.getenv("NEXUS_TLS_CERT_PATH", "").strip())
+    replica_count: int = field(default_factory=lambda: int(os.getenv("NEXUS_REPLICA_COUNT", "1")))
+    partner_authorization_ref: str = field(default_factory=lambda: os.getenv("NEXUS_PARTNER_AUTH_REF", "").strip())
+    dpa_approved: bool = field(
+        default_factory=lambda: os.getenv("NEXUS_DPA_APPROVED", "false").strip().lower() in ("true", "1", "yes")
+    )
+    pilot_hmac_salt_previous: str = field(
+        default_factory=lambda: os.getenv("NEXUS_PILOT_HMAC_SALT_PREVIOUS", "")
+    )
+    pilot_hmac_key_version: str = field(
+        default_factory=lambda: os.getenv("NEXUS_PILOT_HMAC_KEY_VERSION", "v1").strip() or "v1"
+    )
+    pilot_require_signature: bool = field(
+        default_factory=lambda: os.getenv("NEXUS_PILOT_REQUIRE_SIGNATURE", "false").strip().lower() in ("true", "1", "yes")
+    )
+    pilot_retention_days: int = field(
+        default_factory=lambda: int(os.getenv("NEXUS_SHADOW_RETENTION_DAYS", "30"))
+    )
+
+    # CPU Inference Runtime Tuning (GAP-03)
+    cpu_num_threads: int = field(
+        default_factory=lambda: int(os.getenv("NEXUS_CPU_THREADS", "4"))
+    )
+    prefer_onnx_runtime: bool = field(
+        default_factory=lambda: os.getenv("NEXUS_PREFER_ONNX_RUNTIME", "true").strip().lower() in ("true", "1", "yes")
+    )
+
     def __post_init__(self):
         # Fail-closed CORS in production if ALLOWED_ORIGINS is not explicitly configured
         if not os.getenv("ALLOWED_ORIGINS") and self.is_production() and self.allowed_origins == ["*"]:
@@ -160,11 +265,26 @@ class AppConfig:
 
     def validate(self) -> None:
         """Enforces strict production security constraints."""
+        if self.pilot_environment_mode not in VALID_PILOT_ENVIRONMENTS:
+            raise ValueError(
+                f"Invalid NEXUS_PILOT_ENVIRONMENT_MODE='{self.pilot_environment_mode}'. "
+                f"Must be one of {VALID_PILOT_ENVIRONMENTS}."
+            )
+        if self.pilot_retention_days < 1 or self.pilot_retention_days > 3650:
+            raise ValueError(
+                f"Invalid NEXUS_SHADOW_RETENTION_DAYS={self.pilot_retention_days}. Must be between 1 and 3650."
+            )
+        if self.cpu_num_threads < 1 or self.cpu_num_threads > 256:
+            raise ValueError(
+                f"Invalid NEXUS_CPU_THREADS={self.cpu_num_threads}. Must be between 1 and 256."
+            )
         if self.rate_limit_failure_mode not in ("degraded_local", "strict_reject"):
             raise ValueError(
                 f"Invalid NEXUS_RATE_LIMIT_FAILURE_MODE='{self.rate_limit_failure_mode}'. "
                 "Must be 'degraded_local' or 'strict_reject'."
             )
+        if self.pilot_environment_mode in ("AUTHORIZED_STAGING", "AUTHORIZED_PRODUCTION_SHADOW") or self.pilot_authorized:
+            validate_hmac_secret(self.pilot_hmac_salt, context=self.pilot_environment_mode)
         if self.is_production():
             if not self.enforce_admin_auth:
                 raise ValueError(

@@ -20,5 +20,6 @@ requests>=2.32.0
 psutil>=5.9.0
 redis>=5.0.0
 certifi>=2026.10.18
-filelock>=4.2.1; python_version >= '3.11'
+filelock>=4.1.0; python_version < '3.11'
+filelock>=4.3.0; python_version >= '3.11'
 opentelemetry-api>=1.45.2; python_version >= '3.11'

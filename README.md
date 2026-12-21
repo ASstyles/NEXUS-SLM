@@ -1,62 +1,105 @@
-# NEXUS-SLM: Multilingual Customer Support Intelligence & Safety-Gated Triage System
+# NEXUS-SLM: Multilingual Customer Support Triage & Safety-Gated Inference System
 
-[![CI Pipeline](https://github.com/ASstyles/NEXUS-SLM/actions/workflows/ci.yml/badge.svg)](https://github.com/ASstyles/NEXUS-SLM/actions/workflows/ci.yml)
-[![Python 3.10 | 3.11 | 3.12 | 3.13](https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12%20%7C%203.13-blue.svg)](pyproject.toml)
-[![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-green.svg)](LICENSE)
+**NEXUS-SLM** is a multilingual (English, Devanagari Hindi, and Romanized Hinglish) customer support ticket triage platform combining **deterministic safety/policy guardrails**, **calibrated classical NLP baselines**, and **experimental Small Language Model (SLM) / dual-stream encoder architectures** under an independently reproducible CLI (`python -m nexus`).
 
-NEXUS-SLM is a multilingual (English, Devanagari Hindi, and Romanized Hinglish) customer support triage platform combining **deterministic safety/policy guardrails**, **classical calibrated NLP baselines**, and **experimental Small Language Model (SLM) architectures** under an independently reproducible evaluation CLI (`python -m nexus`).
-
----
-
-## 1. Project Identity & Objective
-
-- **Problem:** Enterprise support queues combine English, Devanagari Hindi, and Romanized Hinglish alongside high-consequence financial fraud, self-harm/physical hazards, regulatory/legal demands (`GDPR` / `RBI ombudsman`), and Unicode obfuscation or prompt-injection attacks. Naive regex heuristics degrade sharply on real public data (`0.4010` Macro-F1 on Dataset V5 Natural), while unguarded small generative LLMs (`Qwen2.5-0.5B`) fracture Devanagari subwords (`4.510` subwords/word) and miss safety/generalization constraints (`0.2926` Macro-F1 on real public multilingual tickets).
-- **Engineering & Research Objective:** Provide a reproducible, fail-closed triage platform uniting (1) leakage-audited multi-population evaluation (`Dataset V5`, `N=4,144`), (2) honest neural vs. classical Pareto benchmarking across CPU latency and calibration ECE/AURC, and (3) deterministic safety escalation verified end-to-end with real PyTorch weights, concurrency load sweeps, and adversarial fuzzing.
+> **Current Engineering & Deployment Status (`2026-12-14`):**  
+> - **Default Runtime Tier:** `HumanEscalationPolicy V3.1` deterministic fallback (`1.628 ms` CPU P95 local benchmark; `2.27 ms` V5 batch; `confidence = null`, `confidence_status = "unavailable"`).  
+> - **Experimental Transformer Finalists:** **`12 / 20`** five-seed runs verified on Kaggle T4 (`[42, 1337, 2026]`); **`8 / 20` pending cloud GPU** (`[7, 99]`). **`0` neural models promoted** (`EXPERIMENTAL_NOT_PROMOTED`).  
+> - **CPU Latency Gate (`G6`, `P95 <= 150 ms`):** `dual_stream_gated_muril` measured **`155.644 ms` P95** on local laptop CPU (`n = 18`, `98.99%` forward pass) — **FAILED**; retained for GPU/async shadow paths only.  
+> - **Blind Human Evaluation (`GAP-02`):** `NOT_COMPLETED` — protocol frozen (`v2.2.1`), `300`-row PII-clean cohort & canonical blind store verified; **`0 / 300`** paired external human annotations collected (`BLOCKED_EXTERNAL_ANNOTATORS`).  
+> - **Automated Multi-Judge AI Track (`GAP-02A`):** Infrastructure & rubric (`v1.0.0`) complete under [`evaluation/ai_judge/`](evaluation/ai_judge/results.md); live run **`BLOCKED_EXTERNAL_AUTHORIZATION` / `BLOCKED_PROVIDER_CONFIGURATION`** (`0` API calls executed). Does not replace `GAP-02`.  
+> - **Shadow Pilot:** **`READY_FOR_AUTHORIZED_DEPLOYMENT`** (`10` synthetic local simulation tickets; **`0`** authorized staging tickets; **`0`** live production tickets).
 
 ---
 
-## 2. System Architecture
+## 1. Concise Product Description & Project Objectives
+
+Support queues in South Asia and global fintech/e-commerce environments mix English, Devanagari Hindi, and Romanized Hinglish while carrying high-consequence financial fraud, physical hazard/self-harm reports, regulatory demands (`GDPR` / `RBI ombudsman`), and Unicode obfuscation or prompt-injection attempts.
+
+NEXUS-SLM addresses three core engineering and research objectives:
+
+1. **Leakage-Audited Multilingual Benchmarking (`Dataset V5`, `N = 4,144`):** Disaggregate public human corpora, unseen-organization splits, future temporal shifts, real multilingual data, and curated stress samples rather than conflating synthetic template accuracy with generalization.
+2. **Evidence-Backed ML Governance:** Hold all neural candidates against strict promotion gates ([`docs/MODEL_PROMOTION_POLICY.md`](docs/MODEL_PROMOTION_POLICY.md), `G1`–`G8`) covering natural F1, out-of-organization transfer, multilingual equity, calibration (`ECE` / `AURC`), safety recall, CPU latency, 5-seed reproducibility, and external validation.
+3. **Production-Hardened Shadow & API Serving:** Provide an RBAC-protected FastAPI inference service, fail-closed secret validation, PII scrubbing, online SQLite WAL backup/recovery with SHA-256 hash-chained audit logs, and CI reproducibility checks.
+
+---
+
+## 2. Problem Statement & Core Research Question
+
+> **Research Question:** *Does fusing explicit UTF-8 byte/Unicode character morphology and script indicators with pretrained multilingual transformers (`MuRIL`, `HingRoBERTa`, `IndicBERTv2`, `XLM-RoBERTa`) improve multilingual ticket classification, calibration, and selective abstention beyond classical TF-IDF/Linear SVM and single-stream encoders under strict deployment constraints?*
+
+Naive regex rules collapse on real public data (`0.4010` Macro-F1 on Dataset V5 Natural), and autoregressive 0.5B decoding (`Qwen2.5-0.5B` LoRA) exhibits slow CPU latency and weak out-of-domain generalization (`0.4298` Nat F1 on V5). Encoder-based classification + calibrated probability estimation closes most of the accuracy gap, while requiring strict safety guardrails and honest latency budgeting.
+
+---
+
+## 3. Key Capabilities
+
+### Supported Taxonomy (`ScriptAwareDualStreamClassifier` & Fallback Rules)
+- **Categories (`14`):** `account_access`, `account_closure`, `billing`, `delivery_issue`, `fraud_report`, `general_query`, `order_cancel`, `order_tracking`, `password_reset`, `payment_failure`, `product_complaint`, `refund_request`, `subscription`, `technical_issue`
+- **Priorities (`4`):** `low`, `medium`, `high`, `critical`
+- **Languages (`3`):** `english`, `hindi` (Devanagari), `hinglish` (Romanized code-switched Hindi)
+- **Safety Escalation (`requires_human`):** Binary human-review routing + 6-tier safety risk policy (`HumanEscalationPolicy V3.1`)
+
+> **Explicit Non-Support Boundary:** Current trained NEXUS-SLM models do **not** implement a sentiment classification head or autonomous customer-reply/ticket-mutation actions. Human-evaluation templates collect sentiment solely as ground-truth annotation metadata.
+
+---
+
+## 4. System Architecture
 
 ```mermaid
 flowchart LR
-    A["Ticket Input\n(EN / Devanagari HI / Hinglish)"] --> B["Security & PII/Injection Filter\n(NFKD + Homoglyph Fold + Redactor)"]
-    B --> C["Language & Script Detection\n(Latin / Devanagari / Mixed)"]
-    C --> D{"Inference Runtime\n(api/main.py — Atomic Swap Lock)"}
-    D -->|"Default CPU Fallback"| E["Heuristic Engine V3.1\n2.27 ms P95 (V5)"]
-    D -->|"Classical ML Baseline"| F["Word+Char LR / Calibrated SVM\n9.13–14.68 ms P95"]
-    D -->|"Neural Research (PyTorch / HF)"| G["Multilingual Encoder / Dual-Stream\n57.93–198.90 ms P95 (CPU)"]
-    E --> H["HumanEscalationPolicy V3.1\nNaN/OOB-Safe + 6-Tier Safety Risk"]
+    A["Support Ticket Input\n(EN / Devanagari HI / Hinglish)"] --> B["Security Middleware & PII Filter\n(SecurityHeaders, Size Limit, Rate Limit, sanitize_pii)"]
+    B --> C["Prompt-Injection & Homoglyph Scan\n(NFKD + Cyrillic/Greek Fold)"]
+    C --> D{"Runtime Engine\n(api/main.py)"}
+    D -->|"Default CPU Fallback"| E["HumanEscalationPolicy V3.1\n1.628 ms P95 Local / 1053.49 req/s"]
+    D -->|"Configured Shadow / Async Route"| F["ShadowPipeline\n(Non-mutating, HMAC ID, SQLite WAL + Hash Chain)"]
+    D -->|"Opt-In Neural Classifier"| G["ClassifierInferenceEngine\nMuRIL / Dual-Stream (155.644 ms CPU P95 - G6 Fail)"]
+    E --> H["Confidence / Abstention Gate"]
     F --> H
     G --> H
-    H --> I{"Confidence & Abstention Gate"}
-    I -->|"High Risk / Low Conf / Invalid Out"| J["Human Escalation + Bounded Audit Log"]
-    I -->|"Verified Safe Routine"| K["API + Prometheus /metrics\n+ Redis Rate Limiter + Next.js Dashboard"]
+    H -->|"Critical / High-Risk / NaN / Low Conf"| I["Escalate requires_human=true\n+ Telemetry JSONL (PII Scrubbed)"]
+    H -->|"Safe Routine"| J["Structured JSON Triage Response"]
 ```
 
 ---
 
-## 3. Why the Problem Matters & Key Research Question
+## 5. Model Architecture
 
-> **Central Research Question:** *Can script-aware character morphology and code-mixing feature fusion improve multilingual support-ticket classification, calibration, and selective abstention beyond strong classical and pretrained multilingual baselines under realistic inference constraints?*
-
-Full architectural audit, component ablations (`7` modes), fusion comparisons (`4` mechanisms), adaptation regimes (`7` setups), and sample-efficiency curves are documented in [`docs/RESEARCH_CONTRIBUTION_AND_ABLATION_FINAL_REPORT.md`](docs/RESEARCH_CONTRIBUTION_AND_ABLATION_FINAL_REPORT.md).
-
----
-
-## 4. Dataset Composition, Provenance & License Restrictions
-
-- **Dataset V1–V4 Lineage:** Early synthetic `V2 test_clean` (`746` rows = `291` unique texts) and adjudicated `V3`/`V4` splits are preserved immutably (`experiments/results/archive_v1/`).
-- **Dataset V5 (`N=4,144` unique deduplicated records, zero cross-split/org/temporal leakage):**
-  - **Natural Public (`3,363` rows, 100% real English corpora):** `train=1,624`, `val=290`, `cal=232`, `test=750`, `test_unseen_org=270` (`0` org overlap), `test_future_time=197` (`>=2023-07-01`).
-  - **Multilingual (`577` rows, `test=190`):** Explicitly disaggregated into `73` real public (`real_public_*`) vs. `117` curated cross-script stress rows (`curated_multilingual_stress_v5`) so curated stress cases never inflate real-world generalization claims.
-  - **Targeted Challenge (`204` rows):** Isolated safety/adversarial evaluation set (`data/v5/challenge/`).
-- **Permissible-Use & Licensing Notice:** `1,476 / 4,144` V5 records originate from `MohammadOthman/mo-customer-support-tweets-945k` under **`CC-BY-NC-SA-4.0`** (non-commercial research permitted; commercial deployments must replace NC-licensed rows with permissive `CC-BY-4.0`/`Apache-2.0` subsets). See [`docs/DATASET_V5_DATA_CARD.md`](docs/DATASET_V5_DATA_CARD.md) and [`docs/DATASET_GOVERNANCE.md`](docs/DATASET_GOVERNANCE.md).
+- **`ScriptAwareDualStreamClassifier`** ([`src/models/multilingual_dual_stream.py`](src/models/multilingual_dual_stream.py)):
+  - **Semantic Stream:** Pretrained multilingual transformer backbone (`google/muril-base-cased`, `l3cube-pune/hing-roberta`, `ai4bharat/IndicBERTv2-MLM-only`, or `FacebookAI/xlm-roberta-base`) adapted via LoRA (`r=16`, merged at evaluation/export).
+  - **Character & Script Morphology Stream:** Bounded UTF-8 byte sequence + Unicode character sequence `CharMorphologyEncoder` paired with continuous script-distribution features (`extract_script_linguistic_features`).
+  - **Fusion Modes:** Concatenation (`concat`) or learned sigmoid gate (`gated`), feeding category (`14`), ordinal/multi-class priority (`4`), and binary risk logits calibrated via fitted scalar temperatures (`temperature_cat`, `temperature_prio`).
+- **`ClassifierInferenceEngine`** ([`src/inference/engine.py`](src/inference/engine.py)):
+  - Loads exported checkpoints (`model_state_dict`) as well as V5 research `.pt` checkpoints (`trainable_state_dict` + LoRA merge + temperature buffers) with `torch.load(..., weights_only=True)`, enforcing identical training-serving `max_len`/`max_bytes`/`max_chars` bounds and failing closed on non-finite logits.
 
 ---
 
-## 5. Benchmark Results (Canonical Auto-Synced Ledger)
+## 6. Dataset & Evaluation Methodology
 
-All numbers below are auto-generated directly from canonical JSON artifacts (`experiments/results/canonical/` and `experiments/artifacts/research_v5/`) via `python -m nexus generate-reports`. Do not edit manually.
+- **Dataset V5 (`N = 4,144` deduplicated records, zero train/held-out leakage):**
+  - **Natural Public (`3,363` rows, 100% public English corpora):** `train = 1,624`, `val = 290`, `cal = 232`, `test = 750`, `test_unseen_org = 270` (`0` org overlap), `test_future_time = 197` (`>= 2023-07-01`).
+  - **Multilingual (`577` rows, `test = 190`):** Explicitly disaggregated into `73` real public rows (`real_public_only`) and `117` curated cross-script stress rows (`curated_multilingual_stress_v5`).
+  - **Challenge (`204` rows):** Adversarial Unicode homoglyph, prompt-injection, and hazard/financial escalation test slice (`data/v5/challenge/`).
+- **Licensing Constraint:** `1,476 / 4,144` V5 rows derive from `MohammadOthman/mo-customer-support-tweets-945k` under **`CC-BY-NC-SA-4.0`** (research/non-commercial use permitted; commercial production requires substituting permissively licensed data). See [`docs/DATASET_V5_DATA_CARD.md`](docs/DATASET_V5_DATA_CARD.md) and [`docs/DATASET_GOVERNANCE.md`](docs/DATASET_GOVERNANCE.md).
+- **Streaming Verification:** `python -m nexus.mlops verify-data` verifies SHA-256 hashes, schemas, missing fields, and `0` train/held-out overlap across all `11` V5 splits without loading datasets unnecessarily.
+
+---
+
+## 7. Benchmark Results & Promotion Gate Reality
+
+### Verified Local CPU & API Benchmarks (Phase 6)
+Measured locally on Windows 10 x64 CPU (`12` logical cores / `8` Torch threads, `CUDA = false`, `torch 2.14.1+cpu`, local cached MuRIL SHA `afd9f36c7923d54e97903922ff1b260d091d202f` — **not a cloud GPU or production load SLA**; see [`performance/PERFORMANCE_REPORT.md`](performance/PERFORMANCE_REPORT.md)):
+
+| Engine / Endpoint | Sample Size (`n`) | P50 (ms) | P95 (ms) | P99 (ms) | Notes & `G6` Gate (`<= 150 ms` CPU P95) |
+|---|---:|---:|---:|---:|---|
+| **Fallback Rule Engine (`HumanEscalationPolicy`)** | `150` | `0.818` | **`1.628`** | `2.434` | `1053.49 req/s`, `+0.81 MB` RSS (`PASSES G6` CPU fast tier) |
+| **Cached `dual_stream_gated_muril` (`s42` merged LoRA)** | `18` | `129.378` | **`155.644`** | `167.026` | **`98.99%` forward pass** (`0.658 ms` tok, `0.644 ms` morph), `+734.52 MB` RSS (**`FAILS G6`**) |
+| **`POST /predict` (in-process ASGI, fallback)** | `60` | `6.756` | `9.988` | `22.903` | `0` errors (`TestClient`; excludes TCP/TLS/external Redis hops) |
+| **`POST /predict` (`concurrency = 4`, ASGI)** | `24` | `23.877` | `37.038` | `39.291` | `0` errors |
+| **`POST /shadow/ingest` (ASGI + SQLite WAL)** | `40` | `19.196` | `23.304` | `24.648` | PII redaction + SHA-256 `shadow_events` hash chain |
+
+### Auto-Synced V5 Experimental & Baseline Ledger
+All numbers between the `SYNC:RESULTS_SUMMARY` markers below are generated directly from canonical JSON artifacts via `python -m nexus generate-reports`:
 
 <!-- SYNC:RESULTS_SUMMARY:START -->
 **Historical Synthetic Test (`v2_clean_template_grouped`):** `data/v2_clean_template_grouped/test_clean.jsonl` (`N=746` rows, `291` unique raw texts, `66` template clusters; LF SHA-256 `7e32c5111284db50...`, Logical SHA-256 `d5c8b4f75ef645c3...`)  
@@ -120,7 +163,7 @@ All numbers below are auto-generated directly from canonical JSON artifacts (`ex
 
 ### Dataset V5 Benchmark Summary (`data/v5/`, $N=4144$ Unique: Natural 3363 + Multilingual 577 + Challenge 204)
 
-> **Remote GPU Evaluation (`best_backbone=muril` — Stages 1–4 Complete; Multi-Seed 3/5 Completed):** Natural (`N=3,363`) is 100% public human data (`real_public_*`); `multilingual/test.jsonl` (`N=190`) is explicitly reported both overall and disaggregated (`real_public_only` $n=73$ vs. `curated_stress` $n=117$). Completed Kaggle T4 seeds: `[42, 1337, 2026]`; remaining seeds `[7, 99]` are **PENDING** Kaggle GPU quota refresh (`2026-12-12T00:00:00Z`).
+> **Complete Five-Seed GPU Evaluation (`best_backbone=muril`):** Natural (`N=3,363`) is 100% public human data (`real_public_*`); `multilingual/test.jsonl` (`N=190`) is explicitly reported both overall and disaggregated (`real_public_only` $n=73$ vs. `curated_stress` $n=117$). Classical linear solvers are deterministic references; all 4 transformer finalists span 5 verified training seeds (`[42, 1337, 2026, 7, 99]`) executed on `Tesla T4 (fp16_gradscaler), cuda:0 (fp16_gradscaler)` under locked V5 splits.
 
 | Model / Engine | Status | Nat F1 | Unseen Org F1 | Future Time Acc / F1* | ML Overall F1 (Real / Curated) | Nat ECE / AURC | CPU P95 (ms) |
 |---|---|---:|---:|---:|---:|---:|---:|
@@ -143,110 +186,176 @@ All numbers below are auto-generated directly from canonical JSON artifacts (`ex
 | **ScriptAwareDualStream (gated: muril)** | COMPLETED | 0.8438 | 0.7401 | 78.17% / 0.3704 | 0.7162 (0.742 / 0.699) | 0.036 / 0.040 | 176.73 |
 | **ScriptAwareDualStream (gated: xlmr)** | COMPLETED | 0.8561 | 0.8074 | 81.73% / 0.4325 | 0.6543 (0.590 / 0.685) | 0.037 / 0.043 | 187.56 |
 
-### Dataset V5 Multi-Seed Stability (3/5 Executed: `[42, 1337, 2026]`; Pending: `[7, 99]`)
+### Dataset V5 Five-Seed Stability (`[42, 1337, 2026, 7, 99]`)
 
 | Model | Stochastic Init? | `N` Seeds | Nat Test Macro-F1 (Mean ± Std) | Unseen-Org Macro-F1 (Mean ± Std) | ML Test Macro-F1 (Mean ± Std) | Nat ECE / AURC |
 |---|:---:|---:|---:|---:|---:|---:|
-| **calibrated_linear_svm** | No (Convex Solver CV) | 3 | 0.8332 ± 0.0000 | 0.7977 ± 0.0000 | 0.6023 ± 0.0000 | 0.033 / 0.042 |
-| **char_cnn_script_only** | Yes (Neural) | 3 | 0.7345 ± 0.0104 | 0.6979 ± 0.0475 | 0.4908 ± 0.0392 | 0.048 / 0.084 |
-| **muril_cls** | Yes (Neural) | 3 | 0.8407 ± 0.0086 | 0.7389 ± 0.0416 | 0.7256 ± 0.0217 | 0.033 / 0.041 |
-| **hing_roberta_cls** | Yes (Neural) | 3 | 0.8635 ± 0.0043 | 0.8067 ± 0.0324 | 0.7232 ± 0.0041 | 0.031 / 0.036 |
-| **dual_stream_gated_muril** | Yes (Neural) | 3 | 0.8345 ± 0.0117 | 0.7390 ± 0.0191 | 0.7187 ± 0.0284 | 0.037 / 0.045 |
-| **dual_stream_concat_muril** | Yes (Neural) | 3 | 0.8396 ± 0.0034 | 0.7715 ± 0.0331 | 0.7239 ± 0.0226 | 0.043 / 0.044 |
+| **calibrated_linear_svm** | No (Convex Solver CV) | 4 | 0.8332 ± 0.0000 | 0.7977 ± 0.0000 | 0.6023 ± 0.0000 | 0.033 / 0.042 |
+| **char_cnn_script_only** | Yes (Neural) | 4 | 0.7395 ± 0.0131 | 0.7012 ± 0.0393 | 0.4800 ± 0.0387 | 0.049 / 0.082 |
+| **muril_cls** | Yes (Neural) | 5 | 0.8431 ± 0.0080 | 0.7463 ± 0.0345 | 0.7322 ± 0.0179 | 0.032 / 0.040 |
+| **hing_roberta_cls** | Yes (Neural) | 5 | 0.8657 ± 0.0049 | 0.8054 ± 0.0404 | 0.7347 ± 0.0160 | 0.031 / 0.036 |
+| **dual_stream_gated_muril** | Yes (Neural) | 5 | 0.8348 ± 0.0102 | 0.7395 ± 0.0201 | 0.7160 ± 0.0205 | 0.040 / 0.044 |
+| **dual_stream_concat_muril** | Yes (Neural) | 5 | 0.8385 ± 0.0091 | 0.7820 ± 0.0311 | 0.7177 ± 0.0362 | 0.042 / 0.043 |
 
 *Note on `v5_future_time` (`N=197`):* Composed 100% of post-2023-07-01 CFPB complaints covering 5 of 14 categories (`billing=129`, `fraud_report=52`, `account_access=9`, `payment_failure=4`, `account_closure=3`), so unweighted Macro-F1 penalizes sparse 3–4 row tail classes regardless of binary/top accuracy.
 <!-- SYNC:RESULTS_SUMMARY:END -->
 
-For per-class metrics, confusion matrices, cluster bootstrap 95% confidence intervals, and archived superseded runs, see [`docs/RESULTS.md`](docs/RESULTS.md).
+See [`RESULTS.md`](RESULTS.md) and [`docs/RESULTS.md`](docs/RESULTS.md) for per-class precision/recall, statistical intervals, negative findings, and historical V2/V3/V4 comparisons.
 
 ---
 
-## 6. Statistical Confidence & Experiment Completion
+## 8. Experimental Reproducibility (`12 / 20` Transformer Matrix)
 
-- **Remotely Executed on Kaggle `NvidiaTeslaT4` (`v6`, `v8`, `v9`, `v11`):** Complete `tokenizer_study.json`, `classical_baselines.json`, all `12` neural ladder candidates (`47` checkpoints saved), all `25` controlled ablation/curve runs (`ablations_and_curves.json`), and **`3/5` multi-seed runs (`[42, 1337, 2026]`)** across all `6` finalists.
-- **Pending / Blocked Remaining Work (`[7, 99]`):** Live `kagglesdk` quota query confirmed `0.0 s` remaining free weekly GPU quota (`22,737.18 s` used / `21,600 s` limit; `quotaRefreshTime: 2026-12-12T00:00:00.000Z`). Batch-2 merge hardening (`_merge_multiseed_payload` preserving `[42, 1337, 2026]` prediction arrays) is tested and ready in `scripts/training/submit_kaggle_research_v5.py`.
-- **Non-Stochastic Baseline Disclosure:** `calibrated_linear_svm` (`std = 0.0`) uses deterministic LinearSVC convex optimization (seed varies only 3-fold `CalibratedClassifierCV` splitting) and is never mischaracterized as an independent neural init.
-
----
-
-## 7. Model Trade-Offs & Serving Latency
-
-- **Sub-15ms CPU Production Tier:** `tfidf_word_char_lr` (`0.8413` Nat F1, `9.13 ms` P95) and `calibrated_linear_svm` (`0.8332` Nat F1, `14.68 ms` P95, `0.7977` Unseen-Org F1) remain **`12–19x` faster** than fine-tuned transformers (`113–199 ms` CPU P95).
-- **High-Accuracy Multilingual Neural Tier:** `hing_roberta_cls` leads Natural (`0.8635 ± 0.0043`) and Unseen-Org (`0.8067 ± 0.0324`); `muril_cls` and `dual_stream_gated_muril` reach `0.827` Hindi Devanagari F1 (`+0.5894` to `+0.6093` over SVM/LR, $p_{\text{adj}} \le 0.0387$).
-- **Local Serving & Load Validation (`VERIFIED_BY_TEST`):** Measured locally on CPU (`run_load_and_failure_suite.py`): deterministic fallback scales to `134.98 req/s` (`c=4`, `P95=33.37 ms`, `0` errors), compact PyTorch `ScriptAwareDualStreamClassifier` runs `39.77–46.80 req/s` (`c=1..4`, `c=1`: `P50=24.78 ms`, `P95=28.95 ms`), and `12/12` failure injections pass (see [`docs/NEURAL_SERVING_AND_LOAD_TEST_REPORT.md`](docs/NEURAL_SERVING_AND_LOAD_TEST_REPORT.md)).
+- **Target Transformer Matrix (`4 × 5 = 20`):** [`muril_cls`, `hing_roberta_cls`, `dual_stream_gated_muril`, `dual_stream_concat_muril`] across seeds `[7, 42, 99, 1337, 2026]`.
+- **Verified (`12 / 20`):** All 4 finalists across seeds `[42, 1337, 2026]` completed on remote Kaggle `Tesla T4` GPUs (`fp16_gradscaler`), with SHA-256 checkpoint hashes in [`experiments/seed_manifest.json`](experiments/seed_manifest.json) and reconciliation ledger [`experiments/experiment_matrix.json`](experiments/experiment_matrix.json).
+- **Pending Cloud GPU (`8 / 20`):** Seeds `[7, 99]` remain `BLOCKED_EXTERNAL_COMPUTE`. Execute sequentially one `(model, seed)` job at a time via [`notebooks/phase2_single_seed_cloud_gpu.ipynb`](notebooks/phase2_single_seed_cloud_gpu.ipynb) or `scripts/training/submit_kaggle_research_v5.py`. Never train on CPU laptops.
 
 ---
 
-## 8. Safety, Security Model & Real Neural Serving Verification
+## 9. MLOps Infrastructure
 
-- **Container Fallback vs. Real Neural Serving:** The Docker runtime sets `NEXUS_FALLBACK_ONLY=true` to test deterministic API + Redis failover offline. Separately, [`tests/test_neural_inference_and_lifecycle.py`](tests/test_neural_inference_and_lifecycle.py) verifies end-to-end real PyTorch `ScriptAwareDualStreamClassifier` checkpoint serving, atomic concurrent `/model/rollback`, corrupt `.pt`/OOM rejection (`503` keeping active engine), `504` timeout, graceful shutdown, and opt-in cached HuggingFace (`hing-roberta`) integration (`@pytest.mark.neural`).
-- **Safety & Security Hardening:** `HumanEscalationPolicy` + `normalize_for_safety_scan` handle NFKD decomposition, Cyrillic/Greek homoglyphs, non-Indic combining marks (preserving Devanagari vowel matras), zero-width/bidi controls, `self-harm`/`ombudsman` risks, and `NaN`/`Inf`/out-of-bounds/invalid-label fail-closed overrides (`32/32` red-team probes, `6/6` negative controls, `100-trial` seeded fuzzing, `0` PII leaks, `0` High Bandit findings). See [`docs/SECURITY_FINAL_ACCEPTANCE_REPORT.md`](docs/SECURITY_FINAL_ACCEPTANCE_REPORT.md). *(Finite probes verify resistance to tested failure modes, not exhaustive zero-day completeness.)*
+- **Centralized Experiment Tracking ([`nexus/mlops.py`](nexus/mlops.py)):** Normalizes [`experiments/experiment_index.json`](experiments/experiment_index.json) linking dataset hash, config SHA-256, seed, hardware, precision, and checkpoint hashes.
+- **Model Registry Lifecycle ([`src/models/registry.py`](src/models/registry.py), [`models/registry.json`](models/registry.json)):** Enforces 7 states (`REGISTERED -> EXPERIMENTAL -> EVALUATED -> CANDIDATE -> APPROVED | REJECTED -> ARCHIVED`); no neural candidate transitions to `APPROVED` without clearing [`docs/MODEL_PROMOTION_POLICY.md`](docs/MODEL_PROMOTION_POLICY.md) gates `G1`–`G8`.
+- **CI/CD Pipeline ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)):** Python `3.10–3.13` matrix, Ruff, Mypy, Bandit, `pip-audit`, dependency sync (`check_dependency_sync.py`), strict pytest markers, non-skip `redis:7.4-alpine` `-m redis` job, MLOps verification (`python -m nexus.mlops verify-all --generate-evidence`), and report-sync enforcement. *(Live Redis & PyPI CVE checks require connected CI runners; skipped/blocked inside local offline sandbox.)*
 
 ---
 
-## 9. How to Reproduce (`python -m nexus reproduce`)
+## 10. Security Architecture & Independent Audit
 
-Clean-environment reproduction exports a full provenance bundle (`reproduction_manifest.json`, `predictions.jsonl`, `metrics_summary.json`, `artifact_checksums.json`, and checkpoints):
+- **Threat Model & Audit:** [`security/THREAT_MODEL.md`](security/THREAT_MODEL.md), [`security/SECURITY_AUDIT.md`](security/SECURITY_AUDIT.md), [`security/DEPENDENCY_SECURITY_REPORT.md`](security/DEPENDENCY_SECURITY_REPORT.md), and [`evidence/security/security_findings.json`](evidence/security/security_findings.json).
+- **Verified Controls:**
+  - Constant-time `verify_admin_access` Bearer authentication across `/model/rollback`, `/evaluation/*`, `/human-eval*`, and `/shadow/{status,metrics,ingest,review,audit/verify}` (zero `PYTEST_CURRENT_TEST` bypass).
+  - Fail-closed startup secrets validation (`NEXUS_ADMIN_KEY`, `NEXUS_PILOT_HMAC_SALT` `>= 32` chars, placeholder blocklist in production/staging).
+  - `SecurityHeadersMiddleware` (`nosniff`, `DENY`, `no-referrer`, `Permissions-Policy`, `no-store`, prod `HSTS`), `MaxRequestBodySizeMiddleware`, trusted-proxy IP resolution, and `sanitize_pii()` scrubbing on validation errors & `TelemetryLogger` logs.
+  - Runtime HF revision SHA pinning (`KNOWN_PINNED_HF_REVISIONS`) and `torch.load(..., weights_only=True)` across `src/`, `api/`, `nexus/`.
+- **Open Security Items:** Bandit `-ll` reports `0 HIGH, 19 MEDIUM` (`17` offline research/CLI `B615` + `2` container `0.0.0.0` bind `B104`); `pip-audit --local` was blocked offline (`403 Forbidden` querying PyPI); `15` pre-existing Mypy typing issues remain.
 
+---
+
+## 11. Shadow Pilot & Blind Human Evaluation Systems
+
+- **Shadow Pilot (`READY_FOR_AUTHORIZED_DEPLOYMENT`):** Non-mutating router [`api/shadow.py`](api/shadow.py) + [`src/pilot/shadow_pipeline.py`](src/pilot/shadow_pipeline.py) with persistent HMAC pseudonymization, key rotation (`NEXUS_PILOT_HMAC_KEY_VERSION` + `_PREVIOUS`), extended `PrivacyRedactor`, SQLite WAL persistence with SHA-256 hash-chained `shadow_events`, and verified online `sqlite3.Connection.backup()` DR recovery (`18.73 ms`, `40/40` restored, tamper detection verified). **Traffic: `10` synthetic local tickets, `0` staging, `0` production.** See [`pilot/SHADOW_PILOT_REPORT.md`](pilot/SHADOW_PILOT_REPORT.md) and [`reliability/DISASTER_RECOVERY_REPORT.md`](reliability/DISASTER_RECOVERY_REPORT.md).
+- **Blind Human Evaluation (`0 / 300` Collected):** Canonical SQLite+CSV store (`v2.2.0`) in [`evaluation/canonical_store.py`](evaluation/canonical_store.py), RBAC blind dashboard in [`evaluation/annotation_dashboard.py`](evaluation/annotation_dashboard.py), and Cohen/Weighted-Cohen/Fleiss/Krippendorff IAA engine in [`evaluation/inter_annotator_agreement.py`](evaluation/inter_annotator_agreement.py). See [`evaluation/human_evaluation_protocol.md`](evaluation/human_evaluation_protocol.md) and [`evaluation/human_evaluation_report.md`](evaluation/human_evaluation_report.md).
+
+---
+
+## 12. Installation & Environment Setup (CPU Dev vs. Cloud GPU vs. Staging/Prod)
+
+### A. Local CPU Development Setup (Recommended for Audit, Inference, & Tests)
 ```bash
-# 1. Verify dataset integrity, manifests, and dependency sync (<15s)
-python -m nexus validate-results && python scripts/ci/check_dependency_sync.py
-
-# 2. Reproduce lightweight V5 benchmarks with EXACT_MATCH (0.0 diff) & SHA/metric verification
-python -m nexus reproduce --suite v5 --model tfidf_word_char_lr --verify
-python -m nexus reproduce --suite v5 --model calibrated_linear_svm --verify
-
-# 3. Verify bundle independently directly from raw predictions.jsonl
-python -m nexus reproduce-verify experiments/reproduced/v5_tfidf_word_char_lr_seed42
-
-# 4. Run safety, security & load suites locally
-python scripts/evaluation/run_adversarial_red_team_v5.py
-python scripts/evaluation/run_load_and_failure_suite.py
+python -m venv .venv
+# Windows PowerShell: .venv\Scripts\Activate.ps1  |  Linux/macOS: source .venv/bin/activate
+pip install --index-url https://download.pytorch.org/whl/cpu "torch>=2.5.0,<2.16.0"
+pip install -e ".[dev]"
+python scripts/ci/check_dependency_sync.py
 ```
 
-Full instructions and pinned HuggingFace commit SHAs: [`docs/INDEPENDENT_REPRODUCTION_GUIDE.md`](docs/INDEPENDENT_REPRODUCTION_GUIDE.md).
+### B. Cloud GPU Training Environment (Kaggle T4 / Colab / HF Jobs — `>= 15 GB VRAM`)
+```bash
+pip install -e ".[dev,neural]"
+# Execute ONE (model, seed) pair at a time via:
+#   notebooks/phase2_single_seed_cloud_gpu.ipynb
+# or:
+python scripts/training/submit_kaggle_research_v5.py --model-subset muril_cls --seed-subset 7
+```
+> **Never launch multi-seed transformer training on a CPU laptop.**
+
+### C. Authorized Staging / Production Shadow Deployment Prerequisites
+Do **not** reuse local development secrets or test fixtures. Configure KMS/Vault secrets per [`.env.example`](.env.example):
+- `NEXUS_ENV=production`
+- `NEXUS_ADMIN_KEY` (`>= 32` chars random cryptographic secret)
+- `NEXUS_PILOT_ENVIRONMENT_MODE=AUTHORIZED_STAGING` (or `AUTHORIZED_PRODUCTION_SHADOW` only after written DPA/authorization)
+- `NEXUS_PILOT_HMAC_SALT` (`>= 32` chars persistent secret, optional `NEXUS_PILOT_HMAC_KEY_VERSION` & `NEXUS_PILOT_HMAC_SALT_PREVIOUS`)
+- `REDIS_URL=redis://...` + TLS 1.3 ingress reverse proxy + encrypted volume for SQLite/backups.
 
 ---
 
-## 10. API & Dashboard Demonstration
+## 13. Configuration & Key Environment Variables
+
+| Variable | Purpose | Production Rule |
+|---|---|---|
+| `NEXUS_ENV` | `development` \| `test` \| `staging` \| `production` | Must be `production` or `staging` on servers |
+| `NEXUS_ADMIN_KEY` | Bearer secret protecting admin/shadow/eval endpoints | Mandatory, `>= 32` chars, fails closed on placeholders |
+| `NEXUS_PILOT_HMAC_SALT` | Secret salt for HMAC ticket pseudonymization | Mandatory `>= 32` chars in staging/prod; fails closed if missing |
+| `NEXUS_PILOT_ENVIRONMENT_MODE` | `LOCAL_SIMULATION` \| `AUTHORIZED_STAGING` \| `AUTHORIZED_PRODUCTION_SHADOW` | Strictly isolates metric & DB counters |
+| `NEXUS_FALLBACK_ONLY` | Forces deterministic rule engine without heavy weights | Default `true` in container |
+| `NEXUS_STRICT_NEURAL_MODE` | Returns HTTP `503` if binary model weights fail to load | Use when heuristic fallback is disallowed |
+| `REDIS_URL` | Distributed atomic rate-limiter backend | Falls back to in-memory limiter if unreachable |
+
+---
+
+## 14. Running Inference, Benchmarks & Tests
 
 ```bash
-# Local FastAPI server (deterministic fallback by default, or NEXUS_ADAPTER_PATH for neural weights)
-uvicorn api.main:app --host 0.0.0.0 --port 8000
+# 1. Start local FastAPI service (deterministic fallback by default)
+uvicorn api.main:app --host 127.0.0.1 --port 8000
 
-# Full Docker Compose stack (Redis 7.4 Alpine + FastAPI + Next.js Dashboard)
+# 2. Verify Dataset V5 SHA-256 hashes, zero leakage & model registry
+python -m nexus.mlops verify-all
+
+# 3. Validate canonical results, evidence manifest & documentation consistency
+python -m nexus.validate_documentation
+
+# 4. Reproduce classical V5 benchmark deterministically
+python -m nexus reproduce --suite v5 --model tfidf_word_char_lr --verify
+
+# 5. Run lightweight CPU unit, MLOps & security tests (excluding Redis/GPU)
+pytest --strict-markers -m "not neural and not onnx and not llamacpp and not redis and not gpu" -q
+
+# 6. Run local shadow simulation (10 synthetic tickets) & Phase 6 benchmark script
+python scripts/deployment/run_shadow_local_simulation.py
+python scripts/evaluation/run_phase6_benchmarks.py
+```
+
+---
+
+## 15. Reproducing Experiments & Retrieving Artifacts
+
+Detailed cloud reproduction procedures and checkpoint SHA-256 locks live in [`experiments/reproduce_experiments.md`](experiments/reproduce_experiments.md) and [`docs/INDEPENDENT_REPRODUCTION_GUIDE.md`](docs/INDEPENDENT_REPRODUCTION_GUIDE.md). Use `python nexus/models_fetch.py` or Kaggle/Colab single-seed runs and recompile via `scripts/experiments/compile_five_seed_report.py`.
+
+---
+
+## 16. Deployment Instructions (Docker & Shadow Ops)
+
+```bash
+# Container image (digest-pinned python:3.15-slim-trixie, non-root nexususer, fallback mode)
 docker compose up --build
 ```
+Operational DR, SQLite WAL backup (`ShadowPipeline.backup_database`), and failure isolation procedures are documented in [`pilot/OPERATIONAL_RUNBOOK.md`](pilot/OPERATIONAL_RUNBOOK.md) and [`reliability/DISASTER_RECOVERY_REPORT.md`](reliability/DISASTER_RECOVERY_REPORT.md).
 
 ---
 
-## 11. Honest Limitations & Research Negative Results
+## 17. Centralized Evidence Index & Completion Tracking
 
-- **Negative Overall Dual-Stream Result:** Across 3 seeds, `dual_stream_gated_muril` (`0.8345 ± 0.0117` Nat / `0.7187 ± 0.0284` ML) did **not** statistically improve overall accuracy/Macro-F1 over single-stream `muril_cls` (`0.8407 ± 0.0086` / `0.7256 ± 0.0217`, $p = 0.871$ nat, $p = 1.0$ ml) while adding `+63 ms` CPU P50 latency.
-- **Sample Efficiency Regime (`< 1,000` rows):** Learning curves (`10%–75%` train) show `calibrated_linear_svm` beats `dual_stream_gated` at `10%–75%` training volume (`0.8070` vs `0.7423` at `50%`); Dual-Stream catches up only at `100%` (`n=1,901`).
-- **Temporal Shift & Sparse Calibration Strata:** `v5_future_time` (`0.32–0.39` F1) reflects unseen post-2023 label skew; `cal` splits contain single-sample rare classes (`<5` rows).
-- **Incomplete Multi-Seed Matrix:** Seeds `[7, 99]` remain `BLOCKED` on free Kaggle GPU quota (`2026-12-12T00:00:00.000Z`).
-
----
-
-## 12. Human Evaluation V2 & Shadow Pilot Status
-
-- **Human Evaluation V2 (`PENDING_EXTERNAL_DEPENDENCY`):** `0 / 300` independently authored & blind-annotated scenarios collected (`0` external labels, `0` fabricated kappas). RBAC portal, COI checks, PII rejection, hash-chained audit logs, `>= 100` EN/HI/HG quota enforcement, and recruitment/consent kits are complete and tested ([`docs/HUMAN_EVAL_V2_FINAL_REPORT.md`](docs/HUMAN_EVAL_V2_FINAL_REPORT.md)).
-- **Real-World Shadow Pilot (`PENDING_EXTERNAL_DEPENDENCY`):** `0` live production tickets ingested, `0` observation days elapsed (`BLK-01..03`, `canary_rollout_permitted: false`). Synthetic E2E ingestion, HMAC pseudonymization, redaction, timeout/backpressure isolation, log purge, and runbooks are tested ([`docs/REAL_WORLD_PILOT_FINAL_REPORT.md`](docs/REAL_WORLD_PILOT_FINAL_REPORT.md)).
+- **Evidence Catalog:** [`evidence/EVIDENCE_INDEX.md`](evidence/EVIDENCE_INDEX.md)
+- **SHA-256 Evidence Manifest (`v2`):** [`evidence/manifests/evidence_manifest.json`](evidence/manifests/evidence_manifest.json)
+- **Completion Trackers:** [`engineering/PROJECT_STATUS.json`](engineering/PROJECT_STATUS.json) (authoritative Phase 0–8 source) and [`project_completion_status.json`](project_completion_status.json) (synchronized machine-readable view)
+- **Audit Logs:** [`engineering/EXECUTION_LOG.md`](engineering/EXECUTION_LOG.md), [`engineering/PHASE6_EXECUTION_REPORT.md`](engineering/PHASE6_EXECUTION_REPORT.md), [`engineering/PHASE7_DOCUMENTATION_REPORT.md`](engineering/PHASE7_DOCUMENTATION_REPORT.md), [`engineering/PHASE7_EVIDENCE_AUDIT.md`](engineering/PHASE7_EVIDENCE_AUDIT.md)
 
 ---
 
-## 13. Reviewer Navigation & Authoritative Evidence Directory
+## 18. Current Limitations & Negative Research Results
 
-| Area | Primary Authoritative Entry Point | Status |
-|---|---|---|
-| **Final Audit & 100-Pt Scorecard** | [`docs/FINAL_10_OF_10_EVIDENCE_AUDIT.md`](docs/FINAL_10_OF_10_EVIDENCE_AUDIT.md) | **`80.0 / 100`** honest evidence score (`17.5` pts gated on external quota/human/pilot) |
-| **Pre-Remediation Gap Analysis** | [`docs/FINAL_10_OF_10_GAP_ANALYSIS.md`](docs/FINAL_10_OF_10_GAP_ANALYSIS.md) | Complete claim-by-claim baseline audit |
-| **Research & Ablations Synthesis** | [`docs/RESEARCH_CONTRIBUTION_AND_ABLATION_FINAL_REPORT.md`](docs/RESEARCH_CONTRIBUTION_AND_ABLATION_FINAL_REPORT.md) | Stages 1–4 complete; `3/5` multi-seed (`[7, 99]` pending quota) |
-| **5/3-Seed Statistical Validation** | [`docs/FIVE_SEED_STATISTICAL_VALIDATION_REPORT.md`](docs/FIVE_SEED_STATISTICAL_VALIDATION_REPORT.md) & [`docs/KAGGLE_GPU_RECOVERY_REPORT.md`](docs/KAGGLE_GPU_RECOVERY_REPORT.md) | `3/5` GPU seeds complete; batch-2 merge hardened |
-| **Reproducibility Package** | [`docs/INDEPENDENT_REPRODUCTION_GUIDE.md`](docs/INDEPENDENT_REPRODUCTION_GUIDE.md) | `python -m nexus reproduce` verified (`EXACT_MATCH` classical) |
-| **Neural Serving & Load Suite** | [`docs/NEURAL_SERVING_AND_LOAD_TEST_REPORT.md`](docs/NEURAL_SERVING_AND_LOAD_TEST_REPORT.md) | `VERIFIED_BY_TEST` (`6` sweeps + `12/12` failure injections + `@pytest.mark.neural`) |
-| **Security & Threat Model** | [`docs/SECURITY_FINAL_ACCEPTANCE_REPORT.md`](docs/SECURITY_FINAL_ACCEPTANCE_REPORT.md) | `PASS` (`32/32` red-team + `100` fuzz trials + Threat Model) |
-| **Dataset Governance & Power** | [`docs/DATASET_GOVERNANCE.md`](docs/DATASET_GOVERNANCE.md) & [`docs/DATASET_V5_DATA_CARD.md`](docs/DATASET_V5_DATA_CARD.md) | `VERIFIED_BY_TEST` (`0` leakage; `CC-BY-NC-SA-4.0` disclosed) |
-| **External Human Eval & Pilot** | [`docs/HUMAN_EVAL_V2_FINAL_REPORT.md`](docs/HUMAN_EVAL_V2_FINAL_REPORT.md) & [`docs/REAL_WORLD_PILOT_FINAL_REPORT.md`](docs/REAL_WORLD_PILOT_FINAL_REPORT.md) | **`PENDING_EXTERNAL_DEPENDENCY`** (`0/300`, `0` tickets) |
-| **Historical Archive (Lineage Only)** | [`docs/README.md`](docs/README.md) | Prior PR #32 / PR #33 snapshot audits preserved with `[HISTORICAL / SUPERSEDED]` banners |
+1. **Five-Seed Matrix Incomplete (`12 / 20`):** Seeds `[7, 99]` remain pending cloud GPU compute (`BLOCKED_EXTERNAL_COMPUTE`).
+2. **CPU Latency Gate (`G6`) Failed for Dual-Stream MuRIL:** Measured local CPU `P95 = 155.644 ms` (`n = 18`, `98.99%` forward pass) exceeds the `150.0 ms` G6 gate (`+734.52 MB` RSS).
+3. **Dual-Stream vs. Single-Stream Trade-off:** Across 3 verified seeds (`[42, 1337, 2026]`), `dual_stream_gated_muril` (`0.8345 ± 0.0117` Nat F1) does not outperform single-stream `muril_cls` (`0.8407 ± 0.0086`) or `hing_roberta_cls` (`0.8635 ± 0.0043`) while adding latency.
+4. **Domain & Temporal Shift:** `v5_unseen_org` drops for MuRIL (`0.7389`) vs `hing_roberta_cls` (`0.8067`) and `calibrated_linear_svm` (`0.7977`), and `v5_future_time` unweighted Macro-F1 drops (`0.29–0.39`) under skewed post-2023 class support.
+5. **External Validation Pending:** `0 / 300` paired external human annotations and `0` live staging/production shadow tickets (`LOCAL_SIMULATION = 10` only).
+6. **Tooling / Environment Caveats:** `pip-audit` offline blocked (`403 Forbidden`), Redis atomic concurrency test skipped locally, `19` Bandit MEDIUM items remain (`17` offline `B615`, `2` `B104`), and `15` pre-existing Mypy typing mismatches remain.
+
+---
+
+## 19. Research & Engineering Roadmap
+
+1. **Cloud GPU Batch 2 (`Phase 2` Unblock):** Complete sequential single-seed runs for `[muril_cls, hing_roberta_cls, dual_stream_gated_muril, dual_stream_concat_muril] × [7, 99]` (`8` runs) and recompute 5-seed statistics.
+2. **External Blind Human Study (`Phase 3` Unblock):** Onboard bilingual annotators + adjudicator to reach `300 / 300` paired annotations and verify inter-annotator Cohen's $\kappa \ge 0.80$.
+3. **Authorized Staging & Shadow Pilot (`Phase 4` Unblock):** Obtain partner DPA, provision Vault/KMS + Redis + TLS 1.3 ingress, execute staging validation, and run `pip-audit` + `-m redis` CI checks on connected runners.
+4. **CPU Inference Compression (Optional Future Work):** Evaluate INT8 ONNX quantization or distilled encoders to bring multilingual neural CPU P95 safely below `150 ms` without calibration/safety regression.
+
+---
+
+## 20. Technology Stack
+
+- **ML / NLP:** Python `3.10–3.13`, PyTorch, Hugging Face `transformers` & `peft` (LoRA), `scikit-learn`, `numpy`, `scipy`
+- **Serving & Security:** FastAPI, Pydantic v2, Uvicorn, Redis (`5+` atomic Lua rate limiter), `sqlite3` WAL, HMAC-SHA256 / `sanitize_pii`
+- **QA & MLOps:** Pytest (`--strict-markers`), Ruff, Mypy, Bandit, `pip-audit`, Docker multi-stage (`python:3.15-slim-trixie`), GitHub Actions

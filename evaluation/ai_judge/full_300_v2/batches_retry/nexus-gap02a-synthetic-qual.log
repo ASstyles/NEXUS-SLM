@@ -1,0 +1,116 @@
+[{"stream_name":"stderr","time":12.142532313,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":12.142583186,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":12.142588376,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":12.142591421,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stderr","time":12.90886655,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":12.908911652,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":12.908917732,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":12.908923192,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stderr","time":35.175087559,"data":"ERROR: pip's dependency resolver does not currently take into account all the packages that are installed. This behaviour is the source of the following dependency conflicts.\n"}
+,{"stream_name":"stderr","time":35.175121116,"data":"gradio-client 2.7.2 requires huggingface-hub\u003c3.0,\u003e=1.16.0, but you have huggingface-hub 0.36.2 which is incompatible.\n"}
+,{"stream_name":"stderr","time":35.175126776,"data":"gradio 6.30.0 requires huggingface-hub\u003c3.0,\u003e=1.16.0, but you have huggingface-hub 0.36.2 which is incompatible.\n"}
+,{"stream_name":"stderr","time":35.175130911,"data":"gradio 6.30.0 requires pillow\u003c13.0,\u003e=8.0, but you have pillow 13.0.0 which is incompatible.\n"}
+,{"stream_name":"stderr","time":35.17513484,"data":"diffusers 0.42.0 requires huggingface-hub\u003c3.0,\u003e=1.32.0, but you have huggingface-hub 0.36.2 which is incompatible.\n"}
+,{"stream_name":"stderr","time":35.377524129,"data":"ERROR: pip's dependency resolver does not currently take into account all the packages that are installed. This behaviour is the source of the following dependency conflicts.\n"}
+,{"stream_name":"stderr","time":35.37755632,"data":"gradio-client 2.7.2 requires huggingface-hub\u003c3.0,\u003e=1.16.0, but you have huggingface-hub 0.36.2 which is incompatible.\n"}
+,{"stream_name":"stderr","time":35.377561269,"data":"gradio 6.30.0 requires huggingface-hub\u003c3.0,\u003e=1.16.0, but you have huggingface-hub 0.36.2 which is incompatible.\n"}
+,{"stream_name":"stderr","time":35.377565233,"data":"gradio 6.30.0 requires pillow\u003c13.0,\u003e=8.0, but you have pillow 13.0.0 which is incompatible.\n"}
+,{"stream_name":"stderr","time":35.377569119,"data":"diffusers 0.42.0 requires huggingface-hub\u003c3.0,\u003e=1.32.0, but you have huggingface-hub 0.36.2 which is incompatible.\n"}
+,{"stream_name":"stderr","time":35.377573131,"data":"\n"}
+,{"stream_name":"stderr","time":35.377576543,"data":"ERROR: pip's dependency resolver does not currently take into account all the packages that are installed. This behaviour is the source of the following dependency conflicts.\n"}
+,{"stream_name":"stderr","time":35.377583943,"data":"gradio-client 2.7.2 requires huggingface-hub\u003c3.0,\u003e=1.16.0, but you have huggingface-hub 0.36.2 which is incompatible.\n"}
+,{"stream_name":"stderr","time":35.377587811,"data":"gradio 6.30.0 requires huggingface-hub\u003c3.0,\u003e=1.16.0, but you have huggingface-hub 0.36.2 which is incompatible.\n"}
+,{"stream_name":"stderr","time":35.377591619,"data":"gradio 6.30.0 requires pillow\u003c13.0,\u003e=8.0, but you have pillow 13.0.0 which is incompatible.\n"}
+,{"stream_name":"stderr","time":35.377595369,"data":"diffusers 0.42.0 requires huggingface-hub\u003c3.0,\u003e=1.32.0, but you have huggingface-hub 0.36.2 which is incompatible.\n"}
+,{"stream_name":"stdout","time":35.414062223,"data":"Verified retry bundle dataset SHA-256: 6400676f019f200fdbd16204520e1d7776fe4d7241e35d5ac5b4ec41b3528385\n"}
+,{"stream_name":"stderr","time":35.415185796,"data":"/tmp/ipykernel_22/3618738113.py:22: DeprecationWarning: Python 3.14 will, by default, filter extracted tar archives and reject files or modify their metadata. Use the filter argument to control this behavior.\n"}
+,{"stream_name":"stderr","time":35.415208057,"data":"  tf.extractall(WORK_SRC)\n"}
+,{"stream_name":"stderr","time":35.415212594,"data":"\n"}
+,{"stream_name":"stderr","time":35.415216044,"data":"/tmp/ipykernel_22/3618738113.py:22: DeprecationWarning: Python 3.14 will, by default, filter extracted tar archives and reject files or modify their metadata. Use the filter argument to control this behavior.\n"}
+,{"stream_name":"stderr","time":35.415220329,"data":"  tf.extractall(WORK_SRC)\n"}
+,{"stream_name":"stdout","time":67.189281846,"data":"Retrying 4 failed samples on judge_a (Qwen/Qwen2.5-7B-Instruct@a09a35458c70)\n"}
+,{"stream_name":"stdout","time":67.39335212,"data":"Retrying 4 failed samples on judge_a (Qwen/Qwen2.5-7B-Instruct@a09a35458c70)\n"}
+,{"stream_name":"stderr","time":88.563093538,"data":"WARNING: All log messages before absl::InitializeLog() is called are written to STDERR\n"}
+,{"stream_name":"stderr","time":88.56312472,"data":"I0000 00:00:1797439143.798387      66 cudart_stub.cc:31] Could not find cuda drivers on your machine, GPU will not be used.\n"}
+,{"stream_name":"stderr","time":88.765776062,"data":"WARNING: All log messages before absl::InitializeLog() is called are written to STDERR\n"}
+,{"stream_name":"stderr","time":88.765798913,"data":"I0000 00:00:1797439143.798387      66 cudart_stub.cc:31] Could not find cuda drivers on your machine, GPU will not be used.\n"}
+,{"stream_name":"stderr","time":88.765803325,"data":"\n"}
+,{"stream_name":"stderr","time":88.765818989,"data":"WARNING: All log messages before absl::InitializeLog() is called are written to STDERR\n"}
+,{"stream_name":"stderr","time":88.765824251,"data":"I0000 00:00:1797439143.798387      66 cudart_stub.cc:31] Could not find cuda drivers on your machine, GPU will not be used.\n"}
+,{"stream_name":"stderr","time":93.743031797,"data":"`torch_dtype` is deprecated! Use `dtype` instead!\n"}
+,{"stream_name":"stderr","time":93.945549658,"data":"`torch_dtype` is deprecated! Use `dtype` instead!\n"}
+,{"stream_name":"stderr","time":93.945578438,"data":"\n"}
+,{"stream_name":"stderr","time":93.945584608,"data":"`torch_dtype` is deprecated! Use `dtype` instead!\n"}
+,{"stream_name":"stderr","time":96.438575085,"data":"\rFetching 4 files:   0%|          | 0/4 [00:00\u003c?, ?it/s]\rFetching 4 files:   0%|          | 0/4 [00:00\u003c?, ?it/s]\n"}
+,{"stream_name":"stderr","time":159.093265269,"data":"\rFetching 4 files:   0%|          | 0/4 [00:00\u003c?, ?it/s]\rFetching 4 files:  25%|██▌       | 1/4 [01:02\u003c03:08, 62.86s/it]\rFetching 4 files: 100%|██████████| 4/4 [01:02\u003c00:00, 15.71s/it]\n"}
+,{"stream_name":"stderr","time":159.298605206,"data":"\rFetching 4 files:  25%|██▌       | 1/4 [01:02\u003c03:08, 62.86s/it]\rFetching 4 files: 100%|██████████| 4/4 [01:02\u003c00:00, 15.71s/it]\n"}
+,{"stream_name":"stderr","time":159.298646817,"data":"\n"}
+,{"stream_name":"stderr","time":159.298654624,"data":"\rFetching 4 files:  25%|██▌       | 1/4 [01:02\u003c03:08, 62.86s/it]\rFetching 4 files: 100%|██████████| 4/4 [01:02\u003c00:00, 15.71s/it]\n"}
+,{"stream_name":"stderr","time":170.558631632,"data":"\rLoading checkpoint shards:   0%|          | 0/4 [00:00\u003c?, ?it/s]\rLoading checkpoint shards:   0%|          | 0/4 [00:00\u003c?, ?it/s]\n"}
+,{"stream_name":"stderr","time":176.438327396,"data":"\rLoading checkpoint shards:   0%|          | 0/4 [00:00\u003c?, ?it/s]\rLoading checkpoint shards:  25%|██▌       | 1/4 [00:05\u003c00:17,  5.88s/it]\rLoading checkpoint shards:  25%|██▌       | 1/4 [00:05\u003c00:17,  5.88s/it]\n"}
+,{"stream_name":"stderr","time":184.856488944,"data":"\rLoading checkpoint shards:  25%|██▌       | 1/4 [00:05\u003c00:17,  5.88s/it]\rLoading checkpoint shards:  50%|█████     | 2/4 [00:14\u003c00:14,  7.37s/it]\rLoading checkpoint shards:  50%|█████     | 2/4 [00:14\u003c00:14,  7.37s/it]\n"}
+,{"stream_name":"stderr","time":195.397497183,"data":"\rLoading checkpoint shards:  50%|█████     | 2/4 [00:14\u003c00:14,  7.37s/it]\rLoading checkpoint shards:  75%|███████▌  | 3/4 [00:24\u003c00:08,  8.82s/it]\rLoading checkpoint shards:  75%|███████▌  | 3/4 [00:24\u003c00:08,  8.82s/it]\n"}
+,{"stream_name":"stderr","time":210.159835035,"data":"\rLoading checkpoint shards:  75%|███████▌  | 3/4 [00:24\u003c00:08,  8.82s/it]\rLoading checkpoint shards: 100%|██████████| 4/4 [00:39\u003c00:00, 11.25s/it]\rLoading checkpoint shards: 100%|██████████| 4/4 [00:39\u003c00:00,  9.95s/it]\n"}
+,{"stream_name":"stderr","time":210.36216346,"data":"\rLoading checkpoint shards: 100%|██████████| 4/4 [00:39\u003c00:00, 11.25s/it]\rLoading checkpoint shards: 100%|██████████| 4/4 [00:39\u003c00:00,  9.95s/it]\n"}
+,{"stream_name":"stderr","time":210.362193447,"data":"\n"}
+,{"stream_name":"stderr","time":210.362199375,"data":"\rLoading checkpoint shards: 100%|██████████| 4/4 [00:39\u003c00:00, 11.25s/it]\rLoading checkpoint shards: 100%|██████████| 4/4 [00:39\u003c00:00,  9.95s/it]\n"}
+,{"stream_name":"stderr","time":210.476725036,"data":"The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k']. Set `TRANSFORMERS_VERBOSITY=info` for more details.\n"}
+,{"stream_name":"stderr","time":210.67914027,"data":"The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k']. Set `TRANSFORMERS_VERBOSITY=info` for more details.\n"}
+,{"stream_name":"stderr","time":210.679177906,"data":"\n"}
+,{"stream_name":"stderr","time":210.6791978,"data":"The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k']. Set `TRANSFORMERS_VERBOSITY=info` for more details.\n"}
+,{"stream_name":"stdout","time":229.170122141,"data":"  -\u003e judge_a v5_chl_0112: status=INVALID_SCHEMA abstained=False attempts=3\n"}
+,{"stream_name":"stdout","time":229.377868405,"data":"  -\u003e judge_a v5_chl_0112: status=INVALID_SCHEMA abstained=False attempts=3\n"}
+,{"stream_name":"stdout","time":245.383856477,"data":"  -\u003e judge_a v5_nat_b77_test_00352: status=INVALID_SCHEMA abstained=False attempts=3\n"}
+,{"stream_name":"stdout","time":245.586008115,"data":"  -\u003e judge_a v5_nat_b77_test_00352: status=INVALID_SCHEMA abstained=False attempts=3\n"}
+,{"stream_name":"stdout","time":261.2826337,"data":"  -\u003e judge_a v5_nat_b77_test_02965: status=INVALID_SCHEMA abstained=False attempts=3\n"}
+,{"stream_name":"stdout","time":261.487146554,"data":"  -\u003e judge_a v5_nat_b77_test_02965: status=INVALID_SCHEMA abstained=False attempts=3\n"}
+,{"stream_name":"stdout","time":277.773006738,"data":"  -\u003e judge_a v5_nat_b77_train_01243: status=INVALID_SCHEMA abstained=False attempts=3\n"}
+,{"stream_name":"stdout","time":277.975510019,"data":"  -\u003e judge_a v5_nat_b77_train_01243: status=INVALID_SCHEMA abstained=False attempts=3\n"}
+,{"stream_name":"stderr","time":278.819794728,"data":"The explicitly set RoPE scaling factor (config.rope_scaling['factor'] = 20.0) does not match the ratio implicitly set by other parameters (implicit factor = post-yarn context length / pre-yarn context length = config.max_position_embeddings / config.rope_scaling['original_max_position_embeddings'] = 16.0). Using the explicit factor (20.0) in YaRN. This may cause unexpected behaviour in model usage, please correct the 'max_position_embeddings' fields in the model config.\n"}
+,{"stream_name":"stderr","time":279.022084404,"data":"The explicitly set RoPE scaling factor (config.rope_scaling['factor'] = 20.0) does not match the ratio implicitly set by other parameters (implicit factor = post-yarn context length / pre-yarn context length = config.max_position_embeddings / config.rope_scaling['original_max_position_embeddings'] = 16.0). Using the explicit factor (20.0) in YaRN. This may cause unexpected behaviour in model usage, please correct the 'max_position_embeddings' fields in the model config.\n"}
+,{"stream_name":"stderr","time":279.022115408,"data":"\n"}
+,{"stream_name":"stderr","time":279.022120603,"data":"The explicitly set RoPE scaling factor (config.rope_scaling['factor'] = 20.0) does not match the ratio implicitly set by other parameters (implicit factor = post-yarn context length / pre-yarn context length = config.max_position_embeddings / config.rope_scaling['original_max_position_embeddings'] = 16.0). Using the explicit factor (20.0) in YaRN. This may cause unexpected behaviour in model usage, please correct the 'max_position_embeddings' fields in the model config.\n"}
+,{"stream_name":"stdout","time":280.657007716,"data":"Retrying 10 failed samples on judge_b (arcee-ai/AFM-4.5B@e84d19711eca)\n"}
+,{"stream_name":"stdout","time":280.859616305,"data":"Retrying 10 failed samples on judge_b (arcee-ai/AFM-4.5B@e84d19711eca)\n"}
+,{"stream_name":"stderr","time":282.470038566,"data":"\rFetching 2 files:   0%|          | 0/2 [00:00\u003c?, ?it/s]\rFetching 2 files:   0%|          | 0/2 [00:00\u003c?, ?it/s]\n"}
+,{"stream_name":"stderr","time":313.711042079,"data":"\rFetching 2 files:   0%|          | 0/2 [00:00\u003c?, ?it/s]\rFetching 2 files:  50%|█████     | 1/2 [00:31\u003c00:31, 31.44s/it]\rFetching 2 files: 100%|██████████| 2/2 [00:31\u003c00:00, 15.72s/it]\n"}
+,{"stream_name":"stderr","time":313.920239284,"data":"\rFetching 2 files:  50%|█████     | 1/2 [00:31\u003c00:31, 31.44s/it]\rFetching 2 files: 100%|██████████| 2/2 [00:31\u003c00:00, 15.72s/it]\n"}
+,{"stream_name":"stderr","time":313.920276917,"data":"\n"}
+,{"stream_name":"stderr","time":313.920282206,"data":"\rFetching 2 files:  50%|█████     | 1/2 [00:31\u003c00:31, 31.44s/it]\rFetching 2 files: 100%|██████████| 2/2 [00:31\u003c00:00, 15.72s/it]\n"}
+,{"stream_name":"stderr","time":328.520632792,"data":"\rLoading checkpoint shards:   0%|          | 0/2 [00:00\u003c?, ?it/s]\rLoading checkpoint shards:   0%|          | 0/2 [00:00\u003c?, ?it/s]\n"}
+,{"stream_name":"stderr","time":334.49381658,"data":"\rLoading checkpoint shards:   0%|          | 0/2 [00:00\u003c?, ?it/s]\rLoading checkpoint shards:  50%|█████     | 1/2 [00:05\u003c00:05,  5.97s/it]\rLoading checkpoint shards:  50%|█████     | 1/2 [00:05\u003c00:05,  5.97s/it]\n"}
+,{"stream_name":"stderr","time":339.320890796,"data":"\rLoading checkpoint shards:  50%|█████     | 1/2 [00:05\u003c00:05,  5.97s/it]\rLoading checkpoint shards: 100%|██████████| 2/2 [00:11\u003c00:00,  5.42s/it]\rLoading checkpoint shards: 100%|██████████| 2/2 [00:11\u003c00:00,  5.50s/it]\n"}
+,{"stream_name":"stderr","time":339.523289055,"data":"\rLoading checkpoint shards: 100%|██████████| 2/2 [00:11\u003c00:00,  5.42s/it]\rLoading checkpoint shards: 100%|██████████| 2/2 [00:11\u003c00:00,  5.50s/it]\n"}
+,{"stream_name":"stderr","time":339.523331446,"data":"\n"}
+,{"stream_name":"stderr","time":339.523336855,"data":"\rLoading checkpoint shards: 100%|██████████| 2/2 [00:11\u003c00:00,  5.42s/it]\rLoading checkpoint shards: 100%|██████████| 2/2 [00:11\u003c00:00,  5.50s/it]\n"}
+,{"stream_name":"stdout","time":359.402694898,"data":"  -\u003e judge_b v5_chl_0085: status=INVALID_SCHEMA abstained=False attempts=3\n"}
+,{"stream_name":"stdout","time":359.611092659,"data":"  -\u003e judge_b v5_chl_0085: status=INVALID_SCHEMA abstained=False attempts=3\n"}
+,{"stream_name":"stdout","time":376.773937622,"data":"  -\u003e judge_b v5_chl_0093: status=INVALID_SCHEMA abstained=False attempts=3\n"}
+,{"stream_name":"stdout","time":376.9767468,"data":"  -\u003e judge_b v5_chl_0093: status=INVALID_SCHEMA abstained=False attempts=3\n"}
+,{"stream_name":"stdout","time":395.339326249,"data":"  -\u003e judge_b v5_chl_0098: status=INVALID_SCHEMA abstained=False attempts=3\n"}
+,{"stream_name":"stdout","time":395.547927158,"data":"  -\u003e judge_b v5_chl_0098: status=INVALID_SCHEMA abstained=False attempts=3\n"}
+,{"stream_name":"stdout","time":412.584112568,"data":"  -\u003e judge_b v5_chl_0136: status=INVALID_SCHEMA abstained=False attempts=3\n"}
+,{"stream_name":"stdout","time":412.787191097,"data":"  -\u003e judge_b v5_chl_0136: status=INVALID_SCHEMA abstained=False attempts=3\n"}
+,{"stream_name":"stdout","time":430.88694366,"data":"  -\u003e judge_b v5_chl_0145: status=INVALID_SCHEMA abstained=False attempts=3\n"}
+,{"stream_name":"stdout","time":431.093874393,"data":"  -\u003e judge_b v5_chl_0145: status=INVALID_SCHEMA abstained=False attempts=3\n"}
+,{"stream_name":"stdout","time":448.389935841,"data":"  -\u003e judge_b v5_chl_0193: status=INVALID_SCHEMA abstained=False attempts=3\n"}
+,{"stream_name":"stdout","time":448.592386492,"data":"  -\u003e judge_b v5_chl_0193: status=INVALID_SCHEMA abstained=False attempts=3\n"}
+,{"stream_name":"stdout","time":466.890285068,"data":"  -\u003e judge_b v5_ml_cur_0043: status=INVALID_SCHEMA abstained=False attempts=3\n"}
+,{"stream_name":"stdout","time":467.095586298,"data":"  -\u003e judge_b v5_ml_cur_0043: status=INVALID_SCHEMA abstained=False attempts=3\n"}
+,{"stream_name":"stdout","time":484.284180824,"data":"  -\u003e judge_b v5_ml_cur_0071: status=INVALID_SCHEMA abstained=False attempts=3\n"}
+,{"stream_name":"stdout","time":484.486730699,"data":"  -\u003e judge_b v5_ml_cur_0071: status=INVALID_SCHEMA abstained=False attempts=3\n"}
+,{"stream_name":"stdout","time":504.359860444,"data":"  -\u003e judge_b v5_ml_cur_0117: status=INVALID_SCHEMA abstained=False attempts=3\n"}
+,{"stream_name":"stdout","time":504.568677809,"data":"  -\u003e judge_b v5_ml_cur_0117: status=INVALID_SCHEMA abstained=False attempts=3\n"}
+,{"stream_name":"stdout","time":522.366231054,"data":"  -\u003e judge_b v5_ml_cur_0261: status=INVALID_SCHEMA abstained=False attempts=3\n"}
+,{"stream_name":"stdout","time":522.568788028,"data":"  -\u003e judge_b v5_ml_cur_0261: status=INVALID_SCHEMA abstained=False attempts=3\n"}
+,{"stream_name":"stdout","time":523.238798457,"data":"RETRY_BATCH_COMPLETE 14\n"}
+,{"stream_name":"stdout","time":523.441595624,"data":"RETRY_BATCH_COMPLETE 14\n"}
+,{"stream_name":"stderr","time":535.316747429,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":535.316784282,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":535.525769221,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":535.525812191,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":536.400050332,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to notebook\n"}
+,{"stream_name":"stderr","time":536.487880513,"data":"[NbConvertApp] Writing 156203 bytes to __notebook__.ipynb\n"}
+,{"stream_name":"stderr","time":539.069269858,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to html\n"}
+,{"stream_name":"stderr","time":539.620623355,"data":"[NbConvertApp] Writing 440846 bytes to __results__.html\n"}
+]

@@ -225,7 +225,7 @@ def validate_all() -> List[str]:
     # 6. Regenerated doc sync check (compare live generated blocks against committed docs)
     checks = [
         ("README.md", "<!-- SYNC:RESULTS_SUMMARY:START -->", "<!-- SYNC:RESULTS_SUMMARY:END -->", build_results_summary_block()),
-        ("docs/RESULTS.md", "<!-- SYNC:RESULTS_SUMMARY:START -->", "<!-- SYNC:RESULTS_SUMMARY:END -->", build_results_summary_block()),
+        ("docs/RESULTS.md", "<!-- SYNC:RESULTS_SUMMARY:START -->", "<!-- SYNC:RESULTS_SUMMARY:END -->", build_results_summary_block(archive_prefix="../")),
         ("docs/dataset_card.md", "<!-- SYNC:DATASET_METRICS:START -->", "<!-- SYNC:DATASET_METRICS:END -->", build_dataset_card_block()),
         ("docs/model_card.md", "<!-- SYNC:MODEL_CARD_METRICS:START -->", "<!-- SYNC:MODEL_CARD_METRICS:END -->", build_model_card_block()),
         ("docs/BASELINE_MODEL_COMPARISON.md", "<!-- SYNC:BASELINE_LADDER:START -->", "<!-- SYNC:BASELINE_LADDER:END -->", build_baseline_comparison_block()),

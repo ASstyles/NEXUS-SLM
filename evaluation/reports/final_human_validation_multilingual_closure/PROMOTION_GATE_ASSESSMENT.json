@@ -1,0 +1,306 @@
+{
+  "schema_version": "1.0.0",
+  "policy_document": "docs/MODEL_PROMOTION_POLICY.md (v5.0.0)",
+  "primary_model": "hing_roberta_cls",
+  "final_model_status": "EXPERIMENTAL_NOT_PROMOTED",
+  "svm_reference": {
+    "v5_natural_test": 0.8332,
+    "v5_multilingual_test": 0.6023,
+    "v5_unseen_org": 0.7977,
+    "v5_future_time": 0.2943
+  },
+  "candidates": {
+    "baseline_hing_roberta_cls": {
+      "G1_natural_superiority": {
+        "pass": true,
+        "macro_f1": 0.8657,
+        "svm_macro_f1": 0.8332
+      },
+      "G2_multilingual_085_and_ood": {
+        "pass": false,
+        "ood_policy_pass": true,
+        "multilingual_085_pass": false,
+        "multilingual_macro_f1": 0.7347,
+        "multilingual_ci95": [
+          0.7149,
+          0.7545
+        ],
+        "gap_to_0_85": 0.1153,
+        "unseen_org_macro_f1": 0.8054,
+        "future_time_macro_f1": 0.4017
+      },
+      "G3_script_transfer": {
+        "pass": true,
+        "languages": {
+          "english": 0.7285,
+          "hindi": 0.737,
+          "hinglish": 0.6932
+        }
+      },
+      "G4_calibration": {
+        "pass": true,
+        "natural_ece": 0.0307,
+        "natural_aurc": 0.036,
+        "ml_ece": 0.0706
+      },
+      "G5_challenge_safety": {
+        "pass": true,
+        "hr70_false_negatives": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "hr70_false_positives": [
+          5,
+          6,
+          7,
+          7,
+          7
+        ]
+      },
+      "G6_cpu_latency_le_150ms": {
+        "pass": true,
+        "cpu_p95_ms": 122.78,
+        "cpu_p50_ms": 67.2
+      },
+      "G7_five_seed_reproducibility": {
+        "pass": true,
+        "seeds": [
+          7,
+          42,
+          99,
+          1337,
+          2026
+        ]
+      },
+      "G8_human_eval_and_shadow": {
+        "pass": false,
+        "paired_human_annotations": 0,
+        "live_shadow_tickets": 0
+      },
+      "all_gates_pass": false,
+      "promotion_status": "EXPERIMENTAL_NOT_PROMOTED"
+    },
+    "v1_arm4_ml5x_full_ft_ep8": {
+      "G1_natural_superiority": {
+        "pass": true,
+        "macro_f1": 0.8809,
+        "svm_macro_f1": 0.8332
+      },
+      "G2_multilingual_085_and_ood": {
+        "pass": false,
+        "ood_policy_pass": true,
+        "multilingual_085_pass": false,
+        "multilingual_macro_f1": 0.7804,
+        "multilingual_ci95": [
+          0.7548,
+          0.806
+        ],
+        "gap_to_0_85": 0.0696,
+        "unseen_org_macro_f1": 0.8411,
+        "future_time_macro_f1": 0.4174
+      },
+      "G3_script_transfer": {
+        "pass": true,
+        "languages": {
+          "english": 0.768,
+          "hindi": 0.7629,
+          "hinglish": 0.7625
+        }
+      },
+      "G4_calibration": {
+        "pass": true,
+        "natural_ece": 0.0427,
+        "natural_aurc": 0.0352,
+        "ml_ece": 0.062
+      },
+      "G5_challenge_safety": {
+        "pass": false,
+        "hr70_false_negatives": [
+          1,
+          1,
+          0,
+          1,
+          1
+        ],
+        "hr70_false_positives": [
+          7,
+          6,
+          6,
+          7,
+          6
+        ]
+      },
+      "G6_cpu_latency_le_150ms": {
+        "pass": true,
+        "cpu_p95_ms": 125.79,
+        "cpu_p50_ms": 69.21
+      },
+      "G7_five_seed_reproducibility": {
+        "pass": true,
+        "seeds": [
+          7,
+          42,
+          99,
+          1337,
+          2026
+        ]
+      },
+      "G8_human_eval_and_shadow": {
+        "pass": false,
+        "paired_human_annotations": 0,
+        "live_shadow_tickets": 0
+      },
+      "all_gates_pass": false,
+      "promotion_status": "EXPERIMENTAL_NOT_PROMOTED"
+    },
+    "v2_arm4_hardmine_aug_dualstream": {
+      "G1_natural_superiority": {
+        "pass": true,
+        "macro_f1": 0.876,
+        "svm_macro_f1": 0.8332
+      },
+      "G2_multilingual_085_and_ood": {
+        "pass": false,
+        "ood_policy_pass": true,
+        "multilingual_085_pass": false,
+        "multilingual_macro_f1": 0.7482,
+        "multilingual_ci95": [
+          0.7302,
+          0.7662
+        ],
+        "gap_to_0_85": 0.1018,
+        "unseen_org_macro_f1": 0.8279,
+        "future_time_macro_f1": 0.3956
+      },
+      "G3_script_transfer": {
+        "pass": true,
+        "languages": {
+          "english": 0.7491,
+          "hindi": 0.7149,
+          "hinglish": 0.7235
+        }
+      },
+      "G4_calibration": {
+        "pass": true,
+        "natural_ece": 0.0447,
+        "natural_aurc": 0.0449,
+        "ml_ece": 0.0769
+      },
+      "G5_challenge_safety": {
+        "pass": false,
+        "hr70_false_negatives": [
+          1,
+          0,
+          0,
+          1,
+          1
+        ],
+        "hr70_false_positives": [
+          4,
+          6,
+          3,
+          5,
+          6
+        ]
+      },
+      "G6_cpu_latency_le_150ms": {
+        "pass": false,
+        "cpu_p95_ms": 199.81,
+        "cpu_p50_ms": 140.5
+      },
+      "G7_five_seed_reproducibility": {
+        "pass": true,
+        "seeds": [
+          7,
+          42,
+          99,
+          1337,
+          2026
+        ]
+      },
+      "G8_human_eval_and_shadow": {
+        "pass": false,
+        "paired_human_annotations": 0,
+        "live_shadow_tickets": 0
+      },
+      "all_gates_pass": false,
+      "promotion_status": "EXPERIMENTAL_NOT_PROMOTED"
+    },
+    "v3_arm3_dapt_mlm_cw035": {
+      "G1_natural_superiority": {
+        "pass": true,
+        "macro_f1": 0.8761,
+        "svm_macro_f1": 0.8332
+      },
+      "G2_multilingual_085_and_ood": {
+        "pass": false,
+        "ood_policy_pass": true,
+        "multilingual_085_pass": false,
+        "multilingual_macro_f1": 0.7673,
+        "multilingual_ci95": [
+          0.7432,
+          0.7913
+        ],
+        "gap_to_0_85": 0.0827,
+        "unseen_org_macro_f1": 0.824,
+        "future_time_macro_f1": 0.4028
+      },
+      "G3_script_transfer": {
+        "pass": true,
+        "languages": {
+          "english": 0.7672,
+          "hindi": 0.7533,
+          "hinglish": 0.7401
+        }
+      },
+      "G4_calibration": {
+        "pass": true,
+        "natural_ece": 0.0388,
+        "natural_aurc": 0.036,
+        "ml_ece": 0.0603
+      },
+      "G5_challenge_safety": {
+        "pass": false,
+        "hr70_false_negatives": [
+          1,
+          1,
+          1,
+          1,
+          0
+        ],
+        "hr70_false_positives": [
+          8,
+          7,
+          6,
+          6,
+          6
+        ]
+      },
+      "G6_cpu_latency_le_150ms": {
+        "pass": true,
+        "cpu_p95_ms": 142.61,
+        "cpu_p50_ms": 82.22
+      },
+      "G7_five_seed_reproducibility": {
+        "pass": true,
+        "seeds": [
+          7,
+          42,
+          99,
+          1337,
+          2026
+        ]
+      },
+      "G8_human_eval_and_shadow": {
+        "pass": false,
+        "paired_human_annotations": 0,
+        "live_shadow_tickets": 0
+      },
+      "all_gates_pass": false,
+      "promotion_status": "EXPERIMENTAL_NOT_PROMOTED"
+    }
+  }
+}

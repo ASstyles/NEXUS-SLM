@@ -56,6 +56,10 @@ def main(argv: list[str] | None = None) -> int:
     p_rep_v = sub.add_parser("reproduce-verify", help="Verify checksums and recompute metrics from a reproduction bundle's predictions.jsonl.")
     p_rep_v.add_argument("bundle_dir", help="Path to reproduction output bundle directory")
 
+    p_rep_suite = sub.add_parser("reproduce-suite", help="Run complete end-to-end dataset, 5-seed, audit, shadow, security, and evidence verification.")
+    p_rep_suite.add_argument("--with-training", action="store_true", help="Execute GPU multi-seed training prior to verification.")
+    p_rep_suite.add_argument("--benchmark-missing-checkpoints", action="store_true", help="Benchmark saved checkpoints lacking CPU latency/RSS.")
+
     args = parser.parse_args(argv)
 
     if args.command == "evaluate":
@@ -210,6 +214,13 @@ def main(argv: list[str] | None = None) -> int:
         ver = verify_reproduction_bundle(Path(args.bundle_dir))
         print(json.dumps(ver, indent=2))
         return 0 if ver["verified"] else 1
+
+    if args.command == "reproduce-suite":
+        from scripts.experiments.reproduce_complete_suite import run_complete_reproduction_suite
+        return run_complete_reproduction_suite(
+            with_training=args.with_training,
+            benchmark_missing_checkpoints=args.benchmark_missing_checkpoints,
+        )
 
     return 1
 

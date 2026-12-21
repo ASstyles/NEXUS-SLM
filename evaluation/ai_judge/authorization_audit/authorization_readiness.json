@@ -1,0 +1,52 @@
+{
+  "schema_version": "gap02a_authorization_readiness_v1",
+  "verified_at_utc": "2026-12-16T08:55:00+00:00",
+  "audit_outcome": "OUTCOME_C_BLOCKED",
+  "original_20_sample_pilot_ready": false,
+  "external_processing_approved_env": false,
+  "dataset_csv_path": "evaluation/annotation_dataset_template.csv",
+  "dataset_csv_sha256": "7eecf260d4c758e6c359a5bed0c1d7ab4ed753307cfcf36257e42fb498bdd0bc",
+  "counts_by_status": {
+    "CLEARED": 0,
+    "CLEARED_WITH_ATTRIBUTION": 0,
+    "BLOCKED_EXTERNAL_PROCESSING": 14,
+    "REQUIRES_MANUAL_REVIEW": 5,
+    "BLOCKED_LICENSE": 1,
+    "BLOCKED_PRIVACY": 0
+  },
+  "license_and_privacy_eligible_if_gate_enabled": [
+    "v5_chl_0030",
+    "v5_chl_0098",
+    "v5_ml_cur_0168",
+    "v5_chl_0085",
+    "v5_nat_cfpb_3305971",
+    "v5_chl_0114",
+    "v5_ml_cur_0031",
+    "v5_nat_b77_train_00132",
+    "v5_chl_0166",
+    "v5_ml_cur_0156",
+    "v5_chl_0106",
+    "v5_chl_0112",
+    "v5_ml_cur_0209",
+    "v5_ml_cur_0274"
+  ],
+  "requires_manual_review_ids": [
+    "v5_nat_twcs_145182",
+    "v5_nat_twcs_767672",
+    "v5_nat_twcs_643347",
+    "v5_nat_twcs_457520",
+    "v5_nat_twcs_272275"
+  ],
+  "blocked_license_ids": [
+    "v5_ml_fk_hg_03720"
+  ],
+  "model_licenses_research_compatible": true,
+  "model_attribution_required": "Built with glm-4",
+  "governance_invariants": {
+    "GAP-02": "NOT_COMPLETED (0/300)",
+    "GAP-02A": "IMPLEMENTATION_COMPLETE",
+    "SYNTHETIC_KAGGLE_QUALIFICATION": "COMPLETED",
+    "hing_roberta_cls": "EXPERIMENTAL_NOT_PROMOTED",
+    "gates_G1_to_G8": "UNCHANGED"
+  }
+}

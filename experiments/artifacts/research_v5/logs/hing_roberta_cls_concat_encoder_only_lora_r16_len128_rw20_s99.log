@@ -1,0 +1,10 @@
+experiment_id=hing_roberta_cls_concat_encoder_only_lora_r16_len128_rw20_s99
+seed_config={"seed": 99, "deterministic_cudnn": true, "use_deterministic_algorithms": true, "warn_only": true, "cublas_workspace_config": ":4096:8", "python_hash_seed": "99", "cuda_available": true, "cuda_device_count": 2}
+device=cuda:0 amp_dtype=torch.float16 precision_mode=auto
+[hing_roberta_cls s=99] ep=1/6 loss=2.7558 val_cat=0.5726 val_prio=0.5820 skips=0
+[hing_roberta_cls s=99] ep=2/6 loss=1.1722 val_cat=0.7014 val_prio=0.5944 skips=1
+[hing_roberta_cls s=99] ep=3/6 loss=0.7139 val_cat=0.7437 val_prio=0.7015 skips=0
+[hing_roberta_cls s=99] ep=4/6 loss=0.5129 val_cat=0.7525 val_prio=0.7095 skips=0
+[hing_roberta_cls s=99] ep=5/6 loss=0.4064 val_cat=0.7670 val_prio=0.7112 skips=0
+[hing_roberta_cls s=99] ep=6/6 loss=0.3508 val_cat=0.7597 val_prio=0.7141 skips=1
+[hing_roberta_cls seed=99] done in 95.99s | best_ep=5/6 | val_f1=0.7475 | vram=1698.5MB | disk=1064.26MB

@@ -318,16 +318,21 @@ def _run_qwen_true_base(records: List[Dict[str, Any]], dataset_name: str, live: 
     from peft import PeftModel
     from transformers import AutoModelForCausalLM, AutoTokenizer
     from src.inference.parser import OutputParser
+    from src.models.loader import resolve_hf_revision
     from src.models.prompt_formatter import PromptFormatter
 
     hf_snaps = sorted(
         (Path.home() / ".cache/huggingface/hub/models--Qwen--Qwen2.5-0.5B-Instruct/snapshots").glob("*")
     )
     base_target = str(hf_snaps[-1]) if hf_snaps else "Qwen/Qwen2.5-0.5B-Instruct"
-    tok = AutoTokenizer.from_pretrained(str(adapter_dir))
+    tok_rev = resolve_hf_revision(str(adapter_dir))
+    base_rev = resolve_hf_revision(base_target)
+    tok = AutoTokenizer.from_pretrained(str(adapter_dir), revision=tok_rev, trust_remote_code=False)
     if tok.pad_token is None:
         tok.pad_token = tok.eos_token
-    base_model = AutoModelForCausalLM.from_pretrained(base_target, dtype=torch.float32, low_cpu_mem_usage=True)
+    base_model = AutoModelForCausalLM.from_pretrained(
+        base_target, revision=base_rev, dtype=torch.float32, low_cpu_mem_usage=True, trust_remote_code=False
+    )
     model = PeftModel.from_pretrained(base_model, str(adapter_dir))
     model.eval()
     parser = OutputParser()

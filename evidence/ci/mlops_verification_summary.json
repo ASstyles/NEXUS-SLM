@@ -1,0 +1,23 @@
+{
+  "schema_version": "nexus_ci_mlops_summary_v1",
+  "generated_at_utc": "2026-12-14T14:36:03.789311+00:00",
+  "git_commit_short": "df7265e",
+  "execution_environment": {
+    "python_version": "3.10.11",
+    "platform": "Windows-10-10.0.26300-SP0",
+    "executable": "python.exe"
+  },
+  "checks": {
+    "dataset_v5_integrity": "VERIFIED",
+    "model_registry_and_artifacts": "VERIFIED",
+    "experiment_index_reconciled": "VERIFIED",
+    "observed_regression_floors": "VERIFIED",
+    "five_seed_matrix": "BLOCKED_CLOUD_COMPUTE"
+  },
+  "counts": {
+    "five_seed_verified": 12,
+    "five_seed_total": 20,
+    "dataset_splits_verified": 11,
+    "registry_models": 12
+  }
+}

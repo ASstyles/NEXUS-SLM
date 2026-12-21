@@ -1,0 +1,16 @@
+{
+  "generated_at_utc": "2026-12-14T14:47:33.151774+00:00",
+  "batch_40_sqlite_wal_ms": 647.32,
+  "online_wal_backup_ms": 18.73,
+  "backup_verification": {
+    "valid": true,
+    "backup_path": "C:\\Users\\avira\\AppData\\Local\\Temp\\phase6_rel_bench_p51q8h58\\backup_shadow.sqlite3",
+    "predictions": 40,
+    "reviews": 0,
+    "audit_entries": 40
+  },
+  "restored_processed_count": 40,
+  "audit_chain_valid_after_restore": true,
+  "idempotent_replay_blocked_after_restore": true,
+  "tamper_detected_after_mutation": true
+}

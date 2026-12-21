@@ -101,13 +101,15 @@ class LargeLLMAdapter:
 
         prompt = PromptFormatter.format_prompt(text)
 
+        api_key = str(self.api_key or "")
+
         if self.provider == "openai":
             import requests
-            headers = {
-                "Authorization": f"Bearer {self.api_key}",
+            headers: Dict[str, str] = {
+                "Authorization": f"Bearer {api_key}",
                 "Content-Type": "application/json",
             }
-            payload = {
+            payload: Dict[str, Any] = {
                 "model": self.model_name,
                 "messages": [{"role": "user", "content": prompt}],
                 "response_format": {"type": "json_object"},
@@ -120,7 +122,7 @@ class LargeLLMAdapter:
 
         elif self.provider == "gemini":
             import requests
-            url = f"https://generativelanguage.googleapis.com/v1beta/models/{self.model_name}:generateContent?key={self.api_key}"
+            url = f"https://generativelanguage.googleapis.com/v1beta/models/{self.model_name}:generateContent?key={api_key}"
             headers = {"Content-Type": "application/json"}
             payload = {
                 "contents": [{"parts": [{"text": prompt}]}],
@@ -137,7 +139,7 @@ class LargeLLMAdapter:
         elif self.provider == "anthropic":
             import requests
             headers = {
-                "x-api-key": self.api_key,
+                "x-api-key": api_key,
                 "anthropic-version": "2023-06-01",
                 "Content-Type": "application/json",
             }
@@ -155,7 +157,7 @@ class LargeLLMAdapter:
         elif self.provider == "groq":
             import requests
             headers = {
-                "Authorization": f"Bearer {self.api_key}",
+                "Authorization": f"Bearer {api_key}",
                 "Content-Type": "application/json",
             }
             payload = {

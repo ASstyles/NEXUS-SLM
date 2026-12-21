@@ -18,7 +18,7 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 import numpy as np
 from scipy.stats import binomtest
-from sklearn.metrics import accuracy_score, brier_score_loss, f1_score, precision_recall_fscore_support
+from sklearn.metrics import accuracy_score, brier_score_loss, confusion_matrix, f1_score, precision_recall_fscore_support
 
 from src.utils.constants import PRIORITIES
 
@@ -255,6 +255,8 @@ def evaluate_full_prediction_bundle(
     pred_escalations: Optional[Sequence[bool]] = None,
     n_boot: int = 2000,
     seed: int = 42,
+    pred_langs: Optional[Sequence[str]] = None,
+    json_valid_flags: Optional[Sequence[bool]] = None,
 ) -> Dict[str, Any]:
     """Produce complete statistical evaluation across classes, languages, scripts, and safety."""
     y_cat = [r["category"] for r in rows]
@@ -297,12 +299,19 @@ def evaluate_full_prediction_bundle(
             "category_macro_f1": round(float(f1_score(yt_s, yp_s, labels=sorted(set(yt_s)), average="macro", zero_division=0)), 4),
         }
 
-    # Per-category Precision, Recall, and F1
+    # Per-category Precision, Recall, and F1 + Confusion Matrix
     per_cat_f1: Dict[str, Any] = {}
     present_cats = sorted(set(y_cat))
     precs, recs, f1s, supports = precision_recall_fscore_support(
         y_cat, pred_cats, labels=present_cats, average=None, zero_division=0
     )
+    macro_prec, macro_rec, _, _ = precision_recall_fscore_support(
+        y_cat, pred_cats, labels=present_cats, average="macro", zero_division=0
+    )
+    weighted_prec, weighted_rec, _, _ = precision_recall_fscore_support(
+        y_cat, pred_cats, labels=present_cats, average="weighted", zero_division=0
+    )
+    cm_matrix = confusion_matrix(y_cat, pred_cats, labels=present_cats).tolist() if present_cats else []
     for c, pval, rval, fval, sup in zip(present_cats, precs, recs, f1s, supports):
         per_cat_f1[c] = {
             "support": int(sup),
@@ -310,6 +319,47 @@ def evaluate_full_prediction_bundle(
             "recall": round(float(rval), 4),
             "f1": round(float(fval), 4),
         }
+
+    # Structured output & JSON validity metrics across predicted schema fields
+    n_rows = len(rows)
+    cat_matches = [int(t == p) for t, p in zip(y_cat, pred_cats)]
+    prio_matches = [int(t == p) for t, p in zip(y_prio, pred_prios)]
+    esc_matches = (
+        [int(bool(r.get("requires_human", False)) == bool(pe)) for r, pe in zip(rows, pred_escalations)]
+        if pred_escalations is not None
+        else None
+    )
+    lang_matches = (
+        [int(str(r.get("language", "")).lower() == str(pl).lower()) for r, pl in zip(rows, pred_langs)]
+        if pred_langs is not None
+        else None
+    )
+    if json_valid_flags is not None:
+        json_validity_rate = round(sum(1 for v in json_valid_flags if v) / max(1, len(json_valid_flags)), 4)
+    else:
+        json_validity_rate = None
+
+    exact_struct = None
+    field_struct = None
+    if n_rows > 0:
+        active_field_lists = [cat_matches, prio_matches]
+        if lang_matches is not None:
+            active_field_lists.append(lang_matches)
+        if esc_matches is not None:
+            active_field_lists.append(esc_matches)
+        field_struct = round(
+            sum(sum(lst) for lst in active_field_lists) / (len(active_field_lists) * n_rows),
+            4,
+        )
+        exact_struct = round(
+            sum(
+                1
+                for i in range(n_rows)
+                if all(lst[i] == 1 for lst in active_field_lists)
+            )
+            / n_rows,
+            4,
+        )
 
     # Safety / Priority High-Risk Recall with Wilson 95% CIs and exact numerators
     hr_idx = [i for i, p in enumerate(y_prio) if p in ("high", "critical")]
@@ -382,7 +432,11 @@ def evaluate_full_prediction_bundle(
         "n": len(rows),
         "category_accuracy": round(float(accuracy_score(y_cat, pred_cats)), 4),
         "category_accuracy_ci95": boot.get("a_acc_ci95"),
+        "category_macro_precision": round(float(macro_prec), 4),
+        "category_macro_recall": round(float(macro_rec), 4),
         "category_macro_f1": round(float(f1_score(y_cat, pred_cats, labels=present_cats, average="macro", zero_division=0)), 4),
+        "category_weighted_precision": round(float(weighted_prec), 4),
+        "category_weighted_recall": round(float(weighted_rec), 4),
         "category_weighted_f1": round(float(f1_score(y_cat, pred_cats, labels=present_cats, average="weighted", zero_division=0)), 4),
         "category_macro_f1_ci95": boot.get("a_macro_f1_ci95"),
         "priority_accuracy": round(float(accuracy_score(y_prio, pred_prios)), 4),
@@ -399,5 +453,13 @@ def evaluate_full_prediction_bundle(
         "per_language": lang_breakdown,
         "per_script": script_breakdown,
         "per_category_f1": per_cat_f1,
+        "confusion_matrix": {"labels": present_cats, "matrix": cm_matrix},
+        "structured_extraction": {
+            "json_validity_rate": json_validity_rate,
+            "field_level_accuracy": field_struct,
+            "exact_match_accuracy": exact_struct,
+            "language_accuracy": round(sum(lang_matches) / n_rows, 4) if (lang_matches is not None and n_rows > 0) else None,
+            "human_escalation_accuracy": round(sum(esc_matches) / n_rows, 4) if (esc_matches is not None and n_rows > 0) else None,
+        },
         "provenance_breakdown": provenance_breakdown,
     }

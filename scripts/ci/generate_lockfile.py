@@ -19,6 +19,12 @@ def generate_core_lockfile(
     pyproject_path = ROOT / "pyproject.toml"
     pyproject_sha = hashlib.sha256(pyproject_path.read_bytes()).hexdigest()
 
+    resolved_output = output_path.resolve()
+    try:
+        output_arg = resolved_output.relative_to(ROOT).as_posix()
+    except ValueError:
+        output_arg = str(output_path)
+
     ver_out = subprocess.check_output(
         [sys.executable, "-m", "piptools", "compile", "--version"],
         text=True,
@@ -30,6 +36,7 @@ def generate_core_lockfile(
         "piptools",
         "compile",
         "--generate-hashes",
+        "--allow-unsafe",
         "--emit-index-url",
         "--strip-extras",
         "--resolver=backtracking",
@@ -38,8 +45,8 @@ def generate_core_lockfile(
         "--extra-index-url",
         "https://pypi.org/simple",
         "--output-file",
-        str(output_path),
-        str(pyproject_path),
+        output_arg,
+        "pyproject.toml",
     ]
     subprocess.run(cmd, cwd=str(ROOT), check=True)
 

@@ -16,7 +16,8 @@ coverage.xml
 htmlcov
 
 # Heavy datasets, notebooks, raw artifacts, and frontend are excluded from the API runtime image
-data/
+data/*
+!data/demo_fixtures.json
 docs/
 notebooks/
 tests/

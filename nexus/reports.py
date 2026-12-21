@@ -100,17 +100,41 @@ def _build_v5_summary_lines() -> List[str]:
     ms_p = v5_res_dir / "multiseed_runs.json"
     ms_raw = _load(ms_p) if ms_p.exists() else {}
     target_five = [42, 1337, 2026, 7, 99]
-    exec_seeds = [int(s) for s in ms_raw.get("seeds", [])] if isinstance(ms_raw.get("seeds"), list) else []
+    transformer_finalists = ("muril_cls", "hing_roberta_cls", "dual_stream_gated_muril", "dual_stream_concat_muril")
+    ms_models = ms_raw.get("models") or {}
+    per_finalist_seeds = [
+        {
+            int(r["seed"])
+            for r in (ms_models.get(mk) or [])
+            if isinstance(r, dict) and r.get("status") == "COMPLETED" and "seed" in r
+        }
+        for mk in transformer_finalists
+    ]
+    exec_seeds = (
+        [s for s in target_five if all(s in sset for sset in per_finalist_seeds)]
+        if per_finalist_seeds and all(per_finalist_seeds)
+        else []
+    )
     ms_sum = stat_rep.get("multiseed_summary", {})
-    all_5_done = bool(ms_sum) and all(
+    all_5_done = len(exec_seeds) == 5 and bool(ms_sum) and all(
         (mstats.get("v5_natural_test") or {}).get("n_seeds", 0) >= 5
-        for mstats in ms_sum.values()
-    ) and set(target_five).issubset(set(exec_seeds))
+        for mk, mstats in ms_sum.items()
+        if mk in transformer_finalists
+    )
     pending_seeds = [s for s in target_five if s not in exec_seeds]
+    hw_labels = sorted(
+        {
+            f"{r.get('gpu_name') or r.get('device_used') or 'unknown'} ({r.get('mixed_precision') or 'unknown'})"
+            for mk in transformer_finalists
+            for r in (ms_models.get(mk) or [])
+            if isinstance(r, dict) and r.get("status") == "COMPLETED"
+        }
+    )
+    hw_desc = ", ".join(hw_labels) if hw_labels else "remote CUDA GPU"
     scope_header = (
-        f"> **Complete Remote GPU Evaluation (`best_backbone={best_bb}`):** Natural (`N=3,363`) is 100% public human data (`real_public_*`); `multilingual/test.jsonl` (`N=190`) is explicitly reported both overall and disaggregated (`real_public_only` $n=73$ vs. `curated_stress` $n=117$). Classical linear solvers are deterministic references; neural finalists span 5 independent training seeds (`[42, 1337, 2026, 7, 99]`)."
+        f"> **Complete Five-Seed GPU Evaluation (`best_backbone={best_bb}`):** Natural (`N=3,363`) is 100% public human data (`real_public_*`); `multilingual/test.jsonl` (`N=190`) is explicitly reported both overall and disaggregated (`real_public_only` $n=73$ vs. `curated_stress` $n=117$). Classical linear solvers are deterministic references; all 4 transformer finalists span 5 verified training seeds (`{exec_seeds}`) executed on `{hw_desc}` under locked V5 splits."
         if all_5_done
-        else f"> **Remote GPU Evaluation (`best_backbone={best_bb}` — Stages 1–4 Complete; Multi-Seed {len(exec_seeds)}/5 Completed):** Natural (`N=3,363`) is 100% public human data (`real_public_*`); `multilingual/test.jsonl` (`N=190`) is explicitly reported both overall and disaggregated (`real_public_only` $n=73$ vs. `curated_stress` $n=117$). Completed Kaggle T4 seeds: `{exec_seeds}`; remaining seeds `{pending_seeds}` are **PENDING** Kaggle GPU quota refresh (`2026-12-12T00:00:00Z`)."
+        else f"> **Remote GPU Evaluation (`best_backbone={best_bb}` — Stages 1–4 Complete; Multi-Seed {len(exec_seeds)}/5 Completed Across Transformer Finalists):** Natural (`N=3,363`) is 100% public human data (`real_public_*`); `multilingual/test.jsonl` (`N=190`) is explicitly reported both overall and disaggregated (`real_public_only` $n=73$ vs. `curated_stress` $n=117$). Verified transformer finalist seeds: `{exec_seeds}`; remaining seeds `{pending_seeds}` are **PENDING** remote cloud GPU execution."
     )
     lines = [
         "",
@@ -194,7 +218,7 @@ def _build_v5_summary_lines() -> List[str]:
     return lines
 
 
-def build_results_summary_block() -> str:
+def build_results_summary_block(archive_prefix: str = "") -> str:
     """Build synchronized benchmark tables strictly from canonical JSON evaluation artifacts."""
     canon_v2_heur = _load(CANONICAL_DIR / "canon_synthetic_test_heuristic.json")
     canon_hum_heur = _load(CANONICAL_DIR / "canon_human_development_heuristic.json")
@@ -227,7 +251,7 @@ def build_results_summary_block() -> str:
         f"**Historical Synthetic Test (`v2_clean_template_grouped`):** `data/v2_clean_template_grouped/test_clean.jsonl` (`N={canon_v2_heur['record_count']}` rows, `{canon_v2_heur['unique_texts']}` unique raw texts, `{canon_v2_heur['effective_sample_size']['independent_template_groups']}` template clusters; LF SHA-256 `{lf_sha}...`, Logical SHA-256 `{log_sha}...`)  ",
         f"**Exact Language Support Counts (`test_clean`):** English `{en_n}`, Hindi (Devanagari) `{hi_n}`, Hinglish (Romanized) `{hg_n}`  ",
         f"**Deduplicated Adjudicated V3 Test (`data/v3/test.jsonl`):** `N={canon_v3_heur['record_count']}` unique rows (`{canon_v3_heur['effective_sample_size']['independent_template_groups']}` independent groups, 0 label conflicts; LF SHA-256 `{v3_lf_sha}...`)  ",
-        "**Archive Notice:** Superseded historical runs (`Policy V1`, pre-PR#4 `13:47Z`, and double-adapter contaminated `scratch_merged_qwen`) are preserved immutably under [`experiments/results/archive_v1/`](experiments/results/archive_v1/ARCHIVE_MANIFEST.json).",
+        f"**Archive Notice:** Superseded historical runs (`Policy V1`, pre-PR#4 `13:47Z`, and double-adapter contaminated `scratch_merged_qwen`) are preserved immutably under [`experiments/results/archive_v1/`]({archive_prefix}experiments/results/archive_v1/ARCHIVE_MANIFEST.json).",
         "",
         "### Historical Locked Synthetic Test (`test_clean.jsonl`, $N=746$ rows / $291$ unique texts)",
         "",
@@ -622,8 +646,8 @@ def _replace_marker(path: Path, start_tag: str, end_tag: str, block: str) -> boo
 def generate_all_reports() -> Dict[str, Any]:
     """Regenerate synchronized sections across README.md and docs benchmark/card reports."""
     changed: List[str] = []
-    res_block = build_results_summary_block()
-    for rel in ("README.md", "docs/RESULTS.md"):
+    for rel, aprefix in (("README.md", ""), ("docs/RESULTS.md", "../")):
+        res_block = build_results_summary_block(archive_prefix=aprefix)
         if _replace_marker(ROOT / rel, "<!-- SYNC:RESULTS_SUMMARY:START -->", "<!-- SYNC:RESULTS_SUMMARY:END -->", res_block):
             changed.append(rel)
 

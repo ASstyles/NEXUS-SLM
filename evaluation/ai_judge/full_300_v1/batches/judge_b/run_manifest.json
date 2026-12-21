@@ -1,0 +1,126 @@
+{
+  "schema_version": "gap02a_run_manifest_v1",
+  "track_id": "GAP-02A \u2014 AUTOMATED MULTI-JUDGE AI EVALUATION",
+  "original_human_track_status": "GAP-02: NOT_COMPLETED (0/300)",
+  "primary_candidate_status": "hing_roberta_cls: EXPERIMENTAL_NOT_PROMOTED",
+  "backend_mode": "kaggle_open_weight_hf",
+  "run_status": "PARTIAL_CHECKPOINTED_STOPPED",
+  "generated_at_utc": "2026-12-16T15:24:30.340299+00:00",
+  "dry_run": false,
+  "seed": 42,
+  "external_processing_approved": true,
+  "dataset_csv_path": "evaluation/ai_judge/clean_full_v1/pilot_dataset.csv",
+  "dataset_csv_sha256": "6400676f019f200fdbd16204520e1d7776fe4d7241e35d5ac5b4ec41b3528385",
+  "dataset_total_rows": 300,
+  "selected_sample_count": 300,
+  "selected_sample_ids_sha256": "c40bd59908b3bce92a1f35436d625bc1156cd59b8e7e7594e826cee495769c80",
+  "rubric_path": "evaluation/ai_judge/rubric.yaml",
+  "rubric_version": "v1.0.0",
+  "prompt_version": "gap02a_blind_v1",
+  "rubric_sha256": "0b8e7d9e87c0242b809be2a480bf51888d311de257d0c04b72462ea86ebf3b83",
+  "prompt_hashes_sample": [
+    "70062f28a9b1d222",
+    "fe15b5aa252e63fe",
+    "6f087982dfecefdf",
+    "d71efb67f4efc6c7",
+    "046d2b013a225452"
+  ],
+  "pii_redaction_triggers_during_build": 0,
+  "judge_independence": {
+    "judge_count": 3,
+    "distinct_model_families": 3,
+    "distinct_providers": 1,
+    "has_shared_model_family": false,
+    "has_shared_provider": true,
+    "independence_warning": "Distinct model families configured on a shared inference runtime/provider; correlated systematic LLM bias and shared runtime constraints can still persist."
+  },
+  "judges": [
+    {
+      "judge_id": "judge_a",
+      "provider": "kaggle_hf",
+      "model_family": "qwen25",
+      "model_id": "Qwen/Qwen2.5-7B-Instruct",
+      "revision": "a09a35458c702b33eeacc393d103063234e8bc28",
+      "tokenizer_revision": "a09a35458c702b33eeacc393d103063234e8bc28",
+      "quantization": "4bit_nf4",
+      "license_name": "Apache-2.0",
+      "gated": false,
+      "credentials_present": true,
+      "gpu_ready": true,
+      "external_processing_approved": true,
+      "ready_for_live_calls": true,
+      "cuda_available": true,
+      "device_count": 2
+    },
+    {
+      "judge_id": "judge_b",
+      "provider": "kaggle_hf",
+      "model_family": "arcee",
+      "model_id": "arcee-ai/AFM-4.5B",
+      "revision": "e84d19711eca5817c1608cb344d931bf05c966dd",
+      "tokenizer_revision": "e84d19711eca5817c1608cb344d931bf05c966dd",
+      "quantization": "4bit_nf4",
+      "license_name": "Apache-2.0",
+      "gated": false,
+      "credentials_present": true,
+      "gpu_ready": true,
+      "external_processing_approved": true,
+      "ready_for_live_calls": true,
+      "cuda_available": true,
+      "device_count": 2
+    },
+    {
+      "judge_id": "judge_c",
+      "provider": "kaggle_hf",
+      "model_family": "glm",
+      "model_id": "zai-org/glm-4-9b-chat-hf",
+      "revision": "8599336fc6c125203efb2360bfaf4c80eef1d1bf",
+      "tokenizer_revision": "8599336fc6c125203efb2360bfaf4c80eef1d1bf",
+      "quantization": "4bit_nf4",
+      "license_name": "glm-4-9b-license",
+      "gated": false,
+      "credentials_present": true,
+      "gpu_ready": true,
+      "external_processing_approved": true,
+      "ready_for_live_calls": true,
+      "cuda_available": true,
+      "device_count": 2
+    }
+  ],
+  "runtime_gpu_summary": {
+    "cuda_available": true,
+    "device_count": 2,
+    "device_names": [
+      "Tesla T4",
+      "Tesla T4"
+    ],
+    "recommended_precision": "float16",
+    "total_run_wall_time_s": 2063.231,
+    "peak_allocated_vram_gb": 3.997,
+    "session_revisions": [
+      {
+        "judge_id": "judge_b",
+        "model_id": "arcee-ai/AFM-4.5B",
+        "model_revision_resolved": "e84d19711eca5817c1608cb344d931bf05c966dd",
+        "tokenizer_revision_resolved": "e84d19711eca5817c1608cb344d931bf05c966dd",
+        "quantization": "4bit_nf4"
+      }
+    ]
+  },
+  "execution_metrics": {
+    "api_requests_this_run": 323,
+    "logical_evaluations_this_run": 300,
+    "new_records_written": 300,
+    "total_persisted_records": 300,
+    "successful_evaluations": 290,
+    "invalid_or_error_responses": 10,
+    "actual_cost_usd": 0.0,
+    "max_requests_limit": 900,
+    "max_cost_usd_limit": 0.0,
+    "stop_reason": null
+  },
+  "reference_provenance": {
+    "verified_external_human_labels": 0,
+    "provenance_verified": false
+  }
+}

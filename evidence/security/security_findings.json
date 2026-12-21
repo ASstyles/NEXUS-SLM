@@ -1,0 +1,152 @@
+{
+  "schema_version": "nexus_phase6_risk_register_v1",
+  "generated_at_utc": "2026-12-14T14:55:00Z",
+  "audit_scope": "Application security, secret hygiene, privacy/PII, dependency & model supply chain, inference performance, and system reliability (local laptop CPU environment; no cloud pentest or live customer traffic).",
+  "bandit_post_remediation_summary": {
+    "command": ".venv/Scripts/bandit.exe -r src api nexus evaluation -ll -f json -o evidence/security/bandit_report.json --exit-zero",
+    "high_count": 0,
+    "medium_count": 19,
+    "baseline_medium_count": 25,
+    "remaining_breakdown": {
+      "B615_huggingface_unsafe_download_research_scripts": 17,
+      "B104_hardcoded_bind_all_interfaces": 2
+    }
+  },
+  "findings": [
+    {
+      "finding_id": "SEC-01",
+      "category": "Supply Chain Security (Partial TD-12)",
+      "severity": "MEDIUM",
+      "affected_files": [
+        "src/models/loader.py",
+        "api/main.py"
+      ],
+      "reproduction": "Bandit B615 flagged 23 calls to AutoModel/AutoTokenizer/hf_hub_download lacking explicit commit revision= pins (including runtime loader & API startup paths).",
+      "evidence": "Baseline Bandit -ll scan reported 25 MEDIUM findings (23 B615, 2 B104). After adding KNOWN_PINNED_HF_REVISIONS and resolve_hf_revision() across src/models/loader.py and api/main.py, Bandit -ll dropped to 19 MEDIUM (0 HIGH).",
+      "remediation": "Implemented KNOWN_PINNED_HF_REVISIONS (7 verified 40-char HF commit SHAs) and resolve_hf_revision() in src/models/loader.py; wired explicit revision= parameter into ModelLoader.load_tokenizer/load_model and api/main.py AutoTokenizer/AutoModelForCausalLM calls.",
+      "test_result": "PASSED (tests/test_phase6_security_perf_reliability.py::test_hf_revision_resolution_pinned_and_local_bypass; Bandit 25 -> 19)",
+      "residual_risk": "17 B615 findings remain in offline research, benchmark, trainer, and manual fetch scripts (nexus/evaluate.py, nexus/models_fetch.py, nexus/v5_builder.py, src/inference/engine.py, src/training/trainer.py); unmapped custom model IDs passed by operators fall back to explicit_revision=None unless configured.",
+      "status": "MITIGATED_RUNTIME"
+    },
+    {
+      "finding_id": "SEC-02",
+      "category": "Application Security (HTTP Response Hardening)",
+      "severity": "MEDIUM",
+      "affected_files": [
+        "api/middleware.py",
+        "api/main.py"
+      ],
+      "reproduction": "Inspect HTTP response headers on GET /health and POST /predict before Phase 6: X-Content-Type-Options, X-Frame-Options, Referrer-Policy, Permissions-Policy, Cache-Control, and production HSTS headers were absent.",
+      "evidence": "Header audit of FastAPI middleware stack in api/main.py and api/middleware.py showed CORS, MaxRequestBodySizeMiddleware, and RateLimitingMiddleware only.",
+      "remediation": "Added SecurityHeadersMiddleware in api/middleware.py (nosniff, DENY, no-referrer, restrictive Permissions-Policy, Cache-Control: no-store, Pragma: no-cache, plus Strict-Transport-Security when is_production()) and registered it in api/main.py.",
+      "test_result": "PASSED (tests/test_phase6_security_perf_reliability.py::test_security_headers_middleware_enforced_and_hsts_prod_only)",
+      "residual_risk": "FastAPI API-only surface does not render HTML, so CSP is omitted from JSON API responses; TLS termination itself remains an external ingress proxy responsibility.",
+      "status": "RESOLVED"
+    },
+    {
+      "finding_id": "SEC-03",
+      "category": "Privacy & Error-Path PII Scrubbing",
+      "severity": "MEDIUM",
+      "affected_files": [
+        "api/main.py",
+        "monitoring/telemetry.py"
+      ],
+      "reproduction": "Submitting an invalid payload containing email/card patterns triggered validation_exception_handler logging/returning raw error snippets without sanitize_pii(); TelemetryLogger.log_request also stored raw error_msg when called with exception messages.",
+      "evidence": "Code inspection of api/main.py validation_exception_handler and monitoring/telemetry.py log_request.",
+      "remediation": "Wrapped err_summary in api/main.py validation_exception_handler and error_msg in monitoring/telemetry.py log_request with sanitize_pii().",
+      "test_result": "PASSED (tests/test_phase6_security_perf_reliability.py::test_validation_error_and_telemetry_sanitize_pii)",
+      "residual_risk": "Regex-based sanitize_pii() reduces email/card/phone/UPI/token leakage in errors and telemetry, but regex detection cannot guarantee 100% redaction of free-form names, addresses, or obfuscated identifiers.",
+      "status": "MITIGATED"
+    },
+    {
+      "finding_id": "SEC-04",
+      "category": "Application Configuration / Bind Exposure (Bandit B104)",
+      "severity": "LOW",
+      "affected_files": [
+        "api/main.py",
+        "src/utils/config.py"
+      ],
+      "reproduction": "Bandit flagged default HOST='0.0.0.0' in api/main.py:1144 and src/utils/config.py:110.",
+      "evidence": "Bandit B104 findings (2/19 remaining MEDIUM in raw Bandit output) required for container/uvicorn ingress binding inside Docker.",
+      "remediation": "Accepted design behavior for containerized HTTP binding; documented reverse-proxy network isolation requirement in security/SECURITY_AUDIT.md and pilot/SECURITY_AND_PRIVACY.md.",
+      "test_result": "DOCUMENTED",
+      "residual_risk": "Direct public deployment without firewall or TLS reverse proxy would expose plain HTTP Uvicorn port directly; external ingress firewall/TLS proxy required.",
+      "status": "ACCEPTED_WITH_CONTROLS"
+    },
+    {
+      "finding_id": "SEC-05",
+      "category": "Supply Chain Vulnerability Audit (Offline Sandbox Blocker)",
+      "severity": "MEDIUM",
+      "affected_files": [
+        "requirements-runtime.txt",
+        "pyproject.toml",
+        ".github/workflows/ci.yml"
+      ],
+      "reproduction": "Running .venv/Scripts/pip-audit.exe --local --format json -o evidence/security/pip_audit_local.json inside the local sandbox failed contacting PyPI.",
+      "evidence": "Command exited 1 with '403 Client Error: Forbidden for url: https://pypi.org/pypi/accelerate/1.15.0/json' due to sandbox outbound network restrictions.",
+      "remediation": "Verified CI pipeline .github/workflows/ci.yml already executes pip-audit --local and pip-audit -r requirements-runtime.txt (Python >=3.11) on networked GitHub Actions runners alongside scripts/ci/check_dependency_sync.py.",
+      "test_result": "BLOCKED_SANDBOX_NETWORK (local offline environment cannot query PyPI CVE advisories)",
+      "residual_risk": "Live PyPI vulnerability state of current installed local packages could not be queried in offline mode; must be verified on connected CI runner.",
+      "status": "BLOCKED_EXTERNAL_INFRASTRUCTURE"
+    },
+    {
+      "finding_id": "PERF-01",
+      "category": "Neural CPU Latency Promotion Gate (G6)",
+      "severity": "HIGH",
+      "affected_files": [
+        "src/inference/engine.py",
+        "src/models/multilingual_dual_stream.py",
+        "docs/MODEL_PROMOTION_POLICY.md"
+      ],
+      "reproduction": "Execute cached dual_stream_gated_muril CPU inference benchmark via scripts/evaluation/run_phase6_benchmarks.py across 18 balanced EN/HI/HG samples (8 Torch threads).",
+      "evidence": "evidence/performance/phase6_benchmark_results.json measures total CPU P50=129.378ms, P95=155.644ms, P99=167.026ms, RSS +734.52MB; model forward pass accounts for 98.99% (128.284ms mean) while MuRIL tokenizer (0.658ms) and morphological features (0.644ms) total ~1.01%. Passes/fails G6 gate: passes_g6_cpu_gate=false (exceeds 150.0ms threshold).",
+      "remediation": "Confirmed deterministic heuristic fallback (P50=0.818ms, P95=1.628ms, 1053.49 req/s) remains safe real-time CPU production default; documented GPU/batch/distillation requirement for transformer deployment.",
+      "test_result": "MEASURED_GATE_NOT_MET (P95 155.644ms > 150.0ms CPU gate)",
+      "residual_risk": "Deploying full 12-layer MuRIL synchronously on CPU-only pods risks tail-latency breach above 150ms and +735MB per worker.",
+      "status": "DOCUMENTED_GATE_BLOCK"
+    },
+    {
+      "finding_id": "REL-03",
+      "category": "Disaster Recovery & WAL Online Backup",
+      "severity": "MEDIUM",
+      "affected_files": [
+        "src/pilot/shadow_pipeline.py"
+      ],
+      "reproduction": "Prior to Phase 6, SQLite WAL storage in src/pilot/shadow_pipeline.py lacked an online consistent backup or backup verification API.",
+      "evidence": "Code review of ShadowPipeline showed SQLite WAL mode without sqlite3.Connection.backup() export or post-restore hash-chain verification helper.",
+      "remediation": "Implemented ShadowPipeline.backup_database() using sqlite3.Connection.backup() and ShadowPipeline.verify_backup() validating prediction/review counts and full SHA-256 shadow_events hash chain.",
+      "test_result": "PASSED (evidence/reliability/phase6_reliability_results.json: backup 18.73ms, 40/40 restored, tamper_detected_after_mutation=true; tests/test_phase6_security_perf_reliability.py::test_shadow_backup_verify_restore_and_tamper_detection)",
+      "residual_risk": "Single-node SQLite on local disk has zero automatic cross-host replication; offsite encrypted backup scheduling must be configured at deployment layer.",
+      "status": "RESOLVED"
+    },
+    {
+      "finding_id": "REL-04",
+      "category": "Model Checkpoint Loading Compatibility Defect",
+      "severity": "HIGH",
+      "affected_files": [
+        "src/inference/engine.py",
+        "scripts/evaluation/run_phase6_benchmarks.py"
+      ],
+      "reproduction": "Loading research_v5 .pt checkpoints (which store 'trainable_state_dict', 'adaptation_mode', and float 'temperature_cat'/'temperature_prio') via state.get('model_state_dict', state) passed the outer metadata dict into load_state_dict(), raising RuntimeError on float 'temperature_cat'.",
+      "evidence": "Observed direct failure during initial run_phase6_benchmarks.py execution on dual_stream_gated_muril_gated_full_lora_r16_len128_rw20_s42.pt; verified actual checkpoint keys with torch.load(..., weights_only=True).",
+      "remediation": "Updated ClassifierInferenceEngine.from_checkpoint() in src/inference/engine.py to explicitly handle 'trainable_state_dict', attach & merge PEFT LoRA adapters when adaptation_mode indicates LoRA, reject unexpected keys, and load float temperature calibration buffers safely.",
+      "test_result": "PASSED (tests/test_phase6_security_perf_reliability.py::test_classifier_engine_loads_research_trainable_state_dict_format)",
+      "residual_risk": "Research .pt files lacking companion classifier_config.json still require export metadata packaging before ClassifierInferenceEngine.from_checkpoint() can infer all constructor flags.",
+      "status": "RESOLVED"
+    },
+    {
+      "finding_id": "REL-05",
+      "category": "Test Suite Cross-Test State Isolation Defect",
+      "severity": "LOW",
+      "affected_files": [
+        "tests/conftest.py"
+      ],
+      "reproduction": "Tests using monkeypatch.setenv('NEXUS_ADMIN_KEY', ...) + reload_config() (test_phase4_shadow_security.py, test_shadow_endpoints.py) left cached AppConfig pointing to the overwritten key after monkeypatch restored os.environ, causing subsequent test_api_concurrency_and_failure.py::test_failure_injection_rollback_and_strict_mode to fail with 403.",
+      "evidence": "Observed 403 == 404 in combined pytest execution before teardown fixture fix; confirmed zero failures (57 passed, 1 skipped) after fix.",
+      "remediation": "Added function-scoped autouse _sync_app_config_around_tests() fixture in tests/conftest.py to call reload_config() cleanly after every test teardown.",
+      "test_result": "PASSED (57 passed, 0 failed, 1 skipped Redis test in evidence/security/phase6_test_results.txt)",
+      "residual_risk": "None identified in test configuration synchronization; live Redis test remains skipped locally due to absent Redis daemon.",
+      "status": "RESOLVED"
+    }
+  ]
+}

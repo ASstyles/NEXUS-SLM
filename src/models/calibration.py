@@ -12,14 +12,20 @@ class TemperatureScalingCalibrator:
             raise ValueError("Temperature parameter must be positive (> 0.0)")
         self.temperature = temperature
 
-    def calibrate_probability(self, raw_prob: float) -> float:
+    def calibrate_probability(self, raw_prob: Optional[float]) -> Optional[float]:
         """Applies temperature scaling to a scalar confidence estimate [0, 1]."""
         if raw_prob is None:
+            return None
+        try:
+            prob_val = float(raw_prob)
+        except (TypeError, ValueError):
+            return None
+        if not math.isfinite(prob_val):
             return None
 
         # Clamp to avoid log(0)
         eps = 1e-6
-        p = min(max(raw_prob, eps), 1.0 - eps)
+        p = min(max(prob_val, eps), 1.0 - eps)
 
         # Logit transformation
         logit = math.log(p / (1.0 - p))
@@ -44,16 +50,25 @@ class CalibrationEvaluator:
             return {"ece": 0.0, "mce": 0.0, "brier_score": 0.0, "num_samples": 0}
 
         bin_boundaries = [i / num_bins for i in range(num_bins + 1)]
-        bins = [[] for _ in range(num_bins)]
+        bins: List[List[Tuple[float, float]]] = [[] for _ in range(num_bins)]
 
         for conf, acc in zip(confidences, accuracies):
             if conf is None:
                 continue
+            try:
+                conf_val = float(conf)
+            except (TypeError, ValueError):
+                continue
+            if not math.isfinite(conf_val):
+                continue
             # Find bin index
-            bin_idx = min(int(conf * num_bins), num_bins - 1)
-            bins[bin_idx].append((conf, 1.0 if acc else 0.0))
+            conf_clamped = min(max(conf_val, 0.0), 1.0)
+            bin_idx = min(int(conf_clamped * num_bins), num_bins - 1)
+            bins[bin_idx].append((conf_clamped, 1.0 if acc else 0.0))
 
-        total_samples = len(confidences)
+        total_samples = sum(len(b) for b in bins)
+        if total_samples == 0:
+            return {"ece": 0.0, "mce": 0.0, "brier_score": 0.0, "num_samples": 0}
         ece = 0.0
         mce = 0.0
         bin_details = []
@@ -85,8 +100,12 @@ class CalibrationEvaluator:
                 "gap": round(gap, 4),
             })
 
-        # Brier score
-        brier = sum((conf - (1.0 if acc else 0.0)) ** 2 for conf, acc in zip(confidences, accuracies) if conf is not None) / max(total_samples, 1)
+        # Brier score over finite scored samples
+        brier = sum(
+            (conf - acc_f) ** 2
+            for b in bins
+            for conf, acc_f in b
+        ) / max(total_samples, 1)
 
         return {
             "ece": round(ece, 4),
