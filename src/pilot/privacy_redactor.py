@@ -3,6 +3,9 @@
 import re
 from typing import Dict, Tuple
 
+# Maximum input length accepted by the privacy redaction pipeline (fail-closed above this bound).
+MAX_REDACTION_INPUT_CHARS = 100_000
+
 # Compiled regex patterns for sensitive customer identifiers and secrets
 CREDIT_CARD_REGEX = re.compile(r"\b(?:\d[ -]*?){13,16}\b")
 CVV_REGEX = re.compile(r"\b(cvv|cvc|security code)[:=\s]+(\d{3,4})\b", re.IGNORECASE)
@@ -28,18 +31,20 @@ UPI_REGEX = re.compile(
     r"\b[a-zA-Z0-9._-]{2,}@(?:ok[a-z]+|ybl|ibl|axl|paytm|sbi|icici|hdfcbank|upi|apl)\b",
     re.IGNORECASE,
 )
-OTP_REGEX = re.compile(
-    r"(?i)\b(otp|one[\s-]?time[\s-]?password|verification\s+code|pin)\b(\s*(?:is|:|=)?\s*)(\d{4,8})\b"
+# Linear-time keyword anchor regexes (paired with deterministic non-backtracking scanners below).
+OTP_LABEL_REGEX = re.compile(
+    r"(?i)\b(?:otp|one[\s-]?time[\s-]?password|verification\s+code|pin)\b"
+)
+ACCOUNT_LABEL_REGEX = re.compile(
+    r"(?i)\b(?:account|acct|customer|cust|user|member)(?=[_\s:#=-]|$)"
+)
+BANK_ACCOUNT_LABEL_REGEX = re.compile(
+    r"(?i)\bbank\s+account\b"
 )
 URL_REGEX = re.compile(r"https?://\S+", re.IGNORECASE)
 BEARER_REGEX = re.compile(
     r"(?i)\b(?:bearer|jwt)\s+[a-zA-Z0-9\-._~+/]+=*|"
     r"\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\b"
-)
-ACCOUNT_ID_REGEX = re.compile(
-    r"\b(?:account|acct|customer|cust|user|member)[_\s-]*(?:id|no|number|#)?\s*[:=#]\s*[A-Za-z0-9_-]{4,32}\b|"
-    r"\bbank\s+account(?:\s+number)?\s*(?:is|:|=)?\s*\d{9,18}\b",
-    re.IGNORECASE,
 )
 ADDRESS_REGEX = re.compile(
     r"\b(?:address|shipping\s+address|billing\s+address|addr)\s*[:=]\s*[^.;\n]{8,120}(?:\.\s*(?=\d{5,6}\b)[^.;\n]{0,20})?|"
@@ -51,16 +56,159 @@ NAME_REGEX = re.compile(
     r"\b(?:Mr\.|Mrs\.|Ms\.|Dr\.)\s+([A-Z][a-z]{1,25}(?:\s+[A-Z][a-z]{1,25})?)\b"
 )
 
+_ID_VALUE_CHARS = frozenset("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-")
+
+
+def _is_word_char(ch: str) -> bool:
+    return ch.isalnum() or ch == "_"
+
+
+def _skip_ws(text: str, pos: int) -> int:
+    n = len(text)
+    while pos < n and text[pos].isspace():
+        pos += 1
+    return pos
+
+
+def _redact_otp_tokens(text: str) -> Tuple[str, int]:
+    """Deterministically redact OTP/PIN codes in strict O(n) time without regex backtracking.
+
+    Matches `<label> [ws] [is|:|=] [ws] <4-8 digits>` while keeping the label and separator.
+    Because each whitespace run follows a disjoint keyword match and contains no keywords,
+    every character is inspected at most a constant number of times.
+    """
+    n = len(text)
+    out = []
+    cursor = 0
+    count = 0
+
+    for match in OTP_LABEL_REGEX.finditer(text):
+        start, end = match.span()
+        if start < cursor:
+            continue
+        pos = _skip_ws(text, end)
+        if pos >= n:
+            continue
+        if text[pos] in (":", "="):
+            pos = _skip_ws(text, pos + 1)
+        elif (
+            pos + 2 <= n
+            and text[pos:pos + 2].lower() == "is"
+            and (pos + 2 == n or not _is_word_char(text[pos + 2]))
+        ):
+            pos = _skip_ws(text, pos + 2)
+
+        digit_start = pos
+        while pos < n and text[pos].isascii() and text[pos].isdigit():
+            pos += 1
+        digit_len = pos - digit_start
+        if 4 <= digit_len <= 8 and (pos == n or not _is_word_char(text[pos])):
+            out.append(text[cursor:digit_start])
+            out.append("[REDACTED_OTP]")
+            cursor = pos
+            count += 1
+
+    if count == 0:
+        return text, 0
+    out.append(text[cursor:])
+    return "".join(out), count
+
+
+def _redact_account_ids(text: str) -> Tuple[str, int]:
+    """Deterministically redact account/customer IDs and bank account numbers in strict O(n) time."""
+    n = len(text)
+    # 1. Generic labeled IDs: `(account|acct|customer|cust|user|member)[_\s-]*(id|no|number|#)?\s*[:=#]\s*[A-Za-z0-9_-]{4,32}\b`
+    out = []
+    cursor = 0
+    count = 0
+    for match in ACCOUNT_LABEL_REGEX.finditer(text):
+        start, end = match.span()
+        if start < cursor:
+            continue
+        pos = end
+        while pos < n and (text[pos].isspace() or text[pos] in ("_", "-")):
+            pos += 1
+        for suffix in ("number", "id", "no", "#"):
+            slen = len(suffix)
+            if pos + slen <= n and text[pos:pos + slen].lower() == suffix:
+                if suffix == "#" or pos + slen == n or not _is_word_char(text[pos + slen]):
+                    pos += slen
+                    break
+        pos = _skip_ws(text, pos)
+        if pos >= n or text[pos] not in (":", "=", "#"):
+            continue
+        pos = _skip_ws(text, pos + 1)
+        val_start = pos
+        while pos < n and text[pos] in _ID_VALUE_CHARS:
+            pos += 1
+        val_len = pos - val_start
+        if 4 <= val_len <= 32 and (pos == n or not _is_word_char(text[pos])):
+            out.append(text[cursor:start])
+            out.append("[REDACTED_ACCOUNT_ID]")
+            cursor = pos
+            count += 1
+    if count > 0:
+        out.append(text[cursor:])
+        text = "".join(out)
+
+    # 2. Bank account numbers: `bank\s+account(?:\s+number)?\s*(?:is|:|=)?\s*\d{9,18}\b`
+    n = len(text)
+    out2 = []
+    cursor = 0
+    bank_count = 0
+    for match in BANK_ACCOUNT_LABEL_REGEX.finditer(text):
+        start, end = match.span()
+        if start < cursor:
+            continue
+        pos = _skip_ws(text, end)
+        if (
+            pos + 6 <= n
+            and text[pos:pos + 6].lower() == "number"
+            and (pos + 6 == n or not _is_word_char(text[pos + 6]))
+        ):
+            pos = _skip_ws(text, pos + 6)
+        if pos < n and text[pos] in (":", "="):
+            pos = _skip_ws(text, pos + 1)
+        elif (
+            pos + 2 <= n
+            and text[pos:pos + 2].lower() == "is"
+            and (pos + 2 == n or not _is_word_char(text[pos + 2]))
+        ):
+            pos = _skip_ws(text, pos + 2)
+        digit_start = pos
+        while pos < n and text[pos].isascii() and text[pos].isdigit():
+            pos += 1
+        digit_len = pos - digit_start
+        if 9 <= digit_len <= 18 and (pos == n or not _is_word_char(text[pos])):
+            out2.append(text[cursor:start])
+            out2.append("[REDACTED_ACCOUNT_ID]")
+            cursor = pos
+            bank_count += 1
+    if bank_count > 0:
+        out2.append(text[cursor:])
+        text = "".join(out2)
+
+    return text, count + bank_count
+
 
 class PrivacyRedactor:
     """Sanitizes ticket content by redacting PII, payment credentials, and secrets prior to inference/logging."""
+
+    MAX_INPUT_CHARS = MAX_REDACTION_INPUT_CHARS
 
     @classmethod
     def redact_sensitive_data(cls, text: str) -> Tuple[str, Dict[str, int]]:
         """
         Replaces sensitive personal and financial identifiers with safety tokens.
+        Fails closed with ValueError if input exceeds MAX_INPUT_CHARS.
         Returns (sanitized_text, redaction_counts).
         """
+        if not isinstance(text, str):
+            raise TypeError(f"Expected str input for privacy redaction, got {type(text).__name__}.")
+        if len(text) > cls.MAX_INPUT_CHARS:
+            raise ValueError(
+                f"Input length ({len(text)}) exceeds maximum supported privacy redaction limit ({cls.MAX_INPUT_CHARS})."
+            )
         redactions = {
             "credit_card": 0,
             "cvv": 0,
@@ -116,7 +264,7 @@ class PrivacyRedactor:
             return "password: [PASSWORD_REDACTED]"
         sanitized = PASSWORD_REGEX.sub(_pwd_sub, sanitized)
 
-        sanitized, n_otp = OTP_REGEX.subn(r"\1\2[REDACTED_OTP]", sanitized)
+        sanitized, n_otp = _redact_otp_tokens(sanitized)
         redactions["otp"] = n_otp
 
         # 5. Redact PAN, UPI VPAs, Emails, Aadhaar & Phones (UPI before generic email)
@@ -149,7 +297,7 @@ class PrivacyRedactor:
         sanitized, n_name = NAME_REGEX.subn("[REDACTED_NAME]", sanitized)
         redactions["name"] = n_name
 
-        sanitized, n_acct = ACCOUNT_ID_REGEX.subn("[REDACTED_ACCOUNT_ID]", sanitized)
+        sanitized, n_acct = _redact_account_ids(sanitized)
         redactions["account_id"] = n_acct
 
         sanitized, n_addr = ADDRESS_REGEX.subn("[REDACTED_ADDRESS]", sanitized)

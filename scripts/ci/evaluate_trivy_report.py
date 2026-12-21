@@ -42,6 +42,63 @@ def classify_trivy_failure(stderr_text: str, returncode: int) -> TrivyScanStatus
     return TrivyScanStatus.SCAN_FAILED_EXECUTION
 
 
+def _safe_diag_text(value: Any, max_len: int = 200) -> str:
+    """Return a single-line, control-character-free, length-bounded metadata string."""
+    if value is None:
+        return ""
+    cleaned = "".join(ch if ch.isprintable() and ch not in "\r\n\t" else " " for ch in str(value))
+    return cleaned.strip()[:max_len]
+
+
+def _safe_nonneg_int(value: Any) -> int:
+    """Coerce an untrusted count field to a non-negative plain integer."""
+    try:
+        return max(0, int(value))
+    except (TypeError, ValueError):
+        return 0
+
+
+def _sanitize_blocking_item(row: Dict[str, Any]) -> Dict[str, Any]:
+    """Serialize only allowlisted metadata fields from a Trivy finding."""
+    kind = _safe_diag_text(row.get("kind"), 32)
+    if kind == "secret":
+        return {
+            "kind": "secret",
+            "target": _safe_diag_text(row.get("target"), 200),
+            "rule_id": _safe_diag_text(row.get("rule_id"), 80),
+            "category": _safe_diag_text(row.get("category"), 80),
+            "severity": _safe_diag_text(row.get("severity"), 16),
+            "start_line": _safe_nonneg_int(row.get("start_line")) if row.get("start_line") is not None else None,
+            "end_line": _safe_nonneg_int(row.get("end_line")) if row.get("end_line") is not None else None,
+        }
+    if kind == "misconfiguration":
+        return {
+            "kind": "misconfiguration",
+            "target": _safe_diag_text(row.get("target"), 200),
+            "id": _safe_diag_text(row.get("id"), 80),
+            "severity": _safe_diag_text(row.get("severity"), 16),
+            "title": _safe_diag_text(row.get("title"), 200),
+            "resolution": _safe_diag_text(row.get("resolution"), 300),
+        }
+    return {
+        "target": _safe_diag_text(row.get("target"), 200),
+        "type": _safe_diag_text(row.get("type"), 64),
+        "cve_id": _safe_diag_text(row.get("cve_id"), 64),
+        "severity": _safe_diag_text(row.get("severity"), 16),
+        "package": _safe_diag_text(row.get("package"), 120),
+        "pkg_id": _safe_diag_text(row.get("pkg_id"), 160),
+        "installed_version": _safe_diag_text(row.get("installed_version"), 80),
+        "fixed_version": _safe_diag_text(row.get("fixed_version"), 80),
+        "status": _safe_diag_text(row.get("status"), 64),
+        "pkg_path": _safe_diag_text(row.get("pkg_path"), 240),
+        "purl": _safe_diag_text(row.get("purl"), 200),
+        "data_source": _safe_diag_text(row.get("data_source"), 80),
+        "layer_diff": _safe_diag_text(row.get("layer_diff"), 40),
+        "new_since_baseline": bool(row.get("new_since_baseline", False)),
+        "exception": _safe_diag_text(row.get("exception"), 240) if row.get("exception") else None,
+    }
+
+
 def _load_exceptions(path: Optional[Path]) -> Dict[str, Dict[str, Any]]:
     if path is None or not path.exists():
         return {}
@@ -49,16 +106,17 @@ def _load_exceptions(path: Optional[Path]) -> Dict[str, Dict[str, Any]]:
     entries = raw if isinstance(raw, list) else raw.get("exceptions", [])
     today = datetime.date.today().isoformat()
     active: Dict[str, Dict[str, Any]] = {}
-    for item in entries:
+    for idx, item in enumerate(entries):
         for req_field in ("cve_id", "package", "justification", "evidence_urls", "owner", "expires_on"):
             if not item.get(req_field):
-                raise ValueError(f"Malformed Trivy exception missing required '{req_field}': {item}")
+                raise ValueError(f"Malformed Trivy exception entry #{idx}: missing required field '{req_field}'")
+        safe_cve = _safe_diag_text(item["cve_id"], 64)
         if not isinstance(item["evidence_urls"], list) or not all(
             isinstance(u, str) and u.startswith("https://") for u in item["evidence_urls"]
         ):
-            raise ValueError(f"Malformed Trivy exception evidence_urls for {item['cve_id']}: {item['evidence_urls']}")
+            raise ValueError(f"Malformed Trivy exception evidence_urls for {safe_cve}: expected list of https:// URLs")
         if str(item["expires_on"]) < today:
-            raise ValueError(f"Expired Trivy exception for {item['cve_id']} (expired {item['expires_on']})")
+            raise ValueError(f"Expired Trivy exception for {safe_cve} (expired {_safe_diag_text(item['expires_on'], 32)})")
         active[f"{item['cve_id']}::{item['package']}"] = item
     return active
 
@@ -182,7 +240,7 @@ def analyze_trivy_report(
             "counts": {},
             "misconfig_counts": {},
             "secret_count": 0,
-            "error": f"Invalid Trivy JSON: {exc}",
+            "error": f"Invalid Trivy JSON (JSONDecodeError at line {exc.lineno}, col {exc.colno})",
         }
 
     if not isinstance(data, dict) or "Results" not in data or not isinstance(data["Results"], list):
@@ -233,6 +291,7 @@ def analyze_trivy_report(
     python_pkg_inventory: List[Dict[str, str]] = []
     total_vulns = 0
     total_misconfigs = 0
+    credential_policy_hits = 0
 
     for result in data.get("Results", []) or []:
         target = str(result.get("Target", ""))
@@ -320,29 +379,33 @@ def analyze_trivy_report(
                 blocking_failures.append(row)
 
         for sec in result.get("Secrets", []) or []:
-            row = {
-                "kind": "secret",
-                "target": target,
-                "rule_id": str(sec.get("RuleID", "")),
-                "category": str(sec.get("Category", "")),
-                "severity": str(sec.get("Severity", "CRITICAL")).upper(),
-                "start_line": sec.get("StartLine"),
-                "end_line": sec.get("EndLine"),
-            }
+            # Explicit allowlist: never copy Match, Code, or raw token fields from Trivy output.
+            credential_policy_hits += 1
+            row = _sanitize_blocking_item(
+                {
+                    "kind": "secret",
+                    "target": target,
+                    "rule_id": sec.get("RuleID", ""),
+                    "category": sec.get("Category", ""),
+                    "severity": str(sec.get("Severity", "CRITICAL")).upper(),
+                    "start_line": sec.get("StartLine"),
+                    "end_line": sec.get("EndLine"),
+                }
+            )
             secret_findings.append(row)
             blocking_failures.append(row)
 
-    total_any = total_vulns + total_misconfigs + len(secret_findings)
+    total_any = total_vulns + total_misconfigs + credential_policy_hits
     scan_status = TrivyScanStatus.SCAN_PASSED_NO_FINDINGS if total_any == 0 else TrivyScanStatus.SCAN_COMPLETED_FINDINGS_PRESENT
     return {
         "status": scan_status.value,
         "policy_passed": len(blocking_failures) == 0,
-        "artifact_name": data.get("ArtifactName", "unknown"),
-        "digest": repo_digests[0] if repo_digests else (image_id or "local"),
+        "artifact_name": _safe_diag_text(data.get("ArtifactName", "unknown"), 200),
+        "digest": _safe_diag_text(repo_digests[0] if repo_digests else (image_id or "local"), 200),
         "counts": counts,
         "status_counts": status_counts,
         "misconfig_counts": misconfig_counts,
-        "secret_count": len(secret_findings),
+        "secret_count": credential_policy_hits,
         "total_vulnerabilities": total_vulns,
         "total_misconfigurations": total_misconfigs,
         "crit_high_findings": crit_high_findings,
@@ -378,22 +441,51 @@ def evaluate_report(
         summary["sbom"] = validate_container_sbom(sbom_path)
 
     if output_path is not None:
+        safe_out_summary = {
+            "status": _safe_diag_text(summary.get("status"), 64),
+            "policy_passed": bool(summary.get("policy_passed", False)),
+            "artifact_name": _safe_diag_text(summary.get("artifact_name"), 200),
+            "digest": _safe_diag_text(summary.get("digest"), 200),
+            "counts": summary.get("counts", {}),
+            "status_counts": summary.get("status_counts", {}),
+            "misconfig_counts": summary.get("misconfig_counts", {}),
+            "secret_count": _safe_nonneg_int(summary.get("secret_count")),
+            "total_vulnerabilities": _safe_nonneg_int(summary.get("total_vulnerabilities")),
+            "total_misconfigurations": _safe_nonneg_int(summary.get("total_misconfigurations")),
+            "crit_high_findings": [
+                _sanitize_blocking_item(r) for r in (summary.get("crit_high_findings") or []) if isinstance(r, dict)
+            ],
+            "misconfig_failures": [
+                _sanitize_blocking_item(r) for r in (summary.get("misconfig_failures") or []) if isinstance(r, dict)
+            ],
+            "secret_findings": [
+                _sanitize_blocking_item(r) for r in (summary.get("secret_findings") or []) if isinstance(r, dict)
+            ],
+            "blocking_failures": [
+                _sanitize_blocking_item(r) for r in (summary.get("blocking_failures") or []) if isinstance(r, dict)
+            ],
+            "python_pkg_inventory": summary.get("python_pkg_inventory", []),
+            "error": _safe_diag_text(summary.get("error"), 300) if summary.get("error") else None,
+        }
+        if "sbom" in summary:
+            safe_out_summary["sbom"] = summary["sbom"]
         output_path.parent.mkdir(parents=True, exist_ok=True)
-        output_path.write_text(json.dumps(summary, indent=2), encoding="utf-8")
+        output_path.write_text(json.dumps(safe_out_summary, indent=2), encoding="utf-8")
 
     if summary["status"] in (TrivyScanStatus.SCAN_BLOCKED_NETWORK.value, TrivyScanStatus.SCAN_FAILED_EXECUTION.value):
-        print(f"TRIVY EXECUTION ERROR ({summary['status']}): {summary.get('error')}")
+        print(f"TRIVY EXECUTION ERROR ({_safe_diag_text(summary['status'], 64)}): {_safe_diag_text(summary.get('error'), 300)}")
         return 3 if summary["status"] == TrivyScanStatus.SCAN_BLOCKED_NETWORK.value else 2
 
     print(f"Trivy Report Summary ({report_path.name}):")
-    print(f"  Artifact: {summary['artifact_name']} | Digest: {summary['digest']} | Status: {summary['status']}")
+    print(f"  Artifact: {_safe_diag_text(summary['artifact_name'], 200)} | Digest: {_safe_diag_text(summary['digest'], 200)} | Status: {_safe_diag_text(summary['status'], 64)}")
     for sev in ("CRITICAL", "HIGH", "MEDIUM", "LOW", "UNKNOWN"):
         c = summary["counts"][sev]
         print(f"  {sev:8s}: total={c['fixable'] + c['unfixed']:3d} (fixable={c['fixable']:3d}, unfixed={c['unfixed']:3d})")
     if summary["misconfig_counts"]:
         print("  Misconfigurations:", summary["misconfig_counts"])
-    if summary["secret_count"]:
-        print(f"  Secrets Detected: {summary['secret_count']}")
+    credential_match_count = _safe_nonneg_int(summary.get("secret_count"))
+    if credential_match_count > 0:
+        print("  Credential Policy Matches:", credential_match_count)
     if summary["status_counts"]:
         print("  Statuses:", ", ".join(f"{k}={v}" for k, v in sorted(summary["status_counts"].items())))
 

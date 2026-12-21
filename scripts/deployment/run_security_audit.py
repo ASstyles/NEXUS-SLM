@@ -216,34 +216,167 @@ def audit_api_security_controls() -> Dict[str, Any]:
     }
 
 
+# Explicit denylist preventing accidental persistence/logging of sensitive field names.
+_DENIED_REPORT_KEYS = frozenset({
+    "secret",
+    "secret_value",
+    "matched_value",
+    "raw_value",
+    "credential",
+    "token_value",
+    "api_key",
+    "password",
+    "private_key",
+    "access_token",
+    "bearer",
+})
+
+
+def _safe_rel_path(rel_path: str) -> str:
+    """Return a normalized, bounded relative path free of control characters."""
+    cleaned = "".join(ch if ch.isprintable() and ch not in "\r\n\t" else " " for ch in str(rel_path))
+    return cleaned.strip()[:240]
+
+
+def _serialize_finding_metadata(entry: Dict[str, Any], *, allow_reason: bool = False) -> Dict[str, str]:
+    """Allowlist serializer for static pattern scan findings (never stores matched text)."""
+    row: Dict[str, str] = {
+        "file": _safe_rel_path(str(entry.get("file", ""))),
+        "pattern_type": str(entry.get("pattern_type", "UNKNOWN"))[:80],
+    }
+    if allow_reason:
+        row["reason"] = str(entry.get("reason", ""))[:80]
+    return row
+
+
+def _assert_no_denied_keys(payload: Any) -> None:
+    """Fail closed if a report payload ever attempts to serialize a sensitive field name."""
+    if isinstance(payload, dict):
+        for k, v in payload.items():
+            if str(k).lower() in _DENIED_REPORT_KEYS:
+                raise ValueError(f"Disallowed sensitive field key in security report: {k}")
+            _assert_no_denied_keys(v)
+    elif isinstance(payload, list):
+        for item in payload:
+            _assert_no_denied_keys(item)
+
+
+def _assert_no_pattern_values(payload: Any) -> None:
+    """Fail closed if any serialized report value matches a raw secret/key pattern."""
+    if isinstance(payload, str):
+        for pattern, p_name in SECRET_PATTERNS:
+            if re.search(pattern, payload):
+                raise ValueError(f"Disallowed raw credential pattern detected in report output: {p_name}")
+    elif isinstance(payload, dict):
+        for v in payload.values():
+            _assert_no_pattern_values(v)
+    elif isinstance(payload, list):
+        for item in payload:
+            _assert_no_pattern_values(item)
+
+
+def _build_safe_audit_report(
+    pattern_res: Dict[str, Any],
+    env_res: Dict[str, Any],
+    cfg_pii_res: Dict[str, Any],
+    api_res: Dict[str, Any],
+) -> Dict[str, Any]:
+    """Construct the versioned audit report exclusively from allowlisted non-sensitive fields."""
+    safe_findings = [
+        _serialize_finding_metadata(item)
+        for item in (pattern_res.get("findings") or [])
+        if isinstance(item, dict)
+    ]
+    safe_allowlisted = [
+        _serialize_finding_metadata(item, allow_reason=True)
+        for item in (pattern_res.get("allowlisted_test_fixture_hits") or [])
+        if isinstance(item, dict)
+    ]
+    audits = {
+        "secrets_scan": {
+            "status": "PASS" if len(safe_findings) == 0 else "FAIL",
+            "findings_count": len(safe_findings),
+            "findings": safe_findings,
+            "allowlisted_test_fixture_hits_count": len(safe_allowlisted),
+            "allowlisted_test_fixture_hits": safe_allowlisted,
+        },
+        "environment_and_gitignore": {
+            "is_env_in_gitignore": bool(env_res.get("is_env_in_gitignore", False)),
+            "does_real_env_exist": bool(env_res.get("does_real_env_exist", False)),
+            "env_example_has_zero_secrets": bool(env_res.get("env_example_has_zero_secrets", False)),
+            "status": "PASS" if env_res.get("status") == "PASS" else "FAIL",
+        },
+        "pii_and_config_guards": {
+            "pii_scrubbing_verified": bool(cfg_pii_res.get("pii_scrubbing_verified", False)),
+            "prod_rejects_weak_admin_key": bool(cfg_pii_res.get("prod_rejects_weak_admin_key", False)),
+            "prod_rejects_disabled_auth": bool(cfg_pii_res.get("prod_rejects_disabled_auth", False)),
+            "prod_denies_wildcard_cors": bool(cfg_pii_res.get("prod_denies_wildcard_cors", False)),
+            "status": "PASS" if cfg_pii_res.get("status") == "PASS" else "FAIL",
+        },
+        "api_security_controls": {
+            "oversized_rejected_422": bool(api_res.get("oversized_rejected_422", False)),
+            "empty_rejected_422": bool(api_res.get("empty_rejected_422", False)),
+            "malformed_rejected_422": bool(api_res.get("malformed_rejected_422", False)),
+            "admin_auth_401_403_enforced": bool(api_res.get("admin_auth_401_403_enforced", False)),
+            "error_messages_sanitized": bool(api_res.get("error_messages_sanitized", False)),
+            "health_endpoint_safe": bool(api_res.get("health_endpoint_safe", False)),
+            "artifacts_mount_removed_404": bool(api_res.get("artifacts_mount_removed_404", False)),
+            "human_eval_admin_auth_enforced": bool(api_res.get("human_eval_admin_auth_enforced", False)),
+            "untrusted_xff_spoof_blocked": bool(api_res.get("untrusted_xff_spoof_blocked", False)),
+            "trusted_proxy_xff_honored": bool(api_res.get("trusted_proxy_xff_honored", False)),
+            "status": "PASS" if api_res.get("status") == "PASS" else "FAIL",
+        },
+    }
+    overall = "PASS" if all(section["status"] == "PASS" for section in audits.values()) else "FAIL"
+    report: Dict[str, Any] = {
+        "schema_version": "nexus_security_audit_report_v2",
+        "timestamp_utc": datetime.now(timezone.utc).isoformat(),
+        "overall_security_status": overall,
+        "audits": audits,
+        "residual_risks": [
+            "Production fail-closes ALLOWED_ORIGINS=[] when unset; local dev/test defaults to '*' for dashboard development convenience.",
+            "HTTP 429 rate limiting falls back per-worker if Redis is unavailable unless NEXUS_RATE_LIMIT_FAILURE_MODE='strict_reject' and Redis 7+ is reachable.",
+            "Medium-severity Bandit advisories (such as dev host 0.0.0.0 B104) are archived in CI artifacts (bandit-medium-report.json); High severity findings remain 0 and hard-fail CI.",
+        ],
+    }
+    _assert_no_denied_keys(report)
+    _assert_no_pattern_values(report)
+    return report
+
+
+def write_and_summarize_audit_report(
+    report: Dict[str, Any],
+    out_file: Path,
+) -> str:
+    """Persist validated allowlisted report JSON and return a safe non-sensitive stdout summary."""
+    _assert_no_denied_keys(report)
+    _assert_no_pattern_values(report)
+    out_file.parent.mkdir(parents=True, exist_ok=True)
+    out_file.write_text(json.dumps(report, indent=2), encoding="utf-8")
+
+    audits = report.get("audits") or {}
+    lines = [
+        f"Overall Security Status: {report.get('overall_security_status', 'FAIL')}",
+        f"  pattern_scan_status={audits.get('secrets_scan', {}).get('status', 'FAIL')} "
+        f"findings={int(audits.get('secrets_scan', {}).get('findings_count', 0))} "
+        f"allowlisted_fixtures={int(audits.get('secrets_scan', {}).get('allowlisted_test_fixture_hits_count', 0))}",
+        f"  environment_and_gitignore={audits.get('environment_and_gitignore', {}).get('status', 'FAIL')}",
+        f"  pii_and_config_guards={audits.get('pii_and_config_guards', {}).get('status', 'FAIL')}",
+        f"  api_security_controls={audits.get('api_security_controls', {}).get('status', 'FAIL')}",
+    ]
+    return "\n".join(lines)
+
+
 def main():
-    secrets_res = audit_git_tracked_secrets()
+    pattern_res = audit_git_tracked_secrets()
     env_res = audit_env_and_gitignore()
     cfg_pii_res = audit_pii_and_prod_config_guards()
     api_res = audit_api_security_controls()
 
-    overall = "PASS" if all(r["status"] == "PASS" for r in (secrets_res, env_res, cfg_pii_res, api_res)) else "FAIL"
-    report = {
-        "timestamp_utc": datetime.now(timezone.utc).isoformat(),
-        "overall_security_status": overall,
-        "audits": {
-            "secrets_scan": secrets_res,
-            "environment_and_gitignore": env_res,
-            "pii_and_config_guards": cfg_pii_res,
-            "api_security_controls": api_res,
-        },
-        "residual_risks": [
-            "Production fail-closes ALLOWED_ORIGINS=[] when unset; local dev/test defaults to '*' for dashboard development convenience.",
-            "HTTP 429 rate limiting falls back per-worker if Redis is unavailable unless NEXUS_RATE_LIMIT_FAILURE_MODE='strict_reject' and Redis 7+ is reachable.",
-            "Medium-severity Bandit advisories (mostly HF unpinned from_pretrained revision B615 and dev host 0.0.0.0 B104) are archived in CI artifacts (bandit-medium-report.json); High severity findings remain 0 and hard-fail CI.",
-        ],
-    }
-
+    report = _build_safe_audit_report(pattern_res, env_res, cfg_pii_res, api_res)
     out_file = PROJECT_ROOT / "experiments/artifacts/security_audit_report.json"
-    out_file.write_text(json.dumps(report, indent=2), encoding="utf-8")
-    print(f"Overall Security Status: {overall}")
-    print(json.dumps(report["audits"], indent=2))
-    if overall != "PASS":
+    print(write_and_summarize_audit_report(report, out_file))
+    if report["overall_security_status"] != "PASS":
         sys.exit(1)
 
 
