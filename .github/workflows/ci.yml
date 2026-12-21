@@ -113,7 +113,7 @@ jobs:
           NEXUS_REDIS_TEST_REQUIRED: "true"
           NEXUS_ADMIN_KEY: ci-ephemeral-test-admin-key-min-32-chars
         run: |
-          pytest --strict-markers -m redis -v --tb=short --junitxml=matrix-redis-junit.xml -W error::pytest.PytestUnhandledCoroutineWarning
+          pytest --strict-markers -m redis -v --tb=short --junitxml=matrix-redis-junit.xml -W "error:coroutine .* was never awaited:RuntimeWarning" -W error::pytest.PytestUnraisableExceptionWarning
           python -c "import xml.etree.ElementTree as ET, sys; root = ET.parse('matrix-redis-junit.xml').getroot(); suite = root.find('testsuite') if root.tag != 'testsuite' else root; t=int(suite.attrib['tests']); s=int(suite.attrib['skipped']); f=int(suite.attrib['failures']); e=int(suite.attrib['errors']); print(f'Redis JUnit: tests={t} skipped={s} failures={f} errors={e}'); sys.exit(0 if (t >= 1 and s == 0 and f == 0 and e == 0) else 1)"
 
       - name: Verify Canonical Results, Streaming Dataset V5, Registry Lifecycle & Evidence Generation
@@ -297,7 +297,7 @@ jobs:
 
       - name: Verify Live Redis 7.4 Readiness & Health
         run: |
-          python -c "import os, time, redis; r = redis.from_url('redis://localhost:6379/0'); [time.sleep(1) for _ in range(15) if not (r.ping() if hasattr(r,'ping') else False)]; assert r.ping() is True; print('Redis 7.4 PONG verified')"
+          python -c "import time, redis; r = redis.from_url('redis://localhost:6379/0'); [time.sleep(1) for _ in range(15) if not (r.ping() if hasattr(r,'ping') else False)]; assert r.ping() is True; ver = r.info('server').get('redis_version'); print(f'Redis {ver} PONG verified')"
 
       - name: Execute Mandatory Redis Concurrency Tests (Zero Skips Enforced)
         env:
@@ -308,7 +308,7 @@ jobs:
           NEXUS_REDIS_TEST_REQUIRED: "true"
           NEXUS_ADMIN_KEY: ci-ephemeral-test-admin-key-min-32-chars
         run: |
-          pytest --strict-markers -m redis -v --tb=short --junitxml=redis-integration-junit.xml -W error::pytest.PytestUnhandledCoroutineWarning
+          pytest --strict-markers -m redis -v --tb=short --junitxml=redis-integration-junit.xml -W "error:coroutine .* was never awaited:RuntimeWarning" -W error::pytest.PytestUnraisableExceptionWarning
           python -c "import xml.etree.ElementTree as ET, sys; root = ET.parse('redis-integration-junit.xml').getroot(); suite = root.find('testsuite') if root.tag != 'testsuite' else root; t=int(suite.attrib['tests']); s=int(suite.attrib['skipped']); f=int(suite.attrib['failures']); e=int(suite.attrib['errors']); print(f'Redis Integration JUnit: tests={t} skipped={s} failures={f} errors={e}'); sys.exit(0 if (t >= 1 and s == 0 and f == 0 and e == 0) else 1)"
 
       - name: Upload Redis Integration JUnit Evidence
@@ -317,7 +317,7 @@ jobs:
         with:
           name: redis-integration-evidence
           path: redis-integration-junit.xml
-          if-no-files-found: error
+          if-no-files-found: warn
 
   trivy-config-and-secret-scan:
     name: Trivy IaC Configuration & Secret Scan

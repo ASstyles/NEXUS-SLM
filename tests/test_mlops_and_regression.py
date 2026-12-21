@@ -95,9 +95,9 @@ def test_verified_model_regression_floors():
 def test_formal_promotion_gate_status_disclosure():
     """Verify MODEL_PROMOTION_POLICY.md gates remain strict and block premature promotion.
 
-    Demonstrates honestly that `dual_stream_gated_muril` does NOT yet clear Promotion Gates G2
-    (unseen-org non-inferiority vs Calibrated Linear SVM), G7 (5-seed completion), or an
-    >= 0.80 per-seed `escalation_recall` floor (seed 1337 = 0.7987), so it stays
+    Even after 5-seed execution completed (G7 count=5), `dual_stream_gated_muril` STILL
+    does NOT clear Promotion Gate G2 (unseen-org non-inferiority vs Calibrated Linear SVM)
+    or an >= 0.80 per-seed `escalation_recall` floor (seed 1337 = 0.7987), so it stays
     EXPERIMENTAL_NOT_PROMOTED rather than lowering promotion criteria.
     """
     ms = json.loads(Path("experiments/artifacts/research_v5/multiseed_runs.json").read_text(encoding="utf-8"))
@@ -113,6 +113,6 @@ def test_formal_promotion_gate_status_disclosure():
     passes_g7_five_seed = len(ds_runs) >= 5
     passes_esc_80_all_seeds = min_esc_rec >= 0.80
 
+    assert passes_g7_five_seed is True
     assert passes_g2_unseen_org is False
-    assert passes_g7_five_seed is False
     assert passes_esc_80_all_seeds is False

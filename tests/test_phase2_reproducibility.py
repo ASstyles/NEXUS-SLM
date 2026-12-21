@@ -12,7 +12,7 @@ from scripts.training.submit_kaggle_research_v5 import generate_kaggle_runner_so
 
 
 def test_five_seed_artifacts_and_honest_partial_matrix():
-    """Verify compiled 5-seed reports accurately track 12/20 verified transformer runs."""
+    """Verify compiled 5-seed reports accurately track 20/20 verified transformer runs."""
     res_p = Path("experiments/five_seed_results.json")
     mat_p = Path("experiments/experiment_matrix.json")
     man_p = Path("experiments/seed_manifest.json")
@@ -25,27 +25,25 @@ def test_five_seed_artifacts_and_honest_partial_matrix():
     mat = json.loads(mat_p.read_text(encoding="utf-8"))
 
     assert res["canonical_seeds"] == [7, 42, 99, 1337, 2026]
-    assert res["completed_seeds"] == [42, 1337, 2026]
-    assert res["pending_seeds"] == [7, 99]
-    assert res["all_five_seeds_complete"] is False
-    assert res["report_status"] == "PRELIMINARY_PARTIAL_FIVE_SEED"
+    assert res["completed_seeds"] == [7, 42, 99, 1337, 2026]
+    assert res["pending_seeds"] == []
+    assert res["all_five_seeds_complete"] is True
+    assert res["report_status"] == "COMPLETE_FIVE_SEED"
     assert mat["total_target_experiments"] == 20
-    assert mat["verified_target_experiments"] == 12
-    assert mat["blocked_or_pending_experiments"] == 8
+    assert mat["verified_target_experiments"] == 20
+    assert mat["blocked_or_pending_experiments"] == 0
 
-    # Verify non-finalist seed=7 does not mark transformer matrix cells as VERIFIED
-    pending_cells = [c for c in mat["cells"] if c["seed"] in (7, 99)]
-    assert len(pending_cells) == 8
-    assert all(c["status"] == "BLOCKED_EXTERNAL_COMPUTE" for c in pending_cells)
+    assert len(mat["cells"]) == 20
+    assert all(c["status"] == "VERIFIED" for c in mat["cells"])
 
 
 def test_reports_summary_removes_false_rtx2050_claim():
     """Verify reports.py never injects unverified local RTX 2050 claims."""
     summary_md = build_results_summary_block()
     assert "RTX 2050" not in summary_md
-    assert "3/5 Completed" in summary_md
-    assert "[42, 1337, 2026]" in summary_md
-    assert "[7, 99]" in summary_md
+    assert "Complete Five-Seed GPU Evaluation" in summary_md
+    assert "[42, 1337, 2026, 7, 99]" in summary_md
+    assert "Dataset V5 Five-Seed Stability" in summary_md
 
 
 def test_atomic_write_and_single_seed_validation(tmp_path: Path):

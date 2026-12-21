@@ -21,7 +21,7 @@ import tarfile
 import time
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List
 
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
 if str(PROJECT_ROOT) not in sys.path:
@@ -34,8 +34,6 @@ from evaluation.ai_judge.kaggle.submit_clean_full_evaluation import (  # noqa: E
     _verify_clean_full_inputs,
 )
 from evaluation.ai_judge.kaggle.submit_synthetic_qualification import (  # noqa: E402
-    _get_kernel_meta,
-    _parse_version,
     get_authenticated_username,
     run_kaggle_cli,
 )
@@ -301,19 +299,37 @@ def submit_and_wait_v4(username: str, kernel_slug: str = DEFAULT_V4_KERNEL_SLUG,
             tf.add(PROJECT_ROOT / rel, arcname=rel)
     b64 = base64.b64encode(buf.getvalue()).decode("ascii")
 
-    cell1 = f'''import base64, hashlib, importlib.metadata, io, os, shutil, subprocess, sys, tarfile
+    cell1 = f'''import base64
+import hashlib
+import importlib.metadata
+import io
+import os
+import shutil
+import subprocess
+import sys
+import tarfile
 from pathlib import Path
+
 os.environ["HF_HUB_ENABLE_HF_TRANSFER"] = "0"
 pkgs = ["lm-format-enforcer>=0.10.6"]
+
+
 def _ver(n):
-    try: return importlib.metadata.version(n)
-    except importlib.metadata.PackageNotFoundError: return None
-if _ver("transformers") != "4.57.6": pkgs.append("transformers==4.57.6")
+    try:
+        return importlib.metadata.version(n)
+    except importlib.metadata.PackageNotFoundError:
+        return None
+
+
+if _ver("transformers") != "4.57.6":
+    pkgs.append("transformers==4.57.6")
 for p in ("bitsandbytes>=0.45.0", "accelerate>=0.34.0", "pydantic>=2.8.0", "pyyaml>=6.0.1"):
-    if _ver(p.split(">=")[0]) is None: pkgs.append(p)
+    if _ver(p.split(">=")[0]) is None:
+        pkgs.append(p)
 subprocess.check_call([sys.executable, "-m", "pip", "install", "-q", *pkgs])
 WORK_SRC = Path("/tmp/nexus_gap02a_v4_src")
-if WORK_SRC.exists(): shutil.rmtree(WORK_SRC)
+if WORK_SRC.exists():
+    shutil.rmtree(WORK_SRC)
 WORK_SRC.mkdir(parents=True, exist_ok=True)
 with tarfile.open(fileobj=io.BytesIO(base64.b64decode("{b64}")), mode="r:gz") as tf:
     tf.extractall(WORK_SRC)
@@ -321,8 +337,11 @@ actual_sha = hashlib.sha256((WORK_SRC / "evaluation/ai_judge/clean_full_v1/pilot
 assert actual_sha == "{expected_sha}", actual_sha
 print("V4 bundle ready:", actual_sha)
 '''
-    cell2 = f'''import os, subprocess, sys
+    cell2 = f'''import os
+import subprocess
+import sys
 from pathlib import Path
+
 WORK_SRC = Path("/tmp/nexus_gap02a_v4_src")
 OUT_ROOT = Path("/kaggle/working")
 runner = WORK_SRC / "_run_v4_recovery.py"
@@ -337,8 +356,8 @@ subprocess.check_call([sys.executable, "-u", str(runner)], env=env)
 '''
     nb = {
         "cells": [
-            {"id": "v4-setup", "cell_type": "code", "execution_count": None, "metadata": {}, "outputs": [], "source": [l + "\n" for l in cell1.splitlines()]},
-            {"id": "v4-run", "cell_type": "code", "execution_count": None, "metadata": {}, "outputs": [], "source": [l + "\n" for l in cell2.splitlines()]},
+            {"id": "v4-setup", "cell_type": "code", "execution_count": None, "metadata": {}, "outputs": [], "source": [ln + "\n" for ln in cell1.splitlines()]},
+            {"id": "v4-run", "cell_type": "code", "execution_count": None, "metadata": {}, "outputs": [], "source": [ln + "\n" for ln in cell2.splitlines()]},
         ],
         "metadata": {"kernelspec": {"display_name": "Python 3", "language": "python", "name": "python3"}, "language_info": {"name": "python", "version": "3.10"}},
         "nbformat": 4,
