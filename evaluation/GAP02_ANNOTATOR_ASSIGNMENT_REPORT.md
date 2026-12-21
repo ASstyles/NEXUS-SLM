@@ -16,7 +16,7 @@
 | Distinct samples assigned (`samples_assigned`) | `0 / 300` | Target: `300` |
 | Assignments accepted (`assignments_accepted`) | `0` | Transition tracked via `POST /api/assignments/accept` |
 
-Zero live `.sqlite3` database exists in `evaluation/` at freeze time; no annotator credentials or mock reviewer entries were written to repository state.
+A gitignored local SQLite store (`evaluation/annotation_dataset_template.sqlite3`) is hydrated with the `300` frozen samples (`0` reviewers, `0` assignments, `0` annotations, `0` adjudications, `1` `HYDRATE_SAMPLES` audit entry); no annotator credentials or mock reviewer entries exist in repository state.
 
 ---
 

@@ -1,0 +1,37 @@
+{
+  "schema_version": "1.0.0",
+  "generated_at_utc": "2026-12-21T15:43:15.987312+00:00",
+  "protocol_version": "v2.2.1",
+  "annotation_schema_version": "v2.2.0",
+  "lifecycle_status": "BLOCKED_EXTERNAL_DEPENDENCY",
+  "template_csv_path": "C:/Users/avira/Desktop/NEXUS-SLM/evaluation/annotation_dataset_template.csv",
+  "template_csv_sha256": "7eecf260d4c758e6c359a5bed0c1d7ab4ed753307cfcf36257e42fb498bdd0bc",
+  "expected_frozen_manifest_sha256": "7eecf260d4c758e6c359a5bed0c1d7ab4ed753307cfcf36257e42fb498bdd0bc",
+  "manifest_checksum_match": true,
+  "template_row_count": 300,
+  "cohort_progress": {
+    "english": {
+      "template_rows": 100,
+      "first_annotations": 0,
+      "paired_annotations": 0,
+      "finalized": 0
+    },
+    "hindi": {
+      "template_rows": 100,
+      "first_annotations": 0,
+      "paired_annotations": 0,
+      "finalized": 0
+    },
+    "hinglish": {
+      "template_rows": 100,
+      "first_annotations": 0,
+      "paired_annotations": 0,
+      "finalized": 0
+    }
+  },
+  "frozen_predictions_archive_present": true,
+  "frozen_predictions_sha256": "a6e5141957c4e68c0fe21ea1736e2b801d306e7bb876a596194b291198c6b997",
+  "storage_backend": "sqlite_canonical+csv_sync",
+  "audit_chain_valid": true,
+  "audit_chain_entries": 1
+}

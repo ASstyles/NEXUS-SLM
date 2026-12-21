@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "generated_at_utc": "2026-12-18T12:23:50.460662+00:00",
+  "generated_at_utc": "2026-12-21T15:43:16.586679+00:00",
   "protocol_path": "evaluation/human_evaluation_protocol.md",
   "protocol_sha256": "74cc58384ddcaee68cc49ac0d59a649fab73d41d51e97ba53f8c48739bae9293",
   "annotation_schema_path": "evaluation/annotation_schema.json",

@@ -3,7 +3,7 @@
 **Infrastructure & Collection Status:** `IMPLEMENTED — AWAITING INDEPENDENT EXTERNAL ANNOTATORS`  
 **Evaluation Status:** `PENDING — INDEPENDENT HUMAN ANNOTATION REQUIRED`  
 **Pre-Registered Primary Model:** `hing_roberta_cls` (`seed=42`)  
-**Report Generated (UTC):** `2026-12-15T20:13:20.183211+00:00`  
+**Report Generated (UTC):** `2026-12-21T15:43:17.677283+00:00`  
 **Dataset Template / Source:** `evaluation/annotation_dataset_template.csv`  
 **Completed Independent Paired Annotations:** `0 / 300`
 

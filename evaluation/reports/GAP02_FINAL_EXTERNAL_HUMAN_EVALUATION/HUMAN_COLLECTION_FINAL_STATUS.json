@@ -1,0 +1,96 @@
+{
+  "schema_version": "1.0.0",
+  "generated_at_utc": "2026-12-21T15:43:15.987312+00:00",
+  "gap_id": "GAP-02",
+  "lifecycle_status": "BLOCKED_EXTERNAL_DEPENDENCY",
+  "gap_status": "NOT_COMPLETED",
+  "pre_registered_primary_model": "hing_roberta_cls",
+  "pre_registered_primary_seed": 42,
+  "target_frozen_samples": 300,
+  "target_individual_submissions": 600,
+  "qualified_reviewers": 0,
+  "onboarded_reviewers": 0,
+  "active_primary_reviewers": 0,
+  "active_adjudicators": 0,
+  "individual_submissions": 0,
+  "first_annotations_completed": 0,
+  "complete_paired_samples": 0,
+  "agreement_without_adjudication": 0,
+  "disagreements": 0,
+  "adjudications_completed": 0,
+  "pending_adjudications": 0,
+  "flagged_records": 0,
+  "rejected_records": 0,
+  "final_human_reference_labels": 0,
+  "final_verified_reference_labels": 0,
+  "provenance_error_count": 0,
+  "iaa_summary": {
+    "paired_count": 0,
+    "cohen_kappa": null,
+    "fleiss_kappa": null,
+    "krippendorff_alpha": null,
+    "observed_agreement": null,
+    "disagreement_rate": null,
+    "by_cohort": {
+      "english": {
+        "paired_count": 0,
+        "cohen_kappa": null,
+        "fleiss_kappa": null,
+        "krippendorff_alpha": null,
+        "observed_agreement": null,
+        "disagreement_rate": null
+      },
+      "hindi": {
+        "paired_count": 0,
+        "cohen_kappa": null,
+        "fleiss_kappa": null,
+        "krippendorff_alpha": null,
+        "observed_agreement": null,
+        "disagreement_rate": null
+      },
+      "hinglish": {
+        "paired_count": 0,
+        "cohen_kappa": null,
+        "fleiss_kappa": null,
+        "krippendorff_alpha": null,
+        "observed_agreement": null,
+        "disagreement_rate": null
+      }
+    }
+  },
+  "per_language_progress": {
+    "english": {
+      "template_rows": 100,
+      "first_annotations": 0,
+      "paired_annotations": 0,
+      "finalized": 0
+    },
+    "hindi": {
+      "template_rows": 100,
+      "first_annotations": 0,
+      "paired_annotations": 0,
+      "finalized": 0
+    },
+    "hinglish": {
+      "template_rows": 100,
+      "first_annotations": 0,
+      "paired_annotations": 0,
+      "finalized": 0
+    }
+  },
+  "gate_checks": {
+    "roster_6_primary_1_adjudicator": false,
+    "paired_300": false,
+    "individual_600": false,
+    "zero_pending_adjudications": true,
+    "zero_provenance_errors": true,
+    "audit_chain_valid": true,
+    "kappa_ge_080": false
+  },
+  "audit_chain": {
+    "valid": true,
+    "entries": 1,
+    "head_hash": "f9ea9deb1b171492604fabb2071922ace025db654253d71d03ccc4879676f1cb"
+  },
+  "manifest_checksum_match": true
+}
