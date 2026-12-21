@@ -1,0 +1,69 @@
+{
+  "schema_version": "1.0.0",
+  "generated_at_utc": "2026-12-21T16:00:00+00:00",
+  "repository": "https://github.com/ASstyles/NEXUS-SLM",
+  "branch": "feat/nexus-slm-final-evidence-closure",
+  "primary_model": "hing_roberta_cls",
+  "primary_model_status": "EXPERIMENTAL_NOT_PROMOTED",
+  "categories": {
+    "software_engineering_quality": "VERIFIED",
+    "security_maturity": "TESTED",
+    "ml_implementation_quality": "VERIFIED",
+    "research_reproducibility": "VERIFIED",
+    "independent_research_validation": "BLOCKED_EXTERNAL_DEPENDENCY",
+    "production_readiness": "BLOCKED_EXTERNAL_DEPENDENCY",
+    "documentation_quality": "VERIFIED",
+    "overall_engineering": "TESTED",
+    "overall_research_promotion": "BLOCKED_EXTERNAL_DEPENDENCY"
+  },
+  "verified_metrics": {
+    "baseline_five_seed_matrix_runs": "20/20",
+    "best_multilingual_macro_f1": 0.7804,
+    "best_multilingual_model": "v1_arm4_ml5x_full_ft_ep8",
+    "g2_target_macro_f1": 0.85,
+    "g2_status": "FAILED",
+    "baseline_g5_hr70_fns": [0, 0, 0, 0, 0],
+    "v1_g5_hr70_fns": [1, 1, 0, 1, 1],
+    "v3_g5_hr70_fns": [1, 1, 1, 1, 0],
+    "gap02_individual_submissions": 0,
+    "gap02_required_individual_submissions": 600,
+    "gap02_paired_annotations": 0,
+    "gap02_required_paired_annotations": 300,
+    "gap02_onboarded_reviewers": 0,
+    "gap02a_ai_judge_v4_total_slots": 900,
+    "gap02a_ai_judge_v4_valid": 835,
+    "gap02a_ai_judge_v4_abstained": 65,
+    "gap02a_ai_judge_v4_failed": 0,
+    "gap02a_checksum_mismatches": 0,
+    "shadow_authorized_production_tickets": 0,
+    "shadow_target_tickets": 5000,
+    "shadow_preserved_local_simulation_predictions": 7,
+    "shadow_preserved_escalations": 6,
+    "monitoring_telemetry_rows": 285,
+    "shadow_preflight_passed": 4,
+    "shadow_preflight_total": 12
+  },
+  "checks_executed": {
+    "dependency_sync": "PASS",
+    "documentation_consistency": "PASS",
+    "mlops_verify_all": "PASS",
+    "security_audit_script": "PASS",
+    "ruff_core_and_audit_script": "PASS",
+    "dashboard_typecheck": "PASS",
+    "dashboard_lint": "PASS",
+    "dashboard_tests": "6/6 PASS",
+    "gap02_pytest_suite": "21/21 PASS",
+    "security_pytest_suite_local": "62/64 PASS (2 failed: redis module absent locally)",
+    "mypy_local": "NOT_INSTALLED",
+    "pip_audit_local": "NOT_RUN_OFFLINE",
+    "github_codeql_live_alerts": "NOT_ACCESSIBLE_OFFLINE"
+  },
+  "licensing_attributions": {
+    "glm_4_9b": {
+      "model_id": "zai-org/glm-4-9b-chat-hf",
+      "license": "glm-4-9b-license",
+      "required_attribution": "Built with glm-4"
+    },
+    "dataset_v5_natural_tweets": "CC-BY-NC-SA-4.0 (research/non-commercial)"
+  }
+}

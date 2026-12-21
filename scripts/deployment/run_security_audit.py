@@ -12,9 +12,9 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-from src.utils.config import AppConfig
-from src.utils.logger import get_logger
-from src.utils.security import sanitize_pii
+from src.utils.config import AppConfig  # noqa: E402
+from src.utils.logger import get_logger  # noqa: E402
+from src.utils.security import sanitize_pii  # noqa: E402
 
 logger = get_logger(__name__)
 
@@ -35,10 +35,43 @@ _ALLOWLISTED_TEST_LITERAL_FRAGMENTS = (
 )
 
 
+_PATTERN_LABELS: Dict[str, str] = {
+    "High-entropy API Key / Secret": "high_entropy_credential_assignment",
+    "OpenAI API Key format": "openai_key_format",
+    "GitHub Personal Access Token": "github_pat_format",
+    "Private Cryptographic Key": "private_key_header",
+}
+
+
+def _match_is_allowlisted_fixture(candidate: str) -> bool:
+    return any(frag in candidate for frag in _ALLOWLISTED_TEST_LITERAL_FRAGMENTS)
+
+
+def _scan_file_for_pattern_hits(path: Path, rel_path: str) -> tuple[list[Dict[str, str]], list[Dict[str, str]]]:
+    """Scan a single text file and emit strictly metadata-only hits (no matched text ever leaves scope)."""
+    hits: list[Dict[str, str]] = []
+    allowlisted: list[Dict[str, str]] = []
+    content = path.read_text(encoding="utf-8", errors="ignore")
+    for pattern, p_name in SECRET_PATTERNS:
+        for m in re.finditer(pattern, content):
+            if _match_is_allowlisted_fixture(m.group(0)):
+                allowlisted.append({
+                    "file": rel_path,
+                    "pattern_type": p_name,
+                    "reason": "explicit_non_prod_test_fixture",
+                })
+            else:
+                hits.append({
+                    "file": rel_path,
+                    "pattern_type": p_name,
+                })
+    return hits, allowlisted
+
+
 def audit_git_tracked_secrets() -> Dict[str, Any]:
     """Scans source, config, and artifact text files for accidental credential commits."""
-    findings = []
-    allowlisted_fixture_hits = []
+    findings: list[Dict[str, str]] = []
+    allowlisted_fixture_hits: list[Dict[str, str]] = []
     scan_exts = {".py", ".json", ".yml", ".yaml", ".toml", ".env", ".txt", ".md"}
     skip_dirs = {".git", ".venv", ".venv-gpu", "node_modules", "__pycache__", ".pytest_cache", ".next", "scratch"}
     for root, dirs, files in os.walk(PROJECT_ROOT):
@@ -47,24 +80,12 @@ def audit_git_tracked_secrets() -> Dict[str, Any]:
             p = Path(root) / f
             if p.suffix in scan_exts and p.name != ".env.example":
                 try:
-                    content = p.read_text(encoding="utf-8", errors="ignore")
-                    rel = str(p.relative_to(PROJECT_ROOT))
-                    for pattern, p_name in SECRET_PATTERNS:
-                        for m in re.finditer(pattern, content):
-                            matched_str = m.group(0)
-                            if any(frag in matched_str for frag in _ALLOWLISTED_TEST_LITERAL_FRAGMENTS):
-                                allowlisted_fixture_hits.append({
-                                    "file": rel,
-                                    "pattern_type": p_name,
-                                    "reason": "explicit_non_prod_test_fixture",
-                                })
-                            else:
-                                findings.append({
-                                    "file": rel,
-                                    "pattern_type": p_name,
-                                })
-                except Exception:
-                    pass
+                    rel = _safe_rel_path(str(p.relative_to(PROJECT_ROOT)))
+                    file_hits, file_allowlisted = _scan_file_for_pattern_hits(p, rel)
+                    findings.extend(file_hits)
+                    allowlisted_fixture_hits.extend(file_allowlisted)
+                except OSError:
+                    continue
     return {
         "status": "PASS" if not findings else "FAIL",
         "findings_count": len(findings),
@@ -238,14 +259,25 @@ def _safe_rel_path(rel_path: str) -> str:
     return cleaned.strip()[:240]
 
 
+def _canonical_rule_label(raw_label: Any) -> str:
+    """Map rule labels through a closed allowlist so untrusted strings never enter reports."""
+    s = str(raw_label or "")
+    if s in _PATTERN_LABELS:
+        return s
+    if s in _PATTERN_LABELS.values():
+        return s
+    return "UNKNOWN"
+
+
 def _serialize_finding_metadata(entry: Dict[str, Any], *, allow_reason: bool = False) -> Dict[str, str]:
     """Allowlist serializer for static pattern scan findings (never stores matched text)."""
     row: Dict[str, str] = {
         "file": _safe_rel_path(str(entry.get("file", ""))),
-        "pattern_type": str(entry.get("pattern_type", "UNKNOWN"))[:80],
+        "pattern_type": _canonical_rule_label(entry.get("pattern_type", "UNKNOWN")),
     }
     if allow_reason:
-        row["reason"] = str(entry.get("reason", ""))[:80]
+        raw_reason = str(entry.get("reason", ""))
+        row["reason"] = "explicit_non_prod_test_fixture" if raw_reason == "explicit_non_prod_test_fixture" else "allowlisted"
     return row
 
 
@@ -344,27 +376,99 @@ def _build_safe_audit_report(
     return report
 
 
+def _format_status_flag(is_pass: bool) -> str:
+    return "PASS" if bool(is_pass) else "FAIL"
+
+
+def _clone_audit_metrics_for_output(report: Dict[str, Any]) -> Dict[str, Any]:
+    """Rebuild an output dictionary exclusively from validated non-sensitive primitives."""
+    _assert_no_denied_keys(report)
+    _assert_no_pattern_values(report)
+    audits = report.get("audits") or {}
+    scan_sec = audits.get("secrets_scan") or {}
+    env_sec = audits.get("environment_and_gitignore") or {}
+    pii_sec = audits.get("pii_and_config_guards") or {}
+    api_sec = audits.get("api_security_controls") or {}
+
+    out_findings = [_serialize_finding_metadata(item) for item in (scan_sec.get("findings") or []) if isinstance(item, dict)]
+    out_allow = [
+        _serialize_finding_metadata(item, allow_reason=True)
+        for item in (scan_sec.get("allowlisted_test_fixture_hits") or [])
+        if isinstance(item, dict)
+    ]
+    out_obj: Dict[str, Any] = {
+        "schema_version": "nexus_security_audit_report_v2",
+        "timestamp_utc": str(report.get("timestamp_utc", datetime.now(timezone.utc).isoformat()))[:40],
+        "overall_security_status": _format_status_flag(report.get("overall_security_status") == "PASS"),
+        "audits": {
+            "secrets_scan": {
+                "status": _format_status_flag(scan_sec.get("status") == "PASS"),
+                "findings_count": int(len(out_findings)),
+                "findings": out_findings,
+                "allowlisted_test_fixture_hits_count": int(len(out_allow)),
+                "allowlisted_test_fixture_hits": out_allow,
+            },
+            "environment_and_gitignore": {
+                "is_env_in_gitignore": bool(env_sec.get("is_env_in_gitignore", False)),
+                "does_real_env_exist": bool(env_sec.get("does_real_env_exist", False)),
+                "env_example_has_zero_secrets": bool(env_sec.get("env_example_has_zero_secrets", False)),
+                "status": _format_status_flag(env_sec.get("status") == "PASS"),
+            },
+            "pii_and_config_guards": {
+                "pii_scrubbing_verified": bool(pii_sec.get("pii_scrubbing_verified", False)),
+                "prod_rejects_weak_admin_key": bool(pii_sec.get("prod_rejects_weak_admin_key", False)),
+                "prod_rejects_disabled_auth": bool(pii_sec.get("prod_rejects_disabled_auth", False)),
+                "prod_denies_wildcard_cors": bool(pii_sec.get("prod_denies_wildcard_cors", False)),
+                "status": _format_status_flag(pii_sec.get("status") == "PASS"),
+            },
+            "api_security_controls": {
+                "oversized_rejected_422": bool(api_sec.get("oversized_rejected_422", False)),
+                "empty_rejected_422": bool(api_sec.get("empty_rejected_422", False)),
+                "malformed_rejected_422": bool(api_sec.get("malformed_rejected_422", False)),
+                "admin_auth_401_403_enforced": bool(api_sec.get("admin_auth_401_403_enforced", False)),
+                "error_messages_sanitized": bool(api_sec.get("error_messages_sanitized", False)),
+                "health_endpoint_safe": bool(api_sec.get("health_endpoint_safe", False)),
+                "artifacts_mount_removed_404": bool(api_sec.get("artifacts_mount_removed_404", False)),
+                "human_eval_admin_auth_enforced": bool(api_sec.get("human_eval_admin_auth_enforced", False)),
+                "untrusted_xff_spoof_blocked": bool(api_sec.get("untrusted_xff_spoof_blocked", False)),
+                "trusted_proxy_xff_honored": bool(api_sec.get("trusted_proxy_xff_honored", False)),
+                "status": _format_status_flag(api_sec.get("status") == "PASS"),
+            },
+        },
+        "residual_risks": [
+            "Production fail-closes ALLOWED_ORIGINS=[] when unset; local dev/test defaults to '*' for dashboard development convenience.",
+            "HTTP 429 rate limiting falls back per-worker if Redis is unavailable unless NEXUS_RATE_LIMIT_FAILURE_MODE='strict_reject' and Redis 7+ is reachable.",
+            "Medium-severity Bandit advisories (such as dev host 0.0.0.0 B104) are archived in CI artifacts (bandit-medium-report.json); High severity findings remain 0 and hard-fail CI.",
+        ],
+    }
+    return out_obj
+
+
 def write_and_summarize_audit_report(
     report: Dict[str, Any],
     out_file: Path,
 ) -> str:
     """Persist validated allowlisted report JSON and return a safe non-sensitive stdout summary."""
-    _assert_no_denied_keys(report)
-    _assert_no_pattern_values(report)
+    sanitized_out = _clone_audit_metrics_for_output(report)
     out_file.parent.mkdir(parents=True, exist_ok=True)
-    out_file.write_text(json.dumps(report, indent=2), encoding="utf-8")
+    serialized = json.dumps(sanitized_out, indent=2)
+    out_file.write_text(serialized, encoding="utf-8")
 
-    audits = report.get("audits") or {}
-    lines = [
-        f"Overall Security Status: {report.get('overall_security_status', 'FAIL')}",
-        f"  pattern_scan_status={audits.get('secrets_scan', {}).get('status', 'FAIL')} "
-        f"findings={int(audits.get('secrets_scan', {}).get('findings_count', 0))} "
-        f"allowlisted_fixtures={int(audits.get('secrets_scan', {}).get('allowlisted_test_fixture_hits_count', 0))}",
-        f"  environment_and_gitignore={audits.get('environment_and_gitignore', {}).get('status', 'FAIL')}",
-        f"  pii_and_config_guards={audits.get('pii_and_config_guards', {}).get('status', 'FAIL')}",
-        f"  api_security_controls={audits.get('api_security_controls', {}).get('status', 'FAIL')}",
-    ]
-    return "\n".join(lines)
+    sec = sanitized_out["audits"]
+    overall_label = _format_status_flag(sanitized_out["overall_security_status"] == "PASS")
+    scan_label = _format_status_flag(sec["secrets_scan"]["status"] == "PASS")
+    env_label = _format_status_flag(sec["environment_and_gitignore"]["status"] == "PASS")
+    pii_label = _format_status_flag(sec["pii_and_config_guards"]["status"] == "PASS")
+    api_label = _format_status_flag(sec["api_security_controls"]["status"] == "PASS")
+    n_find = int(sec["secrets_scan"]["findings_count"])
+    n_allow = int(sec["secrets_scan"]["allowlisted_test_fixture_hits_count"])
+    return "\n".join([
+        f"Overall Security Status: {overall_label}",
+        f"  pattern_scan_status={scan_label} findings={n_find} allowlisted_fixtures={n_allow}",
+        f"  environment_and_gitignore={env_label}",
+        f"  pii_and_config_guards={pii_label}",
+        f"  api_security_controls={api_label}",
+    ])
 
 
 def main():

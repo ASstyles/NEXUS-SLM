@@ -31,9 +31,9 @@
 
 ## 2. Production HTTPS Deployment Artifacts Added
 
-- [`deploy/annotation_portal/Dockerfile.annotation_portal`](file:///c:/Users/avira/Desktop/NEXUS-SLM/deploy/annotation_portal/Dockerfile.annotation_portal) — non-root (`nexususer`, UID `10001`), `--require-auth` hardcoded, `NEXUS_ENV=production`, `NEXUS_ENFORCE_ADMIN_AUTH=true`.
-- [`deploy/annotation_portal/docker-compose.annotation.yml`](file:///c:/Users/avira/Desktop/NEXUS-SLM/deploy/annotation_portal/docker-compose.annotation.yml) — internal-only portal behind Caddy 2.9 TLS 1.3 reverse proxy, `cap_drop: ALL`, `no-new-privileges:true`, persistent host volumes.
-- [`deploy/annotation_portal/Caddyfile`](file:///c:/Users/avira/Desktop/NEXUS-SLM/deploy/annotation_portal/Caddyfile) — TLS 1.3, HSTS preload, security headers, header-redacted JSON access logs.
+- [`deploy/annotation_portal/Dockerfile.annotation_portal`](../../deploy/annotation_portal/Dockerfile.annotation_portal) — non-root (`nexususer`, UID `10001`), `--require-auth` hardcoded, `NEXUS_ENV=production`, `NEXUS_ENFORCE_ADMIN_AUTH=true`.
+- [`deploy/annotation_portal/docker-compose.annotation.yml`](../../deploy/annotation_portal/docker-compose.annotation.yml) — internal-only portal behind Caddy 2.9 TLS 1.3 reverse proxy, `cap_drop: ALL`, `no-new-privileges:true`, persistent host volumes.
+- [`deploy/annotation_portal/Caddyfile`](../../deploy/annotation_portal/Caddyfile) — TLS 1.3, HSTS preload, security headers, header-redacted JSON access logs.
 
 ---
 

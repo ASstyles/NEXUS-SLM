@@ -2,13 +2,13 @@
 
 **NEXUS-SLM** is a multilingual (English, Devanagari Hindi, and Romanized Hinglish) customer support ticket triage platform combining **deterministic safety/policy guardrails**, **calibrated classical NLP baselines**, and **experimental Small Language Model (SLM) / dual-stream encoder architectures** under an independently reproducible CLI (`python -m nexus`).
 
-> **Current Engineering & Deployment Status (`2026-12-14`):**  
+> **Current Verified Status (`2026-12-21` — Canonical Assessment):**  
 > - **Default Runtime Tier:** `HumanEscalationPolicy V3.1` deterministic fallback (`1.628 ms` CPU P95 local benchmark; `2.27 ms` V5 batch; `confidence = null`, `confidence_status = "unavailable"`).  
-> - **Experimental Transformer Finalists:** **`12 / 20`** five-seed runs verified on Kaggle T4 (`[42, 1337, 2026]`); **`8 / 20` pending cloud GPU** (`[7, 99]`). **`0` neural models promoted** (`EXPERIMENTAL_NOT_PROMOTED`).  
-> - **CPU Latency Gate (`G6`, `P95 <= 150 ms`):** `dual_stream_gated_muril` measured **`155.644 ms` P95** on local laptop CPU (`n = 18`, `98.99%` forward pass) — **FAILED**; retained for GPU/async shadow paths only.  
-> - **Blind Human Evaluation (`GAP-02`):** `NOT_COMPLETED` — protocol frozen (`v2.2.1`), `300`-row PII-clean cohort & canonical blind store verified; **`0 / 300`** paired external human annotations collected (`BLOCKED_EXTERNAL_ANNOTATORS`).  
-> - **Automated Multi-Judge AI Track (`GAP-02A`):** Infrastructure & rubric (`v1.0.0`) complete under [`evaluation/ai_judge/`](evaluation/ai_judge/results.md); live run **`BLOCKED_EXTERNAL_AUTHORIZATION` / `BLOCKED_PROVIDER_CONFIGURATION`** (`0` API calls executed). Does not replace `GAP-02`.  
-> - **Shadow Pilot:** **`READY_FOR_AUTHORIZED_DEPLOYMENT`** (`10` synthetic local simulation tickets; **`0`** authorized staging tickets; **`0`** live production tickets).
+> - **Five-Seed Transformer Matrix (V5 Baseline):** **`20 / 20`** five-seed runs verified on Kaggle `Tesla T4` (`[7, 42, 99, 1337, 2026]`). **`0` neural models promoted** (`hing_roberta_cls = EXPERIMENTAL_NOT_PROMOTED`).  
+> - **Multilingual G2 Closure Studies (`V1` / `V2` / `V3`, Kaggle T4, 5 seeds each):** Best multilingual Macro-F1 is **`0.7804 ± 0.0206`** (`v1_arm4`, gap **`-0.0696`** to `0.85` `G2` target). Baseline passes `G5` (`[0,0,0,0,0]` `hr70` FNs) and `G6` (`122.78 ms`), whereas `V1`/`V2`/`V3` fail `G5` (sole FN in V1/V3: Devanagari sample `hrc_056`). See [`PROMOTION_GATE_ASSESSMENT.json`](evaluation/reports/final_human_validation_multilingual_closure/PROMOTION_GATE_ASSESSMENT.json).  
+> - **Independent Blind Human Evaluation (`GAP-02`):** `BLOCKED_EXTERNAL_DEPENDENCY` (`INFRASTRUCTURE_READY`) — protocol frozen (`v2.2.1`), `300`-row PII-clean cohort, hardened RBAC/WAL/trigger-protected portal, TLS 1.3 deployment stack ([`deploy/annotation_portal/`](deploy/annotation_portal/)), ethics/consent kit, and recruitment toolkit complete; **`0 / 600`** individual submissions, **`0 / 300`** paired annotations collected.  
+> - **Automated Multi-Judge AI Track (`GAP-02A` — `full_300_v4`):** **`900 / 900` slots executed** (`VALID=835`, `ABSTAINED=65`, `FAILED=0`, `$0.00` commercial API cost) across `Qwen/Qwen2.5-7B-Instruct`, `arcee-ai/AFM-4.5B`, and `zai-org/glm-4-9b-chat-hf` (*Built with glm-4*, `glm-4-9b-license`). **AI Judge results are surrogate signals and NEVER replace `GAP-02` human evaluation.** See [`evaluation/ai_judge/full_300_v4/evaluation_summary.md`](evaluation/ai_judge/full_300_v4/evaluation_summary.md).  
+> - **Shadow Pilot (`G8`):** **`AUTHORIZATION_PENDING`** (`4 / 12` local preflight checks pass; preserved local logs contain `7` `LOCAL_SIMULATION_UNLABELLED` predictions, `6` escalations, `285` telemetry events; **`0 / 5,000`** `AUTHORIZED_PRODUCTION_SHADOW` tickets).
 
 ---
 
@@ -204,11 +204,15 @@ See [`RESULTS.md`](RESULTS.md) and [`docs/RESULTS.md`](docs/RESULTS.md) for per-
 
 ---
 
-## 8. Experimental Reproducibility (`12 / 20` Transformer Matrix)
+## 8. Experimental Reproducibility (`20 / 20` Five-Seed Matrix + V1–V3 Closure Studies)
 
-- **Target Transformer Matrix (`4 × 5 = 20`):** [`muril_cls`, `hing_roberta_cls`, `dual_stream_gated_muril`, `dual_stream_concat_muril`] across seeds `[7, 42, 99, 1337, 2026]`.
-- **Verified (`12 / 20`):** All 4 finalists across seeds `[42, 1337, 2026]` completed on remote Kaggle `Tesla T4` GPUs (`fp16_gradscaler`), with SHA-256 checkpoint hashes in [`experiments/seed_manifest.json`](experiments/seed_manifest.json) and reconciliation ledger [`experiments/experiment_matrix.json`](experiments/experiment_matrix.json).
-- **Pending Cloud GPU (`8 / 20`):** Seeds `[7, 99]` remain `BLOCKED_EXTERNAL_COMPUTE`. Execute sequentially one `(model, seed)` job at a time via [`notebooks/phase2_single_seed_cloud_gpu.ipynb`](notebooks/phase2_single_seed_cloud_gpu.ipynb) or `scripts/training/submit_kaggle_research_v5.py`. Never train on CPU laptops.
+- **Baseline Transformer Matrix (`4 × 5 = 20`):** [`muril_cls`, `hing_roberta_cls`, `dual_stream_gated_muril`, `dual_stream_concat_muril`] across seeds `[7, 42, 99, 1337, 2026]` — **`20 / 20` completed** on Kaggle `Tesla T4` GPUs (`fp16_gradscaler`), verified in [`experiments/seed_manifest.json`](experiments/seed_manifest.json) and [`experiments/experiment_matrix.json`](experiments/experiment_matrix.json).
+- **Multilingual G2 Closure Studies (`hing_roberta_cls`, 5 seeds each, Kaggle T4):** Recorded canonically in [`evaluation/reports/final_human_validation_multilingual_closure/FINAL_RESEARCH_REPORT.md`](evaluation/reports/final_human_validation_multilingual_closure/FINAL_RESEARCH_REPORT.md) and [`PROMOTION_GATE_ASSESSMENT.json`](evaluation/reports/final_human_validation_multilingual_closure/PROMOTION_GATE_ASSESSMENT.json):
+  - `baseline_hing_roberta_cls`: ML Macro-F1 `0.7347 ± 0.0160` (`G2 FAIL`), `G5 PASS` (`[0,0,0,0,0]`), `G6 PASS` (`122.78 ms`).
+  - `v1_arm4_ml5x_full_ft_ep8`: ML Macro-F1 **`0.7804 ± 0.0206`** (`G2 FAIL`), `G5 FAIL` (`[1,1,0,1,1]`), `G6 PASS` (`125.79 ms`).
+  - `v2_arm4_hardmine_aug_dualstream`: ML Macro-F1 `0.7482 ± 0.0145` (`G2 FAIL`), `G5 FAIL` (`[1,0,0,1,1]`), `G6 FAIL` (`199.81 ms`).
+  - `v3_arm3_dapt_mlm_cw035`: ML Macro-F1 `0.7673 ± 0.0193` (`G2 FAIL`), `G5 FAIL` (`[1,1,1,1,0]`), `G6 PASS` (`142.61 ms`).
+- **Final Promotion Decision:** **`hing_roberta_cls = EXPERIMENTAL_NOT_PROMOTED`** (immutable `G1–G8` gates preserved).
 
 ---
 
@@ -234,8 +238,9 @@ See [`RESULTS.md`](RESULTS.md) and [`docs/RESULTS.md`](docs/RESULTS.md) for per-
 
 ## 11. Shadow Pilot & Blind Human Evaluation Systems
 
-- **Shadow Pilot (`READY_FOR_AUTHORIZED_DEPLOYMENT`):** Non-mutating router [`api/shadow.py`](api/shadow.py) + [`src/pilot/shadow_pipeline.py`](src/pilot/shadow_pipeline.py) with persistent HMAC pseudonymization, key rotation (`NEXUS_PILOT_HMAC_KEY_VERSION` + `_PREVIOUS`), extended `PrivacyRedactor`, SQLite WAL persistence with SHA-256 hash-chained `shadow_events`, and verified online `sqlite3.Connection.backup()` DR recovery (`18.73 ms`, `40/40` restored, tamper detection verified). **Traffic: `10` synthetic local tickets, `0` staging, `0` production.** See [`pilot/SHADOW_PILOT_REPORT.md`](pilot/SHADOW_PILOT_REPORT.md) and [`reliability/DISASTER_RECOVERY_REPORT.md`](reliability/DISASTER_RECOVERY_REPORT.md).
-- **Blind Human Evaluation (`0 / 300` Collected):** Canonical SQLite+CSV store (`v2.2.0`) in [`evaluation/canonical_store.py`](evaluation/canonical_store.py), RBAC blind dashboard in [`evaluation/annotation_dashboard.py`](evaluation/annotation_dashboard.py), and Cohen/Weighted-Cohen/Fleiss/Krippendorff IAA engine in [`evaluation/inter_annotator_agreement.py`](evaluation/inter_annotator_agreement.py). See [`evaluation/human_evaluation_protocol.md`](evaluation/human_evaluation_protocol.md) and [`evaluation/human_evaluation_report.md`](evaluation/human_evaluation_report.md).
+- **Shadow Pilot (`AUTHORIZATION_PENDING`, `4 / 12` Local Preflight Checks):** Non-mutating router [`api/shadow.py`](api/shadow.py) + [`src/pilot/shadow_pipeline.py`](src/pilot/shadow_pipeline.py) with persistent HMAC pseudonymization, key rotation (`NEXUS_PILOT_HMAC_KEY_VERSION` + `_PREVIOUS`), linear-time `PrivacyRedactor`, SQLite WAL persistence with SHA-256 hash-chained `shadow_events`, and verified backup/restore. **Preserved logs:** `7` `LOCAL_SIMULATION_UNLABELLED` predictions, `6` escalations, `285` telemetry rows; **`0 / 5,000`** `AUTHORIZED_PRODUCTION_SHADOW` tickets. See [`evaluation/reports/final_human_validation_multilingual_closure/SHADOW_PILOT_READINESS.md`](evaluation/reports/final_human_validation_multilingual_closure/SHADOW_PILOT_READINESS.md).
+- **Blind Human Evaluation (`GAP-02`: `BLOCKED_EXTERNAL_DEPENDENCY`, `0 / 600` Individual / `0 / 300` Paired):** Hardened SQLite WAL + immutability-trigger canonical store ([`evaluation/canonical_store.py`](evaluation/canonical_store.py)), production fail-closed RBAC/rate-limited/TLS-ready portal ([`evaluation/annotation_dashboard.py`](evaluation/annotation_dashboard.py), [`deploy/annotation_portal/`](deploy/annotation_portal/)), ethics/consent kit ([`evaluation/human_evaluation/ethics_and_consent/`](evaluation/human_evaluation/ethics_and_consent/README_ETHICS_AND_CONSENT_PACKAGE.md)), recruitment kit + quiz scorer, and honest 10-file evidence exporter ([`evaluation/reports/GAP02_FINAL_EXTERNAL_HUMAN_EVALUATION/`](evaluation/reports/GAP02_FINAL_EXTERNAL_HUMAN_EVALUATION/)).
+- **Automated Multi-Judge AI Evaluation (`GAP-02A`: `full_300_v4` Executed, NOT Human Evaluation):** `900 / 900` Kaggle T4 slots (`VALID=835`, `ABSTAINED=65`, `FAILED=0`, `$0.00` API cost) across `Qwen/Qwen2.5-7B-Instruct` (`236` valid / `64` abstained), `arcee-ai/AFM-4.5B` (`299` valid / `1` abstained), and `zai-org/glm-4-9b-chat-hf` (`300` valid / `0` abstained; **`glm-4-9b-license`**, attribution: **Built with glm-4**). See [`evaluation/ai_judge/full_300_v4/evaluation_summary.md`](evaluation/ai_judge/full_300_v4/evaluation_summary.md).
 
 ---
 
@@ -336,21 +341,22 @@ Operational DR, SQLite WAL backup (`ShadowPipeline.backup_database`), and failur
 
 ## 18. Current Limitations & Negative Research Results
 
-1. **Five-Seed Matrix Incomplete (`12 / 20`):** Seeds `[7, 99]` remain pending cloud GPU compute (`BLOCKED_EXTERNAL_COMPUTE`).
-2. **CPU Latency Gate (`G6`) Failed for Dual-Stream MuRIL:** Measured local CPU `P95 = 155.644 ms` (`n = 18`, `98.99%` forward pass) exceeds the `150.0 ms` G6 gate (`+734.52 MB` RSS).
-3. **Dual-Stream vs. Single-Stream Trade-off:** Across 3 verified seeds (`[42, 1337, 2026]`), `dual_stream_gated_muril` (`0.8345 ± 0.0117` Nat F1) does not outperform single-stream `muril_cls` (`0.8407 ± 0.0086`) or `hing_roberta_cls` (`0.8635 ± 0.0043`) while adding latency.
-4. **Domain & Temporal Shift:** `v5_unseen_org` drops for MuRIL (`0.7389`) vs `hing_roberta_cls` (`0.8067`) and `calibrated_linear_svm` (`0.7977`), and `v5_future_time` unweighted Macro-F1 drops (`0.29–0.39`) under skewed post-2023 class support.
-5. **External Validation Pending:** `0 / 300` paired external human annotations and `0` live staging/production shadow tickets (`LOCAL_SIMULATION = 10` only).
-6. **Tooling / Environment Caveats:** `pip-audit` offline blocked (`403 Forbidden`), Redis atomic concurrency test skipped locally, `19` Bandit MEDIUM items remain (`17` offline `B615`, `2` `B104`), and `15` pre-existing Mypy typing mismatches remain.
+1. **Multilingual Gate `G2` (`>= 0.85`) Unmet:** Best verified 5-seed Macro-F1 is `0.7804 ± 0.0206` (`v1_arm4`, gap `-0.0696` to `0.85`); `v3_arm3` achieved `0.7673 ± 0.0193`. `hing_roberta_cls` remains **`EXPERIMENTAL_NOT_PROMOTED`**.
+2. **Devanagari Safety Regression (`G5`, `hrc_056`):** Baseline passes `hr70_challenge` (`[0,0,0,0,0]` FNs), while `V1`/`V2`/`V3` fail (`[1,1,0,1,1]`, `[1,0,0,1,1]`, `[1,1,1,1,0]`) due to higher confidence stopping rule #12 fallback on `hrc_056`.
+3. **CPU Latency Gate (`G6`) on Dual-Stream Models:** `v2_arm4` (`199.81 ms`) and `dual_stream_gated_muril` (`155.644 ms`, `n = 18`) exceed the `150 ms` CPU P95 gate.
+4. **Domain & Temporal Shift:** `v5_unseen_org` drops for MuRIL (`0.7463`) vs `hing_roberta_cls` (`0.8054`) and `calibrated_linear_svm` (`0.7977`), and `v5_future_time` unweighted Macro-F1 drops (`0.29–0.42`) under skewed post-2023 class support.
+5. **External Validation Pending:** `GAP-02` human evaluation has `0 / 600` individual / `0 / 300` paired external annotations; `G8` shadow pilot has `0 / 5,000` authorized production tickets (`LOCAL_SIMULATION_UNLABELLED = 7` rows in preserved log). `GAP-02A` AI Judge V4 (`900/900`) is automated LLM consensus, **not** human evaluation.
+6. **Licensing Attribution:** `Dataset V5` includes `CC-BY-NC-SA-4.0` public tweets (`1,476 / 4,144` rows); `zai-org/glm-4-9b-chat-hf` in `GAP-02A` is governed by `glm-4-9b-license` (**Built with glm-4**).
+7. **Tooling / Environment Caveats:** Local Python `3.14` lacks `redis` and `mypy`; live GitHub Code Scanning API alert state requires online GitHub access to confirm closed status after remediation.
 
 ---
 
 ## 19. Research & Engineering Roadmap
 
-1. **Cloud GPU Batch 2 (`Phase 2` Unblock):** Complete sequential single-seed runs for `[muril_cls, hing_roberta_cls, dual_stream_gated_muril, dual_stream_concat_muril] × [7, 99]` (`8` runs) and recompute 5-seed statistics.
-2. **External Blind Human Study (`Phase 3` Unblock):** Onboard bilingual annotators + adjudicator to reach `300 / 300` paired annotations and verify inter-annotator Cohen's $\kappa \ge 0.80$.
-3. **Authorized Staging & Shadow Pilot (`Phase 4` Unblock):** Obtain partner DPA, provision Vault/KMS + Redis + TLS 1.3 ingress, execute staging validation, and run `pip-audit` + `-m redis` CI checks on connected runners.
-4. **CPU Inference Compression (Optional Future Work):** Evaluate INT8 ONNX quantization or distilled encoders to bring multilingual neural CPU P95 safely below `150 ms` without calibration/safety regression.
+1. **External Blind Human Study (`GAP-02` Unblock):** Obtain ethics clearance, deploy `deploy/annotation_portal/` over TLS 1.3, onboard `6` qualified primary reviewers (`2` EN / `2` HI / `2` HG) + `1–2` adjudicators, collect `600` real submissions (`300` pairs), verify Cohen's $\kappa \ge 0.80$.
+2. **Multilingual G2 & Safety Research (Kaggle GPU):** Expand genuine permissively licensed Hindi/Hinglish training coverage, address Devanagari safety escalation calibration on `hrc_056`-class parcel delays with a principled policy, and re-run 5-seed `G1–G8` evaluation.
+3. **Authorized Staging & Shadow Pilot (`G8` Unblock):** Obtain partner DPA, provision Vault/KMS + Redis + TLS 1.3 ingress, staff QA roster, and collect `5,000` real `AUTHORIZED_PRODUCTION_SHADOW` tickets.
+4. **Live CodeQL Verification:** Review GitHub Code Scanning alerts after pushing remediation commit to confirm `run_security_audit.py` clear-text alerts close cleanly.
 
 ---
 
