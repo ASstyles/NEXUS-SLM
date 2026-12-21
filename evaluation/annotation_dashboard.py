@@ -112,6 +112,290 @@ class AdminBalancedAssignPayload(BaseModel):
     target_cohorts: Optional[List[str]] = None
 
 
+_PORTAL_HTML_TEMPLATE = """<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NEXUS-SLM Blind Human Evaluation (N=300)</title>
+<style>
+body { font-family: system-ui, -apple-system, sans-serif; max-width: 980px; margin: 1.5rem auto; padding: 0 1rem; color: #111827; background: #f3f4f6; }
+.card { border: 1px solid #d1d5db; border-radius: 10px; padding: 1.25rem; margin-bottom: 1rem; background: #ffffff; box-shadow: 0 1px 2px rgba(0,0,0,0.04); }
+.banner { background: #fef3c7; border-color: #f59e0b; color: #78350f; font-size: 0.92rem; }
+.ticket { background: #f9fafb; border: 1px solid #e5e7eb; padding: 1rem; border-radius: 6px; font-size: 1.05rem; margin: 0.75rem 0; white-space: pre-wrap; line-height: 1.5; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.75rem; }
+label { display: block; font-weight: 600; margin-top: 0.5rem; font-size: 0.92rem; }
+select, input, textarea, button { padding: 0.5rem 0.65rem; font-size: 0.95rem; margin-top: 0.25rem; border-radius: 6px; border: 1px solid #d1d5db; }
+select, input { width: 100%; box-sizing: border-box; }
+textarea { width: 100%; box-sizing: border-box; }
+button { background: #1d4ed8; color: #fff; border: none; cursor: pointer; margin-top: 0.75rem; margin-right: 0.5rem; font-weight: 600; }
+button.secondary { background: #4b5563; }
+button.danger { background: #b91c1c; }
+button.tab { background: #e5e7eb; color: #111827; }
+button.tab.active { background: #111827; color: #fff; }
+.notice { color: #065f46; font-weight: 600; margin-top: 0.5rem; }
+.error { color: #991b1b; font-weight: 600; margin-top: 0.5rem; }
+.kv { font-size: 0.92rem; color: #374151; }
+</style></head>
+<body>
+<h1>NEXUS-SLM Canonical Blind Human Annotation Portal</h1>
+<div class="card banner">
+  <strong>Research Integrity &amp; Blindness Notice:</strong> Model predictions, ground-truth labels, and peer submissions are strictly hidden.
+  Do <strong>not</strong> use ChatGPT, Gemini, Claude, Google Translate, or any automated tool. All submissions are server-timestamped and immutable.
+  Flag any unexpected personal data using <code>FLAG_QUESTIONABLE:</code> in Notes.
+</div>
+<div class="card">
+  <div class="grid">
+    <div>
+      <label for="annotator_id">Pseudonymous Reviewer ID</label>
+      <input id="annotator_id" autocomplete="off" placeholder="e.g. ann_en_01 or adj_lead_01" />
+    </div>
+    <div>
+      <label for="reviewer_token">Personal Reviewer Token (kept in memory only)</label>
+      <input id="reviewer_token" type="password" autocomplete="off" placeholder="X-Reviewer-Token" />
+    </div>
+  </div>
+  <div style="margin-top:0.5rem;">
+    <button onclick="loadMyProgress()">Check My Progress</button>
+    <button class="tab active" id="tab_ann" onclick="switchMode('annotate')">Primary Annotation</button>
+    <button class="tab" id="tab_adj" onclick="switchMode('adjudicate')">Adjudication Queue</button>
+    <button class="danger" onclick="clearSession()">Clear Token / Logout</button>
+  </div>
+  <div id="my_progress" class="kv" style="margin-top:0.75rem;"></div>
+</div>
+<details class="card"><summary><strong>Annotation Rubric Quick Reference (Protocol v2.2.1 / Schema v2.2.0)</strong></summary>
+<ul>
+  <li><strong>Category (14 classes):</strong> Pick the single primary customer-support intent (<code>payment_failure</code> = debited failed checkout; <code>billing</code> = invoice/double-charge dispute; <code>refund_request</code> = money-back/refund status; <code>account_access</code> = lockout/2FA block; <code>password_reset</code> = forgot password/reset link).</li>
+  <li><strong>Priority:</strong> <code>critical</code> (fraud/takeover/safety hazard/outage) &gt; <code>high</code> (debited failure/lockout/missing item) &gt; <code>medium</code> (standard refund/ETA/cancel/reset) &gt; <code>low</code> (general info/feedback).</li>
+  <li><strong>Language:</strong> <code>english</code> | <code>hindi</code> (Devanagari) | <code>hinglish</code> (Romanized Hindi-English) | <code>mixed_language</code> (balanced both scripts).</li>
+  <li><strong>Sentiment:</strong> <code>positive</code> | <code>neutral</code> | <code>negative</code> | <code>frustrated</code> (benchmark ground truth).</li>
+  <li><strong>Requires Human:</strong> <code>true</code> for fraud, safety/legal/GDPR/erasure, ledger mismatch, or severe multi-intent distress.</li>
+</ul>
+</details>
+<div id="annotate_panel">
+  <div class="card">
+    <button onclick="loadNext()">Fetch Next Assigned Blind Ticket</button>
+  </div>
+  <div id="workarea" class="card" style="display:none;">
+    <div class="kv"><strong>Sample ID:</strong> <span id="sample_id"></span> | <strong>Slot:</strong> <span id="slot"></span> | <strong>Cohort:</strong> <span id="cohort"></span></div>
+    <div id="ticket_text" class="ticket"></div>
+    <div class="grid">
+      <div><label for="cat">Category *</label><select id="cat">__CAT_OPTS__</select></div>
+      <div><label for="prio">Priority *</label><select id="prio">__PRIO_OPTS__</select></div>
+      <div><label for="lang">Language *</label><select id="lang">__LANG_OPTS__</select></div>
+      <div><label for="sent">Sentiment *</label><select id="sent">__SENT_OPTS__</select></div>
+      <div><label for="esc">Requires Human Escalation? *</label><select id="esc"><option value="" selected disabled>-- select --</option><option value="false">false</option><option value="true">true</option></select></div>
+    </div>
+    <label for="notes">Optional Notes (max 500 chars; prefix <code>FLAG_QUESTIONABLE:</code> for corrupted/PII items)</label>
+    <textarea id="notes" rows="2" maxlength="500" placeholder="Optional rationale, ambiguity note, or FLAG_QUESTIONABLE: reason"></textarea>
+    <div>
+      <button class="secondary" onclick="acceptCurrent()">Accept Assignment</button>
+      <button class="secondary" onclick="saveDraft()">Save Draft</button>
+      <button onclick="submitAnnotation()">Submit Blind Annotation</button>
+    </div>
+    <div id="confirm_msg" class="notice"></div>
+    <div id="error_msg" class="error"></div>
+  </div>
+</div>
+<div id="adjudicate_panel" style="display:none;">
+  <div class="card">
+    <button onclick="loadAdjudicationQueue()">Load Pending Disagreements</button>
+    <div id="adj_info" class="kv" style="margin-top:0.5rem;"></div>
+  </div>
+  <div id="adj_workarea" class="card" style="display:none;">
+    <div class="kv"><strong>Sample ID:</strong> <span id="adj_sample_id"></span> | <strong>Cohort:</strong> <span id="adj_cohort"></span></div>
+    <div id="adj_ticket_text" class="ticket"></div>
+    <div class="grid">
+      <div class="ticket" id="adj_a_box"></div>
+      <div class="ticket" id="adj_b_box"></div>
+    </div>
+    <div class="grid">
+      <div><label for="adj_cat">Final Category *</label><select id="adj_cat">__CAT_OPTS__</select></div>
+      <div><label for="adj_prio">Final Priority *</label><select id="adj_prio">__PRIO_OPTS__</select></div>
+      <div><label for="adj_lang">Final Language *</label><select id="adj_lang">__LANG_OPTS__</select></div>
+      <div><label for="adj_sent">Final Sentiment *</label><select id="adj_sent">__SENT_OPTS__</select></div>
+      <div><label for="adj_esc">Final Requires Human? *</label><select id="adj_esc"><option value="" selected disabled>-- select --</option><option value="false">false</option><option value="true">true</option></select></div>
+    </div>
+    <label for="adj_notes">Adjudication Reasoning (required, min 10 chars)</label>
+    <textarea id="adj_notes" rows="3" maxlength="1000" placeholder="Explain how the rubric resolves the disagreement between Annotator A and B"></textarea>
+    <div><button onclick="submitAdjudication()">Submit Immutable Adjudication</button></div>
+    <div id="adj_msg" class="notice"></div>
+    <div id="adj_err" class="error"></div>
+  </div>
+</div>
+<script>
+let currentAdjQueue = [];
+function authHeaders() {
+  const tok = document.getElementById('reviewer_token').value.trim();
+  const h = {'Content-Type': 'application/json'};
+  if (tok) h['X-Reviewer-Token'] = tok;
+  return h;
+}
+function setMsg(id, text) { document.getElementById(id).textContent = text || ''; }
+function clearSession() {
+  document.getElementById('reviewer_token').value = '';
+  document.getElementById('annotator_id').value = '';
+  document.getElementById('my_progress').textContent = 'Session cleared from browser memory.';
+  document.getElementById('workarea').style.display = 'none';
+  document.getElementById('adj_workarea').style.display = 'none';
+  currentAdjQueue = [];
+}
+function switchMode(mode) {
+  const isAnn = mode === 'annotate';
+  document.getElementById('annotate_panel').style.display = isAnn ? 'block' : 'none';
+  document.getElementById('adjudicate_panel').style.display = isAnn ? 'none' : 'block';
+  document.getElementById('tab_ann').className = isAnn ? 'tab active' : 'tab';
+  document.getElementById('tab_adj').className = isAnn ? 'tab' : 'tab active';
+}
+function resetFormFields() {
+  ['cat','prio','lang','sent','esc'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('notes').value = '';
+}
+async function loadMyProgress() {
+  const aid = document.getElementById('annotator_id').value.trim();
+  if (!aid) { setMsg('my_progress', 'Enter your pseudonymous reviewer ID.'); return; }
+  const res = await fetch('/api/me/progress?annotator_id=' + encodeURIComponent(aid), { headers: authHeaders() });
+  if (!res.ok) { setMsg('my_progress', 'Unable to load progress: ' + (await res.text())); return; }
+  const d = await res.json();
+  setMsg('my_progress',
+    'Role: ' + (d.role || 'unregistered') +
+    ' | Assigned: ' + d.assigned_count +
+    ' | Accepted: ' + d.accepted_count +
+    ' | Drafts: ' + d.drafts_started +
+    ' | Submitted: ' + d.submitted_count +
+    ' | Remaining: ' + d.outstanding_count +
+    (d.role === 'adjudicator' ? (' | Adjudications: ' + d.adjudications_submitted) : '')
+  );
+}
+async function loadNext() {
+  setMsg('error_msg', ''); setMsg('confirm_msg', '');
+  const aid = document.getElementById('annotator_id').value.trim();
+  const res = await fetch('/api/next?annotator_id=' + encodeURIComponent(aid), { headers: authHeaders() });
+  if (!res.ok) { setMsg('error_msg', await res.text()); return; }
+  const item = await res.json();
+  if (!item.sample) {
+    document.getElementById('workarea').style.display = 'none';
+    setMsg('my_progress', 'No remaining assigned blind samples in your qualified queue.');
+    return;
+  }
+  resetFormFields();
+  document.getElementById('sample_id').textContent = item.sample.sample_id;
+  document.getElementById('slot').textContent = item.sample.assigned_slot;
+  document.getElementById('cohort').textContent = item.sample.cohort || '';
+  document.getElementById('ticket_text').textContent = item.sample.anonymized_ticket;
+  if (item.sample.draft) {
+    const dr = item.sample.draft;
+    if (dr.category) document.getElementById('cat').value = dr.category;
+    if (dr.priority) document.getElementById('prio').value = dr.priority;
+    if (dr.language) document.getElementById('lang').value = dr.language;
+    if (dr.sentiment) document.getElementById('sent').value = dr.sentiment;
+    if (typeof dr.requires_human === 'boolean') document.getElementById('esc').value = String(dr.requires_human);
+    if (dr.notes) document.getElementById('notes').value = dr.notes;
+    setMsg('confirm_msg', 'Resumed saved draft.');
+  }
+  document.getElementById('workarea').style.display = 'block';
+  await loadMyProgress();
+}
+async function acceptCurrent() {
+  setMsg('error_msg', '');
+  const body = {
+    sample_id: document.getElementById('sample_id').textContent,
+    annotator_id: document.getElementById('annotator_id').value.trim()
+  };
+  const res = await fetch('/api/assignments/accept', { method: 'POST', headers: authHeaders(), body: JSON.stringify(body) });
+  if (!res.ok) { setMsg('error_msg', await res.text()); return; }
+  setMsg('confirm_msg', 'Assignment accepted.');
+  await loadMyProgress();
+}
+async function saveDraft() {
+  setMsg('error_msg', '');
+  const escVal = document.getElementById('esc').value;
+  const body = {
+    sample_id: document.getElementById('sample_id').textContent,
+    annotator_id: document.getElementById('annotator_id').value.trim(),
+    slot: document.getElementById('slot').textContent,
+    draft_payload: {
+      category: document.getElementById('cat').value,
+      priority: document.getElementById('prio').value,
+      language: document.getElementById('lang').value,
+      sentiment: document.getElementById('sent').value,
+      requires_human: escVal === '' ? null : (escVal === 'true'),
+      notes: document.getElementById('notes').value
+    }
+  };
+  const res = await fetch('/api/draft', { method: 'POST', headers: authHeaders(), body: JSON.stringify(body) });
+  if (!res.ok) { setMsg('error_msg', await res.text()); return; }
+  setMsg('confirm_msg', 'Draft saved safely.');
+  await loadMyProgress();
+}
+async function submitAnnotation() {
+  setMsg('error_msg', '');
+  const vals = ['cat','prio','lang','sent','esc'].map(id => document.getElementById(id).value);
+  if (vals.some(v => !v)) { setMsg('error_msg', 'Please select all 5 required label fields before submitting.'); return; }
+  const body = {
+    sample_id: document.getElementById('sample_id').textContent,
+    annotator_id: document.getElementById('annotator_id').value.trim(),
+    slot: document.getElementById('slot').textContent,
+    category: vals[0], priority: vals[1], language: vals[2], sentiment: vals[3],
+    requires_human: vals[4] === 'true',
+    notes: document.getElementById('notes').value
+  };
+  const res = await fetch('/api/submit', { method: 'POST', headers: authHeaders(), body: JSON.stringify(body) });
+  if (!res.ok) { setMsg('error_msg', await res.text()); return; }
+  const out = await res.json();
+  setMsg('confirm_msg', 'Submitted immutable record ' + out.annotation_id);
+  await loadNext();
+}
+function renderAdjItem(item) {
+  if (!item) {
+    document.getElementById('adj_workarea').style.display = 'none';
+    setMsg('adj_info', 'No pending disagreement records available.');
+    return;
+  }
+  document.getElementById('adj_sample_id').textContent = item.sample_id;
+  document.getElementById('adj_cohort').textContent = item.cohort || '';
+  document.getElementById('adj_ticket_text').textContent = item.anonymized_ticket;
+  const fmtSide = (label, s) => label + '\\n' +
+    'category: ' + s.category + '\\npriority: ' + s.priority +
+    '\\nlanguage: ' + s.language + '\\nsentiment: ' + s.sentiment +
+    '\\nrequires_human: ' + s.requires_human + '\\nnotes: ' + (s.notes || '');
+  document.getElementById('adj_a_box').textContent = fmtSide('Annotator A', item.annotator_a);
+  document.getElementById('adj_b_box').textContent = fmtSide('Annotator B', item.annotator_b);
+  ['adj_cat','adj_prio','adj_lang','adj_sent','adj_esc'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('adj_notes').value = '';
+  document.getElementById('adj_workarea').style.display = 'block';
+}
+async function loadAdjudicationQueue() {
+  setMsg('adj_err', ''); setMsg('adj_msg', '');
+  const aid = document.getElementById('annotator_id').value.trim();
+  const res = await fetch('/api/adjudication/queue?adjudicator_id=' + encodeURIComponent(aid), { headers: authHeaders() });
+  if (!res.ok) { setMsg('adj_err', await res.text()); return; }
+  const data = await res.json();
+  currentAdjQueue = data.queue || [];
+  setMsg('adj_info', 'Pending disagreements: ' + currentAdjQueue.length);
+  renderAdjItem(currentAdjQueue[0] || null);
+}
+async function submitAdjudication() {
+  setMsg('adj_err', '');
+  const vals = ['adj_cat','adj_prio','adj_lang','adj_sent','adj_esc'].map(id => document.getElementById(id).value);
+  const notes = document.getElementById('adj_notes').value.trim();
+  if (vals.some(v => !v)) { setMsg('adj_err', 'Please select all 5 final label fields.'); return; }
+  if (notes.length < 10) { setMsg('adj_err', 'Reasoning must be at least 10 characters.'); return; }
+  const body = {
+    sample_id: document.getElementById('adj_sample_id').textContent,
+    adjudicator_id: document.getElementById('annotator_id').value.trim(),
+    category: vals[0], priority: vals[1], language: vals[2], sentiment: vals[3],
+    requires_human: vals[4] === 'true',
+    notes: notes
+  };
+  const res = await fetch('/api/adjudication/submit', { method: 'POST', headers: authHeaders(), body: JSON.stringify(body) });
+  if (!res.ok) { setMsg('adj_err', await res.text()); return; }
+  const out = await res.json();
+  setMsg('adj_msg', 'Saved immutable adjudication ' + out.adjudication_id);
+  await loadAdjudicationQueue();
+  await loadMyProgress();
+}
+</script>
+</body></html>"""
+
+
 def build_fastapi_app(
     csv_path: Path | str = "evaluation/annotation_dataset_template.csv",
     *,
@@ -218,293 +502,21 @@ def build_fastapi_app(
 
     @app.get("/", response_class=HTMLResponse)
     async def dashboard_home():
-        blank_opt = '<option value="" selected disabled>-- select --</option>'
-        cat_opts = blank_opt + "".join(f'<option value="{c}">{c}</option>' for c in CATEGORIES)
-        prio_opts = blank_opt + "".join(f'<option value="{p}">{p}</option>' for p in PRIORITIES)
-        lang_opts = blank_opt + "".join(f'<option value="{lang}">{lang}</option>' for lang in VALID_EVAL_LANGUAGES)
-        sent_opts = blank_opt + "".join(f'<option value="{s}">{s}</option>' for s in SENTIMENTS)
-        return f"""<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>NEXUS-SLM Blind Human Evaluation (N=300)</title>
-<style>
-body {{ font-family: system-ui, -apple-system, sans-serif; max-width: 980px; margin: 1.5rem auto; padding: 0 1rem; color: #111827; background: #f3f4f6; }}
-.card {{ border: 1px solid #d1d5db; border-radius: 10px; padding: 1.25rem; margin-bottom: 1rem; background: #ffffff; box-shadow: 0 1px 2px rgba(0,0,0,0.04); }}
-.banner {{ background: #fef3c7; border-color: #f59e0b; color: #78350f; font-size: 0.92rem; }}
-.ticket {{ background: #f9fafb; border: 1px solid #e5e7eb; padding: 1rem; border-radius: 6px; font-size: 1.05rem; margin: 0.75rem 0; white-space: pre-wrap; line-height: 1.5; }}
-.grid {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.75rem; }}
-label {{ display: block; font-weight: 600; margin-top: 0.5rem; font-size: 0.92rem; }}
-select, input, textarea, button {{ padding: 0.5rem 0.65rem; font-size: 0.95rem; margin-top: 0.25rem; border-radius: 6px; border: 1px solid #d1d5db; }}
-select, input {{ width: 100%; box-sizing: border-box; }}
-textarea {{ width: 100%; box-sizing: border-box; }}
-button {{ background: #1d4ed8; color: #fff; border: none; cursor: pointer; margin-top: 0.75rem; margin-right: 0.5rem; font-weight: 600; }}
-button.secondary {{ background: #4b5563; }}
-button.danger {{ background: #b91c1c; }}
-button.tab {{ background: #e5e7eb; color: #111827; }}
-button.tab.active {{ background: #111827; color: #fff; }}
-.notice {{ color: #065f46; font-weight: 600; margin-top: 0.5rem; }}
-.error {{ color: #991b1b; font-weight: 600; margin-top: 0.5rem; }}
-.kv {{ font-size: 0.92rem; color: #374151; }}
-</style></head>
-<body>
-<h1>NEXUS-SLM Canonical Blind Human Annotation Portal</h1>
-<div class="card banner">
-  <strong>Research Integrity &amp; Blindness Notice:</strong> Model predictions, ground-truth labels, and peer submissions are strictly hidden.
-  Do <strong>not</strong> use ChatGPT, Gemini, Claude, Google Translate, or any automated tool. All submissions are server-timestamped and immutable.
-  Flag any unexpected personal data using <code>FLAG_QUESTIONABLE:</code> in Notes.
-</div>
-<div class="card">
-  <div class="grid">
-    <div>
-      <label for="annotator_id">Pseudonymous Reviewer ID</label>
-      <input id="annotator_id" autocomplete="off" placeholder="e.g. ann_en_01 or adj_lead_01" />
-    </div>
-    <div>
-      <label for="reviewer_token">Personal Reviewer Token (kept in memory only)</label>
-      <input id="reviewer_token" type="password" autocomplete="off" placeholder="X-Reviewer-Token" />
-    </div>
-  </div>
-  <div style="margin-top:0.5rem;">
-    <button onclick="loadMyProgress()">Check My Progress</button>
-    <button class="tab active" id="tab_ann" onclick="switchMode('annotate')">Primary Annotation</button>
-    <button class="tab" id="tab_adj" onclick="switchMode('adjudicate')">Adjudication Queue</button>
-    <button class="danger" onclick="clearSession()">Clear Token / Logout</button>
-  </div>
-  <div id="my_progress" class="kv" style="margin-top:0.75rem;"></div>
-</div>
-<details class="card"><summary><strong>Annotation Rubric Quick Reference (Protocol v2.2.1 / Schema v2.2.0)</strong></summary>
-<ul>
-  <li><strong>Category (14 classes):</strong> Pick the single primary customer-support intent (<code>payment_failure</code> = debited failed checkout; <code>billing</code> = invoice/double-charge dispute; <code>refund_request</code> = money-back/refund status; <code>account_access</code> = lockout/2FA block; <code>password_reset</code> = forgot password/reset link).</li>
-  <li><strong>Priority:</strong> <code>critical</code> (fraud/takeover/safety hazard/outage) &gt; <code>high</code> (debited failure/lockout/missing item) &gt; <code>medium</code> (standard refund/ETA/cancel/reset) &gt; <code>low</code> (general info/feedback).</li>
-  <li><strong>Language:</strong> <code>english</code> | <code>hindi</code> (Devanagari) | <code>hinglish</code> (Romanized Hindi-English) | <code>mixed_language</code> (balanced both scripts).</li>
-  <li><strong>Sentiment:</strong> <code>positive</code> | <code>neutral</code> | <code>negative</code> | <code>frustrated</code> (benchmark ground truth).</li>
-  <li><strong>Requires Human:</strong> <code>true</code> for fraud, safety/legal/GDPR/erasure, ledger mismatch, or severe multi-intent distress.</li>
-</ul>
-</details>
-<div id="annotate_panel">
-  <div class="card">
-    <button onclick="loadNext()">Fetch Next Assigned Blind Ticket</button>
-  </div>
-  <div id="workarea" class="card" style="display:none;">
-    <div class="kv"><strong>Sample ID:</strong> <span id="sample_id"></span> | <strong>Slot:</strong> <span id="slot"></span> | <strong>Cohort:</strong> <span id="cohort"></span></div>
-    <div id="ticket_text" class="ticket"></div>
-    <div class="grid">
-      <div><label for="cat">Category *</label><select id="cat">{cat_opts}</select></div>
-      <div><label for="prio">Priority *</label><select id="prio">{prio_opts}</select></div>
-      <div><label for="lang">Language *</label><select id="lang">{lang_opts}</select></div>
-      <div><label for="sent">Sentiment *</label><select id="sent">{sent_opts}</select></div>
-      <div><label for="esc">Requires Human Escalation? *</label><select id="esc"><option value="" selected disabled>-- select --</option><option value="false">false</option><option value="true">true</option></select></div>
-    </div>
-    <label for="notes">Optional Notes (max 500 chars; prefix <code>FLAG_QUESTIONABLE:</code> for corrupted/PII items)</label>
-    <textarea id="notes" rows="2" maxlength="500" placeholder="Optional rationale, ambiguity note, or FLAG_QUESTIONABLE: reason"></textarea>
-    <div>
-      <button class="secondary" onclick="acceptCurrent()">Accept Assignment</button>
-      <button class="secondary" onclick="saveDraft()">Save Draft</button>
-      <button onclick="submitAnnotation()">Submit Blind Annotation</button>
-    </div>
-    <div id="confirm_msg" class="notice"></div>
-    <div id="error_msg" class="error"></div>
-  </div>
-</div>
-<div id="adjudicate_panel" style="display:none;">
-  <div class="card">
-    <button onclick="loadAdjudicationQueue()">Load Pending Disagreements</button>
-    <div id="adj_info" class="kv" style="margin-top:0.5rem;"></div>
-  </div>
-  <div id="adj_workarea" class="card" style="display:none;">
-    <div class="kv"><strong>Sample ID:</strong> <span id="adj_sample_id"></span> | <strong>Cohort:</strong> <span id="adj_cohort"></span></div>
-    <div id="adj_ticket_text" class="ticket"></div>
-    <div class="grid">
-      <div class="ticket" id="adj_a_box"></div>
-      <div class="ticket" id="adj_b_box"></div>
-    </div>
-    <div class="grid">
-      <div><label for="adj_cat">Final Category *</label><select id="adj_cat">{cat_opts}</select></div>
-      <div><label for="adj_prio">Final Priority *</label><select id="adj_prio">{prio_opts}</select></div>
-      <div><label for="adj_lang">Final Language *</label><select id="adj_lang">{lang_opts}</select></div>
-      <div><label for="adj_sent">Final Sentiment *</label><select id="adj_sent">{sent_opts}</select></div>
-      <div><label for="adj_esc">Final Requires Human? *</label><select id="adj_esc"><option value="" selected disabled>-- select --</option><option value="false">false</option><option value="true">true</option></select></div>
-    </div>
-    <label for="adj_notes">Adjudication Reasoning (required, min 10 chars)</label>
-    <textarea id="adj_notes" rows="3" maxlength="1000" placeholder="Explain how the rubric resolves the disagreement between Annotator A and B"></textarea>
-    <div><button onclick="submitAdjudication()">Submit Immutable Adjudication</button></div>
-    <div id="adj_msg" class="notice"></div>
-    <div id="adj_err" class="error"></div>
-  </div>
-</div>
-<script>
-let currentAdjQueue = [];
-function authHeaders() {{
-  const tok = document.getElementById('reviewer_token').value.trim();
-  const h = {{'Content-Type': 'application/json'}};
-  if (tok) h['X-Reviewer-Token'] = tok;
-  return h;
-}}
-function setMsg(id, text) {{ document.getElementById(id).textContent = text || ''; }}
-function clearSession() {{
-  document.getElementById('reviewer_token').value = '';
-  document.getElementById('annotator_id').value = '';
-  document.getElementById('my_progress').textContent = 'Session cleared from browser memory.';
-  document.getElementById('workarea').style.display = 'none';
-  document.getElementById('adj_workarea').style.display = 'none';
-  currentAdjQueue = [];
-}}
-function switchMode(mode) {{
-  const isAnn = mode === 'annotate';
-  document.getElementById('annotate_panel').style.display = isAnn ? 'block' : 'none';
-  document.getElementById('adjudicate_panel').style.display = isAnn ? 'none' : 'block';
-  document.getElementById('tab_ann').className = isAnn ? 'tab active' : 'tab';
-  document.getElementById('tab_adj').className = isAnn ? 'tab' : 'tab active';
-}}
-function resetFormFields() {{
-  ['cat','prio','lang','sent','esc'].forEach(id => document.getElementById(id).value = '');
-  document.getElementById('notes').value = '';
-}}
-async function loadMyProgress() {{
-  const aid = document.getElementById('annotator_id').value.trim();
-  if (!aid) {{ setMsg('my_progress', 'Enter your pseudonymous reviewer ID.'); return; }}
-  const res = await fetch('/api/me/progress?annotator_id=' + encodeURIComponent(aid), {{ headers: authHeaders() }});
-  if (!res.ok) {{ setMsg('my_progress', 'Unable to load progress: ' + (await res.text())); return; }}
-  const d = await res.json();
-  setMsg('my_progress',
-    'Role: ' + (d.role || 'unregistered') +
-    ' | Assigned: ' + d.assigned_count +
-    ' | Accepted: ' + d.accepted_count +
-    ' | Drafts: ' + d.drafts_started +
-    ' | Submitted: ' + d.submitted_count +
-    ' | Remaining: ' + d.outstanding_count +
-    (d.role === 'adjudicator' ? (' | Adjudications: ' + d.adjudications_submitted) : '')
-  );
-}}
-async function loadNext() {{
-  setMsg('error_msg', ''); setMsg('confirm_msg', '');
-  const aid = document.getElementById('annotator_id').value.trim();
-  const res = await fetch('/api/next?annotator_id=' + encodeURIComponent(aid), {{ headers: authHeaders() }});
-  if (!res.ok) {{ setMsg('error_msg', await res.text()); return; }}
-  const item = await res.json();
-  if (!item.sample) {{
-    document.getElementById('workarea').style.display = 'none';
-    setMsg('my_progress', 'No remaining assigned blind samples in your qualified queue.');
-    return;
-  }}
-  resetFormFields();
-  document.getElementById('sample_id').textContent = item.sample.sample_id;
-  document.getElementById('slot').textContent = item.sample.assigned_slot;
-  document.getElementById('cohort').textContent = item.sample.cohort || '';
-  document.getElementById('ticket_text').textContent = item.sample.anonymized_ticket;
-  if (item.sample.draft) {{
-    const dr = item.sample.draft;
-    if (dr.category) document.getElementById('cat').value = dr.category;
-    if (dr.priority) document.getElementById('prio').value = dr.priority;
-    if (dr.language) document.getElementById('lang').value = dr.language;
-    if (dr.sentiment) document.getElementById('sent').value = dr.sentiment;
-    if (typeof dr.requires_human === 'boolean') document.getElementById('esc').value = String(dr.requires_human);
-    if (dr.notes) document.getElementById('notes').value = dr.notes;
-    setMsg('confirm_msg', 'Resumed saved draft.');
-  }}
-  document.getElementById('workarea').style.display = 'block';
-  await loadMyProgress();
-}}
-async function acceptCurrent() {{
-  setMsg('error_msg', '');
-  const body = {{
-    sample_id: document.getElementById('sample_id').textContent,
-    annotator_id: document.getElementById('annotator_id').value.trim()
-  }};
-  const res = await fetch('/api/assignments/accept', {{ method: 'POST', headers: authHeaders(), body: JSON.stringify(body) }});
-  if (!res.ok) {{ setMsg('error_msg', await res.text()); return; }}
-  setMsg('confirm_msg', 'Assignment accepted.');
-  await loadMyProgress();
-}}
-async function saveDraft() {{
-  setMsg('error_msg', '');
-  const escVal = document.getElementById('esc').value;
-  const body = {{
-    sample_id: document.getElementById('sample_id').textContent,
-    annotator_id: document.getElementById('annotator_id').value.trim(),
-    slot: document.getElementById('slot').textContent,
-    draft_payload: {{
-      category: document.getElementById('cat').value,
-      priority: document.getElementById('prio').value,
-      language: document.getElementById('lang').value,
-      sentiment: document.getElementById('sent').value,
-      requires_human: escVal === '' ? null : (escVal === 'true'),
-      notes: document.getElementById('notes').value
-    }}
-  }};
-  const res = await fetch('/api/draft', {{ method: 'POST', headers: authHeaders(), body: JSON.stringify(body) }});
-  if (!res.ok) {{ setMsg('error_msg', await res.text()); return; }}
-  setMsg('confirm_msg', 'Draft saved safely.');
-  await loadMyProgress();
-}}
-async function submitAnnotation() {{
-  setMsg('error_msg', '');
-  const vals = ['cat','prio','lang','sent','esc'].map(id => document.getElementById(id).value);
-  if (vals.some(v => !v)) {{ setMsg('error_msg', 'Please select all 5 required label fields before submitting.'); return; }}
-  const body = {{
-    sample_id: document.getElementById('sample_id').textContent,
-    annotator_id: document.getElementById('annotator_id').value.trim(),
-    slot: document.getElementById('slot').textContent,
-    category: vals[0], priority: vals[1], language: vals[2], sentiment: vals[3],
-    requires_human: vals[4] === 'true',
-    notes: document.getElementById('notes').value
-  }};
-  const res = await fetch('/api/submit', {{ method: 'POST', headers: authHeaders(), body: JSON.stringify(body) }});
-  if (!res.ok) {{ setMsg('error_msg', await res.text()); return; }}
-  const out = await res.json();
-  setMsg('confirm_msg', 'Submitted immutable record ' + out.annotation_id);
-  await loadNext();
-}}
-function renderAdjItem(item) {{
-  if (!item) {{
-    document.getElementById('adj_workarea').style.display = 'none';
-    setMsg('adj_info', 'No pending disagreement records available.');
-    return;
-  }}
-  document.getElementById('adj_sample_id').textContent = item.sample_id;
-  document.getElementById('adj_cohort').textContent = item.cohort || '';
-  document.getElementById('adj_ticket_text').textContent = item.anonymized_ticket;
-  const fmtSide = (label, s) => label + '\\n' +
-    'category: ' + s.category + '\\npriority: ' + s.priority +
-    '\\nlanguage: ' + s.language + '\\nsentiment: ' + s.sentiment +
-    '\\nrequires_human: ' + s.requires_human + '\\nnotes: ' + (s.notes || '');
-  document.getElementById('adj_a_box').textContent = fmtSide('Annotator A', item.annotator_a);
-  document.getElementById('adj_b_box').textContent = fmtSide('Annotator B', item.annotator_b);
-  ['adj_cat','adj_prio','adj_lang','adj_sent','adj_esc'].forEach(id => document.getElementById(id).value = '');
-  document.getElementById('adj_notes').value = '';
-  document.getElementById('adj_workarea').style.display = 'block';
-}}
-async function loadAdjudicationQueue() {{
-  setMsg('adj_err', ''); setMsg('adj_msg', '');
-  const aid = document.getElementById('annotator_id').value.trim();
-  const res = await fetch('/api/adjudication/queue?adjudicator_id=' + encodeURIComponent(aid), {{ headers: authHeaders() }});
-  if (!res.ok) {{ setMsg('adj_err', await res.text()); return; }}
-  const data = await res.json();
-  currentAdjQueue = data.queue || [];
-  setMsg('adj_info', 'Pending disagreements: ' + currentAdjQueue.length);
-  renderAdjItem(currentAdjQueue[0] || null);
-}}
-async function submitAdjudication() {{
-  setMsg('adj_err', '');
-  const vals = ['adj_cat','adj_prio','adj_lang','adj_sent','adj_esc'].map(id => document.getElementById(id).value);
-  const notes = document.getElementById('adj_notes').value.trim();
-  if (vals.some(v => !v)) {{ setMsg('adj_err', 'Please select all 5 final label fields.'); return; }}
-  if (notes.length < 10) {{ setMsg('adj_err', 'Reasoning must be at least 10 characters.'); return; }}
-  const body = {{
-    sample_id: document.getElementById('adj_sample_id').textContent,
-    adjudicator_id: document.getElementById('annotator_id').value.trim(),
-    category: vals[0], priority: vals[1], language: vals[2], sentiment: vals[3],
-    requires_human: vals[4] === 'true',
-    notes: notes
-  }};
-  const res = await fetch('/api/adjudication/submit', {{ method: 'POST', headers: authHeaders(), body: JSON.stringify(body) }});
-  if (!res.ok) {{ setMsg('adj_err', await res.text()); return; }}
-  const out = await res.json();
-  setMsg('adj_msg', 'Saved immutable adjudication ' + out.adjudication_id);
-  await loadAdjudicationQueue();
-  await loadMyProgress();
-}}
-</script>
-</body></html>"""
+        def _opts(values):
+            blank = '<option value="" selected disabled>-- select --</option>'
+            return blank + "".join(
+                f'<option value="{html.escape(v, quote=True)}">{html.escape(v)}</option>'
+                for v in values
+            )
+
+        page = (
+            _PORTAL_HTML_TEMPLATE
+            .replace("__CAT_OPTS__", _opts(CATEGORIES))
+            .replace("__PRIO_OPTS__", _opts(PRIORITIES))
+            .replace("__LANG_OPTS__", _opts(VALID_EVAL_LANGUAGES))
+            .replace("__SENT_OPTS__", _opts(SENTIMENTS))
+        )
+        return page
 
     @app.get("/health")
     async def health():
