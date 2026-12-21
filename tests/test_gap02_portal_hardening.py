@@ -348,3 +348,60 @@ def test_final_evidence_exporter_generates_10_files_honestly(tmp_path: Path):
     rep = build_reviewer_progress_report(csv_path=csv_p, db_path=db_p)
     assert rep["total_individual_submissions"] == 2
     assert rep["gate_checks"]["roster_6_primary_1_adjudicator"] is False
+
+
+def test_annotation_portal_dockerfile_avoids_ds0031_and_preserves_runtime_auth():
+    """Regression test for Trivy DS-0031: auth policy env must stay at runtime, never baked into Dockerfile ENV."""
+    import yaml
+
+    from src.utils.config import AppConfig
+
+    dockerfile_path = Path("deploy/annotation_portal/Dockerfile.annotation_portal")
+    compose_path = Path("deploy/annotation_portal/docker-compose.annotation.yml")
+    df_text = dockerfile_path.read_text(encoding="utf-8")
+
+    # 1. Parse logical instructions (joining backslash-continued lines) and check ENV / ARG blocks.
+    logical_lines: list[str] = []
+    buf = ""
+    for raw in df_text.splitlines():
+        stripped = raw.strip()
+        if not stripped or stripped.startswith("#"):
+            continue
+        if stripped.endswith("\\"):
+            buf += stripped[:-1] + " "
+        else:
+            buf += stripped
+            logical_lines.append(buf.strip())
+            buf = ""
+    if buf.strip():
+        logical_lines.append(buf.strip())
+
+    env_and_arg_lines = [ln for ln in logical_lines if ln.upper().startswith(("ENV ", "ARG "))]
+    for ln in env_and_arg_lines:
+        assert "NEXUS_ENFORCE_ADMIN_AUTH" not in ln.upper(), f"DS-0031 regression: {ln}"
+        assert "NEXUS_ADMIN_KEY" not in ln.upper(), f"Secret regression: {ln}"
+
+    # 2. Startup command must retain --require-auth and run as non-root nexususer.
+    cmd_lines = [ln for ln in logical_lines if ln.upper().startswith("CMD ")]
+    assert len(cmd_lines) == 1
+    assert "--require-auth" in cmd_lines[0]
+    assert any(ln == "USER nexususer" for ln in logical_lines)
+    assert any("NEXUS_ENV=production" in ln for ln in env_and_arg_lines)
+
+    # 3. Docker Compose must retain NEXUS_ENFORCE_ADMIN_AUTH=true and mandatory runtime NEXUS_ADMIN_KEY.
+    compose_cfg = yaml.safe_load(compose_path.read_text(encoding="utf-8"))
+    portal_svc = compose_cfg["services"]["annotation-portal"]
+    env_entries = [str(e) for e in portal_svc.get("environment", [])]
+    assert "NEXUS_ENFORCE_ADMIN_AUTH=true" in env_entries
+    assert "NEXUS_ENV=production" in env_entries
+    assert any(e.startswith("NEXUS_ADMIN_KEY=${NEXUS_ADMIN_KEY:?") for e in env_entries)
+    assert "no-new-privileges:true" in portal_svc.get("security_opt", [])
+    assert "ALL" in portal_svc.get("cap_drop", [])
+
+    # 4. Production AppConfig must default enforce_admin_auth=True and fail closed if disabled or secret missing.
+    with pytest.raises(ValueError, match="cannot be disabled in production"):
+        AppConfig(env="production", admin_api_key="", enforce_admin_auth=False)
+    with pytest.raises(ValueError, match="is missing in production"):
+        AppConfig(env="production", admin_api_key="", enforce_admin_auth=True)
+    cfg_ok = AppConfig(env="production", admin_api_key="x" * 40)
+    assert cfg_ok.enforce_admin_auth is True
