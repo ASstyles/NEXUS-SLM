@@ -103,17 +103,6 @@ def test_kaggle_config_independence_licenses_and_notebook_safety():
         adapter = build_judge_adapter(j)
         assert isinstance(adapter, KaggleHFJudgeAdapter)
 
-    # Verify all three model families are natively registered in Transformers without remote code
-    from transformers.models.auto.configuration_auto import CONFIG_MAPPING_NAMES
-    from transformers.models.auto.modeling_auto import MODEL_FOR_CAUSAL_LM_MAPPING_NAMES
-
-    assert CONFIG_MAPPING_NAMES.get("qwen2") == "Qwen2Config"
-    assert MODEL_FOR_CAUSAL_LM_MAPPING_NAMES.get("qwen2") == "Qwen2ForCausalLM"
-    assert CONFIG_MAPPING_NAMES.get("arcee") == "ArceeConfig"
-    assert MODEL_FOR_CAUSAL_LM_MAPPING_NAMES.get("arcee") == "ArceeForCausalLM"
-    assert CONFIG_MAPPING_NAMES.get("glm") == "GlmConfig"
-    assert MODEL_FOR_CAUSAL_LM_MAPPING_NAMES.get("glm") == "GlmForCausalLM"
-
     nb_path = Path("evaluation/ai_judge/kaggle/nexus_ai_judge_evaluation.ipynb")
     assert nb_path.exists()
     nb = json.loads(nb_path.read_text(encoding="utf-8"))
@@ -128,6 +117,20 @@ def test_kaggle_config_independence_licenses_and_notebook_safety():
     assert "ALLOW_FULL_300_RUN = False" in full_src
     assert "OPENAI_API_KEY" not in full_src
     assert "ANTHROPIC_API_KEY" not in full_src
+
+
+@pytest.mark.neural
+def test_kaggle_judge_families_registered_in_transformers():
+    # Verify all three model families are natively registered in Transformers without remote code
+    from transformers.models.auto.configuration_auto import CONFIG_MAPPING_NAMES
+    from transformers.models.auto.modeling_auto import MODEL_FOR_CAUSAL_LM_MAPPING_NAMES
+
+    assert CONFIG_MAPPING_NAMES.get("qwen2") == "Qwen2Config"
+    assert MODEL_FOR_CAUSAL_LM_MAPPING_NAMES.get("qwen2") == "Qwen2ForCausalLM"
+    assert CONFIG_MAPPING_NAMES.get("arcee") == "ArceeConfig"
+    assert MODEL_FOR_CAUSAL_LM_MAPPING_NAMES.get("arcee") == "ArceeForCausalLM"
+    assert CONFIG_MAPPING_NAMES.get("glm") == "GlmConfig"
+    assert MODEL_FOR_CAUSAL_LM_MAPPING_NAMES.get("glm") == "GlmForCausalLM"
 
 
 def test_gpu_probe_and_fail_closed_gates(tmp_path: Path, monkeypatch):
@@ -380,6 +383,9 @@ def test_synthetic_qualification_suite_and_phi4_rope_check(tmp_path: Path, monke
     blocked_default = run_synthetic_qualification(config_path="evaluation/ai_judge/judge_config.kaggle.yaml")
     assert blocked_default["status"] == "BLOCKED_RUNTIME_GPU_CONFIGURATION"
 
+
+@pytest.mark.neural
+def test_phi3_config_rejects_four_key_rope_scaling_without_remote_code():
     # Verify Transformers Phi3Config rejects Phi-4-mini's 4-key rope_scaling when trust_remote_code=False
     from transformers.models.phi3.configuration_phi3 import Phi3Config
 

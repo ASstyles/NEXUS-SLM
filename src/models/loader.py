@@ -53,8 +53,6 @@ class ModelLoader:
         revision: Optional[str] = None,
     ) -> Any:
         """Loads and configures the Hugging Face tokenizer."""
-        from transformers import AutoTokenizer
-
         logger.info(f"Loading tokenizer from: {model_name_or_path}")
         p = Path(model_name_or_path)
         if p.is_file() and p.suffix == ".gguf":
@@ -75,6 +73,8 @@ class ModelLoader:
             if (canonical_tok / "tokenizer.json").exists():
                 logger.info(f"Tokenizer files deduplicated; resolving from canonical directory: {canonical_tok}")
                 model_name_or_path = str(canonical_tok)
+        from transformers import AutoTokenizer
+
         rev = resolve_hf_revision(model_name_or_path, revision)
         tokenizer = AutoTokenizer.from_pretrained(
             model_name_or_path,

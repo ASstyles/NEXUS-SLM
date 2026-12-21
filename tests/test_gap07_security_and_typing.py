@@ -5,8 +5,9 @@ from __future__ import annotations
 import json
 import os
 import re
+import sys
 from pathlib import Path
-from types import SimpleNamespace
+from types import ModuleType, SimpleNamespace
 from unittest.mock import MagicMock, patch
 
 import pytest
@@ -164,10 +165,21 @@ def test_security_and_typing_script_secret_and_config_checks() -> None:
 
 @pytest.mark.unit
 @pytest.mark.security
-def test_model_loader_passes_pinned_revision_and_safe_trust_remote_code() -> None:
+def test_model_loader_passes_pinned_revision_and_safe_trust_remote_code(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     """Verify ModelLoader.load_tokenizer passes a 40-char pinned revision and trust_remote_code=False."""
     fake_tok = MagicMock()
     fake_tok.pad_token = "<pad>"
+    if sys.modules.get("transformers") is None:
+        try:
+            if "transformers" in sys.modules and sys.modules["transformers"] is None:
+                raise ImportError("transformers disabled")
+            __import__("transformers")
+        except ImportError:
+            stub_mod = ModuleType("transformers")
+            stub_mod.AutoTokenizer = SimpleNamespace(from_pretrained=lambda *a, **kw: fake_tok)  # type: ignore[attr-defined]
+            monkeypatch.setitem(sys.modules, "transformers", stub_mod)
     with patch("transformers.AutoTokenizer.from_pretrained", return_value=fake_tok) as mock_from_pretrained:
         tok = ModelLoader.load_tokenizer("google/muril-base-cased")
         assert tok is fake_tok
