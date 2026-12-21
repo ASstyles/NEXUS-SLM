@@ -445,7 +445,6 @@ class KaggleHFJudgeAdapter(BaseJudgeAdapter):
 
         qmode = self._quantization_requested()
         model_kwargs: Dict[str, Any] = {
-            "revision": self.config.revision,
             "trust_remote_code": self.config.trust_remote_code,
             "low_cpu_mem_usage": True,
         }
@@ -479,12 +478,14 @@ class KaggleHFJudgeAdapter(BaseJudgeAdapter):
         try:
             self._model = AutoModelForCausalLM.from_pretrained(
                 self.config.model_id,
+                revision=self.config.revision,
                 torch_dtype=compute_dtype,
                 **model_kwargs,
             )
         except TypeError:
             self._model = AutoModelForCausalLM.from_pretrained(
                 self.config.model_id,
+                revision=self.config.revision,
                 dtype=compute_dtype,
                 **model_kwargs,
             )
