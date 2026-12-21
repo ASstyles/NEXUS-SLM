@@ -386,25 +386,33 @@ def test_synthetic_qualification_suite_and_phi4_rope_check(tmp_path: Path, monke
 
 @pytest.mark.neural
 def test_phi3_config_rejects_four_key_rope_scaling_without_remote_code():
-    # Verify Transformers Phi3Config rejects Phi-4-mini's 4-key rope_scaling when trust_remote_code=False
+    # Verify Transformers 4.x Phi3Config rejects 4-key rope_scaling (reason Phi-4-mini needed custom code pre-v5),
+    # while Transformers >= 5.0 natively supports `original_max_position_embeddings`.
+    import transformers
     from transformers.models.phi3.configuration_phi3 import Phi3Config
 
-    with pytest.raises(ValueError, match="three fields"):
-        Phi3Config(
-            vocab_size=1024,
-            hidden_size=128,
-            intermediate_size=256,
-            num_hidden_layers=1,
-            num_attention_heads=4,
-            num_key_value_heads=2,
-            partial_rotary_factor=0.75,
-            rope_scaling={
-                "type": "su",
-                "long_factor": [1.0] * 12,
-                "short_factor": [1.0] * 12,
-                "original_max_position_embeddings": 4096,
-            },
-        )
+    major_ver = int(str(transformers.__version__).split(".", 1)[0])
+    kwargs = dict(
+        vocab_size=1024,
+        hidden_size=128,
+        intermediate_size=256,
+        num_hidden_layers=1,
+        num_attention_heads=4,
+        num_key_value_heads=2,
+        partial_rotary_factor=0.75,
+        rope_scaling={
+            "type": "su",
+            "long_factor": [1.0] * 12,
+            "short_factor": [1.0] * 12,
+            "original_max_position_embeddings": 4096,
+        },
+    )
+    if major_ver < 5:
+        with pytest.raises(ValueError, match="three fields"):
+            Phi3Config(**kwargs)
+    else:
+        cfg = Phi3Config(**kwargs)
+        assert cfg.rope_scaling is not None
 
 
 def test_afm_use_cache_batched_resume_and_clean_full_fail_closed(tmp_path: Path, monkeypatch):

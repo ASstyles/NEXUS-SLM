@@ -40,7 +40,7 @@ def audit_git_tracked_secrets() -> Dict[str, Any]:
     findings = []
     allowlisted_fixture_hits = []
     scan_exts = {".py", ".json", ".yml", ".yaml", ".toml", ".env", ".txt", ".md"}
-    skip_dirs = {".git", ".venv", "node_modules", "__pycache__", ".pytest_cache", ".next", "scratch"}
+    skip_dirs = {".git", ".venv", ".venv-gpu", "node_modules", "__pycache__", ".pytest_cache", ".next", "scratch"}
     for root, dirs, files in os.walk(PROJECT_ROOT):
         dirs[:] = [d for d in dirs if d not in skip_dirs]
         for f in files:

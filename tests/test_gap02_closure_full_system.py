@@ -69,7 +69,7 @@ def _write_fixture_csv(csv_path: Path, n_per_cohort: int = 2) -> None:
 
 
 def test_gap02_auth_rbac_isolation_and_unauthorized_access(tmp_path: Path, monkeypatch):
-    admin_secret = "nexus-test-admin-secret-key-min-32-chars-xyz"
+    admin_secret = "nexus-test-environment-key-min-32-chars-long"
     monkeypatch.setenv("NEXUS_ADMIN_KEY", admin_secret)
     monkeypatch.setenv("NEXUS_ENFORCE_ADMIN_AUTH", "true")
     from src.utils.config import get_config
