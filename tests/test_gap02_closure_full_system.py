@@ -329,8 +329,11 @@ def test_gap02_labels_timestamps_duplicates_withdrawal_backup_audit(tmp_path: Pa
     )
     assert restored.verify_audit_chain()["valid"] is True
 
-    # Audit chain tampering detection
+    # Audit chain tampering defense-in-depth: trigger blocks direct UPDATE, and dropping trigger still trips hash chain check
     conn = sqlite3.connect(str(db_p))
+    with pytest.raises(sqlite3.IntegrityError, match="append-only"):
+        conn.execute("UPDATE audit_log SET actor_id = 'tampered' WHERE seq = 1")
+    conn.execute("DROP TRIGGER IF EXISTS trg_audit_log_no_update")
     conn.execute("UPDATE audit_log SET actor_id = 'tampered' WHERE seq = 1")
     conn.commit()
     conn.close()

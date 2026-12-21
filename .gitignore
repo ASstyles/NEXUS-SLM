@@ -88,6 +88,8 @@ Thumbs.db
 mlflow.db
 *.db
 *.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
 scratch/
 experiments/tmp_v2_training/
 experiments/reproduced/

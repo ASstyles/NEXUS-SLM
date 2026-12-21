@@ -58,7 +58,7 @@
    Flagged entries remain in `independent_annotations` (`flagged_questionable = 1`) and are logged in the hash-chained `audit_log`.
 
 2. **Disagreement Detection & Adjudication:**
-   When `annotator_a` and `annotator_b` differ on any of `{category, priority, language, sentiment, requires_human}`, `CanonicalAnnotationStore` automatically marks the sample `DISAGREEMENT_PENDING_ADJUDICATION` and routes it to `GET /api/adjudication/queue`.
+   When `annotator_a` and `annotator_b` differ on any of `{category, priority, language, sentiment, requires_human}`, `CanonicalAnnotationStore` automatically marks the sample `PENDING_ADJUDICATION` and routes it to `GET /api/adjudication/queue`.
    - An independent `adjudicator` (verified not to equal `annotator_a` or `annotator_b`) resolves via `POST /api/adjudication/submit`.
    - Original records in `independent_annotations` are **never** overwritten; the resolution writes to `adjudications` and seals the consensus row in `reference_labels`.
 
@@ -67,7 +67,7 @@
 ## 4. Export, IAA Verification, and Reporting
 
 1. **Validated Exports:**
-   Admin endpoint `GET /api/admin/export?format=csv|json|jsonl&include_model_predictions=false`:
+   Admin endpoint `GET /api/admin/export?fmt=csv|json|jsonl&include_model_predictions=false` (also accepts `format=` alias):
    - Keep `include_model_predictions=false` during active collection so model outputs never leak to annotators.
    - Export `json` or `jsonl` after collection freezes to archive normalized `independent_annotations`, `adjudications`, and `reference_labels`.
 

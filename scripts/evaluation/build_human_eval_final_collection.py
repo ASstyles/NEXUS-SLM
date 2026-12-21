@@ -53,7 +53,11 @@ def main() -> None:
 
     schema = json.loads(SCHEMA_PATH.read_text(encoding="utf-8"))
     store = CanonicalAnnotationStore(TEMPLATE_CSV)
-    progress = store.get_progress_summary()
+    progress = store.get_progress_summary(sync_csv=False)
+    reviewers = store.list_reviewers()
+    active_primary = sum(1 for r in reviewers if r["status"] == "ACTIVE" and r["role"] in {"annotator_a", "annotator_b"})
+    active_adjudicators = sum(1 for r in reviewers if r["status"] == "ACTIVE" and r["role"] == "adjudicator")
+    total_individual_subs = int(progress.get("total_individual_submissions", 0))
 
     # Verify PII across anonymized_ticket
     pii_triggers: Dict[str, int] = Counter()
@@ -142,11 +146,11 @@ def main() -> None:
                 "estimated_hours_per_reviewer": 6.25,
             },
             {
-                "scenario": "Balanced Language-Matched Cohort (6 Reviewers + 2 Adjudicators)",
+                "scenario": "Balanced Language-Matched Cohort (6 Reviewers + 1-2 Adjudicators)",
                 "primary_reviewers": 6,
-                "adjudicators": 2,
+                "adjudicators": "1-2",
                 "submissions_per_primary_reviewer": 100,
-                "pairings": "Each reviewer assigned 100 samples balanced 33-34 EN / 33-34 HI / 33-34 HG; zero self-pairing.",
+                "pairings": "2 English-qualified reviewers (100 EN), 2 Hindi-qualified reviewers (100 HI), 2 Hinglish-qualified reviewers (100 HG); zero self-pairing.",
                 "estimated_minutes_per_sample": 2.5,
                 "estimated_hours_per_reviewer": 4.17,
             },
@@ -154,10 +158,13 @@ def main() -> None:
         "current_live_database_state": {
             "assignments_created": progress["assignments_created"],
             "samples_assigned": progress["samples_assigned"],
+            "assignments_accepted": progress["assignments_accepted"],
             "first_annotations_completed": progress["first_annotations_completed"],
+            "total_individual_submissions": total_individual_subs,
             "paired_independent_annotations": progress["paired_independent_annotations"],
             "adjudications_completed": progress["adjudications_completed"],
-            "onboarded_real_reviewers": 0,
+            "onboarded_real_reviewers": active_primary,
+            "onboarded_real_adjudicators": active_adjudicators,
             "audit_chain_valid": progress["audit_chain"]["valid"],
             "audit_chain_entries": progress["audit_chain"]["entries"],
         },
@@ -165,18 +172,40 @@ def main() -> None:
     (OUT_DIR / "assignment_design_report.json").write_text(json.dumps(assignment_design, indent=2), encoding="utf-8")
 
     # Live honest status report
+    lifecycle_status = progress.get("lifecycle_status", "INFRASTRUCTURE_READY")
+    if progress["paired_independent_annotations"] == 0 and active_primary == 0:
+        gap_status = "NOT_COMPLETED"
+        infra_readiness = "INFRASTRUCTURE_READY"
+        lifecycle_status = "BLOCKED_EXTERNAL_DEPENDENCY"
+    elif lifecycle_status == "GAP02_COMPLETED_AND_GATE_PASSED":
+        gap_status = "COMPLETED"
+        infra_readiness = "COMPLETED"
+    elif lifecycle_status == "GAP02_COMPLETED_BUT_GATE_FAILED":
+        gap_status = "COMPLETED_GATE_FAILED"
+        infra_readiness = "COMPLETED"
+    else:
+        gap_status = "IN_PROGRESS"
+        infra_readiness = "ACTIVE_COLLECTION"
+
     status_report = {
-        "schema_version": "1.0.0",
+        "schema_version": "1.1.0",
         "generated_at_utc": now_utc,
         "gap_id": "GAP-02",
-        "gap_status": "NOT_COMPLETED",
-        "infrastructure_readiness": "READY_FOR_EXTERNAL_ANNOTATOR_EXECUTION",
+        "gap_status": gap_status,
+        "lifecycle_status": lifecycle_status,
+        "infrastructure_readiness": infra_readiness,
         "required_external_paired_annotations": 300,
+        "required_individual_submissions": 600,
         "completed_external_paired_annotations": progress["paired_independent_annotations"],
-        "completed_individual_submissions": progress["first_annotations_completed"],
-        "onboarded_human_reviewers": 0,
-        "onboarded_human_adjudicators": 0,
-        "blocking_external_dependency": "Onboarding of genuine independent external bilingual human annotators (English/Hindi/Hinglish) and an independent adjudicator under IRB/ethics/NDA sign-off.",
+        "completed_individual_submissions": total_individual_subs,
+        "first_annotations_completed": progress["first_annotations_completed"],
+        "onboarded_human_reviewers": active_primary,
+        "onboarded_human_adjudicators": active_adjudicators,
+        "blocking_external_dependency": (
+            "None"
+            if gap_status in {"COMPLETED", "COMPLETED_GATE_FAILED"}
+            else "Institutional ethics clearance, onboarding of 6 genuine independent external bilingual human annotators (2 EN / 2 HI / 2 HG) and 1-2 independent adjudicators, HTTPS production deployment, and 600 genuine human submissions."
+        ),
         "progress_summary_snapshot": progress,
     }
     (OUT_DIR / "human_collection_status.json").write_text(json.dumps(status_report, indent=2), encoding="utf-8")

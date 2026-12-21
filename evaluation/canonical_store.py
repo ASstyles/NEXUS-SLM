@@ -77,6 +77,8 @@ class CanonicalAnnotationStore:
         conn = sqlite3.connect(str(self.db_path), timeout=15.0)
         conn.row_factory = sqlite3.Row
         conn.execute("PRAGMA foreign_keys = ON;")
+        conn.execute("PRAGMA busy_timeout = 15000;")
+        conn.execute("PRAGMA journal_mode = WAL;")
         try:
             yield conn
             conn.commit()
@@ -110,6 +112,12 @@ class CanonicalAnnotationStore:
                     token_salt TEXT NOT NULL,
                     token_hash TEXT NOT NULL,
                     consent_acknowledged INTEGER NOT NULL,
+                    consent_version TEXT NOT NULL DEFAULT 'v2.2.0',
+                    coi_declared INTEGER NOT NULL DEFAULT 0,
+                    no_ai_agreed INTEGER NOT NULL DEFAULT 0,
+                    eligibility_verified INTEGER NOT NULL DEFAULT 0,
+                    qualification_score INTEGER,
+                    qualification_safety_passed INTEGER,
                     created_at TEXT NOT NULL,
                     status TEXT NOT NULL DEFAULT 'ACTIVE',
                     expires_at TEXT
@@ -198,9 +206,65 @@ class CanonicalAnnotationStore:
                 conn.execute("ALTER TABLE reviewers ADD COLUMN status TEXT NOT NULL DEFAULT 'ACTIVE'")
             if "expires_at" not in rev_cols:
                 conn.execute("ALTER TABLE reviewers ADD COLUMN expires_at TEXT")
+            if "consent_version" not in rev_cols:
+                conn.execute("ALTER TABLE reviewers ADD COLUMN consent_version TEXT NOT NULL DEFAULT 'v2.2.0'")
+            if "coi_declared" not in rev_cols:
+                conn.execute("ALTER TABLE reviewers ADD COLUMN coi_declared INTEGER NOT NULL DEFAULT 0")
+            if "no_ai_agreed" not in rev_cols:
+                conn.execute("ALTER TABLE reviewers ADD COLUMN no_ai_agreed INTEGER NOT NULL DEFAULT 0")
+            if "eligibility_verified" not in rev_cols:
+                conn.execute("ALTER TABLE reviewers ADD COLUMN eligibility_verified INTEGER NOT NULL DEFAULT 0")
+            if "qualification_score" not in rev_cols:
+                conn.execute("ALTER TABLE reviewers ADD COLUMN qualification_score INTEGER")
+            if "qualification_safety_passed" not in rev_cols:
+                conn.execute("ALTER TABLE reviewers ADD COLUMN qualification_safety_passed INTEGER")
             asgn_cols = {r["name"] for r in conn.execute("PRAGMA table_info(assignments)").fetchall()}
             if "display_order" not in asgn_cols:
                 conn.execute("ALTER TABLE assignments ADD COLUMN display_order INTEGER NOT NULL DEFAULT 0")
+            # Database-level immutability triggers preserving original independent submissions,
+            # adjudications, and the tamper-evident audit log.
+            conn.executescript(
+                """
+                CREATE TRIGGER IF NOT EXISTS trg_independent_annotations_no_delete
+                BEFORE DELETE ON independent_annotations
+                BEGIN
+                    SELECT RAISE(ABORT, 'independent_annotations rows are immutable and cannot be deleted');
+                END;
+
+                CREATE TRIGGER IF NOT EXISTS trg_independent_annotations_immutable_labels
+                BEFORE UPDATE OF annotation_id, sample_id, annotator_pseudonymous_id, slot,
+                                 label_schema_version, category, priority, language, sentiment,
+                                 requires_human, annotator_notes, annotation_timestamp
+                ON independent_annotations
+                BEGIN
+                    SELECT RAISE(ABORT, 'original independent annotation labels and metadata are immutable');
+                END;
+
+                CREATE TRIGGER IF NOT EXISTS trg_adjudications_no_update
+                BEFORE UPDATE ON adjudications
+                BEGIN
+                    SELECT RAISE(ABORT, 'adjudications rows are immutable and cannot be modified');
+                END;
+
+                CREATE TRIGGER IF NOT EXISTS trg_adjudications_no_delete
+                BEFORE DELETE ON adjudications
+                BEGIN
+                    SELECT RAISE(ABORT, 'adjudications rows are immutable and cannot be deleted');
+                END;
+
+                CREATE TRIGGER IF NOT EXISTS trg_audit_log_no_update
+                BEFORE UPDATE ON audit_log
+                BEGIN
+                    SELECT RAISE(ABORT, 'audit_log rows are append-only and cannot be modified');
+                END;
+
+                CREATE TRIGGER IF NOT EXISTS trg_audit_log_no_delete
+                BEFORE DELETE ON audit_log
+                BEGIN
+                    SELECT RAISE(ABORT, 'audit_log rows are append-only and cannot be deleted');
+                END;
+                """
+            )
 
     def _append_audit(
         self,
@@ -439,6 +503,12 @@ class CanonicalAnnotationStore:
         role: str,
         languages: Optional[List[str]] = None,
         consent_acknowledged: bool = True,
+        consent_version: str = "v2.2.0",
+        coi_declared: bool = False,
+        no_ai_agreed: bool = False,
+        eligibility_verified: bool = False,
+        qualification_score: Optional[int] = None,
+        qualification_safety_passed: Optional[bool] = None,
         token_ttl_hours: Optional[float] = None,
         expires_at: Optional[str] = None,
     ) -> Dict[str, Any]:
@@ -449,6 +519,12 @@ class CanonicalAnnotationStore:
             raise ValueError(f"Unsupported role '{role}'. Expected one of {sorted(VALID_ROLES)}.")
         if not consent_acknowledged:
             raise ValueError("Explicit consent acknowledgement is required to onboard an annotator.")
+        if qualification_score is not None and not (0 <= int(qualification_score) <= 10):
+            raise ValueError("qualification_score must be between 0 and 10.")
+
+        clean_langs = [str(x).strip().lower() for x in (languages or ["english"]) if str(x).strip()]
+        if not clean_langs:
+            raise ValueError("At least one language cohort qualification is required.")
 
         token = f"nxs_rev_{secrets.token_urlsafe(24)}"
         salt_hex, token_hash = _hash_token(token)
@@ -463,6 +539,7 @@ class CanonicalAnnotationStore:
         elif token_ttl_hours is not None:
             exp_iso = (now_dt + timedelta(hours=float(token_ttl_hours))).isoformat()
 
+        qual_safety_int: Optional[int] = None if qualification_safety_passed is None else (1 if qualification_safety_passed else 0)
         with self._connect() as conn:
             existing = conn.execute(
                 "SELECT 1 FROM reviewers WHERE annotator_pseudonymous_id = ?",
@@ -474,26 +551,115 @@ class CanonicalAnnotationStore:
                 """
                 INSERT INTO reviewers (
                     annotator_pseudonymous_id, role, languages_json, token_salt, token_hash,
-                    consent_acknowledged, created_at, status, expires_at
-                ) VALUES (?, ?, ?, ?, ?, 1, ?, 'ACTIVE', ?)
+                    consent_acknowledged, consent_version, coi_declared, no_ai_agreed,
+                    eligibility_verified, qualification_score, qualification_safety_passed,
+                    created_at, status, expires_at
+                ) VALUES (?, ?, ?, ?, ?, 1, ?, ?, ?, ?, ?, ?, ?, 'ACTIVE', ?)
                 """,
-                (annotator_id, role, json.dumps(languages or ["english"]), salt_hex, token_hash, now, exp_iso),
+                (
+                    annotator_id,
+                    role,
+                    json.dumps(clean_langs),
+                    salt_hex,
+                    token_hash,
+                    (consent_version or "v2.2.0").strip()[:32],
+                    1 if coi_declared else 0,
+                    1 if no_ai_agreed else 0,
+                    1 if eligibility_verified else 0,
+                    int(qualification_score) if qualification_score is not None else None,
+                    qual_safety_int,
+                    now,
+                    exp_iso,
+                ),
             )
             self._append_audit(
                 conn,
                 "study_admin",
                 "ONBOARD_REVIEWER",
                 None,
-                {"annotator_id": annotator_id, "role": role, "expires_at": exp_iso},
+                {
+                    "annotator_id": annotator_id,
+                    "role": role,
+                    "languages": clean_langs,
+                    "consent_version": (consent_version or "v2.2.0").strip()[:32],
+                    "coi_declared": bool(coi_declared),
+                    "no_ai_agreed": bool(no_ai_agreed),
+                    "eligibility_verified": bool(eligibility_verified),
+                    "qualification_score": int(qualification_score) if qualification_score is not None else None,
+                    "qualification_safety_passed": qualification_safety_passed,
+                    "expires_at": exp_iso,
+                },
             )
         return {
             "annotator_id": annotator_id,
             "role": role,
+            "languages": clean_langs,
             "api_token": token,
+            "consent_version": (consent_version or "v2.2.0").strip()[:32],
             "created_at": now,
             "expires_at": exp_iso,
             "status": "ACTIVE",
         }
+
+    def revoke_reviewer_token(self, *, annotator_id: str, reason: str = "admin_revocation") -> Dict[str, Any]:
+        """Revoke a reviewer's authentication token without deleting submitted annotations."""
+        ok, msg = validate_annotator_provenance(annotator_id)
+        if not ok:
+            raise PermissionError(msg)
+        clean_reason = (reason or "admin_revocation").strip()[:300]
+        # Replace stored salt/hash with random non-returnable bytes so even the old token can never verify.
+        dead_salt, dead_hash = _hash_token(secrets.token_urlsafe(32))
+        with self._connect() as conn:
+            rev = conn.execute(
+                "SELECT annotator_pseudonymous_id, status FROM reviewers WHERE annotator_pseudonymous_id = ?",
+                (annotator_id,),
+            ).fetchone()
+            if rev is None:
+                raise KeyError(f"Unknown reviewer '{annotator_id}'.")
+            new_status = rev["status"] if rev["status"] == "WITHDRAWN" else "REVOKED"
+            conn.execute(
+                "UPDATE reviewers SET status = ?, token_salt = ?, token_hash = ? WHERE annotator_pseudonymous_id = ?",
+                (new_status, dead_salt, dead_hash, annotator_id),
+            )
+            self._append_audit(
+                conn,
+                "study_admin",
+                "REVOKE_REVIEWER_TOKEN",
+                None,
+                {"annotator_id": annotator_id, "reason": clean_reason, "new_status": new_status},
+            )
+        return {"annotator_id": annotator_id, "status": new_status, "reason": clean_reason}
+
+    def rotate_reviewer_token(self, *, annotator_id: str, token_ttl_hours: Optional[float] = 336.0) -> Dict[str, Any]:
+        """Issue a fresh scoped token for an active reviewer, immediately invalidating the previous token."""
+        ok, msg = validate_annotator_provenance(annotator_id)
+        if not ok:
+            raise PermissionError(msg)
+        token = f"nxs_rev_{secrets.token_urlsafe(24)}"
+        salt_hex, token_hash = _hash_token(token)
+        now_dt = datetime.now(timezone.utc)
+        exp_iso = (now_dt + timedelta(hours=float(token_ttl_hours))).isoformat() if token_ttl_hours is not None else None
+        with self._connect() as conn:
+            rev = conn.execute(
+                "SELECT annotator_pseudonymous_id, status FROM reviewers WHERE annotator_pseudonymous_id = ?",
+                (annotator_id,),
+            ).fetchone()
+            if rev is None:
+                raise KeyError(f"Unknown reviewer '{annotator_id}'.")
+            if rev["status"] == "WITHDRAWN":
+                raise PermissionError(f"Cannot rotate token for withdrawn reviewer '{annotator_id}'.")
+            conn.execute(
+                "UPDATE reviewers SET status = 'ACTIVE', token_salt = ?, token_hash = ?, expires_at = ? WHERE annotator_pseudonymous_id = ?",
+                (salt_hex, token_hash, exp_iso, annotator_id),
+            )
+            self._append_audit(
+                conn,
+                "study_admin",
+                "ROTATE_REVIEWER_TOKEN",
+                None,
+                {"annotator_id": annotator_id, "expires_at": exp_iso},
+            )
+        return {"annotator_id": annotator_id, "api_token": token, "status": "ACTIVE", "expires_at": exp_iso}
 
     def authenticate_reviewer(self, token: str, allowed_roles: Optional[List[str]] = None) -> Dict[str, Any]:
         if not token or not token.strip():
@@ -586,9 +752,18 @@ class CanonicalAnnotationStore:
         aid = f"asgn_{uuid.uuid4().hex[:12]}"
         now = _utc_now()
         with self._connect() as conn:
-            sample = conn.execute("SELECT 1 FROM samples WHERE sample_id = ?", (sample_id,)).fetchone()
+            sample = conn.execute("SELECT cohort FROM samples WHERE sample_id = ?", (sample_id,)).fetchone()
             if sample is None:
                 raise KeyError(f"Unknown sample_id '{sample_id}'.")
+            rev = conn.execute(
+                "SELECT role, languages_json, COALESCE(status, 'ACTIVE') AS status FROM reviewers WHERE annotator_pseudonymous_id = ?",
+                (annotator_id,),
+            ).fetchone()
+            if rev is not None:
+                if rev["status"] != "ACTIVE":
+                    raise PermissionError(f"Reviewer '{annotator_id}' is {rev['status']} and cannot be assigned samples.")
+                if rev["role"] not in {"annotator_a", "annotator_b"}:
+                    raise PermissionError(f"Role '{rev['role']}' cannot be assigned primary annotation slots.")
             try:
                 conn.execute(
                     """
@@ -781,6 +956,15 @@ class CanonicalAnnotationStore:
                 return item
 
         with self._connect() as conn:
+            rev = conn.execute(
+                "SELECT languages_json, COALESCE(status, 'ACTIVE') AS status FROM reviewers WHERE annotator_pseudonymous_id = ?",
+                (annotator_id,),
+            ).fetchone()
+            qualified_langs: Optional[set[str]] = None
+            if rev is not None:
+                if rev["status"] != "ACTIVE":
+                    raise PermissionError(f"Reviewer '{annotator_id}' is {rev['status']} and cannot access blind samples.")
+                qualified_langs = {str(x).strip().lower() for x in json.loads(rev["languages_json"] or "[]")}
             samples = conn.execute("SELECT * FROM samples ORDER BY rowid ASC").fetchall()
             ann_rows = conn.execute("SELECT sample_id, slot, annotator_pseudonymous_id FROM independent_annotations").fetchall()
             asgn_rows = conn.execute("SELECT sample_id, slot, annotator_pseudonymous_id FROM assignments").fetchall()
@@ -799,6 +983,9 @@ class CanonicalAnnotationStore:
         cand_slots = ("annotator_a", "annotator_b") if slot == "auto" else (slot,)
         for s in samples:
             sid = s["sample_id"]
+            cohort = str(s["cohort"] or "").strip().lower()
+            if qualified_langs is not None and "all" not in qualified_langs and cohort not in qualified_langs:
+                continue
             for sl in cand_slots:
                 other = "annotator_b" if sl == "annotator_a" else "annotator_a"
                 other_id = taken_by_slot.get((sid, other))
@@ -824,6 +1011,26 @@ class CanonicalAnnotationStore:
         with self._connect() as conn:
             if conn.execute("SELECT 1 FROM samples WHERE sample_id = ?", (sample_id,)).fetchone() is None:
                 raise KeyError(f"Unknown sample_id '{sample_id}'.")
+            rev = conn.execute(
+                "SELECT COALESCE(status, 'ACTIVE') AS status FROM reviewers WHERE annotator_pseudonymous_id = ?",
+                (annotator_id,),
+            ).fetchone()
+            if rev is not None and rev["status"] != "ACTIVE":
+                raise PermissionError(f"Reviewer '{annotator_id}' is {rev['status']} and cannot save drafts.")
+            asgn = conn.execute(
+                "SELECT annotator_pseudonymous_id FROM assignments WHERE sample_id = ? AND slot = ?",
+                (sample_id, slot),
+            ).fetchone()
+            if asgn is not None and asgn["annotator_pseudonymous_id"] != annotator_id:
+                raise PermissionError(
+                    f"Sample '{sample_id}' slot '{slot}' is assigned to '{asgn['annotator_pseudonymous_id']}', not '{annotator_id}'."
+                )
+            existing_ann = conn.execute(
+                "SELECT 1 FROM independent_annotations WHERE sample_id = ? AND (slot = ? OR annotator_pseudonymous_id = ?)",
+                (sample_id, slot, annotator_id),
+            ).fetchone()
+            if existing_ann is not None:
+                raise ValueError(f"Sample '{sample_id}' already has an immutable submission for '{slot}' or '{annotator_id}'.")
             conn.execute(
                 """
                 INSERT INTO annotation_drafts (sample_id, annotator_pseudonymous_id, slot, draft_json, updated_at)
@@ -863,6 +1070,8 @@ class CanonicalAnnotationStore:
         requires_human: Optional[bool],
         notes: str = "",
         submitted_at: Optional[str] = None,
+        require_all_five: bool = False,
+        server_generated_timestamp_only: bool = False,
     ) -> Dict[str, Any]:
         ok, msg = validate_annotator_provenance(annotator_id)
         if not ok:
@@ -873,12 +1082,18 @@ class CanonicalAnnotationStore:
             raise ValueError(f"Invalid category '{category}'.")
         if priority not in PRIORITIES:
             raise ValueError(f"Invalid priority '{priority}'.")
+        if require_all_five and (not language or not str(language).strip()):
+            raise ValueError("language is required for submission.")
         if language is not None and language not in VALID_EVAL_LANGUAGES:
             raise ValueError(f"Invalid language '{language}'.")
+        if require_all_five and (not sentiment or not str(sentiment).strip()):
+            raise ValueError("sentiment is required for submission.")
         if sentiment is not None and sentiment not in SENTIMENTS:
             raise ValueError(f"Invalid sentiment '{sentiment}'.")
         if requires_human is None:
             raise ValueError("requires_human must be a boolean.")
+        if server_generated_timestamp_only and submitted_at is not None:
+            raise ValueError("Client-supplied timestamps are not permitted; timestamps are server-generated UTC.")
 
         now_dt = datetime.now(timezone.utc)
         if submitted_at is not None:
@@ -901,6 +1116,13 @@ class CanonicalAnnotationStore:
             sample = conn.execute("SELECT 1 FROM samples WHERE sample_id = ?", (sample_id,)).fetchone()
             if sample is None:
                 raise KeyError(f"Unknown sample_id '{sample_id}'.")
+
+            rev = conn.execute(
+                "SELECT role, COALESCE(status, 'ACTIVE') AS status FROM reviewers WHERE annotator_pseudonymous_id = ?",
+                (annotator_id,),
+            ).fetchone()
+            if rev is not None and rev["status"] != "ACTIVE":
+                raise PermissionError(f"Reviewer '{annotator_id}' is {rev['status']} and cannot submit annotations.")
 
             # Enforce explicit assignment if assignments exist for this (sample_id, slot)
             asgn = conn.execute(
@@ -1096,6 +1318,8 @@ class CanonicalAnnotationStore:
         sentiment: Optional[str],
         requires_human: bool,
         notes: str = "",
+        require_all_five: bool = False,
+        require_reasoning: bool = False,
     ) -> Dict[str, Any]:
         ok, msg = validate_annotator_provenance(adjudicator_id)
         if not ok:
@@ -1104,10 +1328,16 @@ class CanonicalAnnotationStore:
             raise ValueError(f"Invalid category '{category}'.")
         if priority not in PRIORITIES:
             raise ValueError(f"Invalid priority '{priority}'.")
+        if require_all_five and (not language or not str(language).strip()):
+            raise ValueError("language is required for adjudication.")
         if language is not None and language not in VALID_EVAL_LANGUAGES:
             raise ValueError(f"Invalid language '{language}'.")
+        if require_all_five and (not sentiment or not str(sentiment).strip()):
+            raise ValueError("sentiment is required for adjudication.")
         if sentiment is not None and sentiment not in SENTIMENTS:
             raise ValueError(f"Invalid sentiment '{sentiment}'.")
+        if require_reasoning and len((notes or "").strip()) < 10:
+            raise ValueError("Adjudication reasoning (>= 10 characters) is required.")
 
         now = _utc_now()
         adj_id = f"adj_{uuid.uuid4().hex[:12]}"
@@ -1125,6 +1355,15 @@ class CanonicalAnnotationStore:
             ).fetchall()
             if adjudicator_id in {r["annotator_pseudonymous_id"] for r in anns}:
                 raise PermissionError("Adjudicator must be independent from both Annotator A and Annotator B.")
+            rev = conn.execute(
+                "SELECT role, COALESCE(status, 'ACTIVE') AS status FROM reviewers WHERE annotator_pseudonymous_id = ?",
+                (adjudicator_id,),
+            ).fetchone()
+            if rev is not None:
+                if rev["status"] != "ACTIVE":
+                    raise PermissionError(f"Adjudicator '{adjudicator_id}' is {rev['status']} and cannot submit adjudications.")
+                if rev["role"] != "adjudicator":
+                    raise PermissionError(f"Reviewer '{adjudicator_id}' has role '{rev['role']}', not 'adjudicator'.")
 
             conn.execute(
                 """
@@ -1277,28 +1516,103 @@ class CanonicalAnnotationStore:
             return "\n".join(json.dumps(r, ensure_ascii=False) for r in records) + ("\n" if records else "")
         return json.dumps({"schema_version": LABEL_SCHEMA_VERSION, "count": len(records), "records": records}, indent=2, ensure_ascii=False) + "\n"
 
-    def get_progress_summary(self) -> Dict[str, Any]:
-        self._sync_csv_from_db()
-        summary = evaluate_human_annotation_csv(self.csv_path)
+    def get_reviewer_self_progress(self, annotator_id: str) -> Dict[str, Any]:
+        """Return strictly the caller's own workload counters without exposing peer progress."""
+        ok, msg = validate_annotator_provenance(annotator_id)
+        if not ok:
+            raise PermissionError(msg)
+        with self._connect() as conn:
+            rev = conn.execute(
+                "SELECT annotator_pseudonymous_id, role, languages_json, COALESCE(status, 'ACTIVE') AS status, expires_at FROM reviewers WHERE annotator_pseudonymous_id = ?",
+                (annotator_id,),
+            ).fetchone()
+            assigned = conn.execute(
+                "SELECT COUNT(*) AS c FROM assignments WHERE annotator_pseudonymous_id = ?",
+                (annotator_id,),
+            ).fetchone()["c"]
+            accepted = conn.execute(
+                "SELECT COUNT(*) AS c FROM assignments WHERE annotator_pseudonymous_id = ? AND status IN ('ACCEPTED', 'DRAFT', 'SUBMITTED')",
+                (annotator_id,),
+            ).fetchone()["c"]
+            drafts = conn.execute(
+                "SELECT COUNT(*) AS c FROM annotation_drafts WHERE annotator_pseudonymous_id = ?",
+                (annotator_id,),
+            ).fetchone()["c"]
+            submitted = conn.execute(
+                "SELECT COUNT(*) AS c FROM independent_annotations WHERE annotator_pseudonymous_id = ?",
+                (annotator_id,),
+            ).fetchone()["c"]
+            outstanding = conn.execute(
+                "SELECT COUNT(*) AS c FROM assignments WHERE annotator_pseudonymous_id = ? AND status != 'SUBMITTED'",
+                (annotator_id,),
+            ).fetchone()["c"]
+            adjudicated = conn.execute(
+                "SELECT COUNT(*) AS c FROM adjudications WHERE adjudicator_pseudonymous_id = ?",
+                (annotator_id,),
+            ).fetchone()["c"]
+        return {
+            "annotator_id": annotator_id,
+            "role": rev["role"] if rev else None,
+            "languages": json.loads(rev["languages_json"]) if rev else [],
+            "status": rev["status"] if rev else "UNKNOWN",
+            "expires_at": rev["expires_at"] if rev else None,
+            "assigned_count": int(assigned),
+            "accepted_count": int(accepted),
+            "drafts_started": int(drafts),
+            "submitted_count": int(submitted),
+            "outstanding_count": int(outstanding),
+            "adjudications_submitted": int(adjudicated),
+        }
+
+    def get_progress_summary(self, *, sync_csv: bool = False) -> Dict[str, Any]:
+        if sync_csv:
+            self._sync_csv_from_db()
+        summary = evaluate_human_annotation_csv(self.csv_path, db_path=self.db_path)
         with self._connect() as conn:
             asgn_total = conn.execute("SELECT COUNT(*) AS c FROM assignments").fetchone()["c"]
             samples_asgn = conn.execute("SELECT COUNT(DISTINCT sample_id) AS c FROM assignments").fetchone()["c"]
             asgn_accepted = conn.execute(
                 "SELECT COUNT(*) AS c FROM assignments WHERE status IN ('ACCEPTED', 'DRAFT', 'SUBMITTED')"
             ).fetchone()["c"]
+            asgn_outstanding = conn.execute(
+                "SELECT COUNT(*) AS c FROM assignments WHERE status != 'SUBMITTED'"
+            ).fetchone()["c"]
+            drafts_cnt = conn.execute("SELECT COUNT(*) AS c FROM annotation_drafts").fetchone()["c"]
             first_anns = conn.execute(
                 "SELECT COUNT(DISTINCT sample_id) AS c FROM independent_annotations"
             ).fetchone()["c"]
+            total_individual = conn.execute("SELECT COUNT(*) AS c FROM independent_annotations").fetchone()["c"]
             adj_completed = conn.execute("SELECT COUNT(*) AS c FROM adjudications").fetchone()["c"]
             flagged = conn.execute(
                 "SELECT COUNT(*) AS c FROM independent_annotations WHERE flagged_questionable = 1"
             ).fetchone()["c"]
+            rejected = conn.execute(
+                "SELECT COUNT(*) AS c FROM samples WHERE annotation_status = 'REJECTED'"
+            ).fetchone()["c"]
+            rev_rows = conn.execute(
+                "SELECT role, COALESCE(status, 'ACTIVE') AS status FROM reviewers"
+            ).fetchall()
+        onboarded_total = len(rev_rows)
+        active_primary = sum(1 for r in rev_rows if r["status"] == "ACTIVE" and r["role"] in {"annotator_a", "annotator_b"})
+        active_adj = sum(1 for r in rev_rows if r["status"] == "ACTIVE" and r["role"] == "adjudicator")
+        withdrawn_cnt = sum(1 for r in rev_rows if r["status"] == "WITHDRAWN")
+        revoked_cnt = sum(1 for r in rev_rows if r["status"] == "REVOKED")
+
         summary["assignments_created"] = asgn_total
         summary["samples_assigned"] = samples_asgn
         summary["assignments_accepted"] = asgn_accepted
+        summary["outstanding_assignments_count"] = asgn_outstanding
+        summary["drafts_started_count"] = drafts_cnt
         summary["first_annotations_completed"] = first_anns
+        summary["total_individual_submissions"] = total_individual
         summary["adjudications_completed"] = adj_completed
         summary["flagged_questionable_count"] = flagged
+        summary["rejected_count"] = rejected
+        summary["onboarded_reviewers_total"] = onboarded_total
+        summary["active_primary_reviewers"] = active_primary
+        summary["active_adjudicators"] = active_adj
+        summary["withdrawn_reviewers_count"] = withdrawn_cnt
+        summary["revoked_reviewers_count"] = revoked_cnt
         summary["audit_chain"] = self.verify_audit_chain()
         summary["storage_backend"] = "sqlite_canonical+csv_sync"
         return summary
@@ -1307,11 +1621,37 @@ class CanonicalAnnotationStore:
         """List non-secret reviewer metadata and workload counts."""
         with self._connect() as conn:
             revs = conn.execute(
-                "SELECT annotator_pseudonymous_id, role, languages_json, consent_acknowledged, created_at, COALESCE(status, 'ACTIVE') AS status, expires_at FROM reviewers ORDER BY created_at ASC"
+                """
+                SELECT
+                    annotator_pseudonymous_id, role, languages_json, consent_acknowledged,
+                    COALESCE(consent_version, 'v2.2.0') AS consent_version,
+                    COALESCE(coi_declared, 0) AS coi_declared,
+                    COALESCE(no_ai_agreed, 0) AS no_ai_agreed,
+                    COALESCE(eligibility_verified, 0) AS eligibility_verified,
+                    qualification_score,
+                    qualification_safety_passed,
+                    created_at, COALESCE(status, 'ACTIVE') AS status, expires_at
+                FROM reviewers ORDER BY created_at ASC
+                """
             ).fetchall()
             asgn_counts = dict(
                 conn.execute(
                     "SELECT annotator_pseudonymous_id, COUNT(*) AS c FROM assignments GROUP BY annotator_pseudonymous_id"
+                ).fetchall()
+            )
+            acc_counts = dict(
+                conn.execute(
+                    "SELECT annotator_pseudonymous_id, COUNT(*) AS c FROM assignments WHERE status IN ('ACCEPTED', 'DRAFT', 'SUBMITTED') GROUP BY annotator_pseudonymous_id"
+                ).fetchall()
+            )
+            out_counts = dict(
+                conn.execute(
+                    "SELECT annotator_pseudonymous_id, COUNT(*) AS c FROM assignments WHERE status != 'SUBMITTED' GROUP BY annotator_pseudonymous_id"
+                ).fetchall()
+            )
+            draft_counts = dict(
+                conn.execute(
+                    "SELECT annotator_pseudonymous_id, COUNT(*) AS c FROM annotation_drafts GROUP BY annotator_pseudonymous_id"
                 ).fetchall()
             )
             sub_counts = dict(
@@ -1325,11 +1665,22 @@ class CanonicalAnnotationStore:
                 "role": r["role"],
                 "languages": json.loads(r["languages_json"]),
                 "consent_acknowledged": bool(r["consent_acknowledged"]),
+                "consent_version": r["consent_version"],
+                "coi_declared": bool(r["coi_declared"]),
+                "no_ai_agreed": bool(r["no_ai_agreed"]),
+                "eligibility_verified": bool(r["eligibility_verified"]),
+                "qualification_score": r["qualification_score"],
+                "qualification_safety_passed": (
+                    None if r["qualification_safety_passed"] is None else bool(r["qualification_safety_passed"])
+                ),
                 "created_at": r["created_at"],
                 "status": r["status"],
                 "expires_at": r["expires_at"],
                 "assigned_count": int(asgn_counts.get(r["annotator_pseudonymous_id"], 0)),
+                "accepted_assignments": int(acc_counts.get(r["annotator_pseudonymous_id"], 0)),
+                "drafts_started": int(draft_counts.get(r["annotator_pseudonymous_id"], 0)),
                 "submitted_count": int(sub_counts.get(r["annotator_pseudonymous_id"], 0)),
+                "outstanding_assignments": int(out_counts.get(r["annotator_pseudonymous_id"], 0)),
             }
             for r in revs
         ]

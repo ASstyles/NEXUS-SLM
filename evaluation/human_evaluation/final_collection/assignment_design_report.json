@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "generated_at_utc": "2026-12-18T12:23:50.460662+00:00",
+  "generated_at_utc": "2026-12-21T15:43:16.586679+00:00",
   "target_protocol_requirements": {
     "unique_samples": 300,
     "independent_annotations_per_sample": 2,
@@ -24,11 +24,11 @@
       "estimated_hours_per_reviewer": 6.25
     },
     {
-      "scenario": "Balanced Language-Matched Cohort (6 Reviewers + 2 Adjudicators)",
+      "scenario": "Balanced Language-Matched Cohort (6 Reviewers + 1-2 Adjudicators)",
       "primary_reviewers": 6,
-      "adjudicators": 2,
+      "adjudicators": "1-2",
       "submissions_per_primary_reviewer": 100,
-      "pairings": "Each reviewer assigned 100 samples balanced 33-34 EN / 33-34 HI / 33-34 HG; zero self-pairing.",
+      "pairings": "2 English-qualified reviewers (100 EN), 2 Hindi-qualified reviewers (100 HI), 2 Hinglish-qualified reviewers (100 HG); zero self-pairing.",
       "estimated_minutes_per_sample": 2.5,
       "estimated_hours_per_reviewer": 4.17
     }
@@ -36,10 +36,13 @@
   "current_live_database_state": {
     "assignments_created": 0,
     "samples_assigned": 0,
+    "assignments_accepted": 0,
     "first_annotations_completed": 0,
+    "total_individual_submissions": 0,
     "paired_independent_annotations": 0,
     "adjudications_completed": 0,
     "onboarded_real_reviewers": 0,
+    "onboarded_real_adjudicators": 0,
     "audit_chain_valid": true,
     "audit_chain_entries": 1
   }

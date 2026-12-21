@@ -1,0 +1,34 @@
+{$PORTAL_DOMAIN} {
+    tls {
+        protocols tls1.3
+    }
+
+    encode zstd gzip
+
+    header {
+        Strict-Transport-Security "max-age=63072000; includeSubDomains; preload"
+        X-Content-Type-Options "nosniff"
+        X-Frame-Options "DENY"
+        Referrer-Policy "no-referrer"
+        Permissions-Policy "geolocation=(), microphone=(), camera=()"
+        -Server
+    }
+
+    # Prevent logging of sensitive authorization/reviewer headers
+    log {
+        output stdout
+        format filter {
+            wrap json
+            fields {
+                request>headers>X-Reviewer-Token delete
+                request>headers>Authorization delete
+                request>headers>Cookie delete
+            }
+        }
+    }
+
+    reverse_proxy annotation-portal:8510 {
+        header_up X-Forwarded-Proto https
+        header_up X-Forwarded-For {remote_host}
+    }
+}

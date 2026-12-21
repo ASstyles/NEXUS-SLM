@@ -489,6 +489,33 @@ def _compute_iaa_bundle(
             "per_label_disagreement_counts": dict(sorted(per_label.items())),
         }
 
+    def _pair_confusion_and_prevalence(
+        vals_a: Sequence[str], vals_b: Sequence[str], all_labels: Sequence[str]
+    ) -> tuple[Dict[str, Any], Dict[str, Any]]:
+        present = [lbl for lbl in all_labels if lbl in set(vals_a) or lbl in set(vals_b)]
+        idx = {lbl: i for i, lbl in enumerate(present)}
+        mat = [[0] * len(present) for _ in range(len(present))]
+        for av, bv in zip(vals_a, vals_b):
+            if av in idx and bv in idx:
+                mat[idx[av]][idx[bv]] += 1
+        counts_a = Counter(vals_a)
+        counts_b = Counter(vals_b)
+        prev = {
+            lbl: {
+                "annotator_a": int(counts_a.get(lbl, 0)),
+                "annotator_b": int(counts_b.get(lbl, 0)),
+                "combined_share": round((counts_a.get(lbl, 0) + counts_b.get(lbl, 0)) / max(1, 2 * len(vals_a)), 4),
+            }
+            for lbl in present
+        }
+        return {"labels": present, "matrix": mat}, prev
+
+    cm_cat, prev_cat = _pair_confusion_and_prevalence(cat_a, cat_b, CATEGORIES)
+    cm_prio, prev_prio = _pair_confusion_and_prevalence(prio_a, prio_b, PRIORITIES)
+    cm_lang, prev_lang = _pair_confusion_and_prevalence(lang_a, lang_b, VALID_EVAL_LANGUAGES)
+    cm_sent, prev_sent = _pair_confusion_and_prevalence(sent_a, sent_b, SENTIMENTS)
+    cm_hum, prev_hum = _pair_confusion_and_prevalence(hum_a, hum_b, ["False", "True"])
+
     return {
         "paired_count": paired_n,
         "cohen_kappa": {
@@ -524,6 +551,20 @@ def _compute_iaa_bundle(
             "language": _pair_disagreement_summary(lang_a, lang_b),
             "sentiment": _pair_disagreement_summary(sent_a, sent_b),
             "requires_human": _pair_disagreement_summary(hum_a, hum_b),
+        },
+        "confusion_matrices": {
+            "category": cm_cat,
+            "priority": cm_prio,
+            "language": cm_lang,
+            "sentiment": cm_sent,
+            "requires_human": cm_hum,
+        },
+        "class_prevalence": {
+            "category": prev_cat,
+            "priority": prev_prio,
+            "language": prev_lang,
+            "sentiment": prev_sent,
+            "requires_human": prev_hum,
         },
         "disagreement_rate": round(disagreement_items / paired_n, 4),
     }
@@ -566,12 +607,23 @@ def _compute_model_vs_human_metrics(
         for r, mp_d in eval_pairs
         if str(mp_d.get("pred_prio") or mp_d.get("nexus_slm_pred_priority") or "") == r["human_annotation_priority"]
     )
-    esc_agree = sum(
+    esc_y_true = [1 if parse_bool_str(r["human_annotation_requires_human"]) else 0 for r, _ in eval_pairs]
+    esc_y_pred = [
+        1 if parse_bool_str(str(mp_d.get("esc") if "esc" in mp_d else mp_d.get("nexus_slm_pred_requires_human", ""))) else 0
+        for _, mp_d in eval_pairs
+    ]
+    esc_tp = sum(1 for yt, yp in zip(esc_y_true, esc_y_pred) if yt == 1 and yp == 1)
+    esc_fp = sum(1 for yt, yp in zip(esc_y_true, esc_y_pred) if yt == 0 and yp == 1)
+    esc_fn = sum(1 for yt, yp in zip(esc_y_true, esc_y_pred) if yt == 1 and yp == 0)
+    esc_prec = esc_tp / max(1, esc_tp + esc_fp) if (esc_tp + esc_fp) else 0.0
+    esc_rec = esc_tp / max(1, esc_tp + esc_fn) if (esc_tp + esc_fn) else 0.0
+    esc_f1 = (2 * esc_prec * esc_rec / (esc_prec + esc_rec)) if (esc_prec + esc_rec) else 0.0
+    crit_fn = sum(
         1
-        for r, mp_d in eval_pairs
-        if parse_bool_str(str(mp_d.get("esc") if "esc" in mp_d else mp_d.get("nexus_slm_pred_requires_human", "")))
-        == parse_bool_str(r["human_annotation_requires_human"])
+        for (r, _), yp in zip(eval_pairs, esc_y_pred)
+        if r["human_annotation_priority"] == "critical" and parse_bool_str(r["human_annotation_requires_human"]) and yp == 0
     )
+    esc_agree = sum(1 for yt, yp in zip(esc_y_true, esc_y_pred) if yt == yp)
     return {
         "evaluated_count": n_eval,
         "is_final_verified_set": bool(is_final_verified_set),
@@ -590,6 +642,10 @@ def _compute_model_vs_human_metrics(
         "human_model_disagreement_count": cat_disagree,
         "priority_agreement": round(prio_agree / n_eval, 4),
         "escalation_agreement": round(esc_agree / n_eval, 4),
+        "escalation_precision": round(esc_prec, 4),
+        "escalation_recall": round(esc_rec, 4),
+        "escalation_f1": round(esc_f1, 4),
+        "critical_false_negatives": int(crit_fn),
     }
 
 
@@ -636,9 +692,11 @@ def evaluate_human_annotation_csv(
     completed_final: List[Dict[str, Any]] = []
     started_count = 0
     first_annotations_count = 0
+    total_individual_submissions = 0
     adjudicated_count = 0
     agreed_count = 0
     pending_adjudication_count = 0
+    rejected_count = 0
     cohort_progress: Dict[str, Dict[str, int]] = {
         c: {"template_rows": 0, "first_annotations": 0, "paired_annotations": 0, "finalized": 0}
         for c in ("english", "hindi", "hinglish")
@@ -666,8 +724,14 @@ def evaluate_human_annotation_csv(
             and row.get("annotation_timestamp")
         )
 
+        if status == "REJECTED":
+            rejected_count += 1
         if has_a or has_b or has_final:
             started_count += 1
+        if has_a:
+            total_individual_submissions += 1
+        if has_b:
+            total_individual_submissions += 1
         if has_a or has_b:
             first_annotations_count += 1
             if cohort_key in cohort_progress:
@@ -808,10 +872,22 @@ def evaluate_human_annotation_csv(
 
     if report_finalized:
         overall_status = "COMPLETED — INDEPENDENT HUMAN EVALUATION VERIFIED"
+        lifecycle_status = "GAP02_COMPLETED_AND_GATE_PASSED"
     elif adjudication_completed and not kappa_ok:
         overall_status = "COMPLETED COLLECTION BELOW KAPPA THRESHOLD — REVIEW REQUIRED"
+        lifecycle_status = "GAP02_COMPLETED_BUT_GATE_FAILED"
+    elif collection_completed:
+        overall_status = "PENDING — INDEPENDENT HUMAN ANNOTATION REQUIRED"
+        lifecycle_status = "COLLECTION_COMPLETE"
+    elif collection_started:
+        overall_status = "PENDING — INDEPENDENT HUMAN ANNOTATION REQUIRED"
+        lifecycle_status = "COLLECTION_IN_PROGRESS"
+    elif infra_complete:
+        overall_status = "PENDING — INDEPENDENT HUMAN ANNOTATION REQUIRED"
+        lifecycle_status = "INFRASTRUCTURE_READY"
     else:
         overall_status = "PENDING — INDEPENDENT HUMAN ANNOTATION REQUIRED"
+        lifecycle_status = "BLOCKED_EXTERNAL_DEPENDENCY"
 
     milestones = {
         "annotation_infrastructure_completed": infra_complete,
@@ -862,15 +938,18 @@ def evaluate_human_annotation_csv(
         "generated_at_utc": _utc_now_iso(),
         "csv_path": str(csv_path.as_posix()),
         "status": overall_status,
+        "lifecycle_status": lifecycle_status,
         "pre_registered_primary_model": "hing_roberta_cls",
         "pre_registered_primary_seed": 42,
         "required_annotations": required_count,
+        "required_individual_submissions": required_count * 2,
         "template_row_count": total_slots,
         "assignments_created": assignments_created,
         "samples_assigned": samples_assigned,
         "assignments_accepted": assignments_accepted,
         "started_annotations_count": started_count,
         "first_annotations_completed": first_annotations_count,
+        "total_individual_submissions": total_individual_submissions,
         "paired_independent_annotations": paired_n,
         "agreed_without_disagreement_count": agreed_count,
         "adjudications_completed": adjudicated_count,
@@ -878,6 +957,7 @@ def evaluate_human_annotation_csv(
         "completed_final_annotations": len(completed_final),
         "disagreement_count": len(disagreements),
         "pending_adjudication_count": pending_adjudication_count,
+        "rejected_count": rejected_count,
         "provenance_error_count": len(provenance_errors),
         "provenance_errors": provenance_errors[:25],
         "cohort_progress": cohort_progress,
