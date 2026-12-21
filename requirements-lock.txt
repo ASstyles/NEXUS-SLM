@@ -38,7 +38,7 @@ pydantic==2.14.4
 pydantic-core==2.50.5
 pygments==2.21.0
 python-dotenv==1.2.4
-pyyaml==6.0.4
+pyyaml==6.0.5
 redis==8.2.0
 regex==2026.12.2
 rich==15.0.0
