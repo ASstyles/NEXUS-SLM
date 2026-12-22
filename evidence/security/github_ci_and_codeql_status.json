@@ -1,0 +1,153 @@
+{
+  "workflow_runs": [
+    {
+      "id": 51110197192,
+      "name": "NEXUS-SLM CI/CD & Quality Pipeline",
+      "head_sha": "f36241475d2ff7ef0b062a200988321c748c5f73",
+      "head_branch": "feat/nexus-slm-comprehensive-closure",
+      "status": "in_progress",
+      "conclusion": null,
+      "html_url": "https://github.com/ASstyles/NEXUS-SLM/actions/runs/51110197192"
+    },
+    {
+      "id": 51110197162,
+      "name": "CodeQL Security Analysis",
+      "head_sha": "f36241475d2ff7ef0b062a200988321c748c5f73",
+      "head_branch": "feat/nexus-slm-comprehensive-closure",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/ASstyles/NEXUS-SLM/actions/runs/51110197162"
+    },
+    {
+      "id": 51109716885,
+      "name": "NEXUS-SLM CI/CD & Quality Pipeline",
+      "head_sha": "f36241475d2ff7ef0b062a200988321c748c5f73",
+      "head_branch": "feat/nexus-slm-comprehensive-closure",
+      "status": "in_progress",
+      "conclusion": null,
+      "html_url": "https://github.com/ASstyles/NEXUS-SLM/actions/runs/51109716885"
+    },
+    {
+      "id": 51109716144,
+      "name": "CodeQL Security Analysis",
+      "head_sha": "f36241475d2ff7ef0b062a200988321c748c5f73",
+      "head_branch": "feat/nexus-slm-comprehensive-closure",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/ASstyles/NEXUS-SLM/actions/runs/51109716144"
+    },
+    {
+      "id": 50848554388,
+      "name": "NEXUS-SLM CI/CD & Quality Pipeline",
+      "head_sha": "7759b3beac5f5435236db786cfead41cd7559a71",
+      "head_branch": "main",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/ASstyles/NEXUS-SLM/actions/runs/50848554388"
+    },
+    {
+      "id": 50848554263,
+      "name": "CodeQL Security Analysis",
+      "head_sha": "7759b3beac5f5435236db786cfead41cd7559a71",
+      "head_branch": "main",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/ASstyles/NEXUS-SLM/actions/runs/50848554263"
+    },
+    {
+      "id": 50842841882,
+      "name": "CodeQL Security Analysis",
+      "head_sha": "76c1fd08ef3af89aac026c43cc9fd62b50a8ced4",
+      "head_branch": "feat/nexus-slm-final-evidence-closure",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/ASstyles/NEXUS-SLM/actions/runs/50842841882"
+    },
+    {
+      "id": 50842841729,
+      "name": "NEXUS-SLM CI/CD & Quality Pipeline",
+      "head_sha": "76c1fd08ef3af89aac026c43cc9fd62b50a8ced4",
+      "head_branch": "feat/nexus-slm-final-evidence-closure",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/ASstyles/NEXUS-SLM/actions/runs/50842841729"
+    },
+    {
+      "id": 50842826672,
+      "name": "NEXUS-SLM CI/CD & Quality Pipeline",
+      "head_sha": "76c1fd08ef3af89aac026c43cc9fd62b50a8ced4",
+      "head_branch": "feat/nexus-slm-final-evidence-closure",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/ASstyles/NEXUS-SLM/actions/runs/50842826672"
+    },
+    {
+      "id": 50842826657,
+      "name": "CodeQL Security Analysis",
+      "head_sha": "76c1fd08ef3af89aac026c43cc9fd62b50a8ced4",
+      "head_branch": "feat/nexus-slm-final-evidence-closure",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/ASstyles/NEXUS-SLM/actions/runs/50842826657"
+    }
+  ],
+  "code_scanning": {
+    "http": 200,
+    "open_count": 6,
+    "alerts": [
+      {
+        "number": 16,
+        "rule_id": "py/stack-trace-exposure",
+        "severity": "medium",
+        "path": "api/main.py",
+        "start_line": 695
+      },
+      {
+        "number": 14,
+        "rule_id": "py/stack-trace-exposure",
+        "severity": "medium",
+        "path": "api/main.py",
+        "start_line": 1097
+      },
+      {
+        "number": 13,
+        "rule_id": "py/stack-trace-exposure",
+        "severity": "medium",
+        "path": "api/main.py",
+        "start_line": 706
+      },
+      {
+        "number": 11,
+        "rule_id": "py/polynomial-redos",
+        "severity": "high",
+        "path": "nexus/v4_builder.py",
+        "start_line": 239
+      },
+      {
+        "number": 10,
+        "rule_id": "py/polynomial-redos",
+        "severity": "high",
+        "path": "nexus/v4_builder.py",
+        "start_line": 230
+      },
+      {
+        "number": 9,
+        "rule_id": "py/polynomial-redos",
+        "severity": "high",
+        "path": "nexus/v4_builder.py",
+        "start_line": 226
+      }
+    ]
+  },
+  "open_prs": [
+    {
+      "number": 55,
+      "title": "Feat/nexus slm comprehensive closure",
+      "head": "feat/nexus-slm-comprehensive-closure",
+      "base": "main",
+      "html_url": "https://github.com/ASstyles/NEXUS-SLM/pull/55"
+    }
+  ],
+  "workflow_runs_http": 200,
+  "open_prs_http": 200
+}

@@ -4,7 +4,7 @@ services:
     container_name: nexus-redis
     command: ["redis-server", "--appendonly", "yes", "--save", "60", "100"]
     ports:
-      - "6379:6379"
+      - "127.0.0.1:6379:6379"
     volumes:
       - redis-data:/data
     healthcheck:
