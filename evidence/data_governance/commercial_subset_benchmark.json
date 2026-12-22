@@ -1,0 +1,177 @@
+{
+  "schema_version": "1.0.0",
+  "generated_at_utc": "2026-12-22T16:21:36.852821+00:00",
+  "seed": 42,
+  "purpose": "Empirical impact of isolating CC-BY-NC-SA-4.0 (1,476) and LICENSE_UNVERIFIED (285) records.",
+  "caveat": "Commercial multilingual train/test subsets contain only curated Apache-2.0 stress rows plus 5/2 PolyAI/banking77 English rows \u2014 zero real public Hindi/Hinglish rows remain without verifying upstream IndicSentiment/Flipkart licenses.",
+  "runs": {
+    "full_v5_research_only": {
+      "dataset_label": "full_v5_research_only",
+      "train_natural_count": 1624,
+      "train_multilingual_count": 277,
+      "train_total_count": 1901,
+      "models": {
+        "tfidf_word_char_lr": {
+          "full_natural_test": {
+            "count": 750,
+            "unique_classes_present": 14,
+            "accuracy": 0.8453,
+            "macro_f1": 0.8405
+          },
+          "full_natural_unseen_org": {
+            "count": 270,
+            "unique_classes_present": 12,
+            "accuracy": 0.7926,
+            "macro_f1": 0.7507
+          },
+          "full_natural_future_time": {
+            "count": 197,
+            "unique_classes_present": 5,
+            "accuracy": 0.7462,
+            "macro_f1": 0.289
+          },
+          "full_multilingual_test": {
+            "count": 190,
+            "unique_classes_present": 14,
+            "accuracy": 0.6316,
+            "macro_f1": 0.6183
+          },
+          "comm_natural_test": {
+            "count": 522,
+            "unique_classes_present": 13,
+            "accuracy": 0.7893,
+            "macro_f1": 0.7808
+          },
+          "comm_natural_unseen_org": {
+            "count": 128,
+            "unique_classes_present": 6,
+            "accuracy": 0.6328,
+            "macro_f1": 0.3052
+          },
+          "comm_natural_future_time": {
+            "count": 197,
+            "unique_classes_present": 5,
+            "accuracy": 0.7462,
+            "macro_f1": 0.289
+          },
+          "comm_multilingual_test_curated_plus_b77": {
+            "count": 119,
+            "unique_classes_present": 14,
+            "accuracy": 0.5714,
+            "macro_f1": 0.5667
+          }
+        },
+        "calibrated_linear_svm": {
+          "full_natural_test": {
+            "count": 750,
+            "unique_classes_present": 14,
+            "accuracy": 0.8427,
+            "macro_f1": 0.8359
+          },
+          "full_natural_unseen_org": {
+            "count": 270,
+            "unique_classes_present": 12,
+            "accuracy": 0.8,
+            "macro_f1": 0.7541
+          },
+          "full_natural_future_time": {
+            "count": 197,
+            "unique_classes_present": 5,
+            "accuracy": 0.7716,
+            "macro_f1": 0.3032
+          },
+          "full_multilingual_test": {
+            "count": 190,
+            "unique_classes_present": 14,
+            "accuracy": 0.6368,
+            "macro_f1": 0.6227
+          },
+          "comm_natural_test": {
+            "count": 522,
+            "unique_classes_present": 13,
+            "accuracy": 0.7835,
+            "macro_f1": 0.7719
+          },
+          "comm_natural_unseen_org": {
+            "count": 128,
+            "unique_classes_present": 6,
+            "accuracy": 0.6406,
+            "macro_f1": 0.3155
+          },
+          "comm_natural_future_time": {
+            "count": 197,
+            "unique_classes_present": 5,
+            "accuracy": 0.7716,
+            "macro_f1": 0.3032
+          },
+          "comm_multilingual_test_curated_plus_b77": {
+            "count": 119,
+            "unique_classes_present": 14,
+            "accuracy": 0.5714,
+            "macro_f1": 0.568
+          }
+        }
+      }
+    },
+    "commercial_permitted_only": {
+      "dataset_label": "commercial_permitted_only",
+      "train_natural_count": 606,
+      "train_multilingual_count": 150,
+      "train_total_count": 756,
+      "models": {
+        "tfidf_word_char_lr": {
+          "comm_natural_test": {
+            "count": 522,
+            "unique_classes_present": 13,
+            "accuracy": 0.8142,
+            "macro_f1": 0.8091
+          },
+          "comm_natural_unseen_org": {
+            "count": 128,
+            "unique_classes_present": 6,
+            "accuracy": 0.5781,
+            "macro_f1": 0.2458
+          },
+          "comm_natural_future_time": {
+            "count": 197,
+            "unique_classes_present": 5,
+            "accuracy": 0.736,
+            "macro_f1": 0.2784
+          },
+          "comm_multilingual_test_curated_plus_b77": {
+            "count": 119,
+            "unique_classes_present": 14,
+            "accuracy": 0.4706,
+            "macro_f1": 0.4571
+          }
+        },
+        "calibrated_linear_svm": {
+          "comm_natural_test": {
+            "count": 522,
+            "unique_classes_present": 13,
+            "accuracy": 0.818,
+            "macro_f1": 0.8144
+          },
+          "comm_natural_unseen_org": {
+            "count": 128,
+            "unique_classes_present": 6,
+            "accuracy": 0.5625,
+            "macro_f1": 0.2375
+          },
+          "comm_natural_future_time": {
+            "count": 197,
+            "unique_classes_present": 5,
+            "accuracy": 0.731,
+            "macro_f1": 0.272
+          },
+          "comm_multilingual_test_curated_plus_b77": {
+            "count": 119,
+            "unique_classes_present": 14,
+            "accuracy": 0.4454,
+            "macro_f1": 0.4467
+          }
+        }
+      }
+    }
+  }
+}

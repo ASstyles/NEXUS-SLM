@@ -1,0 +1,369 @@
+{
+  "schema_version": "v5_commercial_subset_1.0.0",
+  "generated_at_utc": "2026-12-22T16:21:36.821707+00:00",
+  "source_dataset": "data/v5 (frozen, unmodified)",
+  "policy": "Only PERMISSIVE_COMMERCIAL and REPO_APACHE_2_0_CURATED records included; CC-BY-NC-SA-4.0 and LICENSE_UNVERIFIED strictly excluded.",
+  "totals": {
+    "original_v5_total": 4144,
+    "commercial_permitted_total": 2383,
+    "excluded_non_commercial_sharealike": 1476,
+    "excluded_license_unverified": 285,
+    "real_public_permissive_only": 1856,
+    "repo_apache_2_0_curated_only": 527
+  },
+  "usage_class_breakdown": {
+    "REPO_APACHE_2_0_CURATED": 527,
+    "NON_COMMERCIAL_SHAREALIKE": 1476,
+    "PERMISSIVE_COMMERCIAL": 1856,
+    "LICENSE_UNVERIFIED": 285
+  },
+  "provenance_counts": {
+    "curated_enriched_challenge_v5": 204,
+    "real_public_support_tweets_indic": 157,
+    "curated_multilingual_stress_v5": 323,
+    "real_public_polyai_banking77": 1173,
+    "real_public_ai4bharat_indicsentiment_hi": 47,
+    "real_public_flipkart_hinglish": 40,
+    "real_public_support_tweets": 1319,
+    "real_public_cfpb_complaints": 683,
+    "real_public_flipkart_complaints": 198
+  },
+  "provenance_register": {
+    "real_public_polyai_banking77": {
+      "source_name": "PolyAI/banking77",
+      "source_url": "https://huggingface.co/datasets/PolyAI/banking77",
+      "license_id": "CC-BY-4.0",
+      "usage_class": "PERMISSIVE_COMMERCIAL",
+      "commercial_use_permitted": true,
+      "attribution_required": true,
+      "share_alike_required": false,
+      "non_commercial_restricted": false,
+      "notes": "ACL 2020 ConvAI banking intent corpus; attribution required under CC-BY-4.0."
+    },
+    "real_public_cfpb_complaints": {
+      "source_name": "hpe-ai/customer-complaints (US CFPB)",
+      "source_url": "https://huggingface.co/datasets/hpe-ai/customer-complaints",
+      "license_id": "Apache-2.0 / US-Public-Domain",
+      "usage_class": "PERMISSIVE_COMMERCIAL",
+      "commercial_use_permitted": true,
+      "attribution_required": false,
+      "share_alike_required": false,
+      "non_commercial_restricted": false,
+      "notes": "US Consumer Financial Protection Bureau public complaints packaged via hpe-ai/customer-complaints."
+    },
+    "curated_multilingual_stress_v5": {
+      "source_name": "NEXUS-SLM repository-authored multilingual stress suite",
+      "source_url": "https://github.com/ASstyles/NEXUS-SLM",
+      "license_id": "Apache-2.0",
+      "usage_class": "REPO_APACHE_2_0_CURATED",
+      "commercial_use_permitted": true,
+      "attribution_required": true,
+      "share_alike_required": false,
+      "non_commercial_restricted": false,
+      "notes": "Curated cross-script stress rows (natural_distribution=false); NOT real customer traffic."
+    },
+    "curated_enriched_challenge_v5": {
+      "source_name": "NEXUS-SLM repository-authored safety/adversarial challenge suite",
+      "source_url": "https://github.com/ASstyles/NEXUS-SLM",
+      "license_id": "Apache-2.0",
+      "usage_class": "REPO_APACHE_2_0_CURATED",
+      "commercial_use_permitted": true,
+      "attribution_required": true,
+      "share_alike_required": false,
+      "non_commercial_restricted": false,
+      "notes": "Isolated safety/adversarial stress suite; exclude from natural accuracy metrics."
+    },
+    "real_public_support_tweets": {
+      "source_name": "MohammadOthman/mo-customer-support-tweets-945k",
+      "source_url": "https://huggingface.co/datasets/MohammadOthman/mo-customer-support-tweets-945k",
+      "license_id": "CC-BY-NC-SA-4.0",
+      "usage_class": "NON_COMMERCIAL_SHAREALIKE",
+      "commercial_use_permitted": false,
+      "attribution_required": true,
+      "share_alike_required": true,
+      "non_commercial_restricted": true,
+      "notes": "Material commercial-use & share-alike restriction; excluded from data/v5_commercial_subset/."
+    },
+    "real_public_support_tweets_indic": {
+      "source_name": "MohammadOthman/mo-customer-support-tweets-945k (Indic subset)",
+      "source_url": "https://huggingface.co/datasets/MohammadOthman/mo-customer-support-tweets-945k",
+      "license_id": "CC-BY-NC-SA-4.0",
+      "usage_class": "NON_COMMERCIAL_SHAREALIKE",
+      "commercial_use_permitted": false,
+      "attribution_required": true,
+      "share_alike_required": true,
+      "non_commercial_restricted": true,
+      "notes": "Material commercial-use & share-alike restriction; excluded from data/v5_commercial_subset/."
+    },
+    "real_public_flipkart_complaints": {
+      "source_name": "ml-hub/flipkart-reviews",
+      "source_url": "https://huggingface.co/datasets/ml-hub/flipkart-reviews",
+      "license_id": "LICENSE_UNVERIFIED",
+      "usage_class": "LICENSE_UNVERIFIED",
+      "commercial_use_permitted": false,
+      "attribution_required": true,
+      "share_alike_required": false,
+      "non_commercial_restricted": false,
+      "notes": "No explicit commercial license text verified in repository/local cache; isolated pending legal review."
+    },
+    "real_public_flipkart_hinglish": {
+      "source_name": "ml-hub/flipkart-reviews (Hinglish subset)",
+      "source_url": "https://huggingface.co/datasets/ml-hub/flipkart-reviews",
+      "license_id": "LICENSE_UNVERIFIED",
+      "usage_class": "LICENSE_UNVERIFIED",
+      "commercial_use_permitted": false,
+      "attribution_required": true,
+      "share_alike_required": false,
+      "non_commercial_restricted": false,
+      "notes": "No explicit commercial license text verified in repository/local cache; isolated pending legal review."
+    },
+    "real_public_ai4bharat_indicsentiment_hi": {
+      "source_name": "ai4bharat/IndicSentiment (hi.json)",
+      "source_url": "https://huggingface.co/datasets/ai4bharat/IndicSentiment",
+      "license_id": "LICENSE_UNVERIFIED",
+      "usage_class": "LICENSE_UNVERIFIED",
+      "commercial_use_permitted": false,
+      "attribution_required": true,
+      "share_alike_required": false,
+      "non_commercial_restricted": false,
+      "notes": "Exact license card not archived offline in repository/local cache; isolated pending upstream verification."
+    }
+  },
+  "splits": {
+    "challenge/enriched_safety_challenge_v5": {
+      "source_path": "data/v5/challenge/enriched_safety_challenge_v5.jsonl",
+      "source_sha256": "6176b89b584772d184463e81f02104ca7ccea96558c7fb33765281ffd863fe5d",
+      "commercial_subset_path": "data/v5_commercial_subset/challenge/enriched_safety_challenge_v5.jsonl",
+      "commercial_subset_sha256": "6176b89b584772d184463e81f02104ca7ccea96558c7fb33765281ffd863fe5d",
+      "original_count": 204,
+      "commercial_permitted_count": 204,
+      "excluded_nc_sa_count": 0,
+      "excluded_license_unverified_count": 0,
+      "kept_by_provenance": {
+        "curated_enriched_challenge_v5": 204
+      },
+      "excluded_by_provenance": {},
+      "kept_by_language": {
+        "english": 75,
+        "hinglish": 62,
+        "hindi": 67
+      }
+    },
+    "multilingual/cal": {
+      "source_path": "data/v5/multilingual/cal.jsonl",
+      "source_sha256": "3df5bfc787e7418a21367baf37d752e96d367947b6c310eb03f6a11b791975f7",
+      "commercial_subset_path": "data/v5_commercial_subset/multilingual/cal.jsonl",
+      "commercial_subset_sha256": "728845e23a1c7a078777704677cb4761aa7382f5a3580cf9670867d76a93888c",
+      "original_count": 46,
+      "commercial_permitted_count": 30,
+      "excluded_nc_sa_count": 13,
+      "excluded_license_unverified_count": 3,
+      "kept_by_provenance": {
+        "curated_multilingual_stress_v5": 28,
+        "real_public_polyai_banking77": 2
+      },
+      "excluded_by_provenance": {
+        "real_public_support_tweets_indic": 13,
+        "real_public_ai4bharat_indicsentiment_hi": 1,
+        "real_public_flipkart_hinglish": 2
+      },
+      "kept_by_language": {
+        "hinglish": 12,
+        "hindi": 6,
+        "english": 12
+      }
+    },
+    "multilingual/test": {
+      "source_path": "data/v5/multilingual/test.jsonl",
+      "source_sha256": "a4bae4e8904570feb2fba1e2d4ca3dd4f6b61c445126703f42a1e296dea8b5b6",
+      "commercial_subset_path": "data/v5_commercial_subset/multilingual/test.jsonl",
+      "commercial_subset_sha256": "7d1209d0d81b313ccf1f420b3c4789ea18e8e97fd9f1b331a3484ca837607b57",
+      "original_count": 190,
+      "commercial_permitted_count": 119,
+      "excluded_nc_sa_count": 42,
+      "excluded_license_unverified_count": 29,
+      "kept_by_provenance": {
+        "curated_multilingual_stress_v5": 117,
+        "real_public_polyai_banking77": 2
+      },
+      "excluded_by_provenance": {
+        "real_public_support_tweets_indic": 42,
+        "real_public_flipkart_hinglish": 8,
+        "real_public_ai4bharat_indicsentiment_hi": 21
+      },
+      "kept_by_language": {
+        "hinglish": 47,
+        "english": 20,
+        "hindi": 52
+      }
+    },
+    "multilingual/train": {
+      "source_path": "data/v5/multilingual/train.jsonl",
+      "source_sha256": "1505e55865b7a3221d56bbdce0aaa44bd232b7eafb99cce5ce5fd878a9ad0438",
+      "commercial_subset_path": "data/v5_commercial_subset/multilingual/train.jsonl",
+      "commercial_subset_sha256": "995f3ddb62db21a882adbb5a6abaf3bd1517cd6148926def54b2ced2bff1c713",
+      "original_count": 277,
+      "commercial_permitted_count": 150,
+      "excluded_nc_sa_count": 80,
+      "excluded_license_unverified_count": 47,
+      "kept_by_provenance": {
+        "curated_multilingual_stress_v5": 145,
+        "real_public_polyai_banking77": 5
+      },
+      "excluded_by_provenance": {
+        "real_public_flipkart_hinglish": 24,
+        "real_public_support_tweets_indic": 80,
+        "real_public_ai4bharat_indicsentiment_hi": 23
+      },
+      "kept_by_language": {
+        "hinglish": 48,
+        "hindi": 75,
+        "english": 27
+      }
+    },
+    "multilingual/val": {
+      "source_path": "data/v5/multilingual/val.jsonl",
+      "source_sha256": "6fd11401814a97d0172b25409c0f4c994be79688ba451f7e3633b0723fdbdfce",
+      "commercial_subset_path": "data/v5_commercial_subset/multilingual/val.jsonl",
+      "commercial_subset_sha256": "fd8fcc8d7d49abb4e5e6b83d7263e308d11053c2d942035898a5eb262b21717c",
+      "original_count": 64,
+      "commercial_permitted_count": 34,
+      "excluded_nc_sa_count": 22,
+      "excluded_license_unverified_count": 8,
+      "kept_by_provenance": {
+        "curated_multilingual_stress_v5": 33,
+        "real_public_polyai_banking77": 1
+      },
+      "excluded_by_provenance": {
+        "real_public_support_tweets_indic": 22,
+        "real_public_flipkart_hinglish": 6,
+        "real_public_ai4bharat_indicsentiment_hi": 2
+      },
+      "kept_by_language": {
+        "hinglish": 14,
+        "hindi": 17,
+        "english": 3
+      }
+    },
+    "natural/cal": {
+      "source_path": "data/v5/natural/cal.jsonl",
+      "source_sha256": "ce7c8b557c67772332c6eda84e4aa1c1f5258d79773bebb672ed97fbccee4af4",
+      "commercial_subset_path": "data/v5_commercial_subset/natural/cal.jsonl",
+      "commercial_subset_sha256": "3720e78a6aa6b63463cb7bd6d2358a03cc9fc313df6afd1328e29f1a7ddd65ae",
+      "original_count": 232,
+      "commercial_permitted_count": 174,
+      "excluded_nc_sa_count": 28,
+      "excluded_license_unverified_count": 30,
+      "kept_by_provenance": {
+        "real_public_polyai_banking77": 135,
+        "real_public_cfpb_complaints": 39
+      },
+      "excluded_by_provenance": {
+        "real_public_support_tweets": 28,
+        "real_public_flipkart_complaints": 30
+      },
+      "kept_by_language": {
+        "english": 174
+      }
+    },
+    "natural/test": {
+      "source_path": "data/v5/natural/test.jsonl",
+      "source_sha256": "84bb4573a46531a4a89481d1d311414852a7ec86940de73bbd6d2524b0e90838",
+      "commercial_subset_path": "data/v5_commercial_subset/natural/test.jsonl",
+      "commercial_subset_sha256": "b550ea640295f47b9b4a47c917a7d26a34c44c749e1bdb1be5487c8a8127a39a",
+      "original_count": 750,
+      "commercial_permitted_count": 522,
+      "excluded_nc_sa_count": 178,
+      "excluded_license_unverified_count": 50,
+      "kept_by_provenance": {
+        "real_public_cfpb_complaints": 101,
+        "real_public_polyai_banking77": 421
+      },
+      "excluded_by_provenance": {
+        "real_public_flipkart_complaints": 50,
+        "real_public_support_tweets": 178
+      },
+      "kept_by_language": {
+        "english": 522
+      }
+    },
+    "natural/test_future_time": {
+      "source_path": "data/v5/natural/test_future_time.jsonl",
+      "source_sha256": "cab35cd43be368ee032e9b9a4e71b01f653e0016f5e075c037f3f4c5a0a777db",
+      "commercial_subset_path": "data/v5_commercial_subset/natural/test_future_time.jsonl",
+      "commercial_subset_sha256": "cab35cd43be368ee032e9b9a4e71b01f653e0016f5e075c037f3f4c5a0a777db",
+      "original_count": 197,
+      "commercial_permitted_count": 197,
+      "excluded_nc_sa_count": 0,
+      "excluded_license_unverified_count": 0,
+      "kept_by_provenance": {
+        "real_public_cfpb_complaints": 197
+      },
+      "excluded_by_provenance": {},
+      "kept_by_language": {
+        "english": 197
+      }
+    },
+    "natural/test_unseen_org": {
+      "source_path": "data/v5/natural/test_unseen_org.jsonl",
+      "source_sha256": "d48b724c5cb350191012d901c50486a480e6b37f20f8e5d3dc089bdbd341a52f",
+      "commercial_subset_path": "data/v5_commercial_subset/natural/test_unseen_org.jsonl",
+      "commercial_subset_sha256": "5549ca0a7429eff1fa6e2a6e85145a09271e801a6bd7425915b078304547e805",
+      "original_count": 270,
+      "commercial_permitted_count": 128,
+      "excluded_nc_sa_count": 142,
+      "excluded_license_unverified_count": 0,
+      "kept_by_provenance": {
+        "real_public_cfpb_complaints": 128
+      },
+      "excluded_by_provenance": {
+        "real_public_support_tweets": 142
+      },
+      "kept_by_language": {
+        "english": 128
+      }
+    },
+    "natural/train": {
+      "source_path": "data/v5/natural/train.jsonl",
+      "source_sha256": "52cf6fcf955a8cb90ab85603018c9a16bdc59c0ba8aadc5e80a34538f54c4dea",
+      "commercial_subset_path": "data/v5_commercial_subset/natural/train.jsonl",
+      "commercial_subset_sha256": "94185f7b215c04eec4ce548ad5f654fd5af11896a09150f7c79419d842c5e2a9",
+      "original_count": 1624,
+      "commercial_permitted_count": 606,
+      "excluded_nc_sa_count": 935,
+      "excluded_license_unverified_count": 83,
+      "kept_by_provenance": {
+        "real_public_cfpb_complaints": 174,
+        "real_public_polyai_banking77": 432
+      },
+      "excluded_by_provenance": {
+        "real_public_support_tweets": 935,
+        "real_public_flipkart_complaints": 83
+      },
+      "kept_by_language": {
+        "english": 606
+      }
+    },
+    "natural/val": {
+      "source_path": "data/v5/natural/val.jsonl",
+      "source_sha256": "70a27558f31ad28184dfc03d01ef4474965127b15c4b1338fc396133fab93fc0",
+      "commercial_subset_path": "data/v5_commercial_subset/natural/val.jsonl",
+      "commercial_subset_sha256": "2bf268ee7d5a3359016530a42e0b54b67b1d0779142c3a76f2c36f5e2391f080",
+      "original_count": 290,
+      "commercial_permitted_count": 219,
+      "excluded_nc_sa_count": 36,
+      "excluded_license_unverified_count": 35,
+      "kept_by_provenance": {
+        "real_public_cfpb_complaints": 44,
+        "real_public_polyai_banking77": 175
+      },
+      "excluded_by_provenance": {
+        "real_public_support_tweets": 36,
+        "real_public_flipkart_complaints": 35
+      },
+      "kept_by_language": {
+        "english": 219
+      }
+    }
+  }
+}
