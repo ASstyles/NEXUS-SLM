@@ -4,16 +4,16 @@ import json
 import sys
 import time
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any, Dict
 
 # Ensure project root is on sys.path
 PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-from fastapi.testclient import TestClient
-from api.main import app
-from src.utils.logger import get_logger
+from fastapi.testclient import TestClient  # noqa: E402
+from api.main import app  # noqa: E402
+from src.utils.logger import get_logger  # noqa: E402
 
 logger = get_logger(__name__)
 
@@ -80,9 +80,8 @@ def run_e2e_validation() -> Dict[str, Any]:
                 "pipeline_flow": [
                     "Client (POST /predict)",
                     "FastAPI Request Validation (Pydantic schema check: PASSED)",
-                    "SmolLM Tokenizer (ChatML template applied)",
-                    f"NEXUS-SLM Model Execution ({data.get('inference_mode')})",
-                    "OutputParser (JSON substring extraction & taxonomy verification: PASSED)",
+                    f"Runtime Preprocessing & Inference Engine ({data.get('inference_mode')})",
+                    "OutputParser / Taxonomy Verification (PASSED)",
                     f"HumanEscalationPolicy (Result: {data.get('escalation_reason')})",
                     "Telemetry Logger (Trace ID recorded, content excluded)",
                     "HTTP Response Delivered"
