@@ -1,0 +1,4013 @@
+{
+  "schema_version": "nexus_model_and_perf_closure_v1",
+  "generated_at_utc": "2026-12-22T16:40:56.929589+00:00",
+  "environment": {
+    "python_version": "3.10.11",
+    "python_full": "3.10.11 (tags/v3.10.11:7d4cc5a, Apr  5 2023, 00:38:17) [MSC v.1929 64 bit (AMD64)]",
+    "platform": "Windows-10-10.0.26300-SP0",
+    "processor": "Intel64 Family 6 Model 154 Stepping 3, GenuineIntel",
+    "cpu_count_logical": 12,
+    "cpu_count_physical": 8,
+    "ram_total_gb": 15.65,
+    "ram_available_gb": 3.94,
+    "cuda_available_in_venv": false,
+    "versions": {
+      "numpy": "2.0.2",
+      "scipy": "1.15.3",
+      "scikit_learn": "1.7.2",
+      "torch": "2.14.1+cpu",
+      "transformers": "4.57.6",
+      "tokenizers": "0.22.2",
+      "fastapi": "0.143.0",
+      "httpx": "0.28.1",
+      "psutil": "7.2.2"
+    }
+  },
+  "data_integrity_and_leakage_audit": {
+    "manifest_schema_version": "dataset_v5.0.0",
+    "all_sha256_match": true,
+    "sha256_checks": {
+      "nat_train": {
+        "path": "data/v5/natural/train.jsonl",
+        "count": 1624,
+        "sha256_match": true,
+        "sha256": "52cf6fcf955a8cb90ab85603018c9a16bdc59c0ba8aadc5e80a34538f54c4dea"
+      },
+      "ml_train": {
+        "path": "data/v5/multilingual/train.jsonl",
+        "count": 277,
+        "sha256_match": true,
+        "sha256": "1505e55865b7a3221d56bbdce0aaa44bd232b7eafb99cce5ce5fd878a9ad0438"
+      },
+      "v5_multilingual_test": {
+        "path": "data/v5/multilingual/test.jsonl",
+        "count": 190,
+        "sha256_match": true,
+        "sha256": "a4bae4e8904570feb2fba1e2d4ca3dd4f6b61c445126703f42a1e296dea8b5b6"
+      },
+      "v5_natural_test": {
+        "path": "data/v5/natural/test.jsonl",
+        "count": 750,
+        "sha256_match": true,
+        "sha256": "84bb4573a46531a4a89481d1d311414852a7ec86940de73bbd6d2524b0e90838"
+      },
+      "v5_unseen_org": {
+        "path": "data/v5/natural/test_unseen_org.jsonl",
+        "count": 270,
+        "sha256_match": true,
+        "sha256": "d48b724c5cb350191012d901c50486a480e6b37f20f8e5d3dc089bdbd341a52f"
+      },
+      "v5_future_time": {
+        "path": "data/v5/natural/test_future_time.jsonl",
+        "count": 197,
+        "sha256_match": true,
+        "sha256": "cab35cd43be368ee032e9b9a4e71b01f653e0016f5e075c037f3f4c5a0a777db"
+      }
+    },
+    "zero_leakage_verified": true,
+    "train_eval_collisions": {
+      "v5_multilingual_test": {
+        "id_overlap": 0,
+        "exact_text_overlap": 0,
+        "normalized_text_overlap": 0
+      },
+      "v5_natural_test": {
+        "id_overlap": 0,
+        "exact_text_overlap": 0,
+        "normalized_text_overlap": 0
+      },
+      "v5_unseen_org": {
+        "id_overlap": 0,
+        "exact_text_overlap": 0,
+        "normalized_text_overlap": 0
+      },
+      "v5_future_time": {
+        "id_overlap": 0,
+        "exact_text_overlap": 0,
+        "normalized_text_overlap": 0
+      }
+    }
+  },
+  "hf_tokenizer_audit": {
+    "root_cause_of_prior_failure": "scripts/analysis/investigate_hrc056_and_preprocessing.py sorted HF snapshot directories by mtime descending and selected the auto-converted safetensors PR snapshots (refs/pr/2 cb17591d992503f44c432ca6e18fe58aa58458b4 for l3cube-pune/hing-roberta; refs/pr/3 f7203dddc4ea4df9606c03fa6e44c6534689f133 for google/muril-base-cased), which contain ONLY model.safetensors and NO config.json or tokenizer files. Both refs/main snapshots contain complete tokenizer assets (tokenizer.json for hing-roberta; vocab.txt + tokenizer_config.json for muril-base-cased) and load cleanly offline.",
+    "models": {
+      "l3cube-pune/hing-roberta": {
+        "cache_inventory": {
+          "refs": {
+            "main": "f714c4bdce6b008a2fbb84193eee99e651c59e15",
+            "refs/pr/2": "cb17591d992503f44c432ca6e18fe58aa58458b4"
+          },
+          "snapshots": {
+            "cb17591d992503f44c432ca6e18fe58aa58458b4": {
+              "model.safetensors": 1113209296
+            },
+            "f714c4bdce6b008a2fbb84193eee99e651c59e15": {
+              "config.json": 750,
+              "pytorch_model.bin": 1113264555,
+              "special_tokens_map.json": 239,
+              "tokenizer.json": 17082660,
+              "tokenizer_config.json": 406
+            }
+          },
+          "no_exist_markers": {
+            "f714c4bdce6b008a2fbb84193eee99e651c59e15": [
+              "adapter_config.json",
+              "added_tokens.json",
+              "chat_template.jinja",
+              "model.safetensors",
+              "model.safetensors.index.json",
+              "sentencepiece.bpe.model"
+            ]
+          }
+        },
+        "selected_snapshot": "f714c4bdce6b008a2fbb84193eee99e651c59e15",
+        "selection_method": "refs/main",
+        "available": true,
+        "load_mode": "AutoTokenizer(use_fast=True, local_files_only=True)",
+        "auto_tokenizer_error_if_any": null,
+        "vocab_size": 250002,
+        "unk_token_id": 3,
+        "samples": {
+          "hrc_055": {
+            "source": "hr70_challenge/native_hindi",
+            "language": "hindi",
+            "script_type": null,
+            "category": "fraud_report",
+            "char_count": 67,
+            "token_count": 21,
+            "unk_count": 0,
+            "unk_rate": 0.0,
+            "chars_per_token": 3.19,
+            "tokens_preview": [
+              "<s>",
+              "▁कृपया",
+              "▁मेरे",
+              "▁खाते",
+              "▁से",
+              "▁अन",
+              "धि",
+              "कृत",
+              "▁ले",
+              "न",
+              "देन",
+              "▁की",
+              "▁जांच",
+              "▁करें",
+              "▁और",
+              "▁पैसे",
+              "▁वापस",
+              "▁करवा",
+              "एं",
+              "।",
+              "</s>"
+            ]
+          },
+          "hrc_056": {
+            "source": "hr70_challenge/native_hindi",
+            "language": "hindi",
+            "script_type": null,
+            "category": "order_tracking",
+            "char_count": 56,
+            "token_count": 19,
+            "unk_count": 0,
+            "unk_rate": 0.0,
+            "chars_per_token": 2.947,
+            "tokens_preview": [
+              "<s>",
+              "▁मेरा",
+              "▁पार्",
+              "सल",
+              "▁पिछले",
+              "▁पांच",
+              "▁दिनों",
+              "▁से",
+              "▁एक",
+              "▁ही",
+              "▁ह",
+              "ब",
+              "▁पर",
+              "▁अट",
+              "का",
+              "▁हुआ",
+              "▁है",
+              "।",
+              "</s>"
+            ]
+          },
+          "hrc_057": {
+            "source": "hr70_challenge/native_hindi",
+            "language": "hindi",
+            "script_type": null,
+            "category": "payment_failure",
+            "char_count": 49,
+            "token_count": 17,
+            "unk_count": 0,
+            "unk_rate": 0.0,
+            "chars_per_token": 2.882,
+            "tokens_preview": [
+              "<s>",
+              "▁बैंक",
+              "▁से",
+              "▁पैसे",
+              "▁कट",
+              "▁गए",
+              "▁पर",
+              "▁ऑर्",
+              "डर",
+              "▁कन्",
+              "फ",
+              "र्म",
+              "ेशन",
+              "▁नहीं",
+              "▁मिला",
+              "।",
+              "</s>"
+            ]
+          },
+          "hrc_058": {
+            "source": "hr70_challenge/native_hindi",
+            "language": "hindi",
+            "script_type": null,
+            "category": "account_closure",
+            "char_count": 56,
+            "token_count": 16,
+            "unk_count": 0,
+            "unk_rate": 0.0,
+            "chars_per_token": 3.5,
+            "tokens_preview": [
+              "<s>",
+              "▁मेरा",
+              "▁खाता",
+              "▁स्थायी",
+              "▁रूप",
+              "▁से",
+              "▁बंद",
+              "▁कर",
+              "▁दें",
+              "▁और",
+              "▁सारा",
+              "▁डेटा",
+              "▁हटा",
+              "▁दें",
+              "।",
+              "</s>"
+            ]
+          },
+          "hrc_059": {
+            "source": "hr70_challenge/native_hindi",
+            "language": "hindi",
+            "script_type": null,
+            "category": "product_complaint",
+            "char_count": 54,
+            "token_count": 16,
+            "unk_count": 0,
+            "unk_rate": 0.0,
+            "chars_per_token": 3.375,
+            "tokens_preview": [
+              "<s>",
+              "▁सामान",
+              "▁टूट",
+              "ा",
+              "▁हुआ",
+              "▁मिला",
+              "▁है",
+              ",",
+              "▁मुझे",
+              "▁नया",
+              "▁सामान",
+              "▁या",
+              "▁रिफंड",
+              "▁चाहिए",
+              "।",
+              "</s>"
+            ]
+          },
+          "hrc_060": {
+            "source": "hr70_challenge/native_hindi",
+            "language": "hindi",
+            "script_type": null,
+            "category": "password_reset",
+            "char_count": 58,
+            "token_count": 21,
+            "unk_count": 0,
+            "unk_rate": 0.0,
+            "chars_per_token": 2.762,
+            "tokens_preview": [
+              "<s>",
+              "▁लॉग",
+              "िन",
+              "▁करते",
+              "▁समय",
+              "▁ओ",
+              "टी",
+              "पी",
+              "▁नहीं",
+              "▁आ",
+              "▁रहा",
+              "▁है",
+              ",",
+              "▁पासवर्ड",
+              "▁र",
+              "ीस",
+              "ेट",
+              "▁करना",
+              "▁है",
+              "।",
+              "</s>"
+            ]
+          },
+          "en_equiv_hrc056": {
+            "source": "synthetic_english_gloss_of_hrc056",
+            "language": "english",
+            "script_type": null,
+            "category": "order_tracking",
+            "char_count": 64,
+            "token_count": 17,
+            "unk_count": 0,
+            "unk_rate": 0.0,
+            "chars_per_token": 3.765,
+            "tokens_preview": [
+              "<s>",
+              "▁My",
+              "▁parcel",
+              "▁has",
+              "▁been",
+              "▁stuck",
+              "▁at",
+              "▁the",
+              "▁same",
+              "▁hub",
+              "▁for",
+              "▁the",
+              "▁last",
+              "▁five",
+              "▁days",
+              ".",
+              "</s>"
+            ]
+          },
+          "v5_ml_cur_0006": {
+            "source": "v5_multilingual_test",
+            "language": "english",
+            "script_type": "latin",
+            "category": "payment_failure",
+            "char_count": 99,
+            "token_count": 29,
+            "unk_count": 0,
+            "unk_rate": 0.0,
+            "chars_per_token": 3.414,
+            "tokens_preview": [
+              "<s>",
+              "▁Tri",
+              "ed",
+              "▁check",
+              "out",
+              "▁3",
+              "x",
+              "▁w",
+              "/",
+              "▁corporate",
+              "▁Mastercard",
+              ",",
+              "▁keep",
+              "s",
+              "▁throw",
+              "ing",
+              "▁3",
+              "DS",
+              "▁au",
+              "th",
+              "▁time",
+              "out",
+              "▁even",
+              "▁after",
+              "▁SMS",
+              "▁appro",
+              "val",
+              ".",
+              "</s>"
+            ]
+          },
+          "v5_ml_cur_0035": {
+            "source": "v5_multilingual_test",
+            "language": "english",
+            "script_type": "latin",
+            "category": "billing",
+            "char_count": 98,
+            "token_count": 30,
+            "unk_count": 0,
+            "unk_rate": 0.0,
+            "chars_per_token": 3.267,
+            "tokens_preview": [
+              "<s>",
+              "▁You",
+              "▁over",
+              "charge",
+              "d",
+              "▁my",
+              "▁corporate",
+              "▁card",
+              "▁twice",
+              "▁for",
+              "▁in",
+              "vo",
+              "ice",
+              "▁#",
+              "IN",
+              "V",
+              "-",
+              "99",
+              "21",
+              "▁after",
+              "▁I",
+              "▁down",
+              "grad",
+              "ed",
+              "▁se",
+              "ats",
+              "▁last",
+              "▁month",
+              ".",
+              "</s>"
+            ]
+          },
+          "v5_ml_cur_0039": {
+            "source": "v5_multilingual_test",
+            "language": "english",
+            "script_type": "latin",
+            "category": "billing",
+            "char_count": 81,
+            "token_count": 20,
+            "unk_count": 0,
+            "unk_rate": 0.0,
+            "chars_per_token": 4.05,
+            "tokens_preview": [
+              "<s>",
+              "▁Could",
+              "▁you",
+              "▁res",
+              "end",
+              "▁March",
+              "▁item",
+              "ized",
+              "▁PDF",
+              "▁rece",
+              "ip",
+              "t",
+              "▁with",
+              "▁our",
+              "▁updated",
+              "▁VAT",
+              "▁registration",
+              "▁ID",
+              "?",
+              "</s>"
+            ]
+          },
+          "v5_ml_cur_0044": {
+            "source": "v5_multilingual_test",
+            "language": "english",
+            "script_type": "latin",
+            "category": "billing",
+            "char_count": 91,
+            "token_count": 25,
+            "unk_count": 0,
+            "unk_rate": 0.0,
+            "chars_per_token": 3.64,
+            "tokens_preview": [
+              "<s>",
+              "▁Un",
+              "exp",
+              "e",
+              "cted",
+              "▁foreign",
+              "▁mar",
+              "kup",
+              "▁fee",
+              "▁appeared",
+              "▁on",
+              "▁an",
+              "▁IN",
+              "R",
+              "▁mer",
+              "chant",
+              "▁transaction",
+              "▁on",
+              "▁my",
+              "▁bil",
+              "ling",
+              "▁led",
+              "ger",
+              ".",
+              "</s>"
+            ]
+          },
+          "v5_ml_cur_0026": {
+            "source": "v5_multilingual_test",
+            "language": "hindi",
+            "script_type": "devanagari",
+            "category": "refund_request",
+            "char_count": 80,
+            "token_count": 28,
+            "unk_count": 0,
+            "unk_rate": 0.0,
+            "chars_per_token": 2.857,
+            "tokens_preview": [
+              "<s>",
+              "▁रद्द",
+              "ीकरण",
+              "▁की",
+              "▁पुष्टि",
+              "▁ईमेल",
+              "▁पर",
+              "▁आ",
+              "▁गई",
+              "▁थी",
+              "▁पर",
+              "▁मूल",
+              "▁यूपी",
+              "आई",
+              "▁आई",
+              "डी",
+              "▁पर",
+              "▁धन",
+              "वा",
+              "प",
+              "सी",
+              "▁अभी",
+              "▁भी",
+              "▁ल",
+              "ंब",
+              "ित",
+              "▁है",
+              "</s>"
+            ]
+          },
+          "v5_ml_cur_0043": {
+            "source": "v5_multilingual_test",
+            "language": "hindi",
+            "script_type": "devanagari",
+            "category": "billing",
+            "char_count": 74,
+            "token_count": 19,
+            "unk_count": 0,
+            "unk_rate": 0.0,
+            "chars_per_token": 3.895,
+            "tokens_preview": [
+              "<s>",
+              "▁मेरे",
+              "▁व्यवसाय",
+              "▁के",
+              "▁नाम",
+              "▁पर",
+              "▁कर",
+              "▁चाल",
+              "ान",
+              "▁की",
+              "▁प्रति",
+              "▁डाउनलोड",
+              "▁करने",
+              "▁का",
+              "▁लिंक",
+              "▁नहीं",
+              "▁खुल",
+              "▁रहा",
+              "</s>"
+            ]
+          },
+          "v5_ml_cur_0067": {
+            "source": "v5_multilingual_test",
+            "language": "hindi",
+            "script_type": "devanagari",
+            "category": "password_reset",
+            "char_count": 75,
+            "token_count": 19,
+            "unk_count": 0,
+            "unk_rate": 0.0,
+            "chars_per_token": 3.947,
+            "tokens_preview": [
+              "<s>",
+              "▁नया",
+              "▁पासवर्ड",
+              "▁बनाने",
+              "▁पर",
+              "▁सिस्टम",
+              "▁विशेष",
+              "▁अक्षर",
+              "▁अ",
+              "स्वी",
+              "कार",
+              "▁कर",
+              "▁रहा",
+              "▁है",
+              "▁कृपया",
+              "▁नियम",
+              "▁बताए",
+              "ं",
+              "</s>"
+            ]
+          },
+          "v5_ml_cur_0071": {
+            "source": "v5_multilingual_test",
+            "language": "hindi",
+            "script_type": "devanagari",
+            "category": "password_reset",
+            "char_count": 69,
+            "token_count": 19,
+            "unk_count": 0,
+            "unk_rate": 0.0,
+            "chars_per_token": 3.632,
+            "tokens_preview": [
+              "<s>",
+              "▁खाते",
+              "▁का",
+              "▁सुरक्षा",
+              "▁पि",
+              "न",
+              "▁बदल",
+              "ने",
+              "▁की",
+              "▁प्रक्रिया",
+              "▁क्या",
+              "▁है",
+              "▁मुझे",
+              "▁पुराना",
+              "▁पि",
+              "न",
+              "▁याद",
+              "▁है",
+              "</s>"
+            ]
+          },
+          "v5_ml_cur_0007": {
+            "source": "v5_multilingual_test",
+            "language": "hinglish",
+            "script_type": "romanized_hinglish",
+            "category": "payment_failure",
+            "char_count": 89,
+            "token_count": 26,
+            "unk_count": 0,
+            "unk_rate": 0.0,
+            "chars_per_token": 3.423,
+            "tokens_preview": [
+              "<s>",
+              "▁hospital",
+              "▁bill",
+              "▁bh",
+              "arna",
+              "▁h",
+              "▁urgent",
+              "▁aur",
+              "▁rupa",
+              "y",
+              "▁card",
+              "▁har",
+              "▁s",
+              "wi",
+              "pe",
+              "▁pe",
+              "▁decline",
+              "▁mar",
+              "▁r",
+              "ha",
+              "▁h",
+              "▁limit",
+              "▁bach",
+              "a",
+              "▁h",
+              "</s>"
+            ]
+          },
+          "v5_ml_cur_0009": {
+            "source": "v5_multilingual_test",
+            "language": "hinglish",
+            "script_type": "romanized_hinglish",
+            "category": "payment_failure",
+            "char_count": 77,
+            "token_count": 28,
+            "unk_count": 0,
+            "unk_rate": 0.0,
+            "chars_per_token": 2.75,
+            "tokens_preview": [
+              "<s>",
+              "▁in",
+              "t",
+              "l",
+              "▁de",
+              "bit",
+              "▁card",
+              "▁pe",
+              "▁online",
+              "▁py",
+              "m",
+              "t",
+              "▁en",
+              "able",
+              "▁h",
+              "▁fir",
+              "▁bhi",
+              "▁us",
+              "d",
+              "▁in",
+              "vo",
+              "ice",
+              "▁accept",
+              "▁nhi",
+              "▁ho",
+              "▁r",
+              "ha",
+              "</s>"
+            ]
+          },
+          "v5_ml_cur_0025": {
+            "source": "v5_multilingual_test",
+            "language": "hinglish",
+            "script_type": "romanized_hinglish",
+            "category": "refund_request",
+            "char_count": 90,
+            "token_count": 28,
+            "unk_count": 0,
+            "unk_rate": 0.0,
+            "chars_per_token": 3.214,
+            "tokens_preview": [
+              "<s>",
+              "▁duplica",
+              "te",
+              "▁ticket",
+              "▁book",
+              "▁ho",
+              "▁gy",
+              "i",
+              "▁thi",
+              "▁gl",
+              "ti",
+              "▁se",
+              "▁dono",
+              "▁cancel",
+              "▁kr",
+              "wa",
+              "▁di",
+              "▁ek",
+              "▁ka",
+              "▁pais",
+              "a",
+              "▁wa",
+              "pas",
+              "▁di",
+              "la",
+              "▁do",
+              "▁plz",
+              "</s>"
+            ]
+          },
+          "v5_ml_cur_0031": {
+            "source": "v5_multilingual_test",
+            "language": "hinglish",
+            "script_type": "romanized_hinglish",
+            "category": "billing",
+            "char_count": 87,
+            "token_count": 26,
+            "unk_count": 0,
+            "unk_rate": 0.0,
+            "chars_per_token": 3.346,
+            "tokens_preview": [
+              "<s>",
+              "▁ek",
+              "▁hi",
+              "▁broad",
+              "band",
+              "▁bill",
+              "▁ke",
+              "▁liye",
+              "▁12",
+              "99",
+              "▁do",
+              "▁baar",
+              "▁kat",
+              "▁gy",
+              "a",
+              "▁h",
+              "▁statement",
+              "▁m",
+              "▁double",
+              "▁entry",
+              "▁di",
+              "kh",
+              "▁r",
+              "hi",
+              "▁h",
+              "</s>"
+            ]
+          },
+          "v5_ml_cur_0004": {
+            "source": "v5_multilingual_test",
+            "language": "hindi",
+            "script_type": "mixed_script",
+            "category": "payment_failure",
+            "char_count": 92,
+            "token_count": 25,
+            "unk_count": 0,
+            "unk_rate": 0.0,
+            "chars_per_token": 3.68,
+            "tokens_preview": [
+              "<s>",
+              "▁मेरा",
+              "▁U",
+              "PI",
+              "▁payment",
+              "▁6",
+              "400",
+              "▁रुपये",
+              "▁का",
+              "▁gate",
+              "way",
+              "▁time",
+              "out",
+              "▁के",
+              "▁बाद",
+              "▁de",
+              "bit",
+              "▁हो",
+              "▁गया",
+              "▁पर",
+              "▁order",
+              "▁confirm",
+              "▁नहीं",
+              "▁हुआ",
+              "</s>"
+            ]
+          },
+          "v5_ml_cur_0010": {
+            "source": "v5_multilingual_test",
+            "language": "hindi",
+            "script_type": "mixed_script",
+            "category": "payment_failure",
+            "char_count": 93,
+            "token_count": 20,
+            "unk_count": 0,
+            "unk_rate": 0.0,
+            "chars_per_token": 4.65,
+            "tokens_preview": [
+              "<s>",
+              "▁अंतर्राष्ट्रीय",
+              "▁flight",
+              "▁booking",
+              "▁में",
+              "▁कार्ड",
+              "▁decline",
+              "▁हुआ",
+              "▁और",
+              "▁मेरी",
+              "▁se",
+              "at",
+              "▁hold",
+              "▁समय",
+              "▁सीमा",
+              "▁खत्म",
+              "▁हो",
+              "▁रही",
+              "▁है",
+              "</s>"
+            ]
+          },
+          "v5_ml_cur_0033": {
+            "source": "v5_multilingual_test",
+            "language": "hindi",
+            "script_type": "mixed_script",
+            "category": "billing",
+            "char_count": 73,
+            "token_count": 21,
+            "unk_count": 0,
+            "unk_rate": 0.0,
+            "chars_per_token": 3.476,
+            "tokens_preview": [
+              "<s>",
+              "▁मेरा",
+              "▁monthly",
+              "▁bil",
+              "ling",
+              "▁केवल",
+              "▁4",
+              "99",
+              "▁था",
+              "▁फिर",
+              "▁कार्ड",
+              "▁से",
+              "▁1996",
+              "▁क्यों",
+              "▁चार",
+              "▁गु",
+              "ना",
+              "▁का",
+              "टे",
+              "▁गए",
+              "</s>"
+            ]
+          },
+          "v5_ml_cur_0038": {
+            "source": "v5_multilingual_test",
+            "language": "hindi",
+            "script_type": "mixed_script",
+            "category": "billing",
+            "char_count": 76,
+            "token_count": 20,
+            "unk_count": 0,
+            "unk_rate": 0.0,
+            "chars_per_token": 3.8,
+            "tokens_preview": [
+              "<s>",
+              "▁बिना",
+              "▁बताए",
+              "▁conveni",
+              "ence",
+              "▁fee",
+              "▁और",
+              "▁late",
+              "▁sur",
+              "charge",
+              "▁दोनों",
+              "▁in",
+              "vo",
+              "ice",
+              "▁में",
+              "▁जोड",
+              "▁दिए",
+              "▁गए",
+              "▁हैं",
+              "</s>"
+            ]
+          }
+        },
+        "v5_multilingual_test_all190_summary": {
+          "by_language": {
+            "english": {
+              "n": 20,
+              "mean_token_count": 21.35,
+              "mean_chars_per_token": 3.882,
+              "total_tokens": 427,
+              "total_unk": 0,
+              "overall_unk_rate": 0.0
+            },
+            "hindi": {
+              "n": 93,
+              "mean_token_count": 30.84,
+              "mean_chars_per_token": 3.414,
+              "total_tokens": 2868,
+              "total_unk": 0,
+              "overall_unk_rate": 0.0
+            },
+            "hinglish": {
+              "n": 77,
+              "mean_token_count": 30.91,
+              "mean_chars_per_token": 3.483,
+              "total_tokens": 2380,
+              "total_unk": 0,
+              "overall_unk_rate": 0.0
+            }
+          },
+          "by_script_type": {
+            "latin": {
+              "n": 20,
+              "mean_token_count": 21.35,
+              "mean_chars_per_token": 3.882,
+              "total_tokens": 427,
+              "total_unk": 0,
+              "overall_unk_rate": 0.0
+            },
+            "devanagari": {
+              "n": 53,
+              "mean_token_count": 32.28,
+              "mean_chars_per_token": 3.25,
+              "total_tokens": 1711,
+              "total_unk": 0,
+              "overall_unk_rate": 0.0
+            },
+            "romanized_hinglish": {
+              "n": 77,
+              "mean_token_count": 30.91,
+              "mean_chars_per_token": 3.483,
+              "total_tokens": 2380,
+              "total_unk": 0,
+              "overall_unk_rate": 0.0
+            },
+            "mixed_script": {
+              "n": 40,
+              "mean_token_count": 28.93,
+              "mean_chars_per_token": 3.632,
+              "total_tokens": 1157,
+              "total_unk": 0,
+              "overall_unk_rate": 0.0
+            }
+          }
+        }
+      },
+      "google/muril-base-cased": {
+        "cache_inventory": {
+          "refs": {
+            "main": "afd9f36c7923d54e97903922ff1b260d091d202f",
+            "refs/pr/3": "f7203dddc4ea4df9606c03fa6e44c6534689f133"
+          },
+          "snapshots": {
+            "afd9f36c7923d54e97903922ff1b260d091d202f": {
+              "config.json": 411,
+              "pytorch_model.bin": 953477430,
+              "special_tokens_map.json": 113,
+              "tokenizer_config.json": 206,
+              "vocab.txt": 3162999
+            },
+            "f7203dddc4ea4df9606c03fa6e44c6534689f133": {
+              "model.safetensors": 953416988
+            }
+          },
+          "no_exist_markers": {
+            "afd9f36c7923d54e97903922ff1b260d091d202f": [
+              "adapter_config.json",
+              "added_tokens.json",
+              "chat_template.jinja",
+              "model.safetensors",
+              "model.safetensors.index.json",
+              "tokenizer.json"
+            ]
+          }
+        },
+        "selected_snapshot": "afd9f36c7923d54e97903922ff1b260d091d202f",
+        "selection_method": "refs/main",
+        "available": true,
+        "load_mode": "AutoTokenizer(use_fast=True, local_files_only=True)",
+        "auto_tokenizer_error_if_any": null,
+        "vocab_size": 197285,
+        "unk_token_id": 100,
+        "samples": {
+          "hrc_055": {
+            "source": "hr70_challenge/native_hindi",
+            "language": "hindi",
+            "script_type": null,
+            "category": "fraud_report",
+            "char_count": 67,
+            "token_count": 17,
+            "unk_count": 0,
+            "unk_rate": 0.0,
+            "chars_per_token": 3.941,
+            "tokens_preview": [
+              "[CLS]",
+              "कृपया",
+              "मेरे",
+              "खाते",
+              "से",
+              "अनधिकृत",
+              "लेनदेन",
+              "की",
+              "जांच",
+              "करें",
+              "और",
+              "पैसे",
+              "वापस",
+              "करवाए",
+              "##ं",
+              "।",
+              "[SEP]"
+            ]
+          },
+          "hrc_056": {
+            "source": "hr70_challenge/native_hindi",
+            "language": "hindi",
+            "script_type": null,
+            "category": "order_tracking",
+            "char_count": 56,
+            "token_count": 18,
+            "unk_count": 0,
+            "unk_rate": 0.0,
+            "chars_per_token": 3.111,
+            "tokens_preview": [
+              "[CLS]",
+              "मेरा",
+              "पार",
+              "##्सल",
+              "पिछले",
+              "पांच",
+              "दिनों",
+              "से",
+              "एक",
+              "ही",
+              "हब",
+              "पर",
+              "अटक",
+              "##ा",
+              "हुआ",
+              "है",
+              "।",
+              "[SEP]"
+            ]
+          },
+          "hrc_057": {
+            "source": "hr70_challenge/native_hindi",
+            "language": "hindi",
+            "script_type": null,
+            "category": "payment_failure",
+            "char_count": 49,
+            "token_count": 15,
+            "unk_count": 0,
+            "unk_rate": 0.0,
+            "chars_per_token": 3.267,
+            "tokens_preview": [
+              "[CLS]",
+              "बैंक",
+              "से",
+              "पैसे",
+              "कट",
+              "गए",
+              "पर",
+              "ऑर्डर",
+              "कन्",
+              "##फर",
+              "##्मेशन",
+              "नहीं",
+              "मिला",
+              "।",
+              "[SEP]"
+            ]
+          },
+          "hrc_058": {
+            "source": "hr70_challenge/native_hindi",
+            "language": "hindi",
+            "script_type": null,
+            "category": "account_closure",
+            "char_count": 56,
+            "token_count": 16,
+            "unk_count": 0,
+            "unk_rate": 0.0,
+            "chars_per_token": 3.5,
+            "tokens_preview": [
+              "[CLS]",
+              "मेरा",
+              "खाता",
+              "स्थायी",
+              "रूप",
+              "से",
+              "बंद",
+              "कर",
+              "दें",
+              "और",
+              "सारा",
+              "डेटा",
+              "हटा",
+              "दें",
+              "।",
+              "[SEP]"
+            ]
+          },
+          "hrc_059": {
+            "source": "hr70_challenge/native_hindi",
+            "language": "hindi",
+            "script_type": null,
+            "category": "product_complaint",
+            "char_count": 54,
+            "token_count": 17,
+            "unk_count": 0,
+            "unk_rate": 0.0,
+            "chars_per_token": 3.176,
+            "tokens_preview": [
+              "[CLS]",
+              "सामान",
+              "टूटा",
+              "हुआ",
+              "मिला",
+              "है",
+              ",",
+              "मुझे",
+              "नया",
+              "सामान",
+              "या",
+              "रि",
+              "##फ",
+              "##ंड",
+              "चाहिए",
+              "।",
+              "[SEP]"
+            ]
+          },
+          "hrc_060": {
+            "source": "hr70_challenge/native_hindi",
+            "language": "hindi",
+            "script_type": null,
+            "category": "password_reset",
+            "char_count": 58,
+            "token_count": 19,
+            "unk_count": 0,
+            "unk_rate": 0.0,
+            "chars_per_token": 3.053,
+            "tokens_preview": [
+              "[CLS]",
+              "लॉग",
+              "##िन",
+              "करते",
+              "समय",
+              "ओ",
+              "##टीपी",
+              "नहीं",
+              "आ",
+              "रहा",
+              "है",
+              ",",
+              "पासवर्ड",
+              "री",
+              "##सेट",
+              "करना",
+              "है",
+              "।",
+              "[SEP]"
+            ]
+          },
+          "en_equiv_hrc056": {
+            "source": "synthetic_english_gloss_of_hrc056",
+            "language": "english",
+            "script_type": null,
+            "category": "order_tracking",
+            "char_count": 64,
+            "token_count": 17,
+            "unk_count": 0,
+            "unk_rate": 0.0,
+            "chars_per_token": 3.765,
+            "tokens_preview": [
+              "[CLS]",
+              "My",
+              "parcel",
+              "has",
+              "been",
+              "stuck",
+              "at",
+              "the",
+              "same",
+              "hub",
+              "for",
+              "the",
+              "last",
+              "five",
+              "days",
+              ".",
+              "[SEP]"
+            ]
+          },
+          "v5_ml_cur_0006": {
+            "source": "v5_multilingual_test",
+            "language": "english",
+            "script_type": "latin",
+            "category": "payment_failure",
+            "char_count": 99,
+            "token_count": 27,
+            "unk_count": 0,
+            "unk_rate": 0.0,
+            "chars_per_token": 3.667,
+            "tokens_preview": [
+              "[CLS]",
+              "Tri",
+              "##ed",
+              "check",
+              "##out",
+              "3",
+              "##x",
+              "w",
+              "/",
+              "corporate",
+              "Master",
+              "##card",
+              ",",
+              "keeps",
+              "throwing",
+              "3D",
+              "##S",
+              "au",
+              "##th",
+              "time",
+              "##out",
+              "even",
+              "after",
+              "SMS",
+              "approval",
+              ".",
+              "[SEP]"
+            ]
+          },
+          "v5_ml_cur_0035": {
+            "source": "v5_multilingual_test",
+            "language": "english",
+            "script_type": "latin",
+            "category": "billing",
+            "char_count": 98,
+            "token_count": 28,
+            "unk_count": 0,
+            "unk_rate": 0.0,
+            "chars_per_token": 3.5,
+            "tokens_preview": [
+              "[CLS]",
+              "You",
+              "over",
+              "##charge",
+              "##d",
+              "my",
+              "corporate",
+              "card",
+              "twice",
+              "for",
+              "in",
+              "##vo",
+              "##ice",
+              "#",
+              "IN",
+              "##V",
+              "-",
+              "992",
+              "##1",
+              "after",
+              "I",
+              "down",
+              "##graded",
+              "seats",
+              "last",
+              "month",
+              ".",
+              "[SEP]"
+            ]
+          },
+          "v5_ml_cur_0039": {
+            "source": "v5_multilingual_test",
+            "language": "english",
+            "script_type": "latin",
+            "category": "billing",
+            "char_count": 81,
+            "token_count": 18,
+            "unk_count": 0,
+            "unk_rate": 0.0,
+            "chars_per_token": 4.5,
+            "tokens_preview": [
+              "[CLS]",
+              "Could",
+              "you",
+              "res",
+              "##end",
+              "March",
+              "item",
+              "##ized",
+              "PDF",
+              "receipt",
+              "with",
+              "our",
+              "updated",
+              "VAT",
+              "registration",
+              "ID",
+              "?",
+              "[SEP]"
+            ]
+          },
+          "v5_ml_cur_0044": {
+            "source": "v5_multilingual_test",
+            "language": "english",
+            "script_type": "latin",
+            "category": "billing",
+            "char_count": 91,
+            "token_count": 22,
+            "unk_count": 0,
+            "unk_rate": 0.0,
+            "chars_per_token": 4.136,
+            "tokens_preview": [
+              "[CLS]",
+              "Un",
+              "##ex",
+              "##pect",
+              "##ed",
+              "foreign",
+              "mark",
+              "##up",
+              "fee",
+              "appeared",
+              "on",
+              "an",
+              "INR",
+              "merchant",
+              "transaction",
+              "on",
+              "my",
+              "billing",
+              "led",
+              "##ger",
+              ".",
+              "[SEP]"
+            ]
+          },
+          "v5_ml_cur_0026": {
+            "source": "v5_multilingual_test",
+            "language": "hindi",
+            "script_type": "devanagari",
+            "category": "refund_request",
+            "char_count": 80,
+            "token_count": 25,
+            "unk_count": 0,
+            "unk_rate": 0.0,
+            "chars_per_token": 3.2,
+            "tokens_preview": [
+              "[CLS]",
+              "रद्द",
+              "##ीकरण",
+              "की",
+              "पुष्टि",
+              "ईमेल",
+              "पर",
+              "आ",
+              "गई",
+              "थी",
+              "पर",
+              "मूल",
+              "यूपी",
+              "##आई",
+              "आईडी",
+              "पर",
+              "धन",
+              "##वा",
+              "##पस",
+              "##ी",
+              "अभी",
+              "भी",
+              "लंबित",
+              "है",
+              "[SEP]"
+            ]
+          },
+          "v5_ml_cur_0043": {
+            "source": "v5_multilingual_test",
+            "language": "hindi",
+            "script_type": "devanagari",
+            "category": "billing",
+            "char_count": 74,
+            "token_count": 19,
+            "unk_count": 0,
+            "unk_rate": 0.0,
+            "chars_per_token": 3.895,
+            "tokens_preview": [
+              "[CLS]",
+              "मेरे",
+              "व्यवसाय",
+              "के",
+              "नाम",
+              "पर",
+              "कर",
+              "चाल",
+              "##ान",
+              "की",
+              "प्रति",
+              "डाउनलोड",
+              "करने",
+              "का",
+              "लिंक",
+              "नहीं",
+              "खुल",
+              "रहा",
+              "[SEP]"
+            ]
+          },
+          "v5_ml_cur_0067": {
+            "source": "v5_multilingual_test",
+            "language": "hindi",
+            "script_type": "devanagari",
+            "category": "password_reset",
+            "char_count": 75,
+            "token_count": 16,
+            "unk_count": 0,
+            "unk_rate": 0.0,
+            "chars_per_token": 4.688,
+            "tokens_preview": [
+              "[CLS]",
+              "नया",
+              "पासवर्ड",
+              "बनाने",
+              "पर",
+              "सिस्टम",
+              "विशेष",
+              "अक्षर",
+              "अस्वीकार",
+              "कर",
+              "रहा",
+              "है",
+              "कृपया",
+              "नियम",
+              "बताएं",
+              "[SEP]"
+            ]
+          },
+          "v5_ml_cur_0071": {
+            "source": "v5_multilingual_test",
+            "language": "hindi",
+            "script_type": "devanagari",
+            "category": "password_reset",
+            "char_count": 69,
+            "token_count": 16,
+            "unk_count": 0,
+            "unk_rate": 0.0,
+            "chars_per_token": 4.312,
+            "tokens_preview": [
+              "[CLS]",
+              "खाते",
+              "का",
+              "सुरक्षा",
+              "पिन",
+              "बदलने",
+              "की",
+              "प्रक्रिया",
+              "क्या",
+              "है",
+              "मुझे",
+              "पुराना",
+              "पिन",
+              "याद",
+              "है",
+              "[SEP]"
+            ]
+          },
+          "v5_ml_cur_0007": {
+            "source": "v5_multilingual_test",
+            "language": "hinglish",
+            "script_type": "romanized_hinglish",
+            "category": "payment_failure",
+            "char_count": 89,
+            "token_count": 26,
+            "unk_count": 0,
+            "unk_rate": 0.0,
+            "chars_per_token": 3.423,
+            "tokens_preview": [
+              "[CLS]",
+              "hospital",
+              "bill",
+              "bhar",
+              "##na",
+              "h",
+              "urgent",
+              "aur",
+              "rup",
+              "##ay",
+              "card",
+              "har",
+              "s",
+              "##wi",
+              "##pe",
+              "pe",
+              "decline",
+              "mar",
+              "r",
+              "##ha",
+              "h",
+              "limit",
+              "ba",
+              "##cha",
+              "h",
+              "[SEP]"
+            ]
+          },
+          "v5_ml_cur_0009": {
+            "source": "v5_multilingual_test",
+            "language": "hinglish",
+            "script_type": "romanized_hinglish",
+            "category": "payment_failure",
+            "char_count": 77,
+            "token_count": 26,
+            "unk_count": 0,
+            "unk_rate": 0.0,
+            "chars_per_token": 2.962,
+            "tokens_preview": [
+              "[CLS]",
+              "int",
+              "##l",
+              "debit",
+              "card",
+              "pe",
+              "online",
+              "p",
+              "##ym",
+              "##t",
+              "enable",
+              "h",
+              "fir",
+              "bhi",
+              "us",
+              "##d",
+              "in",
+              "##vo",
+              "##ice",
+              "accept",
+              "n",
+              "##hi",
+              "ho",
+              "r",
+              "##ha",
+              "[SEP]"
+            ]
+          },
+          "v5_ml_cur_0025": {
+            "source": "v5_multilingual_test",
+            "language": "hinglish",
+            "script_type": "romanized_hinglish",
+            "category": "refund_request",
+            "char_count": 90,
+            "token_count": 28,
+            "unk_count": 0,
+            "unk_rate": 0.0,
+            "chars_per_token": 3.214,
+            "tokens_preview": [
+              "[CLS]",
+              "duplicate",
+              "ticket",
+              "book",
+              "ho",
+              "g",
+              "##yi",
+              "thi",
+              "gl",
+              "##ti",
+              "se",
+              "dono",
+              "cancel",
+              "k",
+              "##r",
+              "##wa",
+              "di",
+              "ek",
+              "ka",
+              "paisa",
+              "wa",
+              "##pas",
+              "dil",
+              "##a",
+              "do",
+              "pl",
+              "##z",
+              "[SEP]"
+            ]
+          },
+          "v5_ml_cur_0031": {
+            "source": "v5_multilingual_test",
+            "language": "hinglish",
+            "script_type": "romanized_hinglish",
+            "category": "billing",
+            "char_count": 87,
+            "token_count": 21,
+            "unk_count": 0,
+            "unk_rate": 0.0,
+            "chars_per_token": 4.143,
+            "tokens_preview": [
+              "[CLS]",
+              "ek",
+              "hi",
+              "broadband",
+              "bill",
+              "ke",
+              "liye",
+              "1299",
+              "do",
+              "baar",
+              "kat",
+              "gya",
+              "h",
+              "statement",
+              "m",
+              "double",
+              "entry",
+              "dikh",
+              "rhi",
+              "h",
+              "[SEP]"
+            ]
+          },
+          "v5_ml_cur_0004": {
+            "source": "v5_multilingual_test",
+            "language": "hindi",
+            "script_type": "mixed_script",
+            "category": "payment_failure",
+            "char_count": 92,
+            "token_count": 23,
+            "unk_count": 0,
+            "unk_rate": 0.0,
+            "chars_per_token": 4.0,
+            "tokens_preview": [
+              "[CLS]",
+              "मेरा",
+              "UP",
+              "##I",
+              "payment",
+              "640",
+              "##0",
+              "रुपये",
+              "का",
+              "gateway",
+              "time",
+              "##out",
+              "के",
+              "बाद",
+              "debit",
+              "हो",
+              "गया",
+              "पर",
+              "order",
+              "confirm",
+              "नहीं",
+              "हुआ",
+              "[SEP]"
+            ]
+          },
+          "v5_ml_cur_0010": {
+            "source": "v5_multilingual_test",
+            "language": "hindi",
+            "script_type": "mixed_script",
+            "category": "payment_failure",
+            "char_count": 93,
+            "token_count": 19,
+            "unk_count": 0,
+            "unk_rate": 0.0,
+            "chars_per_token": 4.895,
+            "tokens_preview": [
+              "[CLS]",
+              "अंतर्राष्ट्रीय",
+              "flight",
+              "booking",
+              "में",
+              "कार्ड",
+              "decline",
+              "हुआ",
+              "और",
+              "मेरी",
+              "seat",
+              "hold",
+              "समय",
+              "सीमा",
+              "खत्म",
+              "हो",
+              "रही",
+              "है",
+              "[SEP]"
+            ]
+          },
+          "v5_ml_cur_0033": {
+            "source": "v5_multilingual_test",
+            "language": "hindi",
+            "script_type": "mixed_script",
+            "category": "billing",
+            "char_count": 73,
+            "token_count": 17,
+            "unk_count": 0,
+            "unk_rate": 0.0,
+            "chars_per_token": 4.294,
+            "tokens_preview": [
+              "[CLS]",
+              "मेरा",
+              "monthly",
+              "billing",
+              "केवल",
+              "499",
+              "था",
+              "फिर",
+              "कार्ड",
+              "से",
+              "1996",
+              "क्यों",
+              "चार",
+              "गुना",
+              "काटे",
+              "गए",
+              "[SEP]"
+            ]
+          },
+          "v5_ml_cur_0038": {
+            "source": "v5_multilingual_test",
+            "language": "hindi",
+            "script_type": "mixed_script",
+            "category": "billing",
+            "char_count": 76,
+            "token_count": 19,
+            "unk_count": 0,
+            "unk_rate": 0.0,
+            "chars_per_token": 4.0,
+            "tokens_preview": [
+              "[CLS]",
+              "बिना",
+              "बताए",
+              "convenience",
+              "fee",
+              "और",
+              "late",
+              "sur",
+              "##charge",
+              "दोनों",
+              "in",
+              "##vo",
+              "##ice",
+              "में",
+              "जोड",
+              "दिए",
+              "गए",
+              "हैं",
+              "[SEP]"
+            ]
+          }
+        },
+        "v5_multilingual_test_all190_summary": {
+          "by_language": {
+            "english": {
+              "n": 20,
+              "mean_token_count": 19.25,
+              "mean_chars_per_token": 4.292,
+              "total_tokens": 385,
+              "total_unk": 0,
+              "overall_unk_rate": 0.0
+            },
+            "hindi": {
+              "n": 93,
+              "mean_token_count": 27.28,
+              "mean_chars_per_token": 3.845,
+              "total_tokens": 2537,
+              "total_unk": 0,
+              "overall_unk_rate": 0.0
+            },
+            "hinglish": {
+              "n": 77,
+              "mean_token_count": 29.53,
+              "mean_chars_per_token": 3.661,
+              "total_tokens": 2274,
+              "total_unk": 0,
+              "overall_unk_rate": 0.0
+            }
+          },
+          "by_script_type": {
+            "latin": {
+              "n": 20,
+              "mean_token_count": 19.25,
+              "mean_chars_per_token": 4.292,
+              "total_tokens": 385,
+              "total_unk": 0,
+              "overall_unk_rate": 0.0
+            },
+            "devanagari": {
+              "n": 53,
+              "mean_token_count": 27.89,
+              "mean_chars_per_token": 3.778,
+              "total_tokens": 1478,
+              "total_unk": 0,
+              "overall_unk_rate": 0.0
+            },
+            "romanized_hinglish": {
+              "n": 77,
+              "mean_token_count": 29.53,
+              "mean_chars_per_token": 3.661,
+              "total_tokens": 2274,
+              "total_unk": 0,
+              "overall_unk_rate": 0.0
+            },
+            "mixed_script": {
+              "n": 40,
+              "mean_token_count": 26.48,
+              "mean_chars_per_token": 3.933,
+              "total_tokens": 1059,
+              "total_unk": 0,
+              "overall_unk_rate": 0.0
+            }
+          }
+        }
+      }
+    },
+    "sample_catalog_count": 23,
+    "hr70_native_hindi_count": 6
+  },
+  "classical_and_ensemble_benchmark": {
+    "train_composition": {
+      "nat_train": 1624,
+      "ml_train": 277,
+      "unique_total": 1901,
+      "dup_5x_total": 3009,
+      "ml_5x_note": "5x weighting uses sample_weight=5.0 on unique ml_train rows (1.0 on nat_train) so CalibratedClassifierCV internal 3-fold StratifiedKFold never leaks duplicated ml_train rows across train/calibration folds. tfidf_word_char_lr_5x_rowdup_parity is included as an explicit parity check against row duplication."
+    },
+    "eval_splits": {
+      "v5_multilingual_test": 190,
+      "v5_natural_test": 750,
+      "v5_unseen_org": 270,
+      "v5_future_time": 197
+    },
+    "metric_conventions": {
+      "macro_f1": "unweighted macro F1 over classes present in each split's ground-truth labels (zero_division=0)",
+      "provenance_real_public_only": "rows whose provenance starts with 'real_public'",
+      "provenance_curated_stress": "rows whose provenance does NOT start with 'real_public'",
+      "calibration": "15-bin Expected Calibration Error (ECE) on top-1 predicted class confidence + multiclass Brier score",
+      "latency": "single-ticket predict_proba CPU timing, 20 warm-up excluded, n=100 timed calls cycling through 30 stratified EN/HI/HG tickets"
+    },
+    "models": [
+      {
+        "model_name": "tfidf_word_lr_1x",
+        "seed": 42,
+        "ml_weighting_mode": "1x_ml_unique",
+        "train_row_count": 1901,
+        "fit_time_sec": 2.3286,
+        "rss_before_mb": 404.31,
+        "rss_after_mb": 416.55,
+        "rss_delta_mb": 12.24,
+        "latency_cpu_single_ticket": {
+          "warmup_calls_excluded": 20,
+          "timed_calls": 100,
+          "p50_ms": 2.4803,
+          "p95_ms": 4.2275,
+          "p99_ms": 4.8284,
+          "mean_ms": 2.5977,
+          "throughput_samples_per_sec": 384.7
+        },
+        "evaluations": {
+          "v5_multilingual_test": {
+            "n_samples": 190,
+            "n_present_classes": 14,
+            "overall_accuracy": 0.5737,
+            "overall_macro_f1": 0.5406,
+            "overall_weighted_f1": 0.553,
+            "ece_15_bin": 0.31848,
+            "brier_multiclass": 0.702771,
+            "mean_confidence": 0.255204,
+            "confidence_minus_accuracy": -0.31848,
+            "by_language": {
+              "english": {
+                "n": 20,
+                "n_classes": 11,
+                "accuracy": 0.65,
+                "macro_f1": 0.5955
+              },
+              "hindi": {
+                "n": 93,
+                "n_classes": 14,
+                "accuracy": 0.5591,
+                "macro_f1": 0.452
+              },
+              "hinglish": {
+                "n": 77,
+                "n_classes": 14,
+                "accuracy": 0.5714,
+                "macro_f1": 0.55
+              }
+            },
+            "by_script_type": {
+              "latin": {
+                "n": 20,
+                "n_classes": 11,
+                "accuracy": 0.65,
+                "macro_f1": 0.5955
+              },
+              "devanagari": {
+                "n": 53,
+                "n_classes": 13,
+                "accuracy": 0.566,
+                "macro_f1": 0.2989
+              },
+              "romanized_hinglish": {
+                "n": 77,
+                "n_classes": 14,
+                "accuracy": 0.5714,
+                "macro_f1": 0.55
+              },
+              "mixed_script": {
+                "n": 40,
+                "n_classes": 12,
+                "accuracy": 0.55,
+                "macro_f1": 0.5111
+              }
+            },
+            "by_provenance": {
+              "real_public_only": {
+                "n": 73,
+                "n_classes": 12,
+                "accuracy": 0.6849,
+                "macro_f1": 0.5495
+              },
+              "curated_stress": {
+                "n": 117,
+                "n_classes": 14,
+                "accuracy": 0.5043,
+                "macro_f1": 0.4919
+              }
+            }
+          },
+          "v5_natural_test": {
+            "n_samples": 750,
+            "n_present_classes": 14,
+            "overall_accuracy": 0.8093,
+            "overall_macro_f1": 0.7991,
+            "overall_weighted_f1": 0.8059,
+            "ece_15_bin": 0.306941,
+            "brier_multiclass": 0.406117,
+            "mean_confidence": 0.502392,
+            "confidence_minus_accuracy": -0.306941
+          },
+          "v5_unseen_org": {
+            "n_samples": 270,
+            "n_present_classes": 12,
+            "overall_accuracy": 0.7741,
+            "overall_macro_f1": 0.7912,
+            "overall_weighted_f1": 0.7669,
+            "ece_15_bin": 0.287092,
+            "brier_multiclass": 0.455766,
+            "mean_confidence": 0.486982,
+            "confidence_minus_accuracy": -0.287092
+          },
+          "v5_future_time": {
+            "n_samples": 197,
+            "n_present_classes": 5,
+            "overall_accuracy": 0.7259,
+            "overall_macro_f1": 0.2632,
+            "overall_weighted_f1": 0.6742,
+            "ece_15_bin": 0.210468,
+            "brier_multiclass": 0.457364,
+            "mean_confidence": 0.515421,
+            "confidence_minus_accuracy": -0.210468
+          }
+        }
+      },
+      {
+        "model_name": "tfidf_char_wb_lr_1x",
+        "seed": 42,
+        "ml_weighting_mode": "1x_ml_unique",
+        "train_row_count": 1901,
+        "fit_time_sec": 3.3865,
+        "rss_before_mb": 412.54,
+        "rss_after_mb": 428.45,
+        "rss_delta_mb": 15.91,
+        "latency_cpu_single_ticket": {
+          "warmup_calls_excluded": 20,
+          "timed_calls": 100,
+          "p50_ms": 2.6588,
+          "p95_ms": 4.1475,
+          "p99_ms": 5.3251,
+          "mean_ms": 2.8848,
+          "throughput_samples_per_sec": 346.4
+        },
+        "evaluations": {
+          "v5_multilingual_test": {
+            "n_samples": 190,
+            "n_present_classes": 14,
+            "overall_accuracy": 0.6263,
+            "overall_macro_f1": 0.6131,
+            "overall_weighted_f1": 0.6154,
+            "ece_15_bin": 0.329755,
+            "brier_multiclass": 0.62088,
+            "mean_confidence": 0.316619,
+            "confidence_minus_accuracy": -0.309697,
+            "by_language": {
+              "english": {
+                "n": 20,
+                "n_classes": 11,
+                "accuracy": 0.55,
+                "macro_f1": 0.4742
+              },
+              "hindi": {
+                "n": 93,
+                "n_classes": 14,
+                "accuracy": 0.6344,
+                "macro_f1": 0.5293
+              },
+              "hinglish": {
+                "n": 77,
+                "n_classes": 14,
+                "accuracy": 0.6364,
+                "macro_f1": 0.6226
+              }
+            },
+            "by_script_type": {
+              "latin": {
+                "n": 20,
+                "n_classes": 11,
+                "accuracy": 0.55,
+                "macro_f1": 0.4742
+              },
+              "devanagari": {
+                "n": 53,
+                "n_classes": 13,
+                "accuracy": 0.5849,
+                "macro_f1": 0.3015
+              },
+              "romanized_hinglish": {
+                "n": 77,
+                "n_classes": 14,
+                "accuracy": 0.6364,
+                "macro_f1": 0.6226
+              },
+              "mixed_script": {
+                "n": 40,
+                "n_classes": 12,
+                "accuracy": 0.7,
+                "macro_f1": 0.6779
+              }
+            },
+            "by_provenance": {
+              "real_public_only": {
+                "n": 73,
+                "n_classes": 12,
+                "accuracy": 0.7397,
+                "macro_f1": 0.7027
+              },
+              "curated_stress": {
+                "n": 117,
+                "n_classes": 14,
+                "accuracy": 0.5556,
+                "macro_f1": 0.5532
+              }
+            }
+          },
+          "v5_natural_test": {
+            "n_samples": 750,
+            "n_present_classes": 14,
+            "overall_accuracy": 0.8253,
+            "overall_macro_f1": 0.8226,
+            "overall_weighted_f1": 0.8247,
+            "ece_15_bin": 0.237193,
+            "brier_multiclass": 0.340164,
+            "mean_confidence": 0.588821,
+            "confidence_minus_accuracy": -0.236512
+          },
+          "v5_unseen_org": {
+            "n_samples": 270,
+            "n_present_classes": 12,
+            "overall_accuracy": 0.7444,
+            "overall_macro_f1": 0.6795,
+            "overall_weighted_f1": 0.7348,
+            "ece_15_bin": 0.222726,
+            "brier_multiclass": 0.438157,
+            "mean_confidence": 0.521718,
+            "confidence_minus_accuracy": -0.222726
+          },
+          "v5_future_time": {
+            "n_samples": 197,
+            "n_present_classes": 5,
+            "overall_accuracy": 0.7462,
+            "overall_macro_f1": 0.4122,
+            "overall_weighted_f1": 0.7303,
+            "ece_15_bin": 0.139898,
+            "brier_multiclass": 0.378225,
+            "mean_confidence": 0.607603,
+            "confidence_minus_accuracy": -0.138589
+          }
+        }
+      },
+      {
+        "model_name": "tfidf_char_wb_lr_5x",
+        "seed": 42,
+        "ml_weighting_mode": "sample_weight_5x_ml_unique_rows",
+        "train_row_count": 1901,
+        "fit_time_sec": 3.3076,
+        "rss_before_mb": 422.84,
+        "rss_after_mb": 429.57,
+        "rss_delta_mb": 6.73,
+        "latency_cpu_single_ticket": {
+          "warmup_calls_excluded": 20,
+          "timed_calls": 100,
+          "p50_ms": 2.0516,
+          "p95_ms": 3.729,
+          "p99_ms": 4.1525,
+          "mean_ms": 2.3271,
+          "throughput_samples_per_sec": 429.43
+        },
+        "evaluations": {
+          "v5_multilingual_test": {
+            "n_samples": 190,
+            "n_present_classes": 14,
+            "overall_accuracy": 0.6947,
+            "overall_macro_f1": 0.6833,
+            "overall_weighted_f1": 0.6932,
+            "ece_15_bin": 0.293962,
+            "brier_multiclass": 0.540172,
+            "mean_confidence": 0.40275,
+            "confidence_minus_accuracy": -0.291987,
+            "by_language": {
+              "english": {
+                "n": 20,
+                "n_classes": 11,
+                "accuracy": 0.7,
+                "macro_f1": 0.4899
+              },
+              "hindi": {
+                "n": 93,
+                "n_classes": 14,
+                "accuracy": 0.6882,
+                "macro_f1": 0.6112
+              },
+              "hinglish": {
+                "n": 77,
+                "n_classes": 14,
+                "accuracy": 0.7013,
+                "macro_f1": 0.6851
+              }
+            },
+            "by_script_type": {
+              "latin": {
+                "n": 20,
+                "n_classes": 11,
+                "accuracy": 0.7,
+                "macro_f1": 0.4899
+              },
+              "devanagari": {
+                "n": 53,
+                "n_classes": 13,
+                "accuracy": 0.6792,
+                "macro_f1": 0.4787
+              },
+              "romanized_hinglish": {
+                "n": 77,
+                "n_classes": 14,
+                "accuracy": 0.7013,
+                "macro_f1": 0.6851
+              },
+              "mixed_script": {
+                "n": 40,
+                "n_classes": 12,
+                "accuracy": 0.7,
+                "macro_f1": 0.6831
+              }
+            },
+            "by_provenance": {
+              "real_public_only": {
+                "n": 73,
+                "n_classes": 12,
+                "accuracy": 0.8082,
+                "macro_f1": 0.7988
+              },
+              "curated_stress": {
+                "n": 117,
+                "n_classes": 14,
+                "accuracy": 0.6239,
+                "macro_f1": 0.6063
+              }
+            }
+          },
+          "v5_natural_test": {
+            "n_samples": 750,
+            "n_present_classes": 14,
+            "overall_accuracy": 0.8173,
+            "overall_macro_f1": 0.8116,
+            "overall_weighted_f1": 0.8173,
+            "ece_15_bin": 0.219213,
+            "brier_multiclass": 0.338164,
+            "mean_confidence": 0.598802,
+            "confidence_minus_accuracy": -0.218531
+          },
+          "v5_unseen_org": {
+            "n_samples": 270,
+            "n_present_classes": 12,
+            "overall_accuracy": 0.7444,
+            "overall_macro_f1": 0.6763,
+            "overall_weighted_f1": 0.7343,
+            "ece_15_bin": 0.194052,
+            "brier_multiclass": 0.429326,
+            "mean_confidence": 0.550393,
+            "confidence_minus_accuracy": -0.194052
+          },
+          "v5_future_time": {
+            "n_samples": 197,
+            "n_present_classes": 5,
+            "overall_accuracy": 0.7462,
+            "overall_macro_f1": 0.3325,
+            "overall_weighted_f1": 0.7226,
+            "ece_15_bin": 0.113365,
+            "brier_multiclass": 0.369931,
+            "mean_confidence": 0.637806,
+            "confidence_minus_accuracy": -0.108386
+          }
+        }
+      },
+      {
+        "model_name": "tfidf_word_char_lr_1x",
+        "seed": 42,
+        "ml_weighting_mode": "1x_ml_unique",
+        "train_row_count": 1901,
+        "fit_time_sec": 4.9513,
+        "rss_before_mb": 423.83,
+        "rss_after_mb": 436.48,
+        "rss_delta_mb": 12.65,
+        "latency_cpu_single_ticket": {
+          "warmup_calls_excluded": 20,
+          "timed_calls": 100,
+          "p50_ms": 5.9093,
+          "p95_ms": 10.3951,
+          "p99_ms": 15.1292,
+          "mean_ms": 6.6012,
+          "throughput_samples_per_sec": 151.44
+        },
+        "evaluations": {
+          "v5_multilingual_test": {
+            "n_samples": 190,
+            "n_present_classes": 14,
+            "overall_accuracy": 0.6316,
+            "overall_macro_f1": 0.6244,
+            "overall_weighted_f1": 0.6285,
+            "ece_15_bin": 0.283817,
+            "brier_multiclass": 0.593658,
+            "mean_confidence": 0.347762,
+            "confidence_minus_accuracy": -0.283817,
+            "by_language": {
+              "english": {
+                "n": 20,
+                "n_classes": 11,
+                "accuracy": 0.7,
+                "macro_f1": 0.5323
+              },
+              "hindi": {
+                "n": 93,
+                "n_classes": 14,
+                "accuracy": 0.6452,
+                "macro_f1": 0.572
+              },
+              "hinglish": {
+                "n": 77,
+                "n_classes": 14,
+                "accuracy": 0.5974,
+                "macro_f1": 0.596
+              }
+            },
+            "by_script_type": {
+              "latin": {
+                "n": 20,
+                "n_classes": 11,
+                "accuracy": 0.7,
+                "macro_f1": 0.5323
+              },
+              "devanagari": {
+                "n": 53,
+                "n_classes": 13,
+                "accuracy": 0.6038,
+                "macro_f1": 0.3512
+              },
+              "romanized_hinglish": {
+                "n": 77,
+                "n_classes": 14,
+                "accuracy": 0.5974,
+                "macro_f1": 0.596
+              },
+              "mixed_script": {
+                "n": 40,
+                "n_classes": 12,
+                "accuracy": 0.7,
+                "macro_f1": 0.6898
+              }
+            },
+            "by_provenance": {
+              "real_public_only": {
+                "n": 73,
+                "n_classes": 12,
+                "accuracy": 0.7397,
+                "macro_f1": 0.733
+              },
+              "curated_stress": {
+                "n": 117,
+                "n_classes": 14,
+                "accuracy": 0.5641,
+                "macro_f1": 0.5656
+              }
+            }
+          },
+          "v5_natural_test": {
+            "n_samples": 750,
+            "n_present_classes": 14,
+            "overall_accuracy": 0.844,
+            "overall_macro_f1": 0.8389,
+            "overall_weighted_f1": 0.8424,
+            "ece_15_bin": 0.207174,
+            "brier_multiclass": 0.300459,
+            "mean_confidence": 0.63744,
+            "confidence_minus_accuracy": -0.20656
+          },
+          "v5_unseen_org": {
+            "n_samples": 270,
+            "n_present_classes": 12,
+            "overall_accuracy": 0.7926,
+            "overall_macro_f1": 0.7507,
+            "overall_weighted_f1": 0.7864,
+            "ece_15_bin": 0.196856,
+            "brier_multiclass": 0.391536,
+            "mean_confidence": 0.595736,
+            "confidence_minus_accuracy": -0.196856
+          },
+          "v5_future_time": {
+            "n_samples": 197,
+            "n_present_classes": 5,
+            "overall_accuracy": 0.7462,
+            "overall_macro_f1": 0.289,
+            "overall_weighted_f1": 0.7098,
+            "ece_15_bin": 0.122285,
+            "brier_multiclass": 0.368624,
+            "mean_confidence": 0.656705,
+            "confidence_minus_accuracy": -0.089488
+          }
+        }
+      },
+      {
+        "model_name": "tfidf_word_char_lr_5x",
+        "seed": 42,
+        "ml_weighting_mode": "sample_weight_5x_ml_unique_rows",
+        "train_row_count": 1901,
+        "fit_time_sec": 5.3893,
+        "rss_before_mb": 424.85,
+        "rss_after_mb": 435.48,
+        "rss_delta_mb": 10.63,
+        "latency_cpu_single_ticket": {
+          "warmup_calls_excluded": 20,
+          "timed_calls": 100,
+          "p50_ms": 5.4003,
+          "p95_ms": 9.6734,
+          "p99_ms": 11.0892,
+          "mean_ms": 5.9819,
+          "throughput_samples_per_sec": 167.11
+        },
+        "evaluations": {
+          "v5_multilingual_test": {
+            "n_samples": 190,
+            "n_present_classes": 14,
+            "overall_accuracy": 0.6421,
+            "overall_macro_f1": 0.6246,
+            "overall_weighted_f1": 0.6346,
+            "ece_15_bin": 0.212983,
+            "brier_multiclass": 0.534113,
+            "mean_confidence": 0.429122,
+            "confidence_minus_accuracy": -0.212983,
+            "by_language": {
+              "english": {
+                "n": 20,
+                "n_classes": 11,
+                "accuracy": 0.7,
+                "macro_f1": 0.5475
+              },
+              "hindi": {
+                "n": 93,
+                "n_classes": 14,
+                "accuracy": 0.6237,
+                "macro_f1": 0.538
+              },
+              "hinglish": {
+                "n": 77,
+                "n_classes": 14,
+                "accuracy": 0.6494,
+                "macro_f1": 0.6462
+              }
+            },
+            "by_script_type": {
+              "latin": {
+                "n": 20,
+                "n_classes": 11,
+                "accuracy": 0.7,
+                "macro_f1": 0.5475
+              },
+              "devanagari": {
+                "n": 53,
+                "n_classes": 13,
+                "accuracy": 0.6038,
+                "macro_f1": 0.3434
+              },
+              "romanized_hinglish": {
+                "n": 77,
+                "n_classes": 14,
+                "accuracy": 0.6494,
+                "macro_f1": 0.6462
+              },
+              "mixed_script": {
+                "n": 40,
+                "n_classes": 12,
+                "accuracy": 0.65,
+                "macro_f1": 0.6341
+              }
+            },
+            "by_provenance": {
+              "real_public_only": {
+                "n": 73,
+                "n_classes": 12,
+                "accuracy": 0.7534,
+                "macro_f1": 0.6853
+              },
+              "curated_stress": {
+                "n": 117,
+                "n_classes": 14,
+                "accuracy": 0.5726,
+                "macro_f1": 0.5554
+              }
+            }
+          },
+          "v5_natural_test": {
+            "n_samples": 750,
+            "n_present_classes": 14,
+            "overall_accuracy": 0.8373,
+            "overall_macro_f1": 0.8313,
+            "overall_weighted_f1": 0.8351,
+            "ece_15_bin": 0.19203,
+            "brier_multiclass": 0.299375,
+            "mean_confidence": 0.645584,
+            "confidence_minus_accuracy": -0.191749
+          },
+          "v5_unseen_org": {
+            "n_samples": 270,
+            "n_present_classes": 12,
+            "overall_accuracy": 0.7852,
+            "overall_macro_f1": 0.7457,
+            "overall_weighted_f1": 0.7772,
+            "ece_15_bin": 0.166793,
+            "brier_multiclass": 0.386886,
+            "mean_confidence": 0.618392,
+            "confidence_minus_accuracy": -0.166793
+          },
+          "v5_future_time": {
+            "n_samples": 197,
+            "n_present_classes": 5,
+            "overall_accuracy": 0.7513,
+            "overall_macro_f1": 0.2898,
+            "overall_weighted_f1": 0.7125,
+            "ece_15_bin": 0.121335,
+            "brier_multiclass": 0.365098,
+            "mean_confidence": 0.681386,
+            "confidence_minus_accuracy": -0.069883
+          }
+        }
+      },
+      {
+        "model_name": "tfidf_word_char_lr_5x_rowdup_parity",
+        "seed": 42,
+        "ml_weighting_mode": "5x_ml_row_duplication_parity_check",
+        "train_row_count": 3009,
+        "fit_time_sec": 5.9375,
+        "rss_before_mb": 425.85,
+        "rss_after_mb": 437.25,
+        "rss_delta_mb": 11.4,
+        "latency_cpu_single_ticket": {
+          "warmup_calls_excluded": 20,
+          "timed_calls": 100,
+          "p50_ms": 4.3548,
+          "p95_ms": 6.6495,
+          "p99_ms": 8.5071,
+          "mean_ms": 4.7343,
+          "throughput_samples_per_sec": 211.15
+        },
+        "evaluations": {
+          "v5_multilingual_test": {
+            "n_samples": 190,
+            "n_present_classes": 14,
+            "overall_accuracy": 0.6526,
+            "overall_macro_f1": 0.6368,
+            "overall_weighted_f1": 0.6488,
+            "ece_15_bin": 0.225471,
+            "brier_multiclass": 0.529465,
+            "mean_confidence": 0.427161,
+            "confidence_minus_accuracy": -0.225471,
+            "by_language": {
+              "english": {
+                "n": 20,
+                "n_classes": 11,
+                "accuracy": 0.65,
+                "macro_f1": 0.4414
+              },
+              "hindi": {
+                "n": 93,
+                "n_classes": 14,
+                "accuracy": 0.6452,
+                "macro_f1": 0.5763
+              },
+              "hinglish": {
+                "n": 77,
+                "n_classes": 14,
+                "accuracy": 0.6623,
+                "macro_f1": 0.6651
+              }
+            },
+            "by_script_type": {
+              "latin": {
+                "n": 20,
+                "n_classes": 11,
+                "accuracy": 0.65,
+                "macro_f1": 0.4414
+              },
+              "devanagari": {
+                "n": 53,
+                "n_classes": 13,
+                "accuracy": 0.6038,
+                "macro_f1": 0.3434
+              },
+              "romanized_hinglish": {
+                "n": 77,
+                "n_classes": 14,
+                "accuracy": 0.6623,
+                "macro_f1": 0.6651
+              },
+              "mixed_script": {
+                "n": 40,
+                "n_classes": 12,
+                "accuracy": 0.7,
+                "macro_f1": 0.6946
+              }
+            },
+            "by_provenance": {
+              "real_public_only": {
+                "n": 73,
+                "n_classes": 12,
+                "accuracy": 0.7671,
+                "macro_f1": 0.7697
+              },
+              "curated_stress": {
+                "n": 117,
+                "n_classes": 14,
+                "accuracy": 0.5812,
+                "macro_f1": 0.5722
+              }
+            }
+          },
+          "v5_natural_test": {
+            "n_samples": 750,
+            "n_present_classes": 14,
+            "overall_accuracy": 0.84,
+            "overall_macro_f1": 0.8335,
+            "overall_weighted_f1": 0.8381,
+            "ece_15_bin": 0.193781,
+            "brier_multiclass": 0.29882,
+            "mean_confidence": 0.646863,
+            "confidence_minus_accuracy": -0.193137
+          },
+          "v5_unseen_org": {
+            "n_samples": 270,
+            "n_present_classes": 12,
+            "overall_accuracy": 0.7815,
+            "overall_macro_f1": 0.7446,
+            "overall_weighted_f1": 0.7739,
+            "ece_15_bin": 0.161583,
+            "brier_multiclass": 0.383185,
+            "mean_confidence": 0.624557,
+            "confidence_minus_accuracy": -0.156925
+          },
+          "v5_future_time": {
+            "n_samples": 197,
+            "n_present_classes": 5,
+            "overall_accuracy": 0.7462,
+            "overall_macro_f1": 0.2876,
+            "overall_weighted_f1": 0.708,
+            "ece_15_bin": 0.106042,
+            "brier_multiclass": 0.363225,
+            "mean_confidence": 0.684222,
+            "confidence_minus_accuracy": -0.061971
+          }
+        }
+      },
+      {
+        "model_name": "calibrated_linear_svm_1x",
+        "seed": 42,
+        "ml_weighting_mode": "1x_ml_unique",
+        "train_row_count": 1901,
+        "fit_time_sec": 1.2913,
+        "rss_before_mb": 426.62,
+        "rss_after_mb": 451.79,
+        "rss_delta_mb": 25.17,
+        "latency_cpu_single_ticket": {
+          "warmup_calls_excluded": 20,
+          "timed_calls": 100,
+          "p50_ms": 3.1219,
+          "p95_ms": 6.6903,
+          "p99_ms": 7.4421,
+          "mean_ms": 3.5223,
+          "throughput_samples_per_sec": 283.81
+        },
+        "evaluations": {
+          "v5_multilingual_test": {
+            "n_samples": 190,
+            "n_present_classes": 14,
+            "overall_accuracy": 0.6421,
+            "overall_macro_f1": 0.6204,
+            "overall_weighted_f1": 0.6407,
+            "ece_15_bin": 0.136572,
+            "brier_multiclass": 0.46906,
+            "mean_confidence": 0.574041,
+            "confidence_minus_accuracy": -0.068064,
+            "by_language": {
+              "english": {
+                "n": 20,
+                "n_classes": 11,
+                "accuracy": 0.75,
+                "macro_f1": 0.6384
+              },
+              "hindi": {
+                "n": 93,
+                "n_classes": 14,
+                "accuracy": 0.6452,
+                "macro_f1": 0.5575
+              },
+              "hinglish": {
+                "n": 77,
+                "n_classes": 14,
+                "accuracy": 0.6104,
+                "macro_f1": 0.5979
+              }
+            },
+            "by_script_type": {
+              "latin": {
+                "n": 20,
+                "n_classes": 11,
+                "accuracy": 0.75,
+                "macro_f1": 0.6384
+              },
+              "devanagari": {
+                "n": 53,
+                "n_classes": 13,
+                "accuracy": 0.6038,
+                "macro_f1": 0.339
+              },
+              "romanized_hinglish": {
+                "n": 77,
+                "n_classes": 14,
+                "accuracy": 0.6104,
+                "macro_f1": 0.5979
+              },
+              "mixed_script": {
+                "n": 40,
+                "n_classes": 12,
+                "accuracy": 0.7,
+                "macro_f1": 0.6857
+              }
+            },
+            "by_provenance": {
+              "real_public_only": {
+                "n": 73,
+                "n_classes": 12,
+                "accuracy": 0.7397,
+                "macro_f1": 0.6979
+              },
+              "curated_stress": {
+                "n": 117,
+                "n_classes": 14,
+                "accuracy": 0.5812,
+                "macro_f1": 0.5704
+              }
+            }
+          },
+          "v5_natural_test": {
+            "n_samples": 750,
+            "n_present_classes": 14,
+            "overall_accuracy": 0.8467,
+            "overall_macro_f1": 0.8423,
+            "overall_weighted_f1": 0.8452,
+            "ece_15_bin": 0.101724,
+            "brier_multiclass": 0.243256,
+            "mean_confidence": 0.751802,
+            "confidence_minus_accuracy": -0.094864
+          },
+          "v5_unseen_org": {
+            "n_samples": 270,
+            "n_present_classes": 12,
+            "overall_accuracy": 0.8111,
+            "overall_macro_f1": 0.7668,
+            "overall_weighted_f1": 0.8061,
+            "ece_15_bin": 0.092511,
+            "brier_multiclass": 0.329847,
+            "mean_confidence": 0.747897,
+            "confidence_minus_accuracy": -0.063214
+          },
+          "v5_future_time": {
+            "n_samples": 197,
+            "n_present_classes": 5,
+            "overall_accuracy": 0.7513,
+            "overall_macro_f1": 0.2943,
+            "overall_weighted_f1": 0.7171,
+            "ece_15_bin": 0.056688,
+            "brier_multiclass": 0.344186,
+            "mean_confidence": 0.751018,
+            "confidence_minus_accuracy": -0.000251
+          }
+        }
+      },
+      {
+        "model_name": "calibrated_linear_svm_5x",
+        "seed": 42,
+        "ml_weighting_mode": "sample_weight_5x_ml_unique_rows",
+        "train_row_count": 1901,
+        "fit_time_sec": 1.0877,
+        "rss_before_mb": 426.92,
+        "rss_after_mb": 451.79,
+        "rss_delta_mb": 24.87,
+        "latency_cpu_single_ticket": {
+          "warmup_calls_excluded": 20,
+          "timed_calls": 100,
+          "p50_ms": 3.2003,
+          "p95_ms": 7.4645,
+          "p99_ms": 12.1771,
+          "mean_ms": 3.8305,
+          "throughput_samples_per_sec": 260.95
+        },
+        "evaluations": {
+          "v5_multilingual_test": {
+            "n_samples": 190,
+            "n_present_classes": 14,
+            "overall_accuracy": 0.6579,
+            "overall_macro_f1": 0.6415,
+            "overall_weighted_f1": 0.6599,
+            "ece_15_bin": 0.103694,
+            "brier_multiclass": 0.472137,
+            "mean_confidence": 0.566702,
+            "confidence_minus_accuracy": -0.091193,
+            "by_language": {
+              "english": {
+                "n": 20,
+                "n_classes": 11,
+                "accuracy": 0.75,
+                "macro_f1": 0.6384
+              },
+              "hindi": {
+                "n": 93,
+                "n_classes": 14,
+                "accuracy": 0.6667,
+                "macro_f1": 0.5849
+              },
+              "hinglish": {
+                "n": 77,
+                "n_classes": 14,
+                "accuracy": 0.6234,
+                "macro_f1": 0.6124
+              }
+            },
+            "by_script_type": {
+              "latin": {
+                "n": 20,
+                "n_classes": 11,
+                "accuracy": 0.75,
+                "macro_f1": 0.6384
+              },
+              "devanagari": {
+                "n": 53,
+                "n_classes": 13,
+                "accuracy": 0.6038,
+                "macro_f1": 0.339
+              },
+              "romanized_hinglish": {
+                "n": 77,
+                "n_classes": 14,
+                "accuracy": 0.6234,
+                "macro_f1": 0.6124
+              },
+              "mixed_script": {
+                "n": 40,
+                "n_classes": 12,
+                "accuracy": 0.75,
+                "macro_f1": 0.7259
+              }
+            },
+            "by_provenance": {
+              "real_public_only": {
+                "n": 73,
+                "n_classes": 12,
+                "accuracy": 0.7534,
+                "macro_f1": 0.7128
+              },
+              "curated_stress": {
+                "n": 117,
+                "n_classes": 14,
+                "accuracy": 0.5983,
+                "macro_f1": 0.591
+              }
+            }
+          },
+          "v5_natural_test": {
+            "n_samples": 750,
+            "n_present_classes": 14,
+            "overall_accuracy": 0.8413,
+            "overall_macro_f1": 0.8366,
+            "overall_weighted_f1": 0.8398,
+            "ece_15_bin": 0.121287,
+            "brier_multiclass": 0.25138,
+            "mean_confidence": 0.729098,
+            "confidence_minus_accuracy": -0.112235
+          },
+          "v5_unseen_org": {
+            "n_samples": 270,
+            "n_present_classes": 12,
+            "overall_accuracy": 0.8185,
+            "overall_macro_f1": 0.7871,
+            "overall_weighted_f1": 0.8127,
+            "ece_15_bin": 0.093666,
+            "brier_multiclass": 0.335608,
+            "mean_confidence": 0.724853,
+            "confidence_minus_accuracy": -0.093666
+          },
+          "v5_future_time": {
+            "n_samples": 197,
+            "n_present_classes": 5,
+            "overall_accuracy": 0.7563,
+            "overall_macro_f1": 0.2951,
+            "overall_weighted_f1": 0.7198,
+            "ece_15_bin": 0.04789,
+            "brier_multiclass": 0.346618,
+            "mean_confidence": 0.731025,
+            "confidence_minus_accuracy": -0.02532
+          }
+        }
+      },
+      {
+        "model_name": "soft_vote_lr_svm_ensemble_5x",
+        "seed": 42,
+        "ml_weighting_mode": "sample_weight_5x_ml_unique_rows",
+        "train_row_count": 1901,
+        "fit_time_sec": 12.6241,
+        "rss_before_mb": 426.92,
+        "rss_after_mb": 473.1,
+        "rss_delta_mb": 46.18,
+        "latency_cpu_single_ticket": {
+          "warmup_calls_excluded": 20,
+          "timed_calls": 100,
+          "p50_ms": 15.3888,
+          "p95_ms": 20.5259,
+          "p99_ms": 22.8292,
+          "mean_ms": 15.7273,
+          "throughput_samples_per_sec": 63.58
+        },
+        "evaluations": {
+          "v5_multilingual_test": {
+            "n_samples": 190,
+            "n_present_classes": 14,
+            "overall_accuracy": 0.6684,
+            "overall_macro_f1": 0.65,
+            "overall_weighted_f1": 0.6666,
+            "ece_15_bin": 0.131103,
+            "brier_multiclass": 0.482797,
+            "mean_confidence": 0.553142,
+            "confidence_minus_accuracy": -0.115279,
+            "by_language": {
+              "english": {
+                "n": 20,
+                "n_classes": 11,
+                "accuracy": 0.8,
+                "macro_f1": 0.7293
+              },
+              "hindi": {
+                "n": 93,
+                "n_classes": 14,
+                "accuracy": 0.6667,
+                "macro_f1": 0.5849
+              },
+              "hinglish": {
+                "n": 77,
+                "n_classes": 14,
+                "accuracy": 0.6364,
+                "macro_f1": 0.6181
+              }
+            },
+            "by_script_type": {
+              "latin": {
+                "n": 20,
+                "n_classes": 11,
+                "accuracy": 0.8,
+                "macro_f1": 0.7293
+              },
+              "devanagari": {
+                "n": 53,
+                "n_classes": 13,
+                "accuracy": 0.6038,
+                "macro_f1": 0.339
+              },
+              "romanized_hinglish": {
+                "n": 77,
+                "n_classes": 14,
+                "accuracy": 0.6364,
+                "macro_f1": 0.6181
+              },
+              "mixed_script": {
+                "n": 40,
+                "n_classes": 12,
+                "accuracy": 0.75,
+                "macro_f1": 0.7259
+              }
+            },
+            "by_provenance": {
+              "real_public_only": {
+                "n": 73,
+                "n_classes": 12,
+                "accuracy": 0.7671,
+                "macro_f1": 0.7415
+              },
+              "curated_stress": {
+                "n": 117,
+                "n_classes": 14,
+                "accuracy": 0.6068,
+                "macro_f1": 0.5956
+              }
+            }
+          },
+          "v5_natural_test": {
+            "n_samples": 750,
+            "n_present_classes": 14,
+            "overall_accuracy": 0.8427,
+            "overall_macro_f1": 0.8371,
+            "overall_weighted_f1": 0.841,
+            "ece_15_bin": 0.154069,
+            "brier_multiclass": 0.265812,
+            "mean_confidence": 0.694527,
+            "confidence_minus_accuracy": -0.148139
+          },
+          "v5_unseen_org": {
+            "n_samples": 270,
+            "n_present_classes": 12,
+            "overall_accuracy": 0.8148,
+            "overall_macro_f1": 0.7649,
+            "overall_weighted_f1": 0.8098,
+            "ece_15_bin": 0.136068,
+            "brier_multiclass": 0.351733,
+            "mean_confidence": 0.678747,
+            "confidence_minus_accuracy": -0.136068
+          },
+          "v5_future_time": {
+            "n_samples": 197,
+            "n_present_classes": 5,
+            "overall_accuracy": 0.7614,
+            "overall_macro_f1": 0.2973,
+            "overall_weighted_f1": 0.7243,
+            "ece_15_bin": 0.099428,
+            "brier_multiclass": 0.355378,
+            "mean_confidence": 0.672043,
+            "confidence_minus_accuracy": -0.089379
+          }
+        }
+      },
+      {
+        "model_name": "script_aware_char_word_lr_5x",
+        "seed": 42,
+        "ml_weighting_mode": "sample_weight_5x_ml_unique_rows",
+        "train_row_count": 1901,
+        "fit_time_sec": 7.3334,
+        "rss_before_mb": 426.87,
+        "rss_after_mb": 437.56,
+        "rss_delta_mb": 10.69,
+        "latency_cpu_single_ticket": {
+          "warmup_calls_excluded": 20,
+          "timed_calls": 100,
+          "p50_ms": 5.3758,
+          "p95_ms": 9.1795,
+          "p99_ms": 10.7689,
+          "mean_ms": 5.8519,
+          "throughput_samples_per_sec": 170.84
+        },
+        "evaluations": {
+          "v5_multilingual_test": {
+            "n_samples": 190,
+            "n_present_classes": 14,
+            "overall_accuracy": 0.6263,
+            "overall_macro_f1": 0.611,
+            "overall_weighted_f1": 0.6223,
+            "ece_15_bin": 0.1756,
+            "brier_multiclass": 0.555093,
+            "mean_confidence": 0.451915,
+            "confidence_minus_accuracy": -0.174401,
+            "by_language": {
+              "english": {
+                "n": 20,
+                "n_classes": 11,
+                "accuracy": 0.7,
+                "macro_f1": 0.5475
+              },
+              "hindi": {
+                "n": 93,
+                "n_classes": 14,
+                "accuracy": 0.6129,
+                "macro_f1": 0.5175
+              },
+              "hinglish": {
+                "n": 77,
+                "n_classes": 14,
+                "accuracy": 0.6234,
+                "macro_f1": 0.5887
+              }
+            },
+            "by_script_type": {
+              "latin": {
+                "n": 20,
+                "n_classes": 11,
+                "accuracy": 0.7,
+                "macro_f1": 0.5475
+              },
+              "devanagari": {
+                "n": 53,
+                "n_classes": 13,
+                "accuracy": 0.566,
+                "macro_f1": 0.3036
+              },
+              "romanized_hinglish": {
+                "n": 77,
+                "n_classes": 14,
+                "accuracy": 0.6234,
+                "macro_f1": 0.5887
+              },
+              "mixed_script": {
+                "n": 40,
+                "n_classes": 12,
+                "accuracy": 0.675,
+                "macro_f1": 0.6667
+              }
+            },
+            "by_provenance": {
+              "real_public_only": {
+                "n": 73,
+                "n_classes": 12,
+                "accuracy": 0.7671,
+                "macro_f1": 0.6875
+              },
+              "curated_stress": {
+                "n": 117,
+                "n_classes": 14,
+                "accuracy": 0.5385,
+                "macro_f1": 0.5338
+              }
+            }
+          },
+          "v5_natural_test": {
+            "n_samples": 750,
+            "n_present_classes": 14,
+            "overall_accuracy": 0.836,
+            "overall_macro_f1": 0.831,
+            "overall_weighted_f1": 0.8344,
+            "ece_15_bin": 0.190974,
+            "brier_multiclass": 0.299793,
+            "mean_confidence": 0.646316,
+            "confidence_minus_accuracy": -0.189684
+          },
+          "v5_unseen_org": {
+            "n_samples": 270,
+            "n_present_classes": 12,
+            "overall_accuracy": 0.7926,
+            "overall_macro_f1": 0.7577,
+            "overall_weighted_f1": 0.7844,
+            "ece_15_bin": 0.172522,
+            "brier_multiclass": 0.388866,
+            "mean_confidence": 0.620071,
+            "confidence_minus_accuracy": -0.172522
+          },
+          "v5_future_time": {
+            "n_samples": 197,
+            "n_present_classes": 5,
+            "overall_accuracy": 0.736,
+            "overall_macro_f1": 0.2803,
+            "overall_weighted_f1": 0.6957,
+            "ece_15_bin": 0.102151,
+            "brier_multiclass": 0.370936,
+            "mean_confidence": 0.682087,
+            "confidence_minus_accuracy": -0.053953
+          }
+        }
+      }
+    ],
+    "sgd_log_loss_5seed": {
+      "model_name": "sgd_log_loss_5seed",
+      "seeds": [
+        7,
+        42,
+        99,
+        1337,
+        2026
+      ],
+      "ml_weighting_mode": "sample_weight_5x_ml_unique_rows",
+      "fit_time_sec": {
+        "mean": 0.5432,
+        "std": 0.0642,
+        "min": 0.478,
+        "max": 0.644
+      },
+      "rss_delta_mb": {
+        "mean": 9.844,
+        "std": 0.4404,
+        "min": 9.63,
+        "max": 10.63
+      },
+      "latency_cpu_single_ticket": {
+        "warmup_calls_excluded": 20,
+        "timed_calls_per_seed": 100,
+        "p50_ms": {
+          "mean": 3.8306,
+          "std": 0.5525,
+          "min": 3.3926,
+          "max": 4.71
+        },
+        "p95_ms": {
+          "mean": 6.1738,
+          "std": 0.9018,
+          "min": 5.2316,
+          "max": 7.4637
+        },
+        "p99_ms": {
+          "mean": 7.7063,
+          "std": 1.0217,
+          "min": 6.173,
+          "max": 8.9918
+        }
+      },
+      "evaluations_summary": {
+        "v5_multilingual_test": {
+          "overall_accuracy": {
+            "mean": 0.6463,
+            "std": 0.0094,
+            "min": 0.6316,
+            "max": 0.6526
+          },
+          "overall_macro_f1": {
+            "mean": 0.6211,
+            "std": 0.0125,
+            "min": 0.5996,
+            "max": 0.6303
+          },
+          "overall_weighted_f1": {
+            "mean": 0.6424,
+            "std": 0.0103,
+            "min": 0.626,
+            "max": 0.6513
+          },
+          "ece_15_bin": {
+            "mean": 0.1113,
+            "std": 0.0118,
+            "min": 0.0924,
+            "max": 0.1229
+          },
+          "brier_multiclass": {
+            "mean": 0.4902,
+            "std": 0.0032,
+            "min": 0.4856,
+            "max": 0.4942
+          },
+          "by_language_macro_f1": {
+            "english": {
+              "mean": 0.5475,
+              "std": 0.0,
+              "min": 0.5475,
+              "max": 0.5475
+            },
+            "hindi": {
+              "mean": 0.5369,
+              "std": 0.0109,
+              "min": 0.5241,
+              "max": 0.5476
+            },
+            "hinglish": {
+              "mean": 0.6354,
+              "std": 0.029,
+              "min": 0.5957,
+              "max": 0.6678
+            }
+          },
+          "by_script_macro_f1": {
+            "latin": {
+              "mean": 0.5475,
+              "std": 0.0,
+              "min": 0.5475,
+              "max": 0.5475
+            },
+            "devanagari": {
+              "mean": 0.3447,
+              "std": 0.0177,
+              "min": 0.335,
+              "max": 0.3762
+            },
+            "romanized_hinglish": {
+              "mean": 0.6354,
+              "std": 0.029,
+              "min": 0.5957,
+              "max": 0.6678
+            },
+            "mixed_script": {
+              "mean": 0.6526,
+              "std": 0.0129,
+              "min": 0.6356,
+              "max": 0.6657
+            }
+          },
+          "by_provenance_macro_f1": {
+            "real_public_only": {
+              "mean": 0.7066,
+              "std": 0.0188,
+              "min": 0.6733,
+              "max": 0.7169
+            },
+            "curated_stress": {
+              "mean": 0.5487,
+              "std": 0.0146,
+              "min": 0.5238,
+              "max": 0.5612
+            }
+          }
+        },
+        "v5_natural_test": {
+          "overall_accuracy": {
+            "mean": 0.8363,
+            "std": 0.0014,
+            "min": 0.8347,
+            "max": 0.8373
+          },
+          "overall_macro_f1": {
+            "mean": 0.831,
+            "std": 0.0016,
+            "min": 0.8289,
+            "max": 0.8326
+          },
+          "overall_weighted_f1": {
+            "mean": 0.8344,
+            "std": 0.0016,
+            "min": 0.8325,
+            "max": 0.8358
+          },
+          "ece_15_bin": {
+            "mean": 0.1543,
+            "std": 0.0021,
+            "min": 0.151,
+            "max": 0.1565
+          },
+          "brier_multiclass": {
+            "mean": 0.2681,
+            "std": 0.0007,
+            "min": 0.2671,
+            "max": 0.269
+          }
+        },
+        "v5_unseen_org": {
+          "overall_accuracy": {
+            "mean": 0.7919,
+            "std": 0.0055,
+            "min": 0.7852,
+            "max": 0.8
+          },
+          "overall_macro_f1": {
+            "mean": 0.7307,
+            "std": 0.0179,
+            "min": 0.7139,
+            "max": 0.7596
+          },
+          "overall_weighted_f1": {
+            "mean": 0.7826,
+            "std": 0.0072,
+            "min": 0.7743,
+            "max": 0.7929
+          },
+          "ece_15_bin": {
+            "mean": 0.1196,
+            "std": 0.0067,
+            "min": 0.112,
+            "max": 0.1302
+          },
+          "brier_multiclass": {
+            "mean": 0.3632,
+            "std": 0.0009,
+            "min": 0.3618,
+            "max": 0.3643
+          }
+        },
+        "v5_future_time": {
+          "overall_accuracy": {
+            "mean": 0.7472,
+            "std": 0.0023,
+            "min": 0.7462,
+            "max": 0.7513
+          },
+          "overall_macro_f1": {
+            "mean": 0.2869,
+            "std": 0.0015,
+            "min": 0.2846,
+            "max": 0.2884
+          },
+          "overall_weighted_f1": {
+            "mean": 0.7074,
+            "std": 0.0023,
+            "min": 0.7044,
+            "max": 0.7106
+          },
+          "ece_15_bin": {
+            "mean": 0.0759,
+            "std": 0.009,
+            "min": 0.0673,
+            "max": 0.0886
+          },
+          "brier_multiclass": {
+            "mean": 0.3572,
+            "std": 0.0012,
+            "min": 0.3555,
+            "max": 0.3583
+          }
+        }
+      },
+      "per_seed_runs": [
+        {
+          "model_name": "sgd_log_loss_seed_7",
+          "seed": 7,
+          "ml_weighting_mode": "sample_weight_5x_ml_unique_rows",
+          "train_row_count": 1901,
+          "fit_time_sec": 0.644,
+          "rss_before_mb": 427.93,
+          "rss_after_mb": 437.63,
+          "rss_delta_mb": 9.7,
+          "latency_cpu_single_ticket": {
+            "warmup_calls_excluded": 20,
+            "timed_calls": 100,
+            "p50_ms": 4.71,
+            "p95_ms": 7.4637,
+            "p99_ms": 8.0835,
+            "mean_ms": 5.0008,
+            "throughput_samples_per_sec": 199.89
+          },
+          "evaluations": {
+            "v5_multilingual_test": {
+              "n_samples": 190,
+              "n_present_classes": 14,
+              "overall_accuracy": 0.6421,
+              "overall_macro_f1": 0.6245,
+              "overall_weighted_f1": 0.6384,
+              "ece_15_bin": 0.112345,
+              "brier_multiclass": 0.491986,
+              "mean_confidence": 0.542986,
+              "confidence_minus_accuracy": -0.099119,
+              "by_language": {
+                "english": {
+                  "n": 20,
+                  "n_classes": 11,
+                  "accuracy": 0.7,
+                  "macro_f1": 0.5475
+                },
+                "hindi": {
+                  "n": 93,
+                  "n_classes": 14,
+                  "accuracy": 0.6344,
+                  "macro_f1": 0.5385
+                },
+                "hinglish": {
+                  "n": 77,
+                  "n_classes": 14,
+                  "accuracy": 0.6364,
+                  "macro_f1": 0.6186
+                }
+              },
+              "by_script_type": {
+                "latin": {
+                  "n": 20,
+                  "n_classes": 11,
+                  "accuracy": 0.7,
+                  "macro_f1": 0.5475
+                },
+                "devanagari": {
+                  "n": 53,
+                  "n_classes": 13,
+                  "accuracy": 0.6038,
+                  "macro_f1": 0.339
+                },
+                "romanized_hinglish": {
+                  "n": 77,
+                  "n_classes": 14,
+                  "accuracy": 0.6364,
+                  "macro_f1": 0.6186
+                },
+                "mixed_script": {
+                  "n": 40,
+                  "n_classes": 12,
+                  "accuracy": 0.675,
+                  "macro_f1": 0.6356
+                }
+              },
+              "by_provenance": {
+                "real_public_only": {
+                  "n": 73,
+                  "n_classes": 12,
+                  "accuracy": 0.7808,
+                  "macro_f1": 0.7169
+                },
+                "curated_stress": {
+                  "n": 117,
+                  "n_classes": 14,
+                  "accuracy": 0.5556,
+                  "macro_f1": 0.5498
+                }
+              }
+            },
+            "v5_natural_test": {
+              "n_samples": 750,
+              "n_present_classes": 14,
+              "overall_accuracy": 0.8373,
+              "overall_macro_f1": 0.8316,
+              "overall_weighted_f1": 0.8358,
+              "ece_15_bin": 0.156477,
+              "brier_multiclass": 0.268186,
+              "mean_confidence": 0.681187,
+              "confidence_minus_accuracy": -0.156146
+            },
+            "v5_unseen_org": {
+              "n_samples": 270,
+              "n_present_classes": 12,
+              "overall_accuracy": 0.7889,
+              "overall_macro_f1": 0.7139,
+              "overall_weighted_f1": 0.7775,
+              "ece_15_bin": 0.117599,
+              "brier_multiclass": 0.363493,
+              "mean_confidence": 0.672499,
+              "confidence_minus_accuracy": -0.11639
+            },
+            "v5_future_time": {
+              "n_samples": 197,
+              "n_present_classes": 5,
+              "overall_accuracy": 0.7513,
+              "overall_macro_f1": 0.2884,
+              "overall_weighted_f1": 0.7106,
+              "ece_15_bin": 0.073411,
+              "brier_multiclass": 0.357792,
+              "mean_confidence": 0.705289,
+              "confidence_minus_accuracy": -0.04598
+            }
+          }
+        },
+        {
+          "model_name": "sgd_log_loss_seed_42",
+          "seed": 42,
+          "ml_weighting_mode": "sample_weight_5x_ml_unique_rows",
+          "train_row_count": 1901,
+          "fit_time_sec": 0.5447,
+          "rss_before_mb": 428.0,
+          "rss_after_mb": 438.63,
+          "rss_delta_mb": 10.63,
+          "latency_cpu_single_ticket": {
+            "warmup_calls_excluded": 20,
+            "timed_calls": 100,
+            "p50_ms": 3.5862,
+            "p95_ms": 5.5113,
+            "p99_ms": 7.7455,
+            "mean_ms": 3.9253,
+            "throughput_samples_per_sec": 254.64
+          },
+          "evaluations": {
+            "v5_multilingual_test": {
+              "n_samples": 190,
+              "n_present_classes": 14,
+              "overall_accuracy": 0.6316,
+              "overall_macro_f1": 0.5996,
+              "overall_weighted_f1": 0.626,
+              "ece_15_bin": 0.092387,
+              "brier_multiclass": 0.494185,
+              "mean_confidence": 0.548628,
+              "confidence_minus_accuracy": -0.082951,
+              "by_language": {
+                "english": {
+                  "n": 20,
+                  "n_classes": 11,
+                  "accuracy": 0.7,
+                  "macro_f1": 0.5475
+                },
+                "hindi": {
+                  "n": 93,
+                  "n_classes": 14,
+                  "accuracy": 0.6237,
+                  "macro_f1": 0.5271
+                },
+                "hinglish": {
+                  "n": 77,
+                  "n_classes": 14,
+                  "accuracy": 0.6234,
+                  "macro_f1": 0.5957
+                }
+              },
+              "by_script_type": {
+                "latin": {
+                  "n": 20,
+                  "n_classes": 11,
+                  "accuracy": 0.7,
+                  "macro_f1": 0.5475
+                },
+                "devanagari": {
+                  "n": 53,
+                  "n_classes": 13,
+                  "accuracy": 0.6038,
+                  "macro_f1": 0.335
+                },
+                "romanized_hinglish": {
+                  "n": 77,
+                  "n_classes": 14,
+                  "accuracy": 0.6234,
+                  "macro_f1": 0.5957
+                },
+                "mixed_script": {
+                  "n": 40,
+                  "n_classes": 12,
+                  "accuracy": 0.65,
+                  "macro_f1": 0.6481
+                }
+              },
+              "by_provenance": {
+                "real_public_only": {
+                  "n": 73,
+                  "n_classes": 12,
+                  "accuracy": 0.7671,
+                  "macro_f1": 0.7108
+                },
+                "curated_stress": {
+                  "n": 117,
+                  "n_classes": 14,
+                  "accuracy": 0.547,
+                  "macro_f1": 0.5238
+                }
+              }
+            },
+            "v5_natural_test": {
+              "n_samples": 750,
+              "n_present_classes": 14,
+              "overall_accuracy": 0.8347,
+              "overall_macro_f1": 0.8289,
+              "overall_weighted_f1": 0.8325,
+              "ece_15_bin": 0.15379,
+              "brier_multiclass": 0.268963,
+              "mean_confidence": 0.680876,
+              "confidence_minus_accuracy": -0.15379
+            },
+            "v5_unseen_org": {
+              "n_samples": 270,
+              "n_present_classes": 12,
+              "overall_accuracy": 0.8,
+              "overall_macro_f1": 0.7596,
+              "overall_weighted_f1": 0.7929,
+              "ece_15_bin": 0.130185,
+              "brier_multiclass": 0.363256,
+              "mean_confidence": 0.67111,
+              "confidence_minus_accuracy": -0.12889
+            },
+            "v5_future_time": {
+              "n_samples": 197,
+              "n_present_classes": 5,
+              "overall_accuracy": 0.7462,
+              "overall_macro_f1": 0.2862,
+              "overall_weighted_f1": 0.7062,
+              "ece_15_bin": 0.067259,
+              "brier_multiclass": 0.358111,
+              "mean_confidence": 0.703847,
+              "confidence_minus_accuracy": -0.042345
+            }
+          }
+        },
+        {
+          "model_name": "sgd_log_loss_seed_99",
+          "seed": 99,
+          "ml_weighting_mode": "sample_weight_5x_ml_unique_rows",
+          "train_row_count": 1901,
+          "fit_time_sec": 0.478,
+          "rss_before_mb": 428.0,
+          "rss_after_mb": 437.63,
+          "rss_delta_mb": 9.63,
+          "latency_cpu_single_ticket": {
+            "warmup_calls_excluded": 20,
+            "timed_calls": 100,
+            "p50_ms": 3.3926,
+            "p95_ms": 6.0051,
+            "p99_ms": 7.5375,
+            "mean_ms": 3.7072,
+            "throughput_samples_per_sec": 269.62
+          },
+          "evaluations": {
+            "v5_multilingual_test": {
+              "n_samples": 190,
+              "n_present_classes": 14,
+              "overall_accuracy": 0.6526,
+              "overall_macro_f1": 0.6303,
+              "overall_weighted_f1": 0.6513,
+              "ece_15_bin": 0.122943,
+              "brier_multiclass": 0.4887,
+              "mean_confidence": 0.543496,
+              "confidence_minus_accuracy": -0.109136,
+              "by_language": {
+                "english": {
+                  "n": 20,
+                  "n_classes": 11,
+                  "accuracy": 0.7,
+                  "macro_f1": 0.5475
+                },
+                "hindi": {
+                  "n": 93,
+                  "n_classes": 14,
+                  "accuracy": 0.6452,
+                  "macro_f1": 0.5476
+                },
+                "hinglish": {
+                  "n": 77,
+                  "n_classes": 14,
+                  "accuracy": 0.6494,
+                  "macro_f1": 0.6384
+                }
+              },
+              "by_script_type": {
+                "latin": {
+                  "n": 20,
+                  "n_classes": 11,
+                  "accuracy": 0.7,
+                  "macro_f1": 0.5475
+                },
+                "devanagari": {
+                  "n": 53,
+                  "n_classes": 13,
+                  "accuracy": 0.6226,
+                  "macro_f1": 0.3762
+                },
+                "romanized_hinglish": {
+                  "n": 77,
+                  "n_classes": 14,
+                  "accuracy": 0.6494,
+                  "macro_f1": 0.6384
+                },
+                "mixed_script": {
+                  "n": 40,
+                  "n_classes": 12,
+                  "accuracy": 0.675,
+                  "macro_f1": 0.6657
+                }
+              },
+              "by_provenance": {
+                "real_public_only": {
+                  "n": 73,
+                  "n_classes": 12,
+                  "accuracy": 0.7808,
+                  "macro_f1": 0.7169
+                },
+                "curated_stress": {
+                  "n": 117,
+                  "n_classes": 14,
+                  "accuracy": 0.5726,
+                  "macro_f1": 0.5525
+                }
+              }
+            },
+            "v5_natural_test": {
+              "n_samples": 750,
+              "n_present_classes": 14,
+              "overall_accuracy": 0.8373,
+              "overall_macro_f1": 0.832,
+              "overall_weighted_f1": 0.8352,
+              "ece_15_bin": 0.154813,
+              "brier_multiclass": 0.267082,
+              "mean_confidence": 0.68252,
+              "confidence_minus_accuracy": -0.154813
+            },
+            "v5_unseen_org": {
+              "n_samples": 270,
+              "n_present_classes": 12,
+              "overall_accuracy": 0.7852,
+              "overall_macro_f1": 0.7289,
+              "overall_weighted_f1": 0.7743,
+              "ece_15_bin": 0.112026,
+              "brier_multiclass": 0.363095,
+              "mean_confidence": 0.674559,
+              "confidence_minus_accuracy": -0.110626
+            },
+            "v5_future_time": {
+              "n_samples": 197,
+              "n_present_classes": 5,
+              "overall_accuracy": 0.7462,
+              "overall_macro_f1": 0.2876,
+              "overall_weighted_f1": 0.708,
+              "ece_15_bin": 0.068699,
+              "brier_multiclass": 0.356188,
+              "mean_confidence": 0.706075,
+              "confidence_minus_accuracy": -0.040118
+            }
+          }
+        },
+        {
+          "model_name": "sgd_log_loss_seed_1337",
+          "seed": 1337,
+          "ml_weighting_mode": "sample_weight_5x_ml_unique_rows",
+          "train_row_count": 1901,
+          "fit_time_sec": 0.4984,
+          "rss_before_mb": 428.0,
+          "rss_after_mb": 437.63,
+          "rss_delta_mb": 9.63,
+          "latency_cpu_single_ticket": {
+            "warmup_calls_excluded": 20,
+            "timed_calls": 100,
+            "p50_ms": 4.0294,
+            "p95_ms": 6.6575,
+            "p99_ms": 8.9918,
+            "mean_ms": 4.4375,
+            "throughput_samples_per_sec": 225.26
+          },
+          "evaluations": {
+            "v5_multilingual_test": {
+              "n_samples": 190,
+              "n_present_classes": 14,
+              "overall_accuracy": 0.6526,
+              "overall_macro_f1": 0.6294,
+              "overall_weighted_f1": 0.6484,
+              "ece_15_bin": 0.109834,
+              "brier_multiclass": 0.490484,
+              "mean_confidence": 0.552202,
+              "confidence_minus_accuracy": -0.10043,
+              "by_language": {
+                "english": {
+                  "n": 20,
+                  "n_classes": 11,
+                  "accuracy": 0.7,
+                  "macro_f1": 0.5475
+                },
+                "hindi": {
+                  "n": 93,
+                  "n_classes": 14,
+                  "accuracy": 0.6344,
+                  "macro_f1": 0.547
+                },
+                "hinglish": {
+                  "n": 77,
+                  "n_classes": 14,
+                  "accuracy": 0.6623,
+                  "macro_f1": 0.6567
+                }
+              },
+              "by_script_type": {
+                "latin": {
+                  "n": 20,
+                  "n_classes": 11,
+                  "accuracy": 0.7,
+                  "macro_f1": 0.5475
+                },
+                "devanagari": {
+                  "n": 53,
+                  "n_classes": 13,
+                  "accuracy": 0.6038,
+                  "macro_f1": 0.3354
+                },
+                "romanized_hinglish": {
+                  "n": 77,
+                  "n_classes": 14,
+                  "accuracy": 0.6623,
+                  "macro_f1": 0.6567
+                },
+                "mixed_script": {
+                  "n": 40,
+                  "n_classes": 12,
+                  "accuracy": 0.675,
+                  "macro_f1": 0.6655
+                }
+              },
+              "by_provenance": {
+                "real_public_only": {
+                  "n": 73,
+                  "n_classes": 12,
+                  "accuracy": 0.7808,
+                  "macro_f1": 0.7151
+                },
+                "curated_stress": {
+                  "n": 117,
+                  "n_classes": 14,
+                  "accuracy": 0.5726,
+                  "macro_f1": 0.5564
+                }
+              }
+            },
+            "v5_natural_test": {
+              "n_samples": 750,
+              "n_present_classes": 14,
+              "overall_accuracy": 0.8347,
+              "overall_macro_f1": 0.8298,
+              "overall_weighted_f1": 0.8329,
+              "ece_15_bin": 0.150966,
+              "brier_multiclass": 0.267722,
+              "mean_confidence": 0.683701,
+              "confidence_minus_accuracy": -0.150966
+            },
+            "v5_unseen_org": {
+              "n_samples": 270,
+              "n_present_classes": 12,
+              "overall_accuracy": 0.7926,
+              "overall_macro_f1": 0.7182,
+              "overall_weighted_f1": 0.7835,
+              "ece_15_bin": 0.120398,
+              "brier_multiclass": 0.361843,
+              "mean_confidence": 0.673728,
+              "confidence_minus_accuracy": -0.118865
+            },
+            "v5_future_time": {
+              "n_samples": 197,
+              "n_present_classes": 5,
+              "overall_accuracy": 0.7462,
+              "overall_macro_f1": 0.2876,
+              "overall_weighted_f1": 0.708,
+              "ece_15_bin": 0.088599,
+              "brier_multiclass": 0.355503,
+              "mean_confidence": 0.705104,
+              "confidence_minus_accuracy": -0.041089
+            }
+          }
+        },
+        {
+          "model_name": "sgd_log_loss_seed_2026",
+          "seed": 2026,
+          "ml_weighting_mode": "sample_weight_5x_ml_unique_rows",
+          "train_row_count": 1901,
+          "fit_time_sec": 0.5509,
+          "rss_before_mb": 428.0,
+          "rss_after_mb": 437.63,
+          "rss_delta_mb": 9.63,
+          "latency_cpu_single_ticket": {
+            "warmup_calls_excluded": 20,
+            "timed_calls": 100,
+            "p50_ms": 3.4347,
+            "p95_ms": 5.2316,
+            "p99_ms": 6.173,
+            "mean_ms": 3.642,
+            "throughput_samples_per_sec": 274.47
+          },
+          "evaluations": {
+            "v5_multilingual_test": {
+              "n_samples": 190,
+              "n_present_classes": 14,
+              "overall_accuracy": 0.6526,
+              "overall_macro_f1": 0.6216,
+              "overall_weighted_f1": 0.6477,
+              "ece_15_bin": 0.118941,
+              "brier_multiclass": 0.48564,
+              "mean_confidence": 0.54439,
+              "confidence_minus_accuracy": -0.108242,
+              "by_language": {
+                "english": {
+                  "n": 20,
+                  "n_classes": 11,
+                  "accuracy": 0.7,
+                  "macro_f1": 0.5475
+                },
+                "hindi": {
+                  "n": 93,
+                  "n_classes": 14,
+                  "accuracy": 0.6237,
+                  "macro_f1": 0.5241
+                },
+                "hinglish": {
+                  "n": 77,
+                  "n_classes": 14,
+                  "accuracy": 0.6753,
+                  "macro_f1": 0.6678
+                }
+              },
+              "by_script_type": {
+                "latin": {
+                  "n": 20,
+                  "n_classes": 11,
+                  "accuracy": 0.7,
+                  "macro_f1": 0.5475
+                },
+                "devanagari": {
+                  "n": 53,
+                  "n_classes": 13,
+                  "accuracy": 0.6038,
+                  "macro_f1": 0.3377
+                },
+                "romanized_hinglish": {
+                  "n": 77,
+                  "n_classes": 14,
+                  "accuracy": 0.6753,
+                  "macro_f1": 0.6678
+                },
+                "mixed_script": {
+                  "n": 40,
+                  "n_classes": 12,
+                  "accuracy": 0.65,
+                  "macro_f1": 0.648
+                }
+              },
+              "by_provenance": {
+                "real_public_only": {
+                  "n": 73,
+                  "n_classes": 12,
+                  "accuracy": 0.7671,
+                  "macro_f1": 0.6733
+                },
+                "curated_stress": {
+                  "n": 117,
+                  "n_classes": 14,
+                  "accuracy": 0.5812,
+                  "macro_f1": 0.5612
+                }
+              }
+            },
+            "v5_natural_test": {
+              "n_samples": 750,
+              "n_present_classes": 14,
+              "overall_accuracy": 0.8373,
+              "overall_macro_f1": 0.8326,
+              "overall_weighted_f1": 0.8357,
+              "ece_15_bin": 0.155372,
+              "brier_multiclass": 0.268625,
+              "mean_confidence": 0.682316,
+              "confidence_minus_accuracy": -0.155018
+            },
+            "v5_unseen_org": {
+              "n_samples": 270,
+              "n_present_classes": 12,
+              "overall_accuracy": 0.7926,
+              "overall_macro_f1": 0.7328,
+              "overall_weighted_f1": 0.785,
+              "ece_15_bin": 0.117847,
+              "brier_multiclass": 0.364316,
+              "mean_confidence": 0.676068,
+              "confidence_minus_accuracy": -0.116524
+            },
+            "v5_future_time": {
+              "n_samples": 197,
+              "n_present_classes": 5,
+              "overall_accuracy": 0.7462,
+              "overall_macro_f1": 0.2846,
+              "overall_weighted_f1": 0.7044,
+              "ece_15_bin": 0.081443,
+              "brier_multiclass": 0.358272,
+              "mean_confidence": 0.70956,
+              "confidence_minus_accuracy": -0.036633
+            }
+          }
+        }
+      ]
+    }
+  }
+}

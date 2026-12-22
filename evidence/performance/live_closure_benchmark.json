@@ -1,0 +1,313 @@
+{
+  "schema_version": "nexus_live_closure_benchmark_v1",
+  "generated_at_utc": "2026-12-22T16:41:07.179630+00:00",
+  "measurement_scope": "local_in_process_asgi_sqlite_wal_and_privacy_redactor_cpu_benchmark",
+  "disclaimer": "Measured locally via httpx.AsyncClient(ASGITransport) on CPU with isolated temp SQLite WAL and heuristic fallback mode (NEXUS_FALLBACK_ONLY=true). Not a networked multi-node production SLA.",
+  "environment": {
+    "python_version": "3.10.11",
+    "python_full": "3.10.11 (tags/v3.10.11:7d4cc5a, Apr  5 2023, 00:38:17) [MSC v.1929 64 bit (AMD64)]",
+    "platform": "Windows-10-10.0.26300-SP0",
+    "processor": "Intel64 Family 6 Model 154 Stepping 3, GenuineIntel",
+    "cpu_count_logical": 12,
+    "cpu_count_physical": 8,
+    "ram_total_gb": 15.65,
+    "ram_available_gb": 3.94,
+    "cuda_available_in_venv": false,
+    "versions": {
+      "numpy": "2.0.2",
+      "scipy": "1.15.3",
+      "scikit_learn": "1.7.2",
+      "torch": "2.14.1+cpu",
+      "transformers": "4.57.6",
+      "tokenizers": "0.22.2",
+      "fastapi": "0.143.0",
+      "httpx": "0.28.1",
+      "psutil": "7.2.2"
+    }
+  },
+  "warmup_and_concurrency_policy": {
+    "get_health": {
+      "warmup_excluded": 10,
+      "timed_requests": 60,
+      "concurrencies": [
+        1,
+        4
+      ]
+    },
+    "post_predict_fallback": {
+      "warmup_excluded": 9,
+      "timed_requests": 60,
+      "concurrencies": [
+        1,
+        4
+      ],
+      "languages": [
+        "english",
+        "hindi",
+        "hinglish"
+      ]
+    },
+    "post_shadow_ingest": {
+      "warmup_excluded": 6,
+      "timed_requests": 40,
+      "concurrencies": [
+        1,
+        4
+      ],
+      "mode": "LOCAL_SIMULATION",
+      "process_immediately": true,
+      "sqlite_wal": true
+    },
+    "rate_limiter_limit_per_minute_for_bench": 10000,
+    "admin_auth_enforced": true
+  },
+  "asgi_scenarios": [
+    {
+      "scenario": "get_health_c1",
+      "concurrency": 1,
+      "warmup_excluded": 10,
+      "requests": 60,
+      "wall_seconds": 0.38,
+      "cpu_seconds": 0.3438,
+      "throughput_req_per_sec": 157.88,
+      "p50_ms": 6.0133,
+      "p95_ms": 8.1256,
+      "p99_ms": 10.7733,
+      "mean_ms": 6.3008,
+      "max_ms": 11.3027,
+      "error_count": 0,
+      "error_rate": 0.0,
+      "status_counts": {
+        "200": 60
+      },
+      "rss_before_mb": 427.97,
+      "rss_after_mb": 427.97,
+      "rss_delta_mb": 0.0
+    },
+    {
+      "scenario": "post_predict_fallback_en_hi_hg_c1",
+      "concurrency": 1,
+      "warmup_excluded": 9,
+      "requests": 60,
+      "wall_seconds": 0.4299,
+      "cpu_seconds": 0.375,
+      "throughput_req_per_sec": 139.56,
+      "p50_ms": 6.9143,
+      "p95_ms": 9.3305,
+      "p99_ms": 11.1325,
+      "mean_ms": 7.1214,
+      "max_ms": 11.3028,
+      "error_count": 0,
+      "error_rate": 0.0,
+      "status_counts": {
+        "200": 60
+      },
+      "rss_before_mb": 427.98,
+      "rss_after_mb": 427.98,
+      "rss_delta_mb": 0.0
+    },
+    {
+      "scenario": "post_shadow_ingest_local_sqlite_wal_c1",
+      "concurrency": 1,
+      "warmup_excluded": 6,
+      "requests": 40,
+      "wall_seconds": 0.7279,
+      "cpu_seconds": 0.5781,
+      "throughput_req_per_sec": 54.96,
+      "p50_ms": 17.565,
+      "p95_ms": 21.197,
+      "p99_ms": 32.4159,
+      "mean_ms": 18.1661,
+      "max_ms": 39.5884,
+      "error_count": 0,
+      "error_rate": 0.0,
+      "status_counts": {
+        "200": 40
+      },
+      "rss_before_mb": 428.02,
+      "rss_after_mb": 428.03,
+      "rss_delta_mb": 0.01
+    },
+    {
+      "scenario": "get_health_c4",
+      "concurrency": 4,
+      "warmup_excluded": 10,
+      "requests": 60,
+      "wall_seconds": 0.3037,
+      "cpu_seconds": 0.2812,
+      "throughput_req_per_sec": 197.59,
+      "p50_ms": 17.3771,
+      "p95_ms": 21.9961,
+      "p99_ms": 25.0763,
+      "mean_ms": 17.5297,
+      "max_ms": 26.0812,
+      "error_count": 0,
+      "error_rate": 0.0,
+      "status_counts": {
+        "200": 60
+      },
+      "rss_before_mb": 428.03,
+      "rss_after_mb": 428.03,
+      "rss_delta_mb": 0.0
+    },
+    {
+      "scenario": "post_predict_fallback_en_hi_hg_c4",
+      "concurrency": 4,
+      "warmup_excluded": 9,
+      "requests": 60,
+      "wall_seconds": 0.2757,
+      "cpu_seconds": 0.2812,
+      "throughput_req_per_sec": 217.66,
+      "p50_ms": 16.1374,
+      "p95_ms": 18.5666,
+      "p99_ms": 19.4418,
+      "mean_ms": 16.0699,
+      "max_ms": 19.7174,
+      "error_count": 0,
+      "error_rate": 0.0,
+      "status_counts": {
+        "200": 60
+      },
+      "rss_before_mb": 428.03,
+      "rss_after_mb": 428.03,
+      "rss_delta_mb": 0.0
+    },
+    {
+      "scenario": "post_shadow_ingest_local_sqlite_wal_c4",
+      "concurrency": 4,
+      "warmup_excluded": 6,
+      "requests": 40,
+      "wall_seconds": 1.0054,
+      "cpu_seconds": 0.7031,
+      "throughput_req_per_sec": 39.79,
+      "p50_ms": 81.2308,
+      "p95_ms": 181.0045,
+      "p99_ms": 186.2182,
+      "mean_ms": 96.3811,
+      "max_ms": 187.7282,
+      "error_count": 0,
+      "error_rate": 0.0,
+      "status_counts": {
+        "200": 40
+      },
+      "rss_before_mb": 428.03,
+      "rss_after_mb": 428.03,
+      "rss_delta_mb": 0.0
+    }
+  ],
+  "sqlite_wal_integrity": {
+    "journal_mode": "wal",
+    "persisted_prediction_rows": 92,
+    "audit_chain_verification": {
+      "valid": true,
+      "entries": 92,
+      "head_hash": "da40c6fe9e526ae288cc763ad050724d6f2cfd60096411528eb14da8a2bb724a"
+    }
+  },
+  "privacy_redactor_benchmark": {
+    "max_redaction_input_chars": 100000,
+    "fail_closed_over_limit_check": {
+      "input_chars": 100001,
+      "raised_value_error": true,
+      "latency_ms": 0.0068
+    },
+    "cases": [
+      {
+        "case": "normal_multi_pii_en_hinglish",
+        "input_chars": 302,
+        "warmup_excluded": 10,
+        "iterations": 100,
+        "redactions_per_call": 12,
+        "p50_ms": 0.1544,
+        "p95_ms": 0.2379,
+        "p99_ms": 0.2644,
+        "mean_ms": 0.1667,
+        "max_ms": 0.3184,
+        "throughput_calls_per_sec": 5972.18,
+        "rss_before_mb": 428.04,
+        "rss_after_mb": 428.04,
+        "rss_delta_mb": 0.0
+      },
+      {
+        "case": "adversarial_99k_repeated_otp_no_digits",
+        "input_chars": 99800,
+        "warmup_excluded": 2,
+        "iterations": 15,
+        "redactions_per_call": 0,
+        "p50_ms": 70.8775,
+        "p95_ms": 84.5971,
+        "p99_ms": 100.2081,
+        "mean_ms": 73.1927,
+        "max_ms": 104.1109,
+        "throughput_calls_per_sec": 13.66,
+        "rss_before_mb": 428.04,
+        "rss_after_mb": 428.04,
+        "rss_delta_mb": 0.0
+      },
+      {
+        "case": "adversarial_99k_repeated_account_labels",
+        "input_chars": 99880,
+        "warmup_excluded": 2,
+        "iterations": 15,
+        "redactions_per_call": 0,
+        "p50_ms": 46.0551,
+        "p95_ms": 49.0275,
+        "p99_ms": 49.9845,
+        "mean_ms": 45.9914,
+        "max_ms": 50.2237,
+        "throughput_calls_per_sec": 21.74,
+        "rss_before_mb": 428.04,
+        "rss_after_mb": 428.04,
+        "rss_delta_mb": 0.0
+      },
+      {
+        "case": "adversarial_99k_repeated_digits_spaces",
+        "input_chars": 99900,
+        "warmup_excluded": 2,
+        "iterations": 15,
+        "redactions_per_call": 4995,
+        "p50_ms": 55.1815,
+        "p95_ms": 58.5844,
+        "p99_ms": 59.2929,
+        "mean_ms": 53.9156,
+        "max_ms": 59.47,
+        "throughput_calls_per_sec": 18.54,
+        "rss_before_mb": 428.04,
+        "rss_after_mb": 428.04,
+        "rss_delta_mb": 0.0
+      },
+      {
+        "case": "adversarial_99k_repeated_emails_and_urls",
+        "input_chars": 99900,
+        "warmup_excluded": 2,
+        "iterations": 15,
+        "redactions_per_call": 6445,
+        "p50_ms": 47.5416,
+        "p95_ms": 71.3183,
+        "p99_ms": 96.4869,
+        "mean_ms": 50.5935,
+        "max_ms": 102.779,
+        "throughput_calls_per_sec": 19.76,
+        "rss_before_mb": 428.04,
+        "rss_after_mb": 428.04,
+        "rss_delta_mb": 0.0
+      },
+      {
+        "case": "adversarial_99k_mixed_pii_boundaries",
+        "input_chars": 99883,
+        "warmup_excluded": 2,
+        "iterations": 15,
+        "redactions_per_call": 12,
+        "p50_ms": 55.6477,
+        "p95_ms": 66.8463,
+        "p99_ms": 71.1923,
+        "mean_ms": 57.0611,
+        "max_ms": 72.2788,
+        "throughput_calls_per_sec": 17.52,
+        "rss_before_mb": 428.04,
+        "rss_after_mb": 428.04,
+        "rss_delta_mb": 0.0
+      }
+    ]
+  }
+}
