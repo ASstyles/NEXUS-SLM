@@ -1,0 +1,25 @@
+{
+  "schema_version": "2.0.0",
+  "generated_at_utc": "2026-12-22T16:52:00+00:00",
+  "previous_commit": "f362414",
+  "branch": "feat/nexus-slm-comprehensive-closure",
+  "comparison": {
+    "v5_challenge_sim_fns_dev_true": {"before": 30, "after": 12, "delta": -18},
+    "v5_challenge_sim_fns_dev_false": {"before": 52, "after": 16, "delta": -36},
+    "v5_challenge_sim_fps_dev_true": {"before": 12, "after": 11, "delta": -1},
+    "v5_challenge_sim_fps_dev_false": {"before": 8, "after": 7, "delta": -1},
+    "v5_challenge_tier4_misses": {"before": "5 (True) / 8 (False)", "after": "0 (True) / 0 (False)"},
+    "hr70_challenge_fns": {"before": "0 (True) / 1 hrc_056 (False)", "after": "0 (True) / 1 hrc_056 (False)"},
+    "cached_tokenizer_audit": {"before": "Failed offline (picked PR safetensors snapshot)", "after": "refs/main verified: 0.0000 UNK across all 190 ml_test + 6 hr70 native_hindi"},
+    "classical_best_ml_macro_f1": {"before": "0.6368 (word+char LR 5x rowdup)", "after": "0.6833 (tfidf_char_wb_lr_5x sample_weight, real_public=0.7988, 2.05 ms P50)"},
+    "classical_5seed_sgd_ml_macro_f1": {"before": "Not run", "after": "0.6211 +/- 0.0125 (seeds [7,42,99,1337,2026])"},
+    "classical_ensemble_ml_macro_f1": {"before": "Not run", "after": "0.6500 (EN 0.7293, ECE 0.1311)"},
+    "open_codeql_alerts_fixed": {"before": "6 open (#9,#10,#11,#13,#14,#16)", "after": "6 remediated locally (pending remote CodeQL re-run)"},
+    "bandit_scripts_b615_triaged": {"before": "56/57 untriaged", "after": "57/57 triaged; 3/3 GENUINE_RISK fixed"},
+    "online_hf_license_verification": {"before": "Assumed unverified offline", "after": "Confirmed IndicSentiment/flipkart/hpe-ai wrapper lack HF tags; Banking77=CC-BY-4.0, Tweets=CC-BY-NC-SA-4.0; MASSIVE hi-IN & HumynLabs identified"},
+    "new_regression_tests_added_this_turn": {"before": 0, "after": "80+ (safety, Unicode/ZWJ, GAP-02 & shadow negative paths; 157/157 targeted suite PASS)"},
+    "test_quality_audit": {"before": "Unmeasured", "after": "70 files / 457 funcs, 0 empty, 0 vacuous assert True, 0 zero-assertion, 0 unmocked net"},
+    "gap02_human_submissions": {"before": "0/600", "after": "0/600"},
+    "g8_live_shadow_tickets": {"before": "0/5000", "after": "0/5000"}
+  }
+}

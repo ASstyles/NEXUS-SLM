@@ -1,0 +1,66 @@
+{
+  "schema_version": "2.0.0",
+  "generated_at_utc": "2026-12-22T16:52:00+00:00",
+  "branch": "feat/nexus-slm-comprehensive-closure",
+  "environment": "Windows 10 x64, .venv Python 3.10.11, offline local + live GitHub API check",
+  "suites": [
+    {
+      "name": "master_validation_integrated_run",
+      "command": ".venv\\Scripts\\python.exe scripts/ci/run_master_validation.py --output docs/audit/final_master_closure/master_validation_local.json",
+      "exit_code_pre_policy_order_fix": 1,
+      "core_gates_passed": "8/8 (dependency_sync, ruff_core, mypy_core 96 files, bandit_core 0 findings, security_audit_script, mlops_verify_all, documentation_consistency, licensing_isolation_tests)",
+      "full_cpu_pytest_pre_policy_order_fix": "535 passed, 4 failed (all 4 in test_safeguards_audit.py due to Rule 7 ambiguity firing before Rule 8 financial dispute), 31 deselected"
+    },
+    {
+      "name": "targeted_post_fix_safety_and_regression_suite",
+      "command": ".venv\\Scripts\\python.exe -m pytest tests/test_safeguards_audit.py tests/test_safety_tier4_adversarial.py tests/test_safety_adversarial_comprehensive.py tests/test_heuristic_and_safety_regression.py tests/test_safety_v4_regression.py tests/test_multilingual_unicode_edge_cases.py tests/test_gap02_and_shadow_negative_paths.py tests/test_shadow_fail_closed_auth.py tests/test_dataset_licensing_isolation.py -q --tb=short",
+      "exit_code": 0,
+      "passed": 157,
+      "failed": 0,
+      "duration_s": 12.37
+    },
+    {
+      "name": "policy_py_post_fix_ruff_and_mypy",
+      "command": "ruff check src/inference/policy.py && mypy src/inference/policy.py",
+      "exit_code": 0,
+      "result": "All checks passed; Success: no issues found in 1 source file"
+    },
+    {
+      "name": "codeql_fix_files_ruff_and_mypy",
+      "command": "ruff check api/main.py nexus/v4_builder.py scripts/deployment/check_github_status.py && mypy api/main.py nexus/v4_builder.py",
+      "exit_code": 0,
+      "result": "All checks passed; Success: no issues found in 2 source files"
+    },
+    {
+      "name": "static_test_quality_audit",
+      "command": ".venv\\Scripts\\python.exe scripts/audit/audit_tests_and_dead_code.py",
+      "exit_code": 0,
+      "result": "70 test files, 457 test functions, 0 parse errors, 0 empty, 0 vacuous assert True, 0 zero-assertion, 0 unmocked live network calls"
+    },
+    {
+      "name": "bandit_scripts_triage_check",
+      "command": ".venv\\Scripts\\python.exe scripts/security/triage_bandit_scripts.py --check",
+      "exit_code": 0,
+      "result": "0 prod findings, 57 scripts/ B615 triaged (0 unclassified), 0 unsafe torch.load, 0 prod trust_remote_code=True"
+    },
+    {
+      "name": "dashboard_frontend_suite",
+      "command": "npm --prefix dashboard run typecheck && lint && test",
+      "exit_code": 0,
+      "passed": 6,
+      "failed": 0
+    }
+  ],
+  "remote_ci_on_previous_commit_f362414": {
+    "github_actions_run_id": 51110197192,
+    "codeql_run_id": 51110197162,
+    "codeql_conclusion": "success",
+    "verified_green_jobs": [
+      "Dedicated Live Redis 7.4 Integration Gate (Python 3.11)",
+      "Reproducible Hashed Lockfile Generation & Clean Install (Python 3.11)",
+      "Neural Stack Compatibility (Python 3.10 & 3.11)",
+      "Isolated Optional Inference Stacks (ONNX & llama.cpp)",
+      "Trivy IaC Configuration & Secret Scan"
+    ]
+  }
+}

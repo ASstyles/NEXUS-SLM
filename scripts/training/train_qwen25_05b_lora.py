@@ -247,9 +247,11 @@ def train_qwen25_05b_lora(config_path: Path, allow_cpu_smoke_test: bool = False,
 
     # 3. Load Tokenizer & Model Config (Do NOT assume SmolLM vocab or config)
     base_model_id = cfg.get("base_model", "Qwen/Qwen2.5-0.5B-Instruct")
-    print(f"\nLoading Model Configuration & Tokenizer for: {base_model_id}")
-    model_config = AutoConfig.from_pretrained(base_model_id)
-    tokenizer = AutoTokenizer.from_pretrained(base_model_id, trust_remote_code=True)
+    from src.models.loader import resolve_hf_revision
+    base_revision = resolve_hf_revision(base_model_id, cfg.get("base_model_revision"))
+    print(f"\nLoading Model Configuration & Tokenizer for: {base_model_id} (rev={base_revision})")
+    model_config = AutoConfig.from_pretrained(base_model_id, revision=base_revision, trust_remote_code=False)
+    tokenizer = AutoTokenizer.from_pretrained(base_model_id, revision=base_revision, trust_remote_code=False)
 
     if tokenizer.pad_token is None:
         tokenizer.pad_token = tokenizer.eos_token
@@ -284,10 +286,11 @@ def train_qwen25_05b_lora(config_path: Path, allow_cpu_smoke_test: bool = False,
 
     base_model = AutoModelForCausalLM.from_pretrained(
         base_model_id,
+        revision=base_revision,
         torch_dtype=torch_dtype,
         device_map=device_map,
         low_cpu_mem_usage=True,
-        trust_remote_code=True,
+        trust_remote_code=False,
     )
 
     if hasattr(base_model, "enable_input_require_grads"):

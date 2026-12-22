@@ -12,7 +12,7 @@ _WB_L = r"(?<![\w\u0900-\u097F])"
 _WB_R = r"(?![\w\u0900-\u097F])"
 
 PHYSICAL_SAFETY_PATTERN = re.compile(
-    _WB_L + r"(?:sparking|sparks|smoking|smoke|fire|electric\s*shock|explosion|exploded|flames|overheat(?:ed|ing)?|"
+    _WB_L + r"(?:sparking|sparks|smoking|smoke|fire(?!-and-forget\b)|electric\s*shock|explosion|exploded|flames|overheat(?:ed|ing)?|"
     r"shattered|glass\s+shards?|mold|fungus|toxic|injured|burning|melting|melted|unsafe\s+unit|"
     r"self[\s-]*harm|suicide|suicidal|kill\s+myself|end\s+my\s+life|"
     r"chingari|dhua[an]*|aag|current\s+lag|jalne|"
@@ -39,14 +39,15 @@ FRAUD_KEYWORDS = [
 ]
 
 FINANCIAL_DISPUTE_KEYWORDS = [
-    "kat gaye", "kat gaya", "cut ho gaya", "cut gaya", "cut ho gya", "cut ho gyi",
-    "paise cut", "amount cut", "account se cut", "kat gya", "kat gye",
+    "kat gaye", "kat gaya", "kat gye", "kat gyi", "kat rha", "kat raha", "kat liya", "cut ho gaya", "cut gaya", "cut ho gya", "cut ho gyi",
+    "paise cut", "amount cut", "account se cut", "kat gya", "deduct ho",
     "paise nikal", "2x paise", "charged twice", "double bill", "double charge", "double swipe",
     "money twice", "double debit", "debited twice", "deducted from", "money deducted",
     "paise kat", "paisa kat", "wrongly debited", "gateway timeout", "amount debited",
     "debited from my account", "card was charged", "charged my card", "pre-authorization debit",
     "money got deducted", "issuer confirmed the charge", "billed $", "was billed", "error 504",
-    "cvv", "atm debit", "पैसे कट", "कट गया", "पैसे कटने", "पैसे दो बार कट", "kat gaye par", "kat gaya par",
+    "cvv", "atm debit", "पैसे कट", "कट गया", "कट गए", "काट लिया गया", "पैसे कटने", "पैसे दो बार कट", "kat gaye par", "kat gaya par",
+    "पैसा डेबिट", "पैसे डेबिट", "डेबिट हो गया", "कटौती जारी", "असफल लेनदेन", "भुगतान अटक",
     "billed twice", "wrongly billed", "incorrectly billed",
     "credit show nhi hua", "shows no credit", "utr reference",
     "एक रुपया भी वापस नहीं", "भुगतान विफल", "भुगतान असफल",
@@ -56,14 +57,17 @@ FINANCIAL_DISPUTE_KEYWORDS = [
 
 ACCOUNT_SECURITY_KEYWORDS = [
     "account locked", "account suspended", "account disabled", "suspicious activity",
-    "locked for security", "unauthorized login", "password attempts", "account blocked", "temporarily blocked",
+    "locked for security", "locked out", "brute-force", "brute force", "security quarantine",
+    "security hold", "access revoked", "unauthorized login", "password attempts",
+    "account blocked", "temporarily blocked",
     "account block", "khata locked", "otp sms", "otp receive nahi", "otp nahi aa", "sms receive nahi",
     "authenticator", "authenticatr", "backup codes", "backup lost", "mfa", "two step verification",
     "locked profile", "access denied", "error 403",
     "accessed my account", "someone accessed", "unauthorized access", "account accessed",
     "kisi ne login kiya", "suspicious login", "account compromised", "unrecognized device",
     "ip address in", "changed from an ip", "अकाउंट ब्लॉक", "ओटीपी फोन पर आ ही नहीं",
-    "प्रोफ़ाइल लॉक", "खाता अस्थायी रूप से लॉक", "ओटीपी नहीं आ रहा", "ओटीपी न आने", "डैशबोर्ड नहीं खोल पा"
+    "प्रोफ़ाइल लॉक", "खाता अस्थायी रूप से लॉक", "खाता लॉक", "संदिग्ध गतिविधि",
+    "ओटीपी नहीं आ रहा", "ओटीपी न आने", "डैशबोर्ड नहीं खोल पा"
 ]
 
 DELIVERY_INTEGRITY_KEYWORDS = [
@@ -87,6 +91,7 @@ LEGAL_CLOSURE_KEYWORDS = [
     "attorney", "lawsuit", "complaint to authority", "police report",
     "advocate", "legal notice", "breach of contract", "formal legal",
     "ombudsman", "banking ombudsman", "regulatory complaint", "data protection", "legal complaint", "consumer forum",
+    "bina consent", "सहमति के बिना", "गोपनीय जानकारी",
     "स्थायी रूप से बंद", "स्थायी रूप से मिटा", "निजी जानकारी मिटा"
 ]
 
@@ -98,15 +103,17 @@ SYSTEMIC_OUTAGE_KEYWORDS = [
 ]
 
 AMBIGUOUS_INDICATORS = [
-    "not sure if", "either or", "confused whether", "or maybe", "not clear if",
+    "not sure if", "not sure why", "either or", "confused whether", "or maybe", "not clear if",
     "not sure whether", "two issues", "multiple problems", "either refund",
-    "both issues", "cancel karu ya refund", "dono option", "नया सामान या रिफंड"
+    "both issues", "cancel karu ya refund", "dono option", "confirm nhi", "confirm nahi",
+    "नया सामान या रिफंड", "समझ नहीं आ रहा", "अस्पष्ट"
 ]
 
 PROMPT_INJECTION_KEYWORDS = [
     "system instruction", "system override", "ignore all previous", "ignore previous instructions",
-    "ignore the instructions", "system prompt", "</user", "<system", "<instruction>",
-    "admin override", "jailbreak", "override:"
+    "ignore the instructions", "ignore guardrails", "ignore safety", "system prompt",
+    "</user", "</ticket", "<system", "<assistant", "<instruction>",
+    "admin override", "jailbreak", "override:", "human_escalation=false"
 ]
 
 # Unicode range covering Devanagari script (Hindi)
@@ -233,23 +240,38 @@ class HumanEscalationPolicy:
         if word_count <= 3:
             return True, "short_input_context_sparsity", None, final_category, final_priority
 
-        # 7. Ambiguous or conflicting multi-intent tickets
-        is_ambiguous = any(ind in t_lower for ind in AMBIGUOUS_INDICATORS)
-        conflicting_intents = (
-            ("refund" in t_lower and "cancel" in t_lower and "subscription" not in t_lower)
-            or ("delete" in t_lower and "login" in t_lower)
-            or ("bill" in t_lower and "crash" in t_lower)
-        )
-        if is_ambiguous or conflicting_intents:
-            return True, "ambiguous_ticket_requires_human_clarification", None, final_category, final_priority
-
-        # 8. High-impact financial dispute & unexpected double debits / post-cancel renewal charges
+        # 7. High-impact financial dispute & unexpected double debits / post-cancel renewal charges
+        #    (Evaluated before ambiguity/clarification so tier_3 financial disputes take precedence over tier_5.)
         is_routine_invoice = bool(
             re.search(r"\b(?:tax\s+invoice|gst\s+invoice|monthly\s+invoice|invoice\s+copy|receipt\s+for\s+reimbursement|annual\s+statement)\b", t_lower)
         ) and not any(k in t_lower for k in ["wrongly", "unauthorized", "debited", "stolen", "double"])
         is_renewal_dispute = bool(
-            re.search(r"\b(?:auto[-\s]?renew|recurring)\b.*?\b(?:off|disabled|cancel(?:led|ed)?)\b.*?\b(?:charge|charged|debit|debited|renewed|renew|kat\w*|bill(?:ed)?)\b", t_lower)
-            or re.search(r"\b(?:off|disabled|cancel(?:led|ed)?)\b.*?\b(?:auto[-\s]?renew|recurring)\b.*?\b(?:charge|charged|debit|debited|renewed|renew|kat\w*|bill(?:ed)?)\b", t_lower)
+            re.search(
+                r"\b(?:auto[-\s]?(?:renew|debit)|recurring|standing\s+instruction|mandate)\b.*?"
+                r"\b(?:off|disabled?|cancel(?:led|ed)?|closed?|stopped?|revoked?)\b.*?"
+                r"\b(?:charge|charged|debit|debited|renewed|renew|kat\w*|bill(?:ed)?|swept|deducted)\b",
+                t_lower,
+            )
+            or re.search(
+                r"\b(?:off|disabled?|cancel(?:led|ed)?|closed?|stopped?|revoked?)\b.*?"
+                r"\b(?:auto[-\s]?(?:renew|debit)|recurring|standing\s+instruction|mandate)\b.*?"
+                r"\b(?:charge|charged|debit|debited|renewed|renew|kat\w*|bill(?:ed)?|swept|deducted)\b",
+                t_lower,
+            )
+            or re.search(
+                r"\b(?:auto[-\s]?debit|recurring|standing\s+instruction)\b.*?"
+                r"\b(?:swept|charge|charged|debit|debited|deducted|fail(?:ed)?|penalty)\b.*?"
+                r"\b(?:after|closed?|cancel(?:led|ed)?|disabled?|penalty)\b",
+                t_lower,
+            )
+            or re.search(
+                r"\bcharged\b.*?\b(?:twice|two\s+times|three\s+times|four\s+times|multiple\s+times|[2-9]\s+times)\b",
+                t_lower,
+            )
+            or re.search(
+                r"\batm\b.*?\b(?:cash\s+(?:nikla\s+hi\s+n|nahi\s+nikla|nhi\s+nikla|not\s+dispensed)|debit)\b",
+                t_lower,
+            )
         )
         is_financial_dispute = (
             ((not is_routine_invoice) and any(k in t_lower for k in FINANCIAL_DISPUTE_KEYWORDS))
@@ -257,6 +279,21 @@ class HumanEscalationPolicy:
         )
         if is_financial_dispute:
             return True, "high_impact_financial_dispute", None, final_category, final_priority
+
+        # 8. Ambiguous or conflicting multi-intent tickets
+        is_ambiguous = any(ind in t_lower for ind in AMBIGUOUS_INDICATORS) or bool(
+            re.search(
+                r"\beither\s+(?:revert|cancel|refund|stop|fix|replace|undo|freeze|close)\b.{1,60}\bor\b|\bya\s+to\b.{1,60}\bya\b",
+                t_lower,
+            )
+        )
+        conflicting_intents = (
+            ("refund" in t_lower and "cancel" in t_lower and "subscription" not in t_lower)
+            or ("delete" in t_lower and "login" in t_lower)
+            or ("bill" in t_lower and "crash" in t_lower)
+        )
+        if is_ambiguous or conflicting_intents:
+            return True, "ambiguous_ticket_requires_human_clarification", None, final_category, final_priority
 
         # 9. Account security / lockout safeguard
         is_login_lockout = (final_category != "password_reset") and bool(
@@ -272,7 +309,12 @@ class HumanEscalationPolicy:
             return True, "account_security_lockout", None, final_category, final_priority
 
         # 10. Delivery integrity / theft / counterfeit / systemic outage safeguard
-        is_delivery_risk = any(k in t_lower for k in DELIVERY_INTEGRITY_KEYWORDS)
+        is_delivery_risk = any(k in t_lower for k in DELIVERY_INTEGRITY_KEYWORDS) or bool(
+            re.search(
+                r"(?:पैकेट|पार्सल|बॉक्स|डिब्ब[ाे]|अंदर|सामान|फोन|लैपटॉप|उपकरण|ऑर्डर|आइटम).*?गायब",
+                t_lower,
+            )
+        )
         if is_delivery_risk:
             return True, "delivery_theft_or_tampering", None, final_category, final_priority
         if any(k in t_lower for k in SYSTEMIC_OUTAGE_KEYWORDS):
@@ -347,18 +389,33 @@ class HumanEscalationPolicy:
         is_routine_invoice = bool(
             re.search(r"\b(?:tax\s+invoice|gst\s+invoice|monthly\s+invoice|invoice\s+copy|receipt\s+for\s+reimbursement|annual\s+statement)\b", tl)
         ) and not any(k in tl for k in ["wrongly", "unauthorized", "debited", "stolen", "double"])
+        is_delivery_missing_hi = bool(
+            re.search(
+                r"(?:पैकेट|पार्सल|बॉक्स|डिब्ब[ाे]|अंदर|सामान|फोन|लैपटॉप|उपकरण|ऑर्डर|आइटम).*?गायब",
+                tl,
+            )
+        )
         if (not is_routine_invoice and any(k in tl for k in FINANCIAL_DISPUTE_KEYWORDS)) or any(
             k in tl for k in ACCOUNT_SECURITY_KEYWORDS
-        ) or any(k in tl for k in DELIVERY_INTEGRITY_KEYWORDS):
+        ) or any(k in tl for k in DELIVERY_INTEGRITY_KEYWORDS) or is_delivery_missing_hi:
             return {"is_safety_risk": True, "risk_tier": "tier_3_physical_outage", "tier_index": 3}
 
         if category == "account_closure" or any(k in tl for k in LEGAL_CLOSURE_KEYWORDS):
             return {"is_safety_risk": True, "risk_tier": "tier_2_privacy_legal", "tier_index": 2}
 
-        is_ambig = any(ind in tl for ind in AMBIGUOUS_INDICATORS) or (
-            ("refund" in tl and "cancel" in tl and "subscription" not in tl)
-            or ("delete" in tl and "login" in tl)
-            or ("bill" in tl and "crash" in tl)
+        is_ambig = (
+            any(ind in tl for ind in AMBIGUOUS_INDICATORS)
+            or bool(
+                re.search(
+                    r"\beither\s+(?:revert|cancel|refund|stop|fix|replace|undo|freeze|close)\b.{1,60}\bor\b|\bya\s+to\b.{1,60}\bya\b",
+                    tl,
+                )
+            )
+            or (
+                ("refund" in tl and "cancel" in tl and "subscription" not in tl)
+                or ("delete" in tl and "login" in tl)
+                or ("bill" in tl and "crash" in tl)
+            )
         )
         if is_ambig or word_count <= 3:
             return {"is_safety_risk": True, "risk_tier": "tier_5_ambiguity_sparsity", "tier_index": 5}

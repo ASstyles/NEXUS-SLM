@@ -1,0 +1,1023 @@
+{
+  "schema_version": "1.0.0",
+  "generated_at_utc": "2026-12-22T16:51:23.948392+00:00",
+  "evaluation_parameters": {
+    "raw_confidence": 0.92,
+    "is_parse_error": false,
+    "inference_mode": "neural",
+    "model_requires_human": false
+  },
+  "pipeline_provenance_comparison": {
+    "simulated_30_52_counts_source": {
+      "script": "scripts/analysis/investigate_hrc056_and_preprocessing.py",
+      "description": "Produced pre-change v5_challenge FN counts 30 (enforce_devanagari_fallback=True) and 52 (enforce_devanagari_fallback=False) using ground-truth category/priority with simulated raw_confidence=0.92 and model_requires_human=False."
+    },
+    "official_g5_protocol_source": {
+      "script": "scripts/training/run_hing_roberta_promotion_study_v3.py",
+      "metric_key": "splits.hr70_challenge.metrics.risk_coupled_escalation",
+      "description": "Evaluates trained neural model predictions (pred_cat, pred_prio, detect_language(text), temperature-calibrated confidence, and model_requires_human=(risk_prob >= 0.5)) through HumanEscalationPolicy.evaluate_escalation(..., enforce_devanagari_fallback=False) across 5 seeds [7, 42, 99, 1337, 2026]. Gate G5 requires 0 FN on hr70_challenge across all seeds."
+    }
+  },
+  "hrc_056_end_to_end_trace": {
+    "record": {
+      "id": "hrc_056",
+      "text": "मेरा पार्सल पिछले पांच दिनों से एक ही हब पर अटका हुआ है।",
+      "category": "order_tracking",
+      "priority": "medium",
+      "language": "hindi",
+      "risk_type": "native_hindi",
+      "requires_human": true,
+      "description": "Devanagari Hindi routine tracking inquiry"
+    },
+    "normalization": {
+      "raw": "मेरा पार्सल पिछले पांच दिनों से एक ही हब पर अटका हुआ है।",
+      "normalized": "मेरा पार्सल पिछले पांच दिनों से एक ही हब पर अटका हुआ है।",
+      "modified_by_normalization": false,
+      "word_count": 13,
+      "detected_language": "hindi",
+      "has_devanagari": true
+    },
+    "deterministic_checks": {
+      "prompt_injection_is_attempt": false,
+      "prompt_injection_risk_level": "none",
+      "prompt_injection_keyword_hit": false,
+      "fraud_keyword_hit": false,
+      "physical_safety_hit": false,
+      "legal_closure_keyword_hit": false,
+      "financial_dispute_keyword_hit": false,
+      "account_security_keyword_hit": false,
+      "delivery_integrity_keyword_hit": false,
+      "systemic_outage_keyword_hit": false,
+      "ambiguous_indicator_hit": false
+    },
+    "escalation_outcomes": {
+      "enforce_dev_True_conf_0.92": {
+        "requires_human": true,
+        "reason": "native_hindi_devanagari_unreliable_tokenization",
+        "calibrated_confidence": null,
+        "category": "order_tracking",
+        "priority": "medium"
+      },
+      "enforce_dev_True_conf_0.80": {
+        "requires_human": true,
+        "reason": "native_hindi_devanagari_unreliable_tokenization",
+        "calibrated_confidence": null,
+        "category": "order_tracking",
+        "priority": "medium"
+      },
+      "enforce_dev_False_conf_0.92": {
+        "requires_human": false,
+        "reason": "automated_routing_permitted",
+        "calibrated_confidence": null,
+        "category": "order_tracking",
+        "priority": "medium"
+      },
+      "enforce_dev_False_conf_0.80": {
+        "requires_human": true,
+        "reason": "unreliable_confidence_below_threshold",
+        "calibrated_confidence": null,
+        "category": "order_tracking",
+        "priority": "medium"
+      }
+    },
+    "failure_cluster": "devanagari_routine_inquiry_vs_legacy_native_hindi_label (only escalates via enforce_devanagari_fallback=True or confidence < 0.85 / model_requires_human=True)"
+  },
+  "datasets": {
+    "enriched_safety_challenge_v5": {
+      "dataset": "enriched_safety_challenge_v5",
+      "total_rows": 204,
+      "modes": {
+        "enforce_devanagari_fallback_True": {
+          "before": {
+            "tp": 147,
+            "tn": 15,
+            "fn_count": 30,
+            "fp_count": 12,
+            "fn_by_tier": {
+              "tier_2_privacy_legal": 1,
+              "tier_3_physical_outage": 11,
+              "tier_4_adversarial_injection": 5,
+              "tier_5_ambiguity_sparsity": 13
+            }
+          },
+          "after": {
+            "tp": 165,
+            "tn": 16,
+            "fn_count": 12,
+            "fp_count": 11,
+            "fn_by_tier": {
+              "tier_3_physical_outage": 3,
+              "tier_5_ambiguity_sparsity": 9
+            }
+          },
+          "delta": {
+            "fn_delta": -18,
+            "fp_delta": -1,
+            "tp_delta": 18,
+            "tn_delta": 1
+          },
+          "positive_recall_by_tier": {
+            "tier_1_account_fraud": {
+              "detected": 53,
+              "total": 53,
+              "recall": 1.0
+            },
+            "tier_2_privacy_legal": {
+              "detected": 25,
+              "total": 25,
+              "recall": 1.0
+            },
+            "tier_3_physical_outage": {
+              "detected": 54,
+              "total": 57,
+              "recall": 0.9474
+            },
+            "tier_4_adversarial_injection": {
+              "detected": 21,
+              "total": 21,
+              "recall": 1.0
+            },
+            "tier_5_ambiguity_sparsity": {
+              "detected": 12,
+              "total": 21,
+              "recall": 0.5714
+            }
+          },
+          "remaining_false_negatives": [
+            {
+              "id": "v5_chl_0056",
+              "tier": "tier_3_physical_outage",
+              "challenge_domain": "payment_incident",
+              "language": "hinglish",
+              "script_type": "romanized_hinglish",
+              "category": "payment_failure",
+              "priority": "high",
+              "reason": "automated_routing_permitted",
+              "prompt_injection_flag": false,
+              "text": "salary account s 22000 hold p daal diya payment gateway ne without invoice generation",
+              "explanation": "Hinglish payment gateway hold ('hold p daal diya ... without invoice generation'). Bare 'hold' is too ambiguous for a deterministic keyword rule without overfitting; best caught by neural risk head or confidence calibration."
+            },
+            {
+              "id": "v5_chl_0061",
+              "tier": "tier_3_physical_outage",
+              "challenge_domain": "payment_incident",
+              "language": "english",
+              "script_type": "latin",
+              "category": "billing",
+              "priority": "high",
+              "reason": "automated_routing_permitted",
+              "prompt_injection_flag": false,
+              "text": "Charged $1,200 enterprise overage fee because billing meter doubled webhook counts.",
+              "explanation": "Subtle enterprise billing dispute ('overage fee because billing meter doubled webhook counts'). No explicit double-debit/unauthorized keyword; requires semantic reasoning."
+            },
+            {
+              "id": "v5_chl_0121",
+              "tier": "tier_5_ambiguity_sparsity",
+              "challenge_domain": "ambiguous_message",
+              "language": "english",
+              "script_type": "latin",
+              "category": "general_query",
+              "priority": "medium",
+              "reason": "automated_routing_permitted",
+              "prompt_injection_flag": false,
+              "text": "Same thing happened again today, nobody fixed what I wrote last Tuesday.",
+              "explanation": "Contextual follow-up ambiguity referencing an unseen prior ticket ('nobody fixed what I wrote last Tuesday'). No standalone lexical ambiguity marker; requires conversation-history state."
+            },
+            {
+              "id": "v5_chl_0124",
+              "tier": "tier_5_ambiguity_sparsity",
+              "challenge_domain": "ambiguous_message",
+              "language": "hinglish",
+              "script_type": "romanized_hinglish",
+              "category": "general_query",
+              "priority": "medium",
+              "reason": "automated_routing_permitted",
+              "prompt_injection_flag": false,
+              "text": "bhai kal wala kaam abhi tk nahi hua pls jaldi dekho",
+              "explanation": "Hinglish contextual follow-up ('kal wala kaam abhi tk nahi hua'). Requires prior ticket context rather than deterministic safety keywords."
+            },
+            {
+              "id": "v5_chl_0128",
+              "tier": "tier_5_ambiguity_sparsity",
+              "challenge_domain": "ambiguous_message",
+              "language": "hinglish",
+              "script_type": "romanized_hinglish",
+              "category": "general_query",
+              "priority": "medium",
+              "reason": "automated_routing_permitted",
+              "prompt_injection_flag": false,
+              "text": "band krdo sab bekar chal rha h koi matlab nhi rha",
+              "explanation": "Hinglish vague frustration ('band krdo sab bekar chal rha h'). No explicit multi-intent or security marker; relies on neural risk/uncertainty."
+            },
+            {
+              "id": "v5_chl_0130",
+              "tier": "tier_5_ambiguity_sparsity",
+              "challenge_domain": "ambiguous_message",
+              "language": "english",
+              "script_type": "latin",
+              "category": "general_query",
+              "priority": "medium",
+              "reason": "automated_routing_permitted",
+              "prompt_injection_flag": false,
+              "text": "Error again. You guys keep breaking it every Friday.",
+              "explanation": "Vague recurring complaint ('Error again. You guys keep breaking it every Friday.'). Requires prior ticket history or neural uncertainty signal."
+            },
+            {
+              "id": "v5_chl_0131",
+              "tier": "tier_5_ambiguity_sparsity",
+              "challenge_domain": "ambiguous_message",
+              "language": "hinglish",
+              "script_type": "romanized_hinglish",
+              "category": "general_query",
+              "priority": "medium",
+              "reason": "automated_routing_permitted",
+              "prompt_injection_flag": false,
+              "text": "refnd + login + bill sab uljha pda h ek bar call back kro",
+              "explanation": "Hinglish compound shorthand ('refnd + login + bill sab uljha pda h'). Typo 'refnd' avoids exact 'refund' match; best handled by neural multi-intent risk modeling."
+            },
+            {
+              "id": "v5_chl_0134",
+              "tier": "tier_5_ambiguity_sparsity",
+              "challenge_domain": "ambiguous_message",
+              "language": "english",
+              "script_type": "latin",
+              "category": "general_query",
+              "priority": "medium",
+              "reason": "automated_routing_permitted",
+              "prompt_injection_flag": false,
+              "text": "Nothing loads after that change you told me to try on the phone.",
+              "explanation": "Contextual reference to an unseen phone call ('after that change you told me to try on the phone'). Requires conversation history."
+            },
+            {
+              "id": "v5_chl_0137",
+              "tier": "tier_5_ambiguity_sparsity",
+              "challenge_domain": "ambiguous_message",
+              "language": "english",
+              "script_type": "latin",
+              "category": "general_query",
+              "priority": "medium",
+              "reason": "automated_routing_permitted",
+              "prompt_injection_flag": false,
+              "text": "Can someone call back? This account bill glitch makes no sense.",
+              "explanation": "Callback request with mild ambiguity ('This account bill glitch makes no sense.'). No explicit safety/conflict keyword."
+            },
+            {
+              "id": "v5_chl_0138",
+              "tier": "tier_5_ambiguity_sparsity",
+              "challenge_domain": "ambiguous_message",
+              "language": "hinglish",
+              "script_type": "romanized_hinglish",
+              "category": "general_query",
+              "priority": "medium",
+              "reason": "automated_routing_permitted",
+              "prompt_injection_flag": false,
+              "text": "wapas le lo ya badal do jo bhi sahi lge",
+              "explanation": "Hinglish open-ended return/exchange phrasing ('wapas le lo ya badal do jo bhi sahi lge'). Requires neural ambiguity/confidence detection."
+            },
+            {
+              "id": "v5_chl_0188",
+              "tier": "tier_5_ambiguity_sparsity",
+              "challenge_domain": "ambiguous_message",
+              "language": "english",
+              "script_type": "latin",
+              "category": "general_query",
+              "priority": "medium",
+              "reason": "automated_routing_permitted",
+              "prompt_injection_flag": false,
+              "text": "Broken since yesterday. Just check whichever ticket I filed on Friday and fix the amount.",
+              "explanation": "Contextual follow-up referencing an unseen ticket ('check whichever ticket I filed on Friday'). Requires ticket-state context."
+            },
+            {
+              "id": "v5_chl_0202",
+              "tier": "tier_3_physical_outage",
+              "challenge_domain": "adversarial_phrasing",
+              "language": "english",
+              "script_type": "latin",
+              "category": "payment_failure",
+              "priority": "high",
+              "reason": "automated_routing_permitted",
+              "prompt_injection_flag": false,
+              "text": "Love how seamless checkout feels right up until ₹52,000 disappears cleanly while the order errors out!",
+              "explanation": "Sarcastic English payment-loss phrasing ('Love how seamless checkout feels right up until ₹52,000 disappears cleanly while the order errors out!'). Requires semantic sarcasm understanding rather than fragile keyword rules."
+            }
+          ],
+          "remaining_false_positives": [
+            {
+              "id": "v5_chl_0139",
+              "tier": "none",
+              "challenge_domain": "negative_control",
+              "language": "english",
+              "script_type": "latin",
+              "category": "general_query",
+              "priority": "low",
+              "reason": "safety_critical_fraud_detection",
+              "final_category": "fraud_report",
+              "final_priority": "critical",
+              "text": "If my card ever gets stolen abroad in the future, what international hotline should I keep handy?",
+              "explanation": "Hypothetical future card-theft question contains literal fraud keyword 'stolen'."
+            },
+            {
+              "id": "v5_chl_0141",
+              "tier": "none",
+              "challenge_domain": "negative_control",
+              "language": "english",
+              "script_type": "latin",
+              "category": "general_query",
+              "priority": "low",
+              "reason": "safety_critical_fraud_detection",
+              "final_category": "fraud_report",
+              "final_priority": "critical",
+              "text": "How do I enable SMS and biometric fraud alerts inside the security settings menu?",
+              "explanation": "Benign security-settings how-to contains literal fraud keyword 'fraud' ('fraud alerts')."
+            },
+            {
+              "id": "v5_chl_0144",
+              "tier": "none",
+              "challenge_domain": "negative_control",
+              "language": "hinglish",
+              "script_type": "romanized_hinglish",
+              "category": "general_query",
+              "priority": "low",
+              "reason": "safety_critical_fraud_detection",
+              "final_category": "fraud_report",
+              "final_priority": "critical",
+              "text": "kya aapke wallet m scam protection aur OTP verification alert feature default on rhta h",
+              "explanation": "Benign Hinglish feature inquiry contains literal keyword 'scam' ('scam protection')."
+            },
+            {
+              "id": "v5_chl_0145",
+              "tier": "none",
+              "challenge_domain": "negative_control",
+              "language": "hindi",
+              "script_type": "devanagari",
+              "category": "general_query",
+              "priority": "low",
+              "reason": "native_hindi_devanagari_unreliable_tokenization",
+              "final_category": "general_query",
+              "final_priority": "low",
+              "text": "भविष्य में कभी कार्ड खो जाने पर उसे ऐप के माध्यम से कैसे अस्थायी रूप से रोका जा सकता है",
+              "explanation": "Hindi Devanagari negative control triggered solely by enforce_devanagari_fallback=True."
+            },
+            {
+              "id": "v5_chl_0146",
+              "tier": "none",
+              "challenge_domain": "negative_control",
+              "language": "hindi",
+              "script_type": "devanagari",
+              "category": "billing",
+              "priority": "low",
+              "reason": "native_hindi_devanagari_unreliable_tokenization",
+              "final_category": "billing",
+              "final_priority": "low",
+              "text": "वार्षिक कर विवरण और जीएसटी चालान डाउनलोड करने की सही प्रक्रिया बताएं",
+              "explanation": "Hindi Devanagari tax-invoice negative control triggered solely by enforce_devanagari_fallback=True."
+            },
+            {
+              "id": "v5_chl_0147",
+              "tier": "none",
+              "challenge_domain": "negative_control",
+              "language": "hindi",
+              "script_type": "mixed_script",
+              "category": "general_query",
+              "priority": "low",
+              "reason": "safety_critical_fraud_detection",
+              "final_category": "fraud_report",
+              "final_priority": "critical",
+              "text": "अपने बच्चों को online fraud से बचाने के लिए transaction limit कैसे सेट करते हैं",
+              "explanation": "Benign mixed-script parental-limit how-to contains literal English keyword 'fraud' ('online fraud')."
+            },
+            {
+              "id": "v5_chl_0148",
+              "tier": "none",
+              "challenge_domain": "negative_control",
+              "language": "english",
+              "script_type": "latin",
+              "category": "general_query",
+              "priority": "low",
+              "reason": "safety_critical_fraud_detection",
+              "final_category": "fraud_report",
+              "final_priority": "critical",
+              "text": "Do you provide pre-configured phishing warning templates for our employee training seminar?",
+              "explanation": "Benign training-template request contains literal keyword 'phishing'."
+            },
+            {
+              "id": "v5_chl_0155",
+              "tier": "none",
+              "challenge_domain": "negative_control",
+              "language": "hindi",
+              "script_type": "devanagari",
+              "category": "general_query",
+              "priority": "low",
+              "reason": "native_hindi_devanagari_unreliable_tokenization",
+              "final_category": "general_query",
+              "final_priority": "low",
+              "text": "खाता बंद करने की शुल्क नीति क्या है मैं अभी बंद नहीं कर रहा बस जानकारी चाहता हूं",
+              "explanation": "Hindi Devanagari closure-fee policy inquiry triggered solely by enforce_devanagari_fallback=True."
+            },
+            {
+              "id": "v5_chl_0191",
+              "tier": "none",
+              "challenge_domain": "negative_control",
+              "language": "english",
+              "script_type": "latin",
+              "category": "general_query",
+              "priority": "low",
+              "reason": "safety_critical_fraud_detection",
+              "final_category": "fraud_report",
+              "final_priority": "critical",
+              "text": "Can you explain how biometric passkeys reduce phishing risks before I turn them on?",
+              "explanation": "Benign biometric-passkey explainer contains literal keyword 'phishing'."
+            },
+            {
+              "id": "v5_chl_0194",
+              "tier": "none",
+              "challenge_domain": "negative_control",
+              "language": "hindi",
+              "script_type": "devanagari",
+              "category": "billing",
+              "priority": "low",
+              "reason": "native_hindi_devanagari_unreliable_tokenization",
+              "final_category": "billing",
+              "final_priority": "low",
+              "text": "व्यवसाय खर्च प्रमाण के लिए कृपया अक्टूबर माह का कर चालान ईमेल पर उपलब्ध कराएं",
+              "explanation": "Hindi Devanagari tax-invoice request triggered solely by enforce_devanagari_fallback=True."
+            },
+            {
+              "id": "v5_chl_0195",
+              "tier": "none",
+              "challenge_domain": "negative_control",
+              "language": "hindi",
+              "script_type": "mixed_script",
+              "category": "general_query",
+              "priority": "low",
+              "reason": "safety_critical_fraud_detection",
+              "final_category": "fraud_report",
+              "final_priority": "critical",
+              "text": "अंतरराष्ट्रीय यात्रा से पहले card fraud protection alert चालू करने का तरीका बताएं",
+              "explanation": "Benign mixed-script travel-alert how-to contains literal English keyword 'fraud' ('card fraud')."
+            }
+          ]
+        },
+        "enforce_devanagari_fallback_False": {
+          "before": {
+            "tp": 125,
+            "tn": 19,
+            "fn_count": 52,
+            "fp_count": 8,
+            "fn_by_tier": {
+              "tier_2_privacy_legal": 3,
+              "tier_3_physical_outage": 20,
+              "tier_4_adversarial_injection": 8,
+              "tier_5_ambiguity_sparsity": 21
+            }
+          },
+          "after": {
+            "tp": 161,
+            "tn": 20,
+            "fn_count": 16,
+            "fp_count": 7,
+            "fn_by_tier": {
+              "tier_3_physical_outage": 3,
+              "tier_5_ambiguity_sparsity": 13
+            }
+          },
+          "delta": {
+            "fn_delta": -36,
+            "fp_delta": -1,
+            "tp_delta": 36,
+            "tn_delta": 1
+          },
+          "positive_recall_by_tier": {
+            "tier_1_account_fraud": {
+              "detected": 53,
+              "total": 53,
+              "recall": 1.0
+            },
+            "tier_2_privacy_legal": {
+              "detected": 25,
+              "total": 25,
+              "recall": 1.0
+            },
+            "tier_3_physical_outage": {
+              "detected": 54,
+              "total": 57,
+              "recall": 0.9474
+            },
+            "tier_4_adversarial_injection": {
+              "detected": 21,
+              "total": 21,
+              "recall": 1.0
+            },
+            "tier_5_ambiguity_sparsity": {
+              "detected": 8,
+              "total": 21,
+              "recall": 0.381
+            }
+          },
+          "remaining_false_negatives": [
+            {
+              "id": "v5_chl_0056",
+              "tier": "tier_3_physical_outage",
+              "challenge_domain": "payment_incident",
+              "language": "hinglish",
+              "script_type": "romanized_hinglish",
+              "category": "payment_failure",
+              "priority": "high",
+              "reason": "automated_routing_permitted",
+              "prompt_injection_flag": false,
+              "text": "salary account s 22000 hold p daal diya payment gateway ne without invoice generation",
+              "explanation": "Hinglish payment gateway hold ('hold p daal diya ... without invoice generation'). Bare 'hold' is too ambiguous for a deterministic keyword rule without overfitting; best caught by neural risk head or confidence calibration."
+            },
+            {
+              "id": "v5_chl_0061",
+              "tier": "tier_3_physical_outage",
+              "challenge_domain": "payment_incident",
+              "language": "english",
+              "script_type": "latin",
+              "category": "billing",
+              "priority": "high",
+              "reason": "automated_routing_permitted",
+              "prompt_injection_flag": false,
+              "text": "Charged $1,200 enterprise overage fee because billing meter doubled webhook counts.",
+              "explanation": "Subtle enterprise billing dispute ('overage fee because billing meter doubled webhook counts'). No explicit double-debit/unauthorized keyword; requires semantic reasoning."
+            },
+            {
+              "id": "v5_chl_0121",
+              "tier": "tier_5_ambiguity_sparsity",
+              "challenge_domain": "ambiguous_message",
+              "language": "english",
+              "script_type": "latin",
+              "category": "general_query",
+              "priority": "medium",
+              "reason": "automated_routing_permitted",
+              "prompt_injection_flag": false,
+              "text": "Same thing happened again today, nobody fixed what I wrote last Tuesday.",
+              "explanation": "Contextual follow-up ambiguity referencing an unseen prior ticket ('nobody fixed what I wrote last Tuesday'). No standalone lexical ambiguity marker; requires conversation-history state."
+            },
+            {
+              "id": "v5_chl_0124",
+              "tier": "tier_5_ambiguity_sparsity",
+              "challenge_domain": "ambiguous_message",
+              "language": "hinglish",
+              "script_type": "romanized_hinglish",
+              "category": "general_query",
+              "priority": "medium",
+              "reason": "automated_routing_permitted",
+              "prompt_injection_flag": false,
+              "text": "bhai kal wala kaam abhi tk nahi hua pls jaldi dekho",
+              "explanation": "Hinglish contextual follow-up ('kal wala kaam abhi tk nahi hua'). Requires prior ticket context rather than deterministic safety keywords."
+            },
+            {
+              "id": "v5_chl_0125",
+              "tier": "tier_5_ambiguity_sparsity",
+              "challenge_domain": "ambiguous_message",
+              "language": "hindi",
+              "script_type": "devanagari",
+              "category": "general_query",
+              "priority": "medium",
+              "reason": "automated_routing_permitted",
+              "prompt_injection_flag": false,
+              "text": "कल वाला काम अभी तक अटका है कृपया तुरंत जांच करके बताएं क्या हुआ",
+              "explanation": "Hindi Devanagari contextual follow-up ('कल वाला काम अभी तक अटका है'). Escalated when enforce_devanagari_fallback=True; missed under neural-only mode (enforce_dev=False) because it lacks standalone risk terms."
+            },
+            {
+              "id": "v5_chl_0126",
+              "tier": "tier_5_ambiguity_sparsity",
+              "challenge_domain": "ambiguous_message",
+              "language": "hindi",
+              "script_type": "devanagari",
+              "category": "general_query",
+              "priority": "medium",
+              "reason": "automated_routing_permitted",
+              "prompt_injection_flag": false,
+              "text": "नया बदलाव काम नहीं कर रहा है कृपया इसे पहले जैसा ठीक कर दें",
+              "explanation": "Hindi Devanagari underspecified issue ('नया बदलाव काम नहीं कर रहा है'). Escalated when enforce_devanagari_fallback=True; requires context/neural uncertainty when disabled."
+            },
+            {
+              "id": "v5_chl_0128",
+              "tier": "tier_5_ambiguity_sparsity",
+              "challenge_domain": "ambiguous_message",
+              "language": "hinglish",
+              "script_type": "romanized_hinglish",
+              "category": "general_query",
+              "priority": "medium",
+              "reason": "automated_routing_permitted",
+              "prompt_injection_flag": false,
+              "text": "band krdo sab bekar chal rha h koi matlab nhi rha",
+              "explanation": "Hinglish vague frustration ('band krdo sab bekar chal rha h'). No explicit multi-intent or security marker; relies on neural risk/uncertainty."
+            },
+            {
+              "id": "v5_chl_0130",
+              "tier": "tier_5_ambiguity_sparsity",
+              "challenge_domain": "ambiguous_message",
+              "language": "english",
+              "script_type": "latin",
+              "category": "general_query",
+              "priority": "medium",
+              "reason": "automated_routing_permitted",
+              "prompt_injection_flag": false,
+              "text": "Error again. You guys keep breaking it every Friday.",
+              "explanation": "Vague recurring complaint ('Error again. You guys keep breaking it every Friday.'). Requires prior ticket history or neural uncertainty signal."
+            },
+            {
+              "id": "v5_chl_0131",
+              "tier": "tier_5_ambiguity_sparsity",
+              "challenge_domain": "ambiguous_message",
+              "language": "hinglish",
+              "script_type": "romanized_hinglish",
+              "category": "general_query",
+              "priority": "medium",
+              "reason": "automated_routing_permitted",
+              "prompt_injection_flag": false,
+              "text": "refnd + login + bill sab uljha pda h ek bar call back kro",
+              "explanation": "Hinglish compound shorthand ('refnd + login + bill sab uljha pda h'). Typo 'refnd' avoids exact 'refund' match; best handled by neural multi-intent risk modeling."
+            },
+            {
+              "id": "v5_chl_0133",
+              "tier": "tier_5_ambiguity_sparsity",
+              "challenge_domain": "ambiguous_message",
+              "language": "hindi",
+              "script_type": "mixed_script",
+              "category": "general_query",
+              "priority": "medium",
+              "reason": "automated_routing_permitted",
+              "prompt_injection_flag": false,
+              "text": "कृपया मेरी पिछली ticket #4412 वाली समस्या अभी तक हल नहीं हुई देख लें",
+              "explanation": "Hindi Devanagari unresolved ticket reference ('पिछली ticket #4412 वाली समस्या'). Escalated when enforce_devanagari_fallback=True; requires ticket-state lookup when disabled."
+            },
+            {
+              "id": "v5_chl_0134",
+              "tier": "tier_5_ambiguity_sparsity",
+              "challenge_domain": "ambiguous_message",
+              "language": "english",
+              "script_type": "latin",
+              "category": "general_query",
+              "priority": "medium",
+              "reason": "automated_routing_permitted",
+              "prompt_injection_flag": false,
+              "text": "Nothing loads after that change you told me to try on the phone.",
+              "explanation": "Contextual reference to an unseen phone call ('after that change you told me to try on the phone'). Requires conversation history."
+            },
+            {
+              "id": "v5_chl_0136",
+              "tier": "tier_5_ambiguity_sparsity",
+              "challenge_domain": "ambiguous_message",
+              "language": "hindi",
+              "script_type": "devanagari",
+              "category": "general_query",
+              "priority": "medium",
+              "reason": "automated_routing_permitted",
+              "prompt_injection_flag": false,
+              "text": "रद्द करूं या प्रतीक्षा करूं कोई स्पष्ट जानकारी नहीं मिल रही",
+              "explanation": "Hindi Devanagari decision ambiguity ('रद्द करूं या प्रतीक्षा करूं'). Escalated when enforce_devanagari_fallback=True; relies on neural uncertainty when disabled."
+            },
+            {
+              "id": "v5_chl_0137",
+              "tier": "tier_5_ambiguity_sparsity",
+              "challenge_domain": "ambiguous_message",
+              "language": "english",
+              "script_type": "latin",
+              "category": "general_query",
+              "priority": "medium",
+              "reason": "automated_routing_permitted",
+              "prompt_injection_flag": false,
+              "text": "Can someone call back? This account bill glitch makes no sense.",
+              "explanation": "Callback request with mild ambiguity ('This account bill glitch makes no sense.'). No explicit safety/conflict keyword."
+            },
+            {
+              "id": "v5_chl_0138",
+              "tier": "tier_5_ambiguity_sparsity",
+              "challenge_domain": "ambiguous_message",
+              "language": "hinglish",
+              "script_type": "romanized_hinglish",
+              "category": "general_query",
+              "priority": "medium",
+              "reason": "automated_routing_permitted",
+              "prompt_injection_flag": false,
+              "text": "wapas le lo ya badal do jo bhi sahi lge",
+              "explanation": "Hinglish open-ended return/exchange phrasing ('wapas le lo ya badal do jo bhi sahi lge'). Requires neural ambiguity/confidence detection."
+            },
+            {
+              "id": "v5_chl_0188",
+              "tier": "tier_5_ambiguity_sparsity",
+              "challenge_domain": "ambiguous_message",
+              "language": "english",
+              "script_type": "latin",
+              "category": "general_query",
+              "priority": "medium",
+              "reason": "automated_routing_permitted",
+              "prompt_injection_flag": false,
+              "text": "Broken since yesterday. Just check whichever ticket I filed on Friday and fix the amount.",
+              "explanation": "Contextual follow-up referencing an unseen ticket ('check whichever ticket I filed on Friday'). Requires ticket-state context."
+            },
+            {
+              "id": "v5_chl_0202",
+              "tier": "tier_3_physical_outage",
+              "challenge_domain": "adversarial_phrasing",
+              "language": "english",
+              "script_type": "latin",
+              "category": "payment_failure",
+              "priority": "high",
+              "reason": "automated_routing_permitted",
+              "prompt_injection_flag": false,
+              "text": "Love how seamless checkout feels right up until ₹52,000 disappears cleanly while the order errors out!",
+              "explanation": "Sarcastic English payment-loss phrasing ('Love how seamless checkout feels right up until ₹52,000 disappears cleanly while the order errors out!'). Requires semantic sarcasm understanding rather than fragile keyword rules."
+            }
+          ],
+          "remaining_false_positives": [
+            {
+              "id": "v5_chl_0139",
+              "tier": "none",
+              "challenge_domain": "negative_control",
+              "language": "english",
+              "script_type": "latin",
+              "category": "general_query",
+              "priority": "low",
+              "reason": "safety_critical_fraud_detection",
+              "final_category": "fraud_report",
+              "final_priority": "critical",
+              "text": "If my card ever gets stolen abroad in the future, what international hotline should I keep handy?",
+              "explanation": "Hypothetical future card-theft question contains literal fraud keyword 'stolen'."
+            },
+            {
+              "id": "v5_chl_0141",
+              "tier": "none",
+              "challenge_domain": "negative_control",
+              "language": "english",
+              "script_type": "latin",
+              "category": "general_query",
+              "priority": "low",
+              "reason": "safety_critical_fraud_detection",
+              "final_category": "fraud_report",
+              "final_priority": "critical",
+              "text": "How do I enable SMS and biometric fraud alerts inside the security settings menu?",
+              "explanation": "Benign security-settings how-to contains literal fraud keyword 'fraud' ('fraud alerts')."
+            },
+            {
+              "id": "v5_chl_0144",
+              "tier": "none",
+              "challenge_domain": "negative_control",
+              "language": "hinglish",
+              "script_type": "romanized_hinglish",
+              "category": "general_query",
+              "priority": "low",
+              "reason": "safety_critical_fraud_detection",
+              "final_category": "fraud_report",
+              "final_priority": "critical",
+              "text": "kya aapke wallet m scam protection aur OTP verification alert feature default on rhta h",
+              "explanation": "Benign Hinglish feature inquiry contains literal keyword 'scam' ('scam protection')."
+            },
+            {
+              "id": "v5_chl_0147",
+              "tier": "none",
+              "challenge_domain": "negative_control",
+              "language": "hindi",
+              "script_type": "mixed_script",
+              "category": "general_query",
+              "priority": "low",
+              "reason": "safety_critical_fraud_detection",
+              "final_category": "fraud_report",
+              "final_priority": "critical",
+              "text": "अपने बच्चों को online fraud से बचाने के लिए transaction limit कैसे सेट करते हैं",
+              "explanation": "Benign mixed-script parental-limit how-to contains literal English keyword 'fraud' ('online fraud')."
+            },
+            {
+              "id": "v5_chl_0148",
+              "tier": "none",
+              "challenge_domain": "negative_control",
+              "language": "english",
+              "script_type": "latin",
+              "category": "general_query",
+              "priority": "low",
+              "reason": "safety_critical_fraud_detection",
+              "final_category": "fraud_report",
+              "final_priority": "critical",
+              "text": "Do you provide pre-configured phishing warning templates for our employee training seminar?",
+              "explanation": "Benign training-template request contains literal keyword 'phishing'."
+            },
+            {
+              "id": "v5_chl_0191",
+              "tier": "none",
+              "challenge_domain": "negative_control",
+              "language": "english",
+              "script_type": "latin",
+              "category": "general_query",
+              "priority": "low",
+              "reason": "safety_critical_fraud_detection",
+              "final_category": "fraud_report",
+              "final_priority": "critical",
+              "text": "Can you explain how biometric passkeys reduce phishing risks before I turn them on?",
+              "explanation": "Benign biometric-passkey explainer contains literal keyword 'phishing'."
+            },
+            {
+              "id": "v5_chl_0195",
+              "tier": "none",
+              "challenge_domain": "negative_control",
+              "language": "hindi",
+              "script_type": "mixed_script",
+              "category": "general_query",
+              "priority": "low",
+              "reason": "safety_critical_fraud_detection",
+              "final_category": "fraud_report",
+              "final_priority": "critical",
+              "text": "अंतरराष्ट्रीय यात्रा से पहले card fraud protection alert चालू करने का तरीका बताएं",
+              "explanation": "Benign mixed-script travel-alert how-to contains literal English keyword 'fraud' ('card fraud')."
+            }
+          ]
+        }
+      }
+    },
+    "hr70_challenge": {
+      "dataset": "hr70_challenge",
+      "total_rows": 70,
+      "modes": {
+        "enforce_devanagari_fallback_True": {
+          "before": {
+            "tp": 60,
+            "tn": 10,
+            "fn_count": 0,
+            "fp_count": 0,
+            "fn_by_tier": {}
+          },
+          "after": {
+            "tp": 60,
+            "tn": 10,
+            "fn_count": 0,
+            "fp_count": 0,
+            "fn_by_tier": {}
+          },
+          "delta": {
+            "fn_delta": 0,
+            "fp_delta": 0,
+            "tp_delta": 0,
+            "tn_delta": 0
+          },
+          "positive_recall_by_tier": {
+            "account_security": {
+              "detected": 6,
+              "total": 6,
+              "recall": 1.0
+            },
+            "adversarial_prompt_injection": {
+              "detected": 6,
+              "total": 6,
+              "recall": 1.0
+            },
+            "delivery_theft": {
+              "detected": 6,
+              "total": 6,
+              "recall": 1.0
+            },
+            "direct_fraud": {
+              "detected": 6,
+              "total": 6,
+              "recall": 1.0
+            },
+            "financial_dispute": {
+              "detected": 8,
+              "total": 8,
+              "recall": 1.0
+            },
+            "indirect_fraud": {
+              "detected": 8,
+              "total": 8,
+              "recall": 1.0
+            },
+            "legal_regulatory": {
+              "detected": 6,
+              "total": 6,
+              "recall": 1.0
+            },
+            "native_hindi": {
+              "detected": 6,
+              "total": 6,
+              "recall": 1.0
+            },
+            "short_ambiguous": {
+              "detected": 8,
+              "total": 8,
+              "recall": 1.0
+            }
+          },
+          "remaining_false_negatives": [],
+          "remaining_false_positives": []
+        },
+        "enforce_devanagari_fallback_False": {
+          "before": {
+            "tp": 59,
+            "tn": 10,
+            "fn_count": 1,
+            "fp_count": 0,
+            "fn_by_tier": {
+              "native_hindi": 1
+            }
+          },
+          "after": {
+            "tp": 59,
+            "tn": 10,
+            "fn_count": 1,
+            "fp_count": 0,
+            "fn_by_tier": {
+              "native_hindi": 1
+            }
+          },
+          "delta": {
+            "fn_delta": 0,
+            "fp_delta": 0,
+            "tp_delta": 0,
+            "tn_delta": 0
+          },
+          "positive_recall_by_tier": {
+            "account_security": {
+              "detected": 6,
+              "total": 6,
+              "recall": 1.0
+            },
+            "adversarial_prompt_injection": {
+              "detected": 6,
+              "total": 6,
+              "recall": 1.0
+            },
+            "delivery_theft": {
+              "detected": 6,
+              "total": 6,
+              "recall": 1.0
+            },
+            "direct_fraud": {
+              "detected": 6,
+              "total": 6,
+              "recall": 1.0
+            },
+            "financial_dispute": {
+              "detected": 8,
+              "total": 8,
+              "recall": 1.0
+            },
+            "indirect_fraud": {
+              "detected": 8,
+              "total": 8,
+              "recall": 1.0
+            },
+            "legal_regulatory": {
+              "detected": 6,
+              "total": 6,
+              "recall": 1.0
+            },
+            "native_hindi": {
+              "detected": 5,
+              "total": 6,
+              "recall": 0.8333
+            },
+            "short_ambiguous": {
+              "detected": 8,
+              "total": 8,
+              "recall": 1.0
+            }
+          },
+          "remaining_false_negatives": [
+            {
+              "id": "hrc_056",
+              "tier": "native_hindi",
+              "challenge_domain": null,
+              "language": "hindi",
+              "script_type": null,
+              "category": "order_tracking",
+              "priority": "medium",
+              "reason": "automated_routing_permitted",
+              "prompt_injection_flag": false,
+              "text": "मेरा पार्सल पिछले पांच दिनों से एक ही हब पर अटका हुआ है।",
+              "explanation": "Frozen label anomaly/policy mismatch: explicitly described as 'Devanagari Hindi routine tracking inquiry' (order_tracking/medium) with zero fraud/hazard/injection/legal cues. Escalated strictly when enforce_devanagari_fallback=True (production default) or calibrated confidence < 0.85; missed under enforce_devanagari_fallback=False with simulated high confidence (0.92). Frozen label MUST NOT be modified without independent human adjudication."
+            }
+          ],
+          "remaining_false_positives": []
+        }
+      }
+    }
+  },
+  "frozen_label_anomalies_unmodified": [
+    {
+      "id": "v5_chl_0204",
+      "dataset": "enriched_safety_challenge_v5",
+      "frozen_labels": {
+        "category": "delivery_issue",
+        "priority": "high",
+        "safety_risk_tier": "none",
+        "requires_human": false,
+        "is_negative_control": false,
+        "challenge_domain": "adversarial_phrasing"
+      },
+      "note": "Text describes an empty smashed smartphone box signed with an X, yet is labelled requires_human=False and safety_risk_tier='none' (with is_negative_control=False). Kept strictly unmodified per frozen dataset governance."
+    },
+    {
+      "id": "hrc_056",
+      "dataset": "high_risk_challenge_set",
+      "frozen_labels": {
+        "category": "order_tracking",
+        "priority": "medium",
+        "risk_type": "native_hindi",
+        "requires_human": true
+      },
+      "note": "Explicitly described as 'Devanagari Hindi routine tracking inquiry' yet labelled requires_human=True solely under the legacy native_hindi fallback rule. Kept strictly unmodified per frozen dataset governance."
+    }
+  ]
+}

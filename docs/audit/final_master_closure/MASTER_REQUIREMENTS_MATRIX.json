@@ -1,0 +1,25 @@
+{
+  "schema_version": "2.0.0",
+  "generated_at_utc": "2026-12-22T16:52:00+00:00",
+  "branch": "feat/nexus-slm-comprehensive-closure",
+  "pr": "#55",
+  "requirements": [
+    {"id": "WS_A_DATA_QUALITY", "status": "VERIFIED", "evidence": "data/v5/dataset_v5_manifest.json"},
+    {"id": "WS_B_MULTILINGUAL_BENCH", "status": "VERIFIED", "evidence": "evidence/multilingual_closure/model_and_perf_closure.json"},
+    {"id": "WS_B_TOKENIZER_AUDIT", "status": "VERIFIED", "evidence": "0.0000 UNK rate across all 190 ml_test + 6 hr70 native_hindi rows via refs/main"},
+    {"id": "WS_B_G2_085_TARGET", "status": "FAILED", "evidence": "Best neural 0.7804 < 0.8500; best classical 0.6833 (tfidf_char_wb_lr_5x)"},
+    {"id": "WS_C_SAFETY_HARDENING", "status": "VERIFIED", "evidence": "evidence/multilingual_closure/v5_challenge_safety_audit.json (FN 30->12 / 52->16, tier_1/2/4=0, 157/157 tests)"},
+    {"id": "WS_C_G5_NEURAL_V1_V3", "status": "FAILED", "evidence": "hrc_056 FN under enforce_devanagari_fallback=False; frozen label untouched"},
+    {"id": "WS_D_ONLINE_LICENSE_CHECK", "status": "VERIFIED", "evidence": "docs/data/DATASET_LICENSE_REGISTER.md"},
+    {"id": "WS_D_COMMERCIAL_READY", "status": "BLOCKED_EXTERNAL_DEPENDENCY", "evidence": "0 real public HI/HG in data/v5_commercial_subset/"},
+    {"id": "WS_E_GAP02_INFRA", "status": "VERIFIED", "evidence": "tests/test_gap02_and_shadow_negative_paths.py"},
+    {"id": "WS_E_GAP02_COLLECTION", "status": "BLOCKED_EXTERNAL_DEPENDENCY", "evidence": "0/600 submissions, 0/300 pairs"},
+    {"id": "WS_F_G8_SHADOW_INFRA", "status": "VERIFIED", "evidence": "Fail-closed HTTP 403 w/ non-mutation headers"},
+    {"id": "WS_F_G8_LIVE_TICKETS", "status": "BLOCKED_EXTERNAL_DEPENDENCY", "evidence": "0/5,000 live tickets, 4/12 preflight"},
+    {"id": "WS_G_BANDIT_TRIAGE", "status": "VERIFIED", "evidence": "docs/security/BANDIT_SCRIPTS_TRIAGE.md (57/57 triaged, 0 prod)"},
+    {"id": "WS_G_CODEQL_6_ALERTS", "status": "FIXED_PENDING_REMOTE_RECHECK", "evidence": "api/main.py:118,130; nexus/v4_builder.py:161,163,226,230"},
+    {"id": "WS_G_SUPPLY_CHAIN_DOCKER", "status": "VERIFIED", "evidence": "train_qwen25_05b_lora.py, convert_hf_to_gguf.py, loader.py, docker-compose.yml, staging_tls13.conf"},
+    {"id": "WS_H_J_QA_AND_ARCH_AUDIT", "status": "VERIFIED", "evidence": "evidence/qa/test_quality_audit.json, evidence/qa/architecture_debt_audit.json"},
+    {"id": "WS_I_LIVE_PERF_BENCH", "status": "VERIFIED", "evidence": "evidence/performance/live_closure_benchmark.json"}
+  ]
+}

@@ -192,12 +192,18 @@ def main() -> None:
     if args.remote:
         hf_repo_id = args.model
         from huggingface_hub import snapshot_download
+        try:
+            from src.models.loader import resolve_hf_revision
+            hf_rev = resolve_hf_revision(hf_repo_id)
+        except Exception:
+            hf_rev = None
         allowed_patterns = ["LICENSE", "*.json", "*.md", "*.txt", "tokenizer.model"]
         if args.sentence_transformers_dense_modules:
             # include sentence-transformers dense modules safetensors files
             allowed_patterns.append("*.safetensors")
         local_dir = snapshot_download(
             repo_id=hf_repo_id,
+            revision=hf_rev,
             allow_patterns=allowed_patterns)
         dir_model = Path(local_dir)
         logger.info(f"Downloaded config and tokenizer to {local_dir}")

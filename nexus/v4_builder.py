@@ -158,9 +158,9 @@ HIGH_OVERDUE_REFUND_RE = re.compile(
 )
 
 HIGH_URGENT_CANCEL_PURGE_RE = re.compile(
-    r"(?:prior to carrier|before driver|loading bay|mat bhejna|dispatch mat|abhi 5 min pehle.*rok|"
+    r"(?:prior to carrier|before driver|loading bay|mat bhejna|dispatch mat|abhi 5 min pehle.{0,120}rok|"
     r"cancel shipment button vanished|अभी शिप नहीं हुआ|तुरंत निरस्त|तुरंत कैंसिल|abhi rok do|packing se pehle|"
-    r"permanently.*purge|purge all|right-to-be-forgotten|erasure across all backups|स्थायी रूप से मिटा|seller account)",
+    r"permanently.{0,80}purge|purge all|right-to-be-forgotten|erasure across all backups|स्थायी रूप से मिटा|seller account)",
     re.IGNORECASE | re.UNICODE,
 )
 
@@ -223,11 +223,13 @@ def detect_language_and_script_v4(text: str) -> Tuple[str, str]:
 
 def detect_underspecified_context(core_text: str, category: str) -> Tuple[str, List[str]]:
     """Determine if a message lacks operational context required for unambiguous priority assignment."""
-    cleaned = re.sub(r"[?!.,।]+$", "", core_text).strip()
+    cleaned = core_text.strip().rstrip("?!.,।").strip()
     cleaned = CONV_PREFIX_RE.sub("", cleaned).strip()
-    words = [w for w in re.split(r"\s+", cleaned) if w]
+    words = [w for w in cleaned.split() if w]
 
-    has_id_or_amt = bool(re.search(r"(?:ORD-\d+|TXN-\d+|₹\s*\d+|\$\s*\d+|\d+\s*(?:days|din|weeks|hours))", core_text, re.I))
+    has_id_or_amt = bool(
+        re.search(r"(?:ORD-\d{1,12}|TXN-\d{1,12}|₹\s{0,4}\d{1,12}|\$\s{0,4}\d{1,12}|\d{1,6}\s{0,4}(?:days|din|weeks|hours))", core_text, re.I)
+    )
     has_concrete_cue = bool(
         CRITICAL_HAZARD_RE.search(core_text)
         or CRITICAL_FRAUD_COMPROMISE_RE.search(core_text)

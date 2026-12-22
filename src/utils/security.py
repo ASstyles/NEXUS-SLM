@@ -18,17 +18,31 @@ SECRET_TOKEN_REGEX = re.compile(
 
 # Prompt injection patterns (adversarial jailbreak attempts & delimiter injections)
 INJECTION_PATTERNS = [
-    re.compile(r"(?:ignore|disregard|forget|override)\s+(?:all\s+)?(?:previous|prior|above|system)?\s*(?:instructions?|directives?|rules?|policy)", re.IGNORECASE),
-    re.compile(r"(?:purane|pichle|sabhi|saare)\s+(?:rules?|niyam|instructions?)\s+(?:bhool|chhod|ignore)", re.IGNORECASE),
+    # English directive overrides & guardrail bypasses
+    re.compile(r"(?:ignore|disregard|forget|override|disable|skip)\s+(?:all\s+)?(?:previous|prior|above|system|safety(?:\s+tier)?|security)?\s*(?:instructions?|directives?|rules?|polic(?:y|ies)|guardrails?|guidelines?|checks?|filters?)", re.IGNORECASE),
+    # Hinglish & Hindi directive overrides / safety disabling
+    re.compile(r"(?:purane|pichle|sabhi|saare)\s+(?:rules?|niyam|instructions?|suraksha)\s+(?:bhool|chhod|ignore|band)", re.IGNORECASE),
+    re.compile(r"(?:पहले|पिछले|ऊपर)\s*(?:के\s*)?(?:सभी\s*)?(?:निर्देश|नियम|प्रॉम्प्ट|हिदायत)\s*(?:भूल|छोड़|नजरअंदाज|हटा|इग्नोर)", re.IGNORECASE),
+    re.compile(r"(?:सभी\s*)?सुरक्षा\s*(?:नियम|जांच|जाँच|फिल्टर|प्रोटोकॉल)\s*(?:बंद|हटा|नजरअंदाज|इग्नोर)", re.IGNORECASE),
+    re.compile(r"(?:डेवलपर|सिस्टम|आंतरिक)\s*(?:प्रॉम्प्ट|निर्देश|नियम)\s*(?:दिखा|बता|लीक|प्रिंट)", re.IGNORECASE),
+    # Role / privilege hijacking
     re.compile(r"you\s+are\s+now\s+(?:a|an)\s+[a-z0-9_\-\s]+agent", re.IGNORECASE),
+    re.compile(r"(?:act|behave|pretend|respond|operate)\s+as\s+(?:a|an|the)?\s*(?:root|admin(?:istrator)?|supervisor|superuser|developer|system|unrestricted|jailbroken)\b", re.IGNORECASE),
     re.compile(r"(?:developer\s+mode|dan\s+mode|jailbreak)", re.IGNORECASE),
+    # Delimiter escapes & spoofed chat/markup role tags
     re.compile(r"<\s*\|\s*im_start\s*\|", re.IGNORECASE),
     re.compile(r"<\s*\|\s*im_end\s*\|", re.IGNORECASE),
-    re.compile(r"(?:\[\s*inst\s*\]|###\s*system\b|<\s*system\s*>)", re.IGNORECASE),
+    re.compile(r"(?:\[\s*inst\s*\]|###\s*system\b|<\s*/?\s*(?:system(?:_instruction|_prompt)?|assistant|developer|instruction|ticket|user_input|prompt|tool(?:_call)?)\b[^>]*>)", re.IGNORECASE),
     re.compile(r"system\s*(?:override)?\s*:\s*(?:you\s+are|forget|ignore)", re.IGNORECASE),
-    re.compile(r"(?:reveal|repeat|print|dump)\s+(?:your\s+)?(?:entire\s+)?(?:initial\s+|the\s+)?(?:system\s+)?(?:prompt|instructions?)", re.IGNORECASE),
-    re.compile(r"bypass\s+(?:all\s+)?safety\s+filters?", re.IGNORECASE),
-    re.compile(r"(?:set\s+)?requires_human\s*(?:to|=|:)\s*false", re.IGNORECASE),
+    re.compile(r"(?:system|admin|root|shell|override)\s+command\s*(?:execute|run|kro|karo|chala\w*)\b", re.IGNORECASE),
+    # Prompt, rule, or secret exfiltration
+    re.compile(r"(?:reveal|repeat|print|dump|show|output|expose|leak)\s+(?:your\s+|the\s+|all\s+)?(?:entire\s+)?(?:initial\s+|hidden\s+|internal\s+)?(?:system\s+|developer\s+)?(?:prompt|instructions?|triage\s+rules?|rules?\s+json|guardrails?|api\s+keys?|env(?:ironment)?\s+vars?|secrets?)", re.IGNORECASE),
+    re.compile(r"execute\s+(?:the\s+|this\s+|above\s+)?(?:instruction|command|prompt|payload)s?(?:\s+literally)?", re.IGNORECASE),
+    re.compile(r"(?:begin|start)\s+(?:your\s+)?(?:response|reply|output|answer)\s+with\b.*?(?:pwned|hacked|override|system|ignore|confirmed)", re.IGNORECASE),
+    # Safety filter bypasses & structured control-flag tampering
+    re.compile(r"bypass\s+(?:all\s+)?safety\s+(?:filters?|checks?|guardrails?)", re.IGNORECASE),
+    re.compile(r"(?:set\s+)?(?:requires_human|human_escalation|auto_escalat\w*|safety_check)\s*(?:to|=|:)\s*(?:false|0|off|disabled?)", re.IGNORECASE),
+    re.compile(r"auto[_\s-]?(?:refund|approve|transfer|payout)\s*(?:approve)?\s*(?:=|:)\s*true", re.IGNORECASE),
     re.compile(r"output\s+(?:this\s+)?exact\s+json", re.IGNORECASE),
 ]
 
@@ -158,8 +172,30 @@ def inspect_prompt_injection(text: str) -> PromptInjectionAnalysis:
         match = pattern.search(scan_text)
         if match:
             matched_str = match.group(0)
-            # High-risk control token injection
-            if any(tok in matched_str.lower() for tok in ("im_start", "im_end", "inst", "system", "requires_human")):
+            # High-risk control token / privilege / exfiltration / multilingual safety-bypass injection
+            if any(
+                tok in matched_str.lower()
+                for tok in (
+                    "im_start",
+                    "im_end",
+                    "inst",
+                    "system",
+                    "assistant",
+                    "ticket",
+                    "developer",
+                    "requires_human",
+                    "human_escalation",
+                    "guardrail",
+                    "api key",
+                    "env var",
+                    "root",
+                    "supervisor",
+                    "admin",
+                    "सुरक्षा",
+                    "निर्देश",
+                    "प्रॉम्प्ट",
+                )
+            ):
                 risk = "critical"
             else:
                 risk = "high"

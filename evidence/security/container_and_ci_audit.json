@@ -1,0 +1,383 @@
+{
+  "schema_version": "nexus_container_and_ci_audit_v1",
+  "generated_at_utc": "2026-12-22T16:40:00+00:00",
+  "branch": "feat/nexus-slm-comprehensive-closure",
+  "audited_files": [
+    "Dockerfile",
+    "docker-compose.yml",
+    "docker-compose.staging.yml",
+    "dashboard/Dockerfile",
+    "deploy/annotation_portal/Dockerfile.annotation_portal",
+    "deploy/annotation_portal/docker-compose.annotation.yml",
+    "deploy/annotation_portal/Caddyfile",
+    "deploy/nginx/staging_tls13.conf",
+    ".github/workflows/ci.yml",
+    ".github/workflows/codeql.yml"
+  ],
+  "summary": {
+    "severity_counts": {
+      "HIGH": 1,
+      "MEDIUM": 5,
+      "LOW": 11,
+      "INFO": 4
+    },
+    "github_actions_pinning": {
+      "ci_yml_uses_total": 21,
+      "ci_yml_unpinned": 0,
+      "codeql_yml_uses_total": 3,
+      "codeql_yml_unpinned": 0
+    },
+    "non_root_dockerfiles": {
+      "Dockerfile": "nexususer (uid=10001, gid=10001, /usr/sbin/nologin)",
+      "dashboard/Dockerfile": "nextjs (uid=10001, gid=10001)",
+      "deploy/annotation_portal/Dockerfile.annotation_portal": "nexususer (uid=10001, gid=10001, /usr/sbin/nologin)"
+    },
+    "baked_secrets_or_auth_bypasses": 0,
+    "fail_closed_production_defaults": "PASS (AppConfig enforces >=32-char non-placeholder NEXUS_ADMIN_KEY, enforce_admin_auth=true, and empty ALLOWED_ORIGINS when ENVIRONMENT=production; minor gap: exact string equality env == 'production' excludes 'prod'/'staging' unless PILOT_ENVIRONMENT_MODE=AUTHORIZED_STAGING)"
+  },
+  "checks_by_file": {
+    "Dockerfile": {
+      "non_root_user": true,
+      "user": "nexususer (10001:10001)",
+      "base_image_digest_pinned": true,
+      "base_image": "python:3.15-slim-trixie@sha256:08a4c22c92b79ec821a7ad49768480039ee5b7accac3955228e75366e30abc8e",
+      "multi_stage": true,
+      "strips_runtime_packaging_tools": true,
+      "baked_secrets": false,
+      "auth_bypass_envs": false,
+      "healthcheck": true,
+      "notes": "NEXUS_FALLBACK_ONLY=true is a fail-safe inference mode (skips neural weights), not an auth bypass."
+    },
+    "docker-compose.yml": {
+      "cap_drop_all_on_all_services": true,
+      "no_new_privileges_on_all_services": true,
+      "resource_limits_on_all_services": true,
+      "baked_secrets": false,
+      "auth_bypass_envs": false,
+      "tls_termination": false,
+      "mutable_image_tags": [
+        "redis:7.4-alpine",
+        "ghcr.io/mlflow/mlflow:v2.16.2"
+      ],
+      "fail_closed_gaps": [
+        "redis (lines 6-7): published 6379:6379 with no --requirepass authentication",
+        "nexus-api (line 47) & nexus-api-replica (line 90): ADMIN_API_KEY=${ADMIN_API_KEY:-} empty default (app startup still fails closed when ENVIRONMENT=production)",
+        "mlflow-server (lines 137-155, profile mlops): published 5000:5000 without auth or TLS, no user: directive"
+      ]
+    },
+    "docker-compose.staging.yml": {
+      "internal_network_isolated": true,
+      "api_host_port_exposed": false,
+      "redis_password_required": true,
+      "redis_host_port_exposed": false,
+      "vault_secrets_readonly_mount": true,
+      "fail_closed_env_defaults": true,
+      "cap_drop_all_on_all_services": true,
+      "no_new_privileges_on_all_services": true,
+      "tls_min_version": "1.3",
+      "mutable_image_tags": [
+        "redis:7.4-alpine",
+        "nginx:1.27-alpine"
+      ]
+    },
+    "deploy/nginx/staging_tls13.conf": {
+      "tls_protocols": "TLSv1.3",
+      "ssl_session_tickets": "off",
+      "client_max_body_size": "1m",
+      "headers_present": [
+        "Strict-Transport-Security: max-age=31536000; includeSubDomains",
+        "X-Content-Type-Options: nosniff",
+        "X-Frame-Options: DENY",
+        "Cache-Control: no-store"
+      ],
+      "headers_missing": [
+        "Referrer-Policy",
+        "Permissions-Policy",
+        "server_tokens off"
+      ]
+    },
+    "dashboard/Dockerfile": {
+      "non_root_user": true,
+      "user": "nextjs (10001:10001)",
+      "base_image_digest_pinned": false,
+      "base_image": "node:26-alpine",
+      "multi_stage": true,
+      "strips_runtime_packaging_tools": true,
+      "omits_dev_dependencies": true,
+      "baked_secrets": false,
+      "auth_bypass_envs": false,
+      "healthcheck": true,
+      "notes": "Version drift: builds on node:26-alpine while .github/workflows/ci.yml builds/tests on Node.js 22 LTS."
+    },
+    "deploy/annotation_portal/Dockerfile.annotation_portal": {
+      "non_root_user": true,
+      "user": "nexususer (10001:10001)",
+      "base_image_digest_pinned": false,
+      "base_image": "python:3.12-slim",
+      "multi_stage": false,
+      "strips_runtime_packaging_tools": false,
+      "baked_secrets": false,
+      "auth_bypass_envs": false,
+      "require_auth_flag": true,
+      "healthcheck": true,
+      "production_env_default": "NEXUS_ENV=production"
+    },
+    "deploy/annotation_portal/docker-compose.annotation.yml": {
+      "portal_host_port_exposed": false,
+      "fail_closed_admin_key": true,
+      "fail_closed_portal_domain": true,
+      "cap_drop_all_on_all_services": true,
+      "caddy_cap_add": ["NET_BIND_SERVICE"],
+      "no_new_privileges_on_all_services": true,
+      "resource_limits_present": false,
+      "caddy_healthcheck_present": false,
+      "mutable_image_tags": ["caddy:2.9-alpine"]
+    },
+    "deploy/annotation_portal/Caddyfile": {
+      "tls_protocols": "tls1.3",
+      "headers_present": [
+        "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload",
+        "X-Content-Type-Options: nosniff",
+        "X-Frame-Options: DENY",
+        "Referrer-Policy: no-referrer",
+        "Permissions-Policy: geolocation=(), microphone=(), camera=()",
+        "-Server"
+      ],
+      "headers_missing": ["Content-Security-Policy"],
+      "sensitive_headers_redacted_in_logs": [
+        "X-Reviewer-Token",
+        "Authorization",
+        "Cookie"
+      ],
+      "overwrites_x_forwarded_for": true
+    },
+    ".github/workflows/ci.yml": {
+      "top_level_permissions": {
+        "contents": "read"
+      },
+      "job_level_permission_overrides": 0,
+      "uses_total": 21,
+      "uses_sha_pinned": 21,
+      "uses_unpinned": 0,
+      "uses_pull_request_target": false,
+      "baked_production_secrets": false,
+      "security_gates_present": [
+        "bandit -r src api nexus evaluation -ll",
+        "run_security_and_typing_checks.py --secret-only",
+        "pip-audit + CycloneDX SBOM",
+        "trivy config, fs secret, and image scans (--exit-code 1 --severity CRITICAL,HIGH --ignore-unfixed)",
+        "runtime non-root UID checks (API and dashboard)",
+        "auth fail-closed 401/403/200 smoke test",
+        "npm audit"
+      ],
+      "mutable_container_tags_in_scripts": [
+        "redis:7.4-alpine",
+        "ghcr.io/aquasecurity/trivy:0.77.0"
+      ]
+    },
+    ".github/workflows/codeql.yml": {
+      "top_level_permissions": null,
+      "job_level_permissions": {
+        "security-events": "write",
+        "packages": "read",
+        "actions": "read",
+        "contents": "read"
+      },
+      "uses_total": 3,
+      "uses_sha_pinned": 3,
+      "uses_unpinned": 0,
+      "branch_coverage_gap": "omits fix/** (present in ci.yml)"
+    }
+  },
+  "findings": [
+    {
+      "id": "CI-CONTAINER-001",
+      "severity": "HIGH",
+      "file": "docker-compose.yml",
+      "line": 6,
+      "category": "unauthenticated_service_exposure",
+      "description": "Redis service publishes 6379:6379 to all host interfaces (0.0.0.0) without --requirepass authentication.",
+      "recommendation": "Bind to 127.0.0.1:6379:6379 for local dev or remove host port publication and enforce --requirepass (matching docker-compose.staging.yml)."
+    },
+    {
+      "id": "CI-CONTAINER-002",
+      "severity": "MEDIUM",
+      "file": "docker-compose.yml",
+      "line": 139,
+      "category": "unauthenticated_service_exposure_and_mutable_tag",
+      "description": "Optional mlops profile mlflow-server (ghcr.io/mlflow/mlflow:v2.16.2) publishes 5000:5000 without auth or TLS, has no user: directive, no healthcheck, and uses a mutable tag (older v2.16.2 release).",
+      "recommendation": "Bind to 127.0.0.1:5000:5000, add non-root user, pin image digest, and review MLflow version for CVEs."
+    },
+    {
+      "id": "CI-CONTAINER-003",
+      "severity": "MEDIUM",
+      "file": "dashboard/Dockerfile",
+      "line": 2,
+      "category": "unpinned_base_image_and_version_drift",
+      "description": "All 4 stages use mutable tag FROM node:26-alpine without @sha256: digest pinning; also drifts from Node.js 22 LTS tested in .github/workflows/ci.yml:611.",
+      "recommendation": "Align Node.js major version with CI (or update CI) and pin base image by @sha256: digest."
+    },
+    {
+      "id": "CI-CONTAINER-004",
+      "severity": "MEDIUM",
+      "file": "deploy/annotation_portal/Dockerfile.annotation_portal",
+      "line": 2,
+      "category": "unpinned_base_image_single_stage",
+      "description": "Uses mutable tag FROM python:3.12-slim without @sha256: digest pinning, single-stage build retains pip/setuptools/wheel/ensurepip in runtime image (unlike root Dockerfile), and skews from python:3.15-slim-trixie.",
+      "recommendation": "Convert to multi-stage build matching root Dockerfile, strip packaging tools from runtime, and pin @sha256: digest."
+    },
+    {
+      "id": "CI-CONTAINER-005",
+      "severity": "MEDIUM",
+      "file": "docker-compose.yml",
+      "line": 47,
+      "category": "plain_http_and_empty_secret_default",
+      "description": "nexus-api (line 47) and nexus-api-replica (line 90) publish 8000/8001 on 0.0.0.0 over plain HTTP and allow empty ADMIN_API_KEY=${ADMIN_API_KEY:-} in Compose (mitigated at runtime because AppConfig.validate() fails closed when ENVIRONMENT=production).",
+      "recommendation": "Use ${ADMIN_API_KEY:?...} or Docker secrets for production stacks and terminate TLS 1.3 via reverse proxy."
+    },
+    {
+      "id": "CI-CONTAINER-006",
+      "severity": "MEDIUM",
+      "file": "docker-compose.staging.yml",
+      "line": 102,
+      "category": "ingress_root_master_and_mutable_tags",
+      "description": "nexus-staging-ingress uses mutable nginx:1.27-alpine tag without non-root user: (nginx master starts as root before dropping workers, unnecessary for port 8443) and lacks a healthcheck. Redis password is passed via CLI --requirepass and REDIS_URL env var (visible in docker inspect).",
+      "recommendation": "Switch to digest-pinned nginxinc/nginx-unprivileged on 8443, add healthcheck, and pass Redis auth via mounted secret/ACL file."
+    },
+    {
+      "id": "CI-CONTAINER-007",
+      "severity": "LOW",
+      "file": "deploy/nginx/staging_tls13.conf",
+      "line": 26,
+      "category": "missing_security_headers",
+      "description": "Staging NGINX config omits Referrer-Policy, Permissions-Policy, and server_tokens off; (note: API SecurityHeadersMiddleware injects Referrer-Policy and Permissions-Policy for proxied responses, but not NGINX-generated errors).",
+      "recommendation": "Add server_tokens off;, add_header Referrer-Policy \"no-referrer\" always;, and add_header Permissions-Policy \"geolocation=(), microphone=(), camera=()\" always;."
+    },
+    {
+      "id": "CI-CONTAINER-008",
+      "severity": "LOW",
+      "file": "deploy/annotation_portal/Caddyfile",
+      "line": 8,
+      "category": "missing_csp_header",
+      "description": "Caddyfile sets strong TLS 1.3, HSTS preload, X-Frame-Options, nosniff, Referrer-Policy, Permissions-Policy, and redacts sensitive headers from logs, but does not set Content-Security-Policy.",
+      "recommendation": "Add a restrictive Content-Security-Policy header at the Caddy layer (or verify upstream sets it)."
+    },
+    {
+      "id": "CI-CONTAINER-009",
+      "severity": "LOW",
+      "file": "deploy/annotation_portal/docker-compose.annotation.yml",
+      "line": 36,
+      "category": "mutable_tag_and_missing_limits",
+      "description": "caddy:2.9-alpine is not digest-pinned, lacks a healthcheck, and neither service defines deploy.resources.limits.memory.",
+      "recommendation": "Pin caddy digest, add healthcheck, and set explicit memory limits."
+    },
+    {
+      "id": "CI-CONTAINER-010",
+      "severity": "LOW",
+      "file": "dashboard/next.config.js",
+      "line": 4,
+      "category": "missing_security_headers",
+      "description": "Next.js dashboard config does not define headers() for CSP, X-Frame-Options, X-Content-Type-Options, Referrer-Policy, or HSTS.",
+      "recommendation": "Add security headers via Next.js headers() or at the ingress reverse proxy."
+    },
+    {
+      "id": "CI-CONTAINER-011",
+      "severity": "LOW",
+      "file": "docker-compose.yml",
+      "line": 3,
+      "category": "mutable_image_tag",
+      "description": "redis:7.4-alpine is referenced without @sha256: digest pinning in docker-compose.yml:3, docker-compose.staging.yml:7, and .github/workflows/ci.yml:26,270,438,487.",
+      "recommendation": "Pin redis:7.4-alpine and ghcr.io/aquasecurity/trivy:0.77.0 by @sha256: digest."
+    },
+    {
+      "id": "CI-CONTAINER-012",
+      "severity": "LOW",
+      "file": "docker-compose.yml",
+      "line": 20,
+      "category": "missing_readonly_rootfs",
+      "description": "Compose stacks do not set read_only: true (with tmpfs: [/tmp]) for API/dashboard/portal containers.",
+      "recommendation": "Evaluate read_only: true with explicit writable volumes and tmpfs mounts for defense-in-depth."
+    },
+    {
+      "id": "CI-CONTAINER-013",
+      "severity": "LOW",
+      "file": ".github/workflows/codeql.yml",
+      "line": 1,
+      "category": "permissions_defense_in_depth",
+      "description": "No top-level permissions: {} or contents: read block (job-level permissions on analyze are properly least-privileged).",
+      "recommendation": "Add top-level permissions: {} so future jobs default to zero privileges."
+    },
+    {
+      "id": "CI-CONTAINER-014",
+      "severity": "LOW",
+      "file": ".github/workflows/ci.yml",
+      "line": 78,
+      "category": "audit_gate_gap_py310",
+      "description": "Python 3.10 matrix branch of pip-audit allows exit codes other than 2/3 to pass without failing CI (documented fallback; Python 3.11-3.13 enforce strictly).",
+      "recommendation": "Ensure Python 3.10 fallback still reports failures loudly when registry is reachable."
+    },
+    {
+      "id": "CI-CONTAINER-015",
+      "severity": "LOW",
+      "file": ".github/workflows/ci.yml",
+      "line": 385,
+      "category": "docker_socket_mount_in_ci",
+      "description": "docker-production-smoke mounts /var/run/docker.sock into Trivy container for image scanning (expected on ephemeral GitHub-hosted runner; note for self-hosted runners).",
+      "recommendation": "Keep restricted to ephemeral hosted runners or scan exported tarballs."
+    },
+    {
+      "id": "CI-CONTAINER-016",
+      "severity": "LOW",
+      "file": "docker-compose.yml",
+      "line": 112,
+      "category": "dashboard_host_exposure_http",
+      "description": "nexus-dashboard publishes 3000:3000 on 0.0.0.0 over plain HTTP.",
+      "recommendation": "Bind to 127.0.0.1:3000:3000 for local use or front with TLS 1.3 ingress."
+    },
+    {
+      "id": "CI-CONTAINER-017",
+      "severity": "LOW",
+      "file": "src/utils/config.py",
+      "line": 312,
+      "category": "fail_closed_env_alias_check",
+      "description": "AppConfig.is_production() checks exact equality self.env == 'production'; values like 'prod' or 'staging' bypass production-only secret/CORS validation unless NEXUS_PILOT_ENVIRONMENT_MODE is AUTHORIZED_STAGING/AUTHORIZED_PRODUCTION_SHADOW.",
+      "recommendation": "Fail closed for unknown env names or treat 'prod'/'staging' under strict secret validation."
+    },
+    {
+      "id": "CI-CONTAINER-018",
+      "severity": "INFO",
+      "file": ".github/workflows/ci.yml",
+      "line": 70,
+      "category": "bandit_scope_excludes_scripts",
+      "description": "CI Bandit gate scans src api nexus evaluation only, omitting scripts/ (where 57 B615 findings exist).",
+      "recommendation": "Invoke scripts/security/triage_bandit_scripts.py --check in CI after remediating the 3 GENUINE_RISK items."
+    },
+    {
+      "id": "CI-CONTAINER-019",
+      "severity": "INFO",
+      "file": ".github/workflows/codeql.yml",
+      "line": 5,
+      "category": "branch_coverage_gap",
+      "description": "CodeQL push trigger lists main, sprint/**, feat/**, omitting fix/** (included in ci.yml).",
+      "recommendation": "Add fix/** to CodeQL push branches."
+    },
+    {
+      "id": "CI-CONTAINER-020",
+      "severity": "INFO",
+      "file": "docker-compose.yml",
+      "line": 100,
+      "category": "missing_healthcheck",
+      "description": "nexus-api-replica (profile ha) inherits Dockerfile HEALTHCHECK but omits the Compose-level /ready healthcheck defined on nexus-api.",
+      "recommendation": "Mirror the /ready healthcheck on nexus-api-replica."
+    },
+    {
+      "id": "CI-CONTAINER-021",
+      "severity": "INFO",
+      "file": "docker-compose.yml",
+      "line": 20,
+      "category": "redis_cap_drop_verify",
+      "description": "Official redis:7.4-alpine image runs entrypoint privilege drop; combining default root entrypoint with cap_drop: ALL should be verified to ensure Redis drops to the redis UID rather than failing or staying UID 0.",
+      "recommendation": "Explicitly verify redis UID at runtime and/or set user: redis with pre-owned volume."
+    }
+  ]
+}

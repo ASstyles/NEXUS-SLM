@@ -115,7 +115,8 @@ def _verify_runtime_manifests() -> Dict[str, object]:
             if not v5_data.get("leakage_audit", {}).get("leakage_free", False):
                 issues.append("dataset_v5_manifest leakage_free != True")
         except Exception as exc:
-            issues.append(f"dataset_v5_manifest parse error: {exc}")
+            logger.warning("Dataset V5 manifest parse error: %s", exc)
+            issues.append("dataset_v5_manifest_parse_error")
 
     if mod_man_p.exists():
         try:
@@ -127,7 +128,8 @@ def _verify_runtime_manifests() -> Dict[str, object]:
                     if sha256_raw(ep) != entry["sha256"]:
                         issues.append(f"artifact_sha_mismatch:{entry['path']}")
         except Exception as exc:
-            issues.append(f"artifact_manifest parse error: {exc}")
+            logger.warning("Artifact manifest parse error: %s", exc)
+            issues.append("artifact_manifest_parse_error")
     else:
         issues.append("missing models/artifact_manifest.json")
 

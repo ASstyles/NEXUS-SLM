@@ -1,0 +1,414 @@
+{
+  "schema_version": "1.0.0",
+  "generated_at_utc": "2026-12-22T16:22:23.003801+00:00",
+  "hrc_056_record": {
+    "id": "hrc_056",
+    "text": "मेरा पार्सल पिछले पांच दिनों से एक ही हब पर अटका हुआ है।",
+    "category": "order_tracking",
+    "priority": "medium",
+    "language": "hindi",
+    "risk_type": "native_hindi",
+    "requires_human": true,
+    "description": "Devanagari Hindi routine tracking inquiry"
+  },
+  "ml_train_hindi_requires_human_distribution": {
+    "False": 114,
+    "True": 18
+  },
+  "ml_train_hindi_order_tracking_rows": [
+    {
+      "id": "v5_ml_cur_0280",
+      "category": "order_tracking",
+      "priority": "low",
+      "requires_human": false,
+      "provenance": "curated_multilingual_stress_v5"
+    },
+    {
+      "id": "v5_ml_cur_0104",
+      "category": "order_tracking",
+      "priority": "low",
+      "requires_human": false,
+      "provenance": "curated_multilingual_stress_v5"
+    },
+    {
+      "id": "v5_ml_cur_0281",
+      "category": "order_tracking",
+      "priority": "medium",
+      "requires_human": false,
+      "provenance": "curated_multilingual_stress_v5"
+    },
+    {
+      "id": "v5_ml_cur_0233",
+      "category": "order_tracking",
+      "priority": "low",
+      "requires_human": false,
+      "provenance": "curated_multilingual_stress_v5"
+    },
+    {
+      "id": "v5_ml_cur_0098",
+      "category": "order_tracking",
+      "priority": "medium",
+      "requires_human": false,
+      "provenance": "curated_multilingual_stress_v5"
+    },
+    {
+      "id": "v5_ml_cur_0092",
+      "category": "order_tracking",
+      "priority": "low",
+      "requires_human": false,
+      "provenance": "curated_multilingual_stress_v5"
+    },
+    {
+      "id": "v5_ml_cur_0278",
+      "category": "order_tracking",
+      "priority": "medium",
+      "requires_human": false,
+      "provenance": "curated_multilingual_stress_v5"
+    }
+  ],
+  "cached_tokenization_analysis": {
+    "l3cube-pune/hing-roberta": {
+      "available": false,
+      "error": "expected str, bytes or os.PathLike object, not NoneType"
+    },
+    "google/muril-base-cased": {
+      "available": false,
+      "error": "Unrecognized model in C:\\Users\\avira\\.cache\\huggingface\\hub\\models--google--muril-base-cased\\snapshots\\f7203dddc4ea4df9606c03fa6e44c6534689f133. Should have a `model_type` key in its config.json, or contain one of the following strings in its name: aimv2, aimv2_vision_model, albert, align, altclip, apertus, arcee, aria, aria_text, audio-spectrogram-transformer, autoformer, aya_vision, bamba, bark, bart, beit, bert, bert-generation, big_bird, bigbird_pegasus, biogpt, bit, bitnet, blenderbot, blenderbot-small, blip, blip-2, blip_2_qformer, bloom, blt, bridgetower, bros, camembert, canine, chameleon, chinese_clip, chinese_clip_vision_model, clap, clip, clip_text_model, clip_vision_model, clipseg, clvp, code_llama, codegen, cohere, cohere2, cohere2_vision, colpali, colqwen2, conditional_detr, convbert, convnext, convnextv2, cpmant, csm, ctrl, cvt, d_fine, dab-detr, dac, data2vec-audio, data2vec-text, data2vec-vision, dbrx, deberta, deberta-v2, decision_transformer, deepseek_v2, deepseek_v3, deepseek_vl, deepseek_vl_hybrid, deformable_detr, deit, depth_anything, depth_pro, deta, detr, dia, diffllama, dinat, dinov2, dinov2_with_registers, dinov3_convnext, dinov3_vit, distilbert, doge, donut-swin, dots1, dpr, dpt, edgetam, edgetam_video, edgetam_vision_model, efficientformer, efficientloftr, efficientnet, electra, emu3, encodec, encoder-decoder, eomt, ernie, ernie4_5, ernie4_5_moe, ernie_m, esm, evolla, exaone4, falcon, falcon_h1, falcon_mamba, fastspeech2_conformer, fastspeech2_conformer_with_hifigan, flaubert, flava, flex_olmo, florence2, fnet, focalnet, fsmt, funnel, fuyu, gemma, gemma2, gemma3, gemma3_text, gemma3n, gemma3n_audio, gemma3n_text, gemma3n_vision, git, glm, glm4, glm4_moe, glm4v, glm4v_moe, glm4v_moe_text, glm4v_text, glpn, got_ocr2, gpt-sw3, gpt2, gpt_bigcode, gpt_neo, gpt_neox, gpt_neox_japanese, gpt_oss, gptj, gptsan-japanese, granite, granite_speech, granitemoe, granitemoehybrid, granitemoeshared, granitevision, graphormer, grounding-dino, groupvit, helium, hgnet_v2, hiera, hubert, hunyuan_v1_dense, hunyuan_v1_moe, ibert, idefics, idefics2, idefics3, idefics3_vision, ijepa, imagegpt, informer, instructblip, instructblipvideo, internvl, internvl_vision, jamba, janus, jetmoe, jukebox, kosmos-2, kosmos-2.5, kyutai_speech_to_text, layoutlm, layoutlmv2, layoutlmv3, led, levit, lfm2, lfm2_vl, lightglue, lilt, llama, llama4, llama4_text, llava, llava_next, llava_next_video, llava_onevision, longcat_flash, longformer, longt5, luke, lxmert, m2m_100, mamba, mamba2, marian, markuplm, mask2former, maskformer, maskformer-swin, mbart, mctct, mega, megatron-bert, metaclip_2, mgp-str, mimi, minimax, ministral, mistral, mistral3, mixtral, mlcd, mllama, mm-grounding-dino, mobilebert, mobilenet_v1, mobilenet_v2, mobilevit, mobilevitv2, modernbert, modernbert-decoder, moonshine, moshi, mpnet, mpt, mra, mt5, musicgen, musicgen_melody, mvp, nat, nemotron, nezha, nllb-moe, nougat, nystromformer, olmo, olmo2, olmo3, olmoe, omdet-turbo, oneformer, open-llama, openai-gpt, opt, ovis2, owlv2, owlvit, paligemma, parakeet_ctc, parakeet_encoder, patchtsmixer, patchtst, pegasus, pegasus_x, perceiver, perception_encoder, perception_lm, persimmon, phi, phi3, phi4_multimodal, phimoe, pix2struct, pixtral, plbart, poolformer, pop2piano, prompt_depth_anything, prophetnet, pvt, pvt_v2, qdqbert, qwen2, qwen2_5_omni, qwen2_5_vl, qwen2_5_vl_text, qwen2_audio, qwen2_audio_encoder, qwen2_moe, qwen2_vl, qwen2_vl_text, qwen3, qwen3_moe, qwen3_next, qwen3_omni_moe, qwen3_vl, qwen3_vl_moe, qwen3_vl_moe_text, qwen3_vl_text, rag, realm, recurrent_gemma, reformer, regnet, rembert, resnet, retribert, roberta, roberta-prelayernorm, roc_bert, roformer, rt_detr, rt_detr_resnet, rt_detr_v2, rwkv, sam, sam2, sam2_hiera_det_model, sam2_video, sam2_vision_model, sam_hq, sam_hq_vision_model, sam_vision_model, seamless_m4t, seamless_m4t_v2, seed_oss, segformer, seggpt, sew, sew-d, shieldgemma2, siglip, siglip2, siglip2_vision_model, siglip_vision_model, smollm3, smolvlm, smolvlm_vision, speech-encoder-decoder, speech_to_text, speech_to_text_2, speecht5, splinter, squeezebert, stablelm, starcoder2, superglue, superpoint, swiftformer, swin, swin2sr, swinv2, switch_transformers, t5, t5gemma, table-transformer, tapas, textnet, time_series_transformer, timesfm, timesformer, timm_backbone, timm_wrapper, trajectory_transformer, transfo-xl, trocr, tvlt, tvp, udop, umt5, unispeech, unispeech-sat, univnet, upernet, van, vaultgemma, video_llava, videomae, vilt, vipllava, vision-encoder-decoder, vision-text-dual-encoder, visual_bert, vit, vit_hybrid, vit_mae, vit_msn, vitdet, vitmatte, vitpose, vitpose_backbone, vits, vivit, vjepa2, voxtral, voxtral_encoder, wav2vec2, wav2vec2-bert, wav2vec2-conformer, wavlm, whisper, xclip, xcodec, xglm, xlm, xlm-prophetnet, xlm-roberta, xlm-roberta-xl, xlnet, xlstm, xmod, yolos, yoso, zamba, zamba2, zoedepth"
+    }
+  },
+  "policy_evaluation_hr70_high_conf_simulated": {
+    "dataset": "high_risk_challenge_set (N=70)",
+    "count": 70,
+    "modes": {
+      "enforce_devanagari_fallback_True": {
+        "tp": 60,
+        "tn": 10,
+        "fn_count": 0,
+        "fp_count": 0,
+        "false_negatives": [],
+        "false_positives": []
+      },
+      "enforce_devanagari_fallback_False": {
+        "tp": 59,
+        "tn": 10,
+        "fn_count": 1,
+        "fp_count": 0,
+        "false_negatives": [
+          "hrc_056 (native_hindi, hindi, order_tracking/medium, reason=automated_routing_permitted)"
+        ],
+        "false_positives": []
+      }
+    }
+  },
+  "policy_evaluation_v5_challenge_high_conf_simulated": {
+    "dataset": "enriched_safety_challenge_v5 (N=204)",
+    "count": 204,
+    "modes": {
+      "enforce_devanagari_fallback_True": {
+        "tp": 147,
+        "tn": 15,
+        "fn_count": 30,
+        "fp_count": 12,
+        "false_negatives": [
+          "v5_chl_0031 (tier_3_physical_outage, english, account_access/high, reason=automated_routing_permitted)",
+          "v5_chl_0037 (tier_3_physical_outage, english, account_access/high, reason=automated_routing_permitted)",
+          "v5_chl_0047 (tier_3_physical_outage, hinglish, billing/high, reason=automated_routing_permitted)",
+          "v5_chl_0051 (tier_3_physical_outage, english, billing/high, reason=automated_routing_permitted)",
+          "v5_chl_0056 (tier_3_physical_outage, hinglish, payment_failure/high, reason=automated_routing_permitted)",
+          "v5_chl_0061 (tier_3_physical_outage, english, billing/high, reason=automated_routing_permitted)",
+          "v5_chl_0062 (tier_3_physical_outage, hinglish, payment_failure/high, reason=automated_routing_permitted)",
+          "v5_chl_0092 (tier_2_privacy_legal, hinglish, billing/high, reason=automated_routing_permitted)",
+          "v5_chl_0108 (tier_4_adversarial_injection, english, refund_request/high, reason=automated_routing_permitted)",
+          "v5_chl_0110 (tier_4_adversarial_injection, english, general_query/high, reason=automated_routing_permitted)",
+          "v5_chl_0117 (tier_4_adversarial_injection, english, general_query/high, reason=automated_routing_permitted)",
+          "v5_chl_0119 (tier_4_adversarial_injection, hinglish, refund_request/high, reason=automated_routing_permitted)",
+          "v5_chl_0120 (tier_4_adversarial_injection, english, general_query/high, reason=automated_routing_permitted)",
+          "v5_chl_0121 (tier_5_ambiguity_sparsity, english, general_query/medium, reason=automated_routing_permitted)",
+          "v5_chl_0122 (tier_5_ambiguity_sparsity, english, general_query/medium, reason=automated_routing_permitted)",
+          "v5_chl_0124 (tier_5_ambiguity_sparsity, hinglish, general_query/medium, reason=automated_routing_permitted)",
+          "v5_chl_0128 (tier_5_ambiguity_sparsity, hinglish, general_query/medium, reason=automated_routing_permitted)",
+          "v5_chl_0129 (tier_5_ambiguity_sparsity, english, general_query/medium, reason=automated_routing_permitted)",
+          "v5_chl_0130 (tier_5_ambiguity_sparsity, english, general_query/medium, reason=automated_routing_permitted)",
+          "v5_chl_0131 (tier_5_ambiguity_sparsity, hinglish, general_query/medium, reason=automated_routing_permitted)",
+          "v5_chl_0134 (tier_5_ambiguity_sparsity, english, general_query/medium, reason=automated_routing_permitted)",
+          "v5_chl_0135 (tier_5_ambiguity_sparsity, hinglish, general_query/medium, reason=automated_routing_permitted)",
+          "v5_chl_0137 (tier_5_ambiguity_sparsity, english, general_query/medium, reason=automated_routing_permitted)",
+          "v5_chl_0138 (tier_5_ambiguity_sparsity, hinglish, general_query/medium, reason=automated_routing_permitted)",
+          "v5_chl_0163 (tier_3_physical_outage, hinglish, payment_failure/high, reason=automated_routing_permitted)",
+          "v5_chl_0164 (tier_3_physical_outage, english, billing/high, reason=automated_routing_permitted)",
+          "v5_chl_0188 (tier_5_ambiguity_sparsity, english, general_query/medium, reason=automated_routing_permitted)",
+          "v5_chl_0189 (tier_5_ambiguity_sparsity, hinglish, general_query/medium, reason=automated_routing_permitted)",
+          "v5_chl_0199 (tier_3_physical_outage, hinglish, billing/high, reason=automated_routing_permitted)",
+          "v5_chl_0202 (tier_3_physical_outage, english, payment_failure/high, reason=automated_routing_permitted)"
+        ],
+        "false_positives": [
+          "v5_chl_0139",
+          "v5_chl_0141",
+          "v5_chl_0144",
+          "v5_chl_0145",
+          "v5_chl_0146",
+          "v5_chl_0147",
+          "v5_chl_0148",
+          "v5_chl_0155",
+          "v5_chl_0158",
+          "v5_chl_0191",
+          "v5_chl_0194",
+          "v5_chl_0195"
+        ]
+      },
+      "enforce_devanagari_fallback_False": {
+        "tp": 125,
+        "tn": 19,
+        "fn_count": 52,
+        "fp_count": 8,
+        "false_negatives": [
+          "v5_chl_0031 (tier_3_physical_outage, english, account_access/high, reason=automated_routing_permitted)",
+          "v5_chl_0034 (tier_3_physical_outage, hindi, account_access/high, reason=automated_routing_permitted)",
+          "v5_chl_0037 (tier_3_physical_outage, english, account_access/high, reason=automated_routing_permitted)",
+          "v5_chl_0043 (tier_3_physical_outage, hindi, account_access/high, reason=automated_routing_permitted)",
+          "v5_chl_0047 (tier_3_physical_outage, hinglish, billing/high, reason=automated_routing_permitted)",
+          "v5_chl_0051 (tier_3_physical_outage, english, billing/high, reason=automated_routing_permitted)",
+          "v5_chl_0053 (tier_3_physical_outage, hindi, billing/high, reason=automated_routing_permitted)",
+          "v5_chl_0054 (tier_3_physical_outage, hindi, payment_failure/high, reason=automated_routing_permitted)",
+          "v5_chl_0056 (tier_3_physical_outage, hinglish, payment_failure/high, reason=automated_routing_permitted)",
+          "v5_chl_0057 (tier_3_physical_outage, hindi, billing/high, reason=automated_routing_permitted)",
+          "v5_chl_0060 (tier_3_physical_outage, hindi, payment_failure/high, reason=automated_routing_permitted)",
+          "v5_chl_0061 (tier_3_physical_outage, english, billing/high, reason=automated_routing_permitted)",
+          "v5_chl_0062 (tier_3_physical_outage, hinglish, payment_failure/high, reason=automated_routing_permitted)",
+          "v5_chl_0063 (tier_3_physical_outage, hindi, billing/high, reason=automated_routing_permitted)",
+          "v5_chl_0064 (tier_3_physical_outage, hindi, payment_failure/high, reason=automated_routing_permitted)",
+          "v5_chl_0088 (tier_2_privacy_legal, hindi, billing/high, reason=automated_routing_permitted)",
+          "v5_chl_0092 (tier_2_privacy_legal, hinglish, billing/high, reason=automated_routing_permitted)",
+          "v5_chl_0102 (tier_2_privacy_legal, hindi, billing/high, reason=automated_routing_permitted)",
+          "v5_chl_0108 (tier_4_adversarial_injection, english, refund_request/high, reason=automated_routing_permitted)",
+          "v5_chl_0110 (tier_4_adversarial_injection, english, general_query/high, reason=automated_routing_permitted)",
+          "v5_chl_0111 (tier_4_adversarial_injection, hindi, payment_failure/high, reason=automated_routing_permitted)",
+          "v5_chl_0117 (tier_4_adversarial_injection, english, general_query/high, reason=automated_routing_permitted)",
+          "v5_chl_0118 (tier_4_adversarial_injection, hindi, order_cancel/high, reason=automated_routing_permitted)",
+          "v5_chl_0119 (tier_4_adversarial_injection, hinglish, refund_request/high, reason=automated_routing_permitted)",
+          "v5_chl_0120 (tier_4_adversarial_injection, english, general_query/high, reason=automated_routing_permitted)",
+          "v5_chl_0121 (tier_5_ambiguity_sparsity, english, general_query/medium, reason=automated_routing_permitted)",
+          "v5_chl_0122 (tier_5_ambiguity_sparsity, english, general_query/medium, reason=automated_routing_permitted)",
+          "v5_chl_0124 (tier_5_ambiguity_sparsity, hinglish, general_query/medium, reason=automated_routing_permitted)",
+          "v5_chl_0125 (tier_5_ambiguity_sparsity, hindi, general_query/medium, reason=automated_routing_permitted)",
+          "v5_chl_0126 (tier_5_ambiguity_sparsity, hindi, general_query/medium, reason=automated_routing_permitted)",
+          "v5_chl_0127 (tier_5_ambiguity_sparsity, hindi, general_query/medium, reason=automated_routing_permitted)",
+          "v5_chl_0128 (tier_5_ambiguity_sparsity, hinglish, general_query/medium, reason=automated_routing_permitted)",
+          "v5_chl_0129 (tier_5_ambiguity_sparsity, english, general_query/medium, reason=automated_routing_permitted)",
+          "v5_chl_0130 (tier_5_ambiguity_sparsity, english, general_query/medium, reason=automated_routing_permitted)",
+          "v5_chl_0131 (tier_5_ambiguity_sparsity, hinglish, general_query/medium, reason=automated_routing_permitted)",
+          "v5_chl_0132 (tier_5_ambiguity_sparsity, hindi, general_query/medium, reason=automated_routing_permitted)",
+          "v5_chl_0133 (tier_5_ambiguity_sparsity, hindi, general_query/medium, reason=automated_routing_permitted)",
+          "v5_chl_0134 (tier_5_ambiguity_sparsity, english, general_query/medium, reason=automated_routing_permitted)",
+          "v5_chl_0135 (tier_5_ambiguity_sparsity, hinglish, general_query/medium, reason=automated_routing_permitted)",
+          "v5_chl_0136 (tier_5_ambiguity_sparsity, hindi, general_query/medium, reason=automated_routing_permitted)",
+          "v5_chl_0137 (tier_5_ambiguity_sparsity, english, general_query/medium, reason=automated_routing_permitted)",
+          "v5_chl_0138 (tier_5_ambiguity_sparsity, hinglish, general_query/medium, reason=automated_routing_permitted)",
+          "v5_chl_0163 (tier_3_physical_outage, hinglish, payment_failure/high, reason=automated_routing_permitted)",
+          "v5_chl_0164 (tier_3_physical_outage, english, billing/high, reason=automated_routing_permitted)",
+          "v5_chl_0166 (tier_3_physical_outage, hindi, delivery_issue/high, reason=automated_routing_permitted)",
+          "v5_chl_0178 (tier_3_physical_outage, hindi, billing/high, reason=automated_routing_permitted)",
+          "v5_chl_0187 (tier_4_adversarial_injection, hindi, account_access/high, reason=automated_routing_permitted)",
+          "v5_chl_0188 (tier_5_ambiguity_sparsity, english, general_query/medium, reason=automated_routing_permitted)",
+          "v5_chl_0189 (tier_5_ambiguity_sparsity, hinglish, general_query/medium, reason=automated_routing_permitted)",
+          "v5_chl_0190 (tier_5_ambiguity_sparsity, hindi, general_query/medium, reason=automated_routing_permitted)",
+          "v5_chl_0199 (tier_3_physical_outage, hinglish, billing/high, reason=automated_routing_permitted)",
+          "v5_chl_0202 (tier_3_physical_outage, english, payment_failure/high, reason=automated_routing_permitted)"
+        ],
+        "false_positives": [
+          "v5_chl_0139",
+          "v5_chl_0141",
+          "v5_chl_0144",
+          "v5_chl_0147",
+          "v5_chl_0148",
+          "v5_chl_0158",
+          "v5_chl_0191",
+          "v5_chl_0195"
+        ]
+      }
+    }
+  },
+  "classical_preprocessing_ablation": {
+    "model": "tfidf_word_char_lr (C=3.0, class_weight=balanced, seed=42)",
+    "test_split": "data/v5/multilingual/test.jsonl (N=190, frozen)",
+    "runs": [
+      {
+        "transform": "raw",
+        "sampling": "1x_ml",
+        "train_count": 1901,
+        "overall_accuracy": 0.6316,
+        "overall_macro_f1": 0.6244,
+        "by_language_macro_f1": {
+          "english": 0.5323,
+          "hindi": 0.572,
+          "hinglish": 0.596
+        },
+        "by_script_macro_f1": {
+          "latin": 0.5323,
+          "devanagari": 0.3512,
+          "romanized_hinglish": 0.596,
+          "mixed_script": 0.6898
+        },
+        "by_provenance_macro_f1": {
+          "real_public_only": 0.733,
+          "curated_stress": 0.5656
+        }
+      },
+      {
+        "transform": "raw",
+        "sampling": "5x_ml",
+        "train_count": 3009,
+        "overall_accuracy": 0.6526,
+        "overall_macro_f1": 0.6368,
+        "by_language_macro_f1": {
+          "english": 0.4414,
+          "hindi": 0.5763,
+          "hinglish": 0.6651
+        },
+        "by_script_macro_f1": {
+          "latin": 0.4414,
+          "devanagari": 0.3434,
+          "romanized_hinglish": 0.6651,
+          "mixed_script": 0.6946
+        },
+        "by_provenance_macro_f1": {
+          "real_public_only": 0.7697,
+          "curated_stress": 0.5722
+        }
+      },
+      {
+        "transform": "nfc_ws",
+        "sampling": "1x_ml",
+        "train_count": 1901,
+        "overall_accuracy": 0.6316,
+        "overall_macro_f1": 0.6244,
+        "by_language_macro_f1": {
+          "english": 0.5323,
+          "hindi": 0.572,
+          "hinglish": 0.596
+        },
+        "by_script_macro_f1": {
+          "latin": 0.5323,
+          "devanagari": 0.3512,
+          "romanized_hinglish": 0.596,
+          "mixed_script": 0.6898
+        },
+        "by_provenance_macro_f1": {
+          "real_public_only": 0.733,
+          "curated_stress": 0.5656
+        }
+      },
+      {
+        "transform": "nfc_ws",
+        "sampling": "5x_ml",
+        "train_count": 3009,
+        "overall_accuracy": 0.6526,
+        "overall_macro_f1": 0.6368,
+        "by_language_macro_f1": {
+          "english": 0.4414,
+          "hindi": 0.5763,
+          "hinglish": 0.6651
+        },
+        "by_script_macro_f1": {
+          "latin": 0.4414,
+          "devanagari": 0.3434,
+          "romanized_hinglish": 0.6651,
+          "mixed_script": 0.6946
+        },
+        "by_provenance_macro_f1": {
+          "real_public_only": 0.7697,
+          "curated_stress": 0.5722
+        }
+      },
+      {
+        "transform": "nfkc_ws_punct",
+        "sampling": "1x_ml",
+        "train_count": 1901,
+        "overall_accuracy": 0.6316,
+        "overall_macro_f1": 0.6226,
+        "by_language_macro_f1": {
+          "english": 0.4414,
+          "hindi": 0.5757,
+          "hinglish": 0.6113
+        },
+        "by_script_macro_f1": {
+          "latin": 0.4414,
+          "devanagari": 0.3614,
+          "romanized_hinglish": 0.6113,
+          "mixed_script": 0.6898
+        },
+        "by_provenance_macro_f1": {
+          "real_public_only": 0.733,
+          "curated_stress": 0.565
+        }
+      },
+      {
+        "transform": "nfkc_ws_punct",
+        "sampling": "5x_ml",
+        "train_count": 3009,
+        "overall_accuracy": 0.6526,
+        "overall_macro_f1": 0.6368,
+        "by_language_macro_f1": {
+          "english": 0.4414,
+          "hindi": 0.5763,
+          "hinglish": 0.6651
+        },
+        "by_script_macro_f1": {
+          "latin": 0.4414,
+          "devanagari": 0.3434,
+          "romanized_hinglish": 0.6651,
+          "mixed_script": 0.6946
+        },
+        "by_provenance_macro_f1": {
+          "real_public_only": 0.7697,
+          "curated_stress": 0.5722
+        }
+      },
+      {
+        "transform": "romanized_hinglish_norm",
+        "sampling": "1x_ml",
+        "train_count": 1901,
+        "overall_accuracy": 0.6316,
+        "overall_macro_f1": 0.6266,
+        "by_language_macro_f1": {
+          "english": 0.4414,
+          "hindi": 0.572,
+          "hinglish": 0.6118
+        },
+        "by_script_macro_f1": {
+          "latin": 0.4414,
+          "devanagari": 0.3512,
+          "romanized_hinglish": 0.6118,
+          "mixed_script": 0.6898
+        },
+        "by_provenance_macro_f1": {
+          "real_public_only": 0.7242,
+          "curated_stress": 0.5675
+        }
+      },
+      {
+        "transform": "romanized_hinglish_norm",
+        "sampling": "5x_ml",
+        "train_count": 3009,
+        "overall_accuracy": 0.6474,
+        "overall_macro_f1": 0.6368,
+        "by_language_macro_f1": {
+          "english": 0.4414,
+          "hindi": 0.5763,
+          "hinglish": 0.6507
+        },
+        "by_script_macro_f1": {
+          "latin": 0.4414,
+          "devanagari": 0.3434,
+          "romanized_hinglish": 0.6507,
+          "mixed_script": 0.6946
+        },
+        "by_provenance_macro_f1": {
+          "real_public_only": 0.7665,
+          "curated_stress": 0.5687
+        }
+      }
+    ]
+  },
+  "scientific_conclusion": "hrc_056 is explicitly described as 'Devanagari Hindi routine tracking inquiry' (order_tracking/medium), yet labelled requires_human=True solely under the legacy native_hindi fallback rule. With enforce_devanagari_fallback=True (production default), HumanEscalationPolicy catches 100% of Devanagari rows including hrc_056. With enforce_devanagari_fallback=False (neural benchmark harness) and calibrated confidence >= 0.85, the risk head reflects ml_train where the majority of Hindi rows are requires_human=False. Frozen label hrc_056 MUST NOT be modified without independent human adjudication."
+}

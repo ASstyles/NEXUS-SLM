@@ -194,6 +194,16 @@ async def shadow_ingest(
     response.headers["X-Nexus-Shadow-Mode"] = "true"
     response.headers["X-Nexus-Ticket-Mutated"] = "false"
 
+    if status_code == "AUTHORIZATION_REQUIRED":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail=(
+                f"Shadow ingestion blocked (fail-closed authorization guard): "
+                f"environment_mode={pipeline.environment_mode} requires NEXUS_PILOT_AUTHORIZED=true."
+            ),
+            headers={"X-Nexus-Shadow-Mode": "true", "X-Nexus-Ticket-Mutated": "false"},
+        )
+
     result: Optional[Dict[str, Any]] = None
     if accepted and req.process_immediately:
         payload = await pipeline.queue.get()

@@ -103,7 +103,7 @@ class ModelLoader:
         import torch
         from transformers import AutoModelForCausalLM
 
-        tokenizer = ModelLoader.load_tokenizer(model_name_or_path, trust_remote_code)
+        tokenizer = ModelLoader.load_tokenizer(model_name_or_path, trust_remote_code, revision=revision)
         hw_info = get_hardware_info()
         cuda_avail = hw_info["cuda_available"]
 
@@ -168,6 +168,7 @@ class ModelLoader:
             ort_model: Any = ORTModelForCausalLM.from_pretrained(
                 model_name_or_path,
                 file_name="model_quantized.onnx",
+                revision=resolve_hf_revision(model_name_or_path, revision),
                 trust_remote_code=trust_remote_code,
             )
             return ort_model, tokenizer

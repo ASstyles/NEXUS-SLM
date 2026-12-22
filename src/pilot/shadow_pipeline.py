@@ -505,6 +505,15 @@ class ShadowPipeline:
         """
         self.metrics["total_ingested"] += 1
 
+        # Fail-closed authorization guard: staging/production ingestion requires explicit authorization
+        if self.environment_mode in {"AUTHORIZED_STAGING", "AUTHORIZED_PRODUCTION_SHADOW"} and not self.authorization_granted:
+            self.metrics["rejected_requests"] += 1
+            logger.warning(
+                "Shadow ingestion blocked (fail-closed): %s requires authorization_granted=True.",
+                self.environment_mode,
+            )
+            return "AUTHORIZATION_REQUIRED", False
+
         if (
             not isinstance(ticket_id, str)
             or not isinstance(text, str)

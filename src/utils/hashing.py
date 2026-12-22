@@ -33,7 +33,7 @@ def normalize_text_for_dedup(text: str) -> str:
     - Lowercasing and punctuation/whitespace normalization
     """
     nfc = unicodedata.normalize("NFC", text or "")
-    cleaned = nfc.replace("\u200b", "").replace("\u200c", "").replace("\ufeff", "")
+    cleaned = nfc.replace("\u200b", "").replace("\u200c", "").replace("\u200d", "").replace("\ufeff", "")
     lowered = cleaned.lower().strip()
     stripped = re.sub(r"[^\w\u0900-\u097f\s]", " ", lowered)
     return re.sub(r"\s+", " ", stripped).strip()

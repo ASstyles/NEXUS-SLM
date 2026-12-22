@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0.0",
+  "generated_at_utc": "2026-12-22T16:25:00+00:00",
+  "overall_status": "AUTHORIZATION_PENDING",
+  "authorized_production_shadow_tickets": 0,
+  "target_tickets": 5000,
+  "preserved_local_simulation_predictions": 7,
+  "preserved_local_simulation_escalations": 6,
+  "monitoring_telemetry_rows": 285,
+  "local_preflight_passed": 4,
+  "local_preflight_total": 12,
+  "fail_closed_authorization_enforced": true,
+  "non_mutation_guarantee_verified": true,
+  "fix_applied_this_branch": "ShadowPipeline.ingest_ticket() returns ('AUTHORIZATION_REQUIRED', False) and POST /shadow/ingest returns HTTP 403 when environment_mode in {AUTHORIZED_STAGING, AUTHORIZED_PRODUCTION_SHADOW} and authorization_granted=False.",
+  "verification_test": "tests/test_shadow_fail_closed_auth.py (3/3 PASS) + 12/12 existing shadow/security tests",
+  "blocked_preflight_items": [
+    "1_partner_authorization_and_dpa",
+    "3_admin_authentication_and_cors",
+    "4_hmac_secret_and_signatures",
+    "5_tls_ingress_configuration",
+    "6_kms_encryption_at_rest",
+    "7_vault_secret_management",
+    "8_redis_readiness",
+    "12_monitoring_backup_and_qa_roster"
+  ]
+}

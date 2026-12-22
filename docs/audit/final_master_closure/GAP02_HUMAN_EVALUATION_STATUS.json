@@ -1,0 +1,42 @@
+{
+  "schema_version": "1.0.0",
+  "generated_at_utc": "2026-12-22T16:25:00+00:00",
+  "overall_status": "BLOCKED_EXTERNAL_DEPENDENCY",
+  "infrastructure_implemented": true,
+  "infrastructure_tested": true,
+  "ethics_package_ready": true,
+  "ethics_approval_verified": false,
+  "reviewers_recruited": 0,
+  "reviewers_qualified": 0,
+  "reviewers_onboarded": 0,
+  "target_primary_reviewers": 6,
+  "target_adjudicators": "1-2",
+  "frozen_samples": 300,
+  "cohort_counts": {"english": 100, "hindi": 100, "hinglish": 100},
+  "individual_submissions_collected": 0,
+  "target_individual_submissions": 600,
+  "complete_pairs_collected": 0,
+  "target_paired_samples": 300,
+  "adjudications_completed": 0,
+  "final_human_reference_labels": 0,
+  "iaa_computed": false,
+  "category_cohens_kappa": null,
+  "priority_linear_weighted_kappa": null,
+  "acceptance_thresholds": {"category_kappa_min": 0.80, "priority_weighted_kappa_min": 0.80},
+  "ai_judge_surrogate_separate_track": {
+    "id": "GAP-02A full_300_v4",
+    "slots_executed": "900/900",
+    "valid": 835,
+    "abstained": 65,
+    "failed": 0,
+    "replaces_human_eval": false,
+    "attribution": "Built with glm-4 (glm-4-9b-license)"
+  },
+  "evidence_paths": [
+    "docs/audit/GAP02_FINAL_EXECUTION_BASELINE.md",
+    "docs/audit/GAP02_RECRUITMENT_EXECUTION_PLAN.md",
+    "evaluation/annotation_dataset_template.csv",
+    "evaluation/human_evaluation/ethics_and_consent/README_ETHICS_AND_CONSENT_PACKAGE.md",
+    "deploy/annotation_portal/"
+  ]
+}
