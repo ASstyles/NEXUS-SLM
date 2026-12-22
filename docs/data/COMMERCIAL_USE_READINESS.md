@@ -13,9 +13,9 @@
 
 ## 2. Clean Commercial Subset (`data/v5_commercial_subset/`, `N = 2,383`)
 
-- Contains **`0` `CC-BY-NC-SA-4.0`** rows and **`0` `LICENSE_UNVERIFIED`** rows.
-- Composed of `1,173` `PolyAI/banking77` (`CC-BY-4.0`) + `683` `hpe-ai/customer-complaints` (`Apache-2.0 / US-Public-Domain`) + `527` repository-authored `Apache-2.0` curated stress/challenge rows.
-- **Critical Gap:** After removing NC-SA and `LICENSE_UNVERIFIED` sources, **`0` real public Hindi or Hinglish records remain** in `data/v5_commercial_subset/`.
+- Contains **`0` `CC-BY-NC-SA-4.0`** rows and **`0` `LICENSE_UNVERIFIED`** rows (`ml-hub/flipkart-reviews` and `ai4bharat/IndicSentiment` both confirmed online to lack explicit HuggingFace license metadata tags).
+- Composed of `1,173` `PolyAI/banking77` (`CC-BY-4.0`, verified online) + `683` `hpe-ai/customer-complaints` (underlying US CFPB narratives are US public domain under `17 U.S.C. § 105`; **note:** HF wrapper repo itself lacks an explicit license metadata tag — prefer direct official CFPB downloads in future rebuilds) + `527` repository-authored `Apache-2.0` curated stress/challenge rows.
+- **Critical Gap:** After removing NC-SA and `LICENSE_UNVERIFIED` sources, **`0` real public Hindi or Hinglish records remain** in `data/v5_commercial_subset/`. Verified permissive candidates identified online (`CC-BY-4.0`, not yet ingested): `AmazonScience/massive` (`hi-IN`, Devanagari intent NLU) and `HumynLabs/banking-customersupport-hinglish-audio` (banking Hinglish audio/transcripts).
 
 ## 3. Empirical Impact Benchmark (`evidence/data_governance/commercial_subset_benchmark.json`)
 
@@ -31,8 +31,8 @@ Deterministic classical baselines (`seed=42`, zero neural training) quantify the
 ## 4. Legal Questions Requiring Qualified Counsel
 
 1. Whether `model weights` trained on `CC-BY-NC-SA-4.0` text constitute Derivative/Adapted Material under the license terms.
-2. Whether `hpe-ai/customer-complaints` wrapper terms introduce obligations beyond US CFPB Public Domain underlying narratives.
-3. Exact commercial permissions and attribution terms for `ai4bharat/IndicSentiment` and `ml-hub/flipkart-reviews` (online license verification required).
+2. Whether the `hpe-ai/customer-complaints` HF wrapper (no explicit HF license tag) introduces any obligations beyond underlying US CFPB Public Domain (`17 U.S.C. § 105`) narratives.
+3. Exact commercial permissions and attribution terms for `ai4bharat/IndicSentiment` and `ml-hub/flipkart-reviews` (confirmed online to have no explicit HF license tag; prefer replacement).
 
 ## 5. Required Actions to Reach Commercial Readiness
 

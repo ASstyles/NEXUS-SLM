@@ -14,7 +14,7 @@ Frozen `data/v5/` was **never modified**. Every record maps to one of 9 provenan
 | Provenance Tag | Total Rows | Languages | Upstream Source | License ID | Usage Class | Included in Commercial Subset? |
 |---|---:|---|---|---|---|---|
 | `real_public_polyai_banking77` | `1,173` | EN (`1,173`) | `PolyAI/banking77` | `CC-BY-4.0` | `PERMISSIVE_COMMERCIAL` | **Yes** (attribution required) |
-| `real_public_cfpb_complaints` | `683` | EN (`683`) | `hpe-ai/customer-complaints` (US CFPB) | `Apache-2.0 / US-Public-Domain` | `PERMISSIVE_COMMERCIAL` | **Yes** |
+| `real_public_cfpb_complaints` | `683` | EN (`683`) | `hpe-ai/customer-complaints` (US CFPB) | `US-Public-Domain (HF wrapper tag unspecified)` | `PERMISSIVE_COMMERCIAL` | **Yes** *(prefer direct CFPB export)* |
 | `curated_multilingual_stress_v5` | `323` | HI (`150`), HG (`121`), EN (`52`) | NEXUS-SLM repository-authored | `Apache-2.0` | `REPO_APACHE_2_0_CURATED` | **Yes** (`natural_distribution=false`) |
 | `curated_enriched_challenge_v5` | `204` | EN (`75`), HI (`67`), HG (`62`) | NEXUS-SLM repository-authored | `Apache-2.0` | `REPO_APACHE_2_0_CURATED` | **Yes** (isolated challenge set) |
 | `real_public_support_tweets` | `1,319` | EN (`1,319`) | `MohammadOthman/mo-customer-support-tweets-945k` | `CC-BY-NC-SA-4.0` | `NON_COMMERCIAL_SHAREALIKE` | **No — Excluded** |

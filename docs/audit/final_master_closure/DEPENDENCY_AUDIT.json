@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "generated_at_utc": "2026-12-22T16:25:00+00:00",
+  "generated_at_utc": "2026-12-22T16:43:00+00:00",
   "dependency_sync_check": {
     "command": ".venv\\Scripts\\python.exe scripts/ci/check_dependency_sync.py",
     "exit_code": 0,
@@ -13,9 +13,14 @@
     "component_count": 122,
     "source": "offline_venv_importlib_metadata_py310"
   },
-  "historical_sbom_note": "docs/security/sbom_runtime_cyclonedx.json (CycloneDX 1.4, 60 components, 2026-12-03) preserved intact.",
-  "online_cve_lookup_pip_audit": {
-    "status": "BLOCKED_OFFLINE",
-    "reason": "Offline sandbox has no network access to PyPI advisory API; enforced on connected GitHub Actions runners (.github/workflows/ci.yml)."
+  "remote_ci_pip_audit_and_lockfile": {
+    "commit_sha": "f36241475d2ff7ef0b062a200988321c748c5f73",
+    "github_actions_run_id": 51110197192,
+    "lockfile_clean_install_and_audit_job": "SUCCESS",
+    "trivy_iac_and_secret_scan_job": "SUCCESS",
+    "dedicated_live_redis_74_job": "SUCCESS",
+    "onnx_and_llamacpp_job": "SUCCESS",
+    "neural_compatibility_py310_py311": "SUCCESS",
+    "note": "Re-verify on GitHub Actions after pushing the new closure commits."
   }
 }
