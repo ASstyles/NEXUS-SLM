@@ -1,0 +1,77 @@
+{
+  "schema_version": "1.0.0",
+  "generated_at_utc": "2026-12-22T16:23:00+00:00",
+  "repository": "https://github.com/ASstyles/NEXUS-SLM",
+  "base_branch": "feat/nexus-slm-final-evidence-closure",
+  "base_commit_sha": "76c1fd08ef3af89aac026c43cc9fd62b50a8ced4",
+  "origin_main_sha": "bc99d93eed6af786696458e1df32b82077877a43",
+  "closure_branch": "feat/nexus-slm-comprehensive-closure",
+  "hardware": {
+    "platform": "Windows-10-10.0.26300-SP0",
+    "logical_cpus": 12,
+    "ram_total_gb": 16.8,
+    "ram_available_gb_at_start": 3.55,
+    "disk_free_gb": 146.7,
+    "gpu_venv": "NVIDIA GeForce RTX 2050 (4.29 GB VRAM, CC 8.6, CUDA 12.8 via .venv-gpu)"
+  },
+  "baseline_ml_metrics": {
+    "baseline_five_seed_matrix_runs": "20/20",
+    "primary_candidate": "hing_roberta_cls",
+    "primary_candidate_status": "EXPERIMENTAL_NOT_PROMOTED",
+    "best_multilingual_macro_f1": 0.7804,
+    "best_multilingual_std": 0.0206,
+    "best_multilingual_model": "v1_arm4_ml5x_full_ft_ep8",
+    "g2_target_macro_f1": 0.85,
+    "g2_gap": 0.0696,
+    "g5_baseline_hr70_fns": [0, 0, 0, 0, 0],
+    "g5_v1_arm4_hr70_fns": [1, 1, 0, 1, 1],
+    "g5_v2_arm4_hr70_fns": [1, 0, 0, 1, 1],
+    "g5_v3_arm3_hr70_fns": [1, 1, 1, 1, 0],
+    "g6_fallback_cpu_p95_ms": 1.628,
+    "g6_v1_arm4_cpu_p95_ms": 125.79,
+    "g6_dual_stream_muril_cpu_p95_ms": 155.644
+  },
+  "baseline_external_validation": {
+    "gap02_individual_submissions": 0,
+    "gap02_target_individual": 600,
+    "gap02_paired_samples": 0,
+    "gap02_target_paired": 300,
+    "gap02_independent_reviewers": 0,
+    "gap02_iaa": null,
+    "gap02a_ai_judge_v4_slots": "900/900 (VALID=835, ABSTAINED=65, FAILED=0, surrogate ONLY)",
+    "g8_authorized_production_shadow_tickets": 0,
+    "g8_target_tickets": 5000,
+    "g8_preflight_local_passed": 4,
+    "g8_preflight_total": 12
+  },
+  "baseline_dataset_licensing": {
+    "v5_total_rows": 4144,
+    "cc_by_nc_sa_4_0_rows": 1476,
+    "license_unverified_rows": 285,
+    "permissive_real_public_rows": 1856,
+    "repo_apache_2_0_curated_rows": 527
+  },
+  "baseline_tool_checks_in_venv": {
+    "ruff_core": "PASS (0 errors)",
+    "mypy_core_96_files": "PASS (Success: no issues found in 96 source files)",
+    "bandit_core_medium_high": "PASS (0 findings in src/api/nexus/evaluation)",
+    "bandit_scripts_medium_high": "WARN (56 MEDIUM B615 HuggingFace unpinned download notices in offline scripts)",
+    "run_security_audit_script": "PASS (findings=0, allowlisted_fixtures=4)",
+    "dependency_sync": "PASS (19 core specs synchronized)",
+    "documentation_consistency": "PASS",
+    "mlops_verify_all": "PASS (DatasetV5=True, Registry=True, Records=28)",
+    "pytest_cpu_full_matrix": "455 passed, 0 failed, 0 errors, 0 skipped, 31 deselected (384.29s)",
+    "dashboard_typecheck": "PASS",
+    "dashboard_lint": "PASS",
+    "dashboard_tests": "6/6 PASS"
+  },
+  "defects_discovered_at_baseline": [
+    "ShadowPipeline.ingest_ticket() did not fail closed when environment_mode in {AUTHORIZED_STAGING, AUTHORIZED_PRODUCTION_SHADOW} and authorization_granted=False.",
+    "api/shadow.py POST /shadow/ingest lacked HTTP 403 mapping for unauthorized non-local shadow ingestion.",
+    "README.md and prior docs incorrectly claimed '15 pre-existing Mypy errors' (actual .venv mypy passes with 0 errors across 96 files) and '19 Bandit MEDIUM in core' (actual core Bandit -ll reports 0 findings; scripts/ has 56 B615).",
+    "scripts/deployment/run_final_e2e_validation.py logged stale 'SmolLM Tokenizer (ChatML template applied)' text.",
+    "No isolated commercial-use dataset subset or docs/data/{DATASET_PROVENANCE,DATASET_LICENSE_REGISTER,COMMERCIAL_USE_READINESS}.md existed; ml-hub/flipkart-reviews (238 rows) and ai4bharat/IndicSentiment (47 rows) lacked archived commercial license verification.",
+    "No docs/architecture/{SYSTEM_ARCHITECTURE,COMPONENT_JUSTIFICATION,ARCHITECTURAL_DECISION_RECORDS,FAILURE_MODES}.md existed.",
+    "SBOM snapshot docs/security/sbom_runtime_cyclonedx.json was dated 2026-12-03."
+  ]
+}

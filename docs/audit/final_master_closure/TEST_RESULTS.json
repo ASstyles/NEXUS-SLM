@@ -1,0 +1,61 @@
+{
+  "schema_version": "1.0.0",
+  "generated_at_utc": "2026-12-22T16:25:00+00:00",
+  "environment": "Windows 10 x64, .venv Python 3.10.11, offline sandbox",
+  "base_commit_sha": "76c1fd08ef3af89aac026c43cc9fd62b50a8ced4",
+  "suites": [
+    {
+      "name": "full_cpu_pytest_matrix",
+      "command": ".venv\\Scripts\\python.exe -m pytest --strict-markers -m \"not neural and not onnx and not llamacpp and not redis and not gpu\" -q",
+      "exit_code": 0,
+      "tests": 455,
+      "passed": 455,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "deselected": 31,
+      "duration_s": 384.29
+    },
+    {
+      "name": "shadow_fail_closed_and_security_suite",
+      "command": ".venv\\Scripts\\python.exe -m pytest tests/test_shadow_fail_closed_auth.py tests/test_phase4_shadow_security.py tests/test_shadow_endpoints.py tests/test_gap04_deployment_readiness.py -v",
+      "exit_code": 0,
+      "tests": 15,
+      "passed": 15,
+      "failed": 0,
+      "duration_s": 34.79
+    },
+    {
+      "name": "dataset_licensing_isolation_tests",
+      "command": ".venv\\Scripts\\python.exe -m pytest tests/test_dataset_licensing_isolation.py -v",
+      "exit_code": 0,
+      "tests": 2,
+      "passed": 2,
+      "failed": 0,
+      "duration_s": 0.39
+    },
+    {
+      "name": "dashboard_frontend_suite",
+      "command": "npm --prefix dashboard run typecheck && lint && test",
+      "exit_code": 0,
+      "tests": 6,
+      "passed": 6,
+      "failed": 0,
+      "duration_s": 5.39
+    },
+    {
+      "name": "master_validation_orchestrator",
+      "command": ".venv\\Scripts\\python.exe scripts/ci/run_master_validation.py --skip-pytest --output docs/audit/final_master_closure/master_validation_local.json",
+      "exit_code": 0,
+      "passed_steps": 8,
+      "failed_steps": 0,
+      "duration_s": 105.0
+    }
+  ],
+  "not_executed_offline": [
+    "pytest -m redis (requires live redis:7.4-alpine daemon)",
+    "pytest -m gpu / cloud 5-seed retraining (no authorized cloud GPU)",
+    "pip-audit online PyPI CVE lookup (offline sandbox)",
+    "Trivy container/IaC/secret scan (Docker not installed locally)"
+  ]
+}

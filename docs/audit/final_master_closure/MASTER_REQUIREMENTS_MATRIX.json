@@ -1,0 +1,27 @@
+{
+  "schema_version": "1.0.0",
+  "generated_at_utc": "2026-12-22T16:25:00+00:00",
+  "base_commit_sha": "76c1fd08ef3af89aac026c43cc9fd62b50a8ced4",
+  "branch": "feat/nexus-slm-comprehensive-closure",
+  "requirements": [
+    {"id": "P2_INVENTORY", "area": "Reconnaissance", "status": "VERIFIED", "evidence": "docs/audit/MASTER_REPOSITORY_INVENTORY.md"},
+    {"id": "P2_BASELINE_JSON", "area": "Reconnaissance", "status": "VERIFIED", "evidence": "docs/audit/MASTER_BASELINE_RESULTS.json"},
+    {"id": "P3_DATA_QUALITY", "area": "Multilingual ML", "status": "VERIFIED", "evidence": "data/v5/dataset_v5_manifest.json"},
+    {"id": "P3_HRC056_DIAGNOSIS", "area": "Safety / ML", "status": "VERIFIED", "evidence": "evidence/multilingual_closure/hrc056_and_preprocessing_ablation.json"},
+    {"id": "P3_PREPROC_ABLATION", "area": "Multilingual ML", "status": "VERIFIED", "evidence": "evidence/multilingual_closure/hrc056_and_preprocessing_ablation.json"},
+    {"id": "P3_G2_TARGET_085", "area": "Multilingual ML", "status": "FAILED", "evidence": "evaluation/reports/final_human_validation_multilingual_closure/PROMOTION_GATE_ASSESSMENT.json"},
+    {"id": "P3_G5_SAFETY_V1_V3", "area": "Safety", "status": "FAILED", "evidence": "docs/audit/final_master_closure/SAFETY_GATE_ASSESSMENT.md"},
+    {"id": "P4_LICENSE_AUDIT", "area": "Data Governance", "status": "VERIFIED", "evidence": "docs/data/DATASET_LICENSE_REGISTER.md"},
+    {"id": "P4_COMMERCIAL_ISOLATION", "area": "Data Governance", "status": "VERIFIED", "evidence": "data/v5_commercial_subset/manifest.json"},
+    {"id": "P4_COMMERCIAL_READY", "area": "Data Governance", "status": "BLOCKED_EXTERNAL_DEPENDENCY", "evidence": "docs/data/COMMERCIAL_USE_READINESS.md"},
+    {"id": "P5_GAP02_INFRA", "area": "Human Evaluation", "status": "VERIFIED", "evidence": "docs/audit/GAP02_FINAL_EXECUTION_BASELINE.md"},
+    {"id": "P5_GAP02_COLLECTION", "area": "Human Evaluation", "status": "BLOCKED_EXTERNAL_DEPENDENCY", "evidence": "docs/audit/final_master_closure/GAP02_HUMAN_EVALUATION_STATUS.json"},
+    {"id": "P6_SHADOW_FAIL_CLOSED", "area": "Shadow Pilot", "status": "VERIFIED", "evidence": "tests/test_shadow_fail_closed_auth.py"},
+    {"id": "P6_G8_PRODUCTION", "area": "Shadow Pilot", "status": "BLOCKED_EXTERNAL_DEPENDENCY", "evidence": "docs/audit/final_master_closure/G8_SHADOW_DEPLOYMENT_STATUS.json"},
+    {"id": "P7_ARCHITECTURE_DOCS", "area": "Architecture", "status": "VERIFIED", "evidence": "docs/architecture/SYSTEM_ARCHITECTURE.md"},
+    {"id": "P8_SECURITY_LOCAL", "area": "Security", "status": "VERIFIED", "evidence": "docs/security/FINAL_SECURITY_ASSESSMENT.md"},
+    {"id": "P8_SECURITY_ONLINE_CI", "area": "Security", "status": "BLOCKED_OFFLINE", "evidence": "docs/audit/final_master_closure/DEPENDENCY_AUDIT.json"},
+    {"id": "P10_FULL_CPU_PYTEST", "area": "Testing", "status": "VERIFIED", "evidence": "docs/audit/final_master_closure/TEST_RESULTS.json"},
+    {"id": "P12_MASTER_ORCHESTRATOR", "area": "Validation", "status": "VERIFIED", "evidence": "scripts/ci/run_master_validation.py"}
+  ]
+}

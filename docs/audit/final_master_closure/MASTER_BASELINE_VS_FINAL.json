@@ -1,0 +1,27 @@
+{
+  "schema_version": "1.0.0",
+  "generated_at_utc": "2026-12-22T16:25:00+00:00",
+  "base_commit_sha": "76c1fd08ef3af89aac026c43cc9fd62b50a8ced4",
+  "branch": "feat/nexus-slm-comprehensive-closure",
+  "comparison": {
+    "multilingual_macro_f1_neural_best": {"before": 0.7804, "after": 0.7804, "note": "V1 arm4 unchanged; no cloud GPU rerun executed"},
+    "classical_ml_tfidf_5x_ablation": {"before": 0.6244, "after": 0.6368, "note": "Hinglish 0.5960 -> 0.6651; Unicode norms = 0.6368 (no gain over raw 5x)"},
+    "g2_status": {"before": "FAIL (gap 0.0696)", "after": "FAIL (gap 0.0696)"},
+    "g5_baseline_hr70_fns": {"before": [0, 0, 0, 0, 0], "after": [0, 0, 0, 0, 0]},
+    "g5_v1_arm4_hr70_fns": {"before": [1, 1, 0, 1, 1], "after": [1, 1, 0, 1, 1]},
+    "v5_challenge_simulated_high_conf_fns": {"before": "Unreported", "after": "30 (enforce_dev=True) / 52 (enforce_dev=False) including 5 tier_4 English/Hinglish rows"},
+    "g6_fallback_cpu_p95_ms": {"before": 1.628, "after": 1.628},
+    "g6_v1_arm4_cpu_p95_ms": {"before": 125.79, "after": 125.79},
+    "gap02_individual_submissions": {"before": "0/600", "after": "0/600"},
+    "gap02_paired_samples": {"before": "0/300", "after": "0/300"},
+    "gap02_iaa": {"before": null, "after": null},
+    "g8_authorized_shadow_tickets": {"before": "0/5000", "after": "0/5000"},
+    "shadow_fail_closed_auth": {"before": "GAP (non-local ingest allowed if authorization_granted=False)", "after": "FIXED (AUTHORIZATION_REQUIRED / HTTP 403, 3/3 tests)"},
+    "dataset_licensing_isolation": {"before": "1,476 CC-BY-NC-SA-4.0 mixed in data/v5/ only", "after": "Isolated data/v5_commercial_subset/ (2,383 kept; 1,476 NC-SA + 285 LICENSE_UNVERIFIED excluded; 2/2 tests)"},
+    "mypy_core_96_files": {"before": "Claimed 15 errors (stale py3.14)", "after": "0 errors verified in .venv"},
+    "bandit_core_medium_high": {"before": "Claimed 19 MEDIUM (stale)", "after": "0 findings in src/api/nexus/evaluation (56 B615 in offline scripts/)"},
+    "pytest_cpu_full_matrix": {"before": "57-62 subset reported", "after": "455 passed, 0 failed, 31 deselected + 5 new regression tests"},
+    "dashboard_checks": {"before": "typecheck/lint/6 tests PASS", "after": "typecheck/lint/6 tests PASS"},
+    "sbom": {"before": "CycloneDX 1.4, 60 components (2026-12-03)", "after": "CycloneDX 1.5, 122 .venv components (2026-12-22)"}
+  }
+}
