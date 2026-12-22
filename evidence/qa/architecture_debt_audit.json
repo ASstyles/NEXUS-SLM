@@ -1,0 +1,341 @@
+{
+  "generated_at_utc": "2026-12-22T16:39:36.212263+00:00",
+  "src_module_usage": {
+    "total_src_modules_excluding_init": 46,
+    "counts": {
+      "api_entry_transitive": 21,
+      "active_runtime_transitive_api_nexus_eval": 25,
+      "runtime_reachable_only_via_nexus_or_eval": 4,
+      "scripts_or_monitoring_only": 19,
+      "tests_only": 0,
+      "completely_unimported": 2
+    },
+    "api_entry_direct_imports": [
+      "src.benchmarking.comparison_table",
+      "src.evaluation.human_eval",
+      "src.inference.engine",
+      "src.inference.policy",
+      "src.inference.rules",
+      "src.models.loader",
+      "src.models.registry",
+      "src.pilot.qa_roster",
+      "src.pilot.shadow_pipeline",
+      "src.utils.config",
+      "src.utils.constants",
+      "src.utils.hardware",
+      "src.utils.hashing",
+      "src.utils.logger",
+      "src.utils.security"
+    ],
+    "api_entry_transitive_modules": [
+      "src.benchmarking.comparison_table",
+      "src.benchmarking.cost_analysis",
+      "src.data.schemas",
+      "src.evaluation.human_eval",
+      "src.inference.engine",
+      "src.inference.parser",
+      "src.inference.policy",
+      "src.inference.rules",
+      "src.models.loader",
+      "src.models.multilingual_dual_stream",
+      "src.models.prompt_formatter",
+      "src.models.registry",
+      "src.pilot.privacy_redactor",
+      "src.pilot.qa_roster",
+      "src.pilot.shadow_pipeline",
+      "src.utils.config",
+      "src.utils.constants",
+      "src.utils.hardware",
+      "src.utils.hashing",
+      "src.utils.logger",
+      "src.utils.security"
+    ],
+    "active_runtime_modules": [
+      "src.benchmarking.comparison_table",
+      "src.benchmarking.cost_analysis",
+      "src.data.schemas",
+      "src.evaluation.human_eval",
+      "src.evaluation.metrics",
+      "src.inference.engine",
+      "src.inference.parser",
+      "src.inference.policy",
+      "src.inference.rules",
+      "src.models.loader",
+      "src.models.multilingual_dual_stream",
+      "src.models.multitask_v2",
+      "src.models.prompt_formatter",
+      "src.models.registry",
+      "src.pilot.evaluation_protocol",
+      "src.pilot.privacy_redactor",
+      "src.pilot.qa_roster",
+      "src.pilot.shadow_pipeline",
+      "src.utils.config",
+      "src.utils.constants",
+      "src.utils.hardware",
+      "src.utils.hashing",
+      "src.utils.logger",
+      "src.utils.security",
+      "src.utils.seeding"
+    ],
+    "runtime_via_nexus_or_eval_only": [
+      "src.evaluation.metrics",
+      "src.models.multitask_v2",
+      "src.pilot.evaluation_protocol",
+      "src.utils.seeding"
+    ],
+    "scripts_or_monitoring_only_modules": [
+      "src.benchmarking.large_llm_adapter",
+      "src.data.curated_test_set",
+      "src.data.deduplication",
+      "src.data.leakage_detector",
+      "src.data.pipeline",
+      "src.data.splitter",
+      "src.data.synthetic_generator",
+      "src.data.validator",
+      "src.evaluation.adversarial",
+      "src.evaluation.calibration",
+      "src.evaluation.error_analysis",
+      "src.evaluation.evaluator",
+      "src.evaluation.robustness",
+      "src.models.calibration",
+      "src.pilot.preflight",
+      "src.pilot.secret_manager",
+      "src.training.experiments",
+      "src.training.tracker",
+      "src.training.trainer"
+    ],
+    "tests_only_modules": [],
+    "completely_unimported_modules": [
+      "src.evaluation.temperature_scaling",
+      "src.quantization.quantizer"
+    ],
+    "unimported_string_mentions": {
+      "src.evaluation.temperature_scaling": [
+        "tests/test_backend_and_intelligence.py"
+      ],
+      "src.quantization.quantizer": [
+        "scripts/optimization/quantize_qwen_onnx.py"
+      ]
+    },
+    "module_paths": {
+      "src.benchmarking.comparison_table": "src/benchmarking/comparison_table.py",
+      "src.benchmarking.cost_analysis": "src/benchmarking/cost_analysis.py",
+      "src.benchmarking.large_llm_adapter": "src/benchmarking/large_llm_adapter.py",
+      "src.data.curated_test_set": "src/data/curated_test_set.py",
+      "src.data.deduplication": "src/data/deduplication.py",
+      "src.data.leakage_detector": "src/data/leakage_detector.py",
+      "src.data.pipeline": "src/data/pipeline.py",
+      "src.data.schemas": "src/data/schemas.py",
+      "src.data.splitter": "src/data/splitter.py",
+      "src.data.synthetic_generator": "src/data/synthetic_generator.py",
+      "src.data.validator": "src/data/validator.py",
+      "src.evaluation.adversarial": "src/evaluation/adversarial.py",
+      "src.evaluation.calibration": "src/evaluation/calibration.py",
+      "src.evaluation.error_analysis": "src/evaluation/error_analysis.py",
+      "src.evaluation.evaluator": "src/evaluation/evaluator.py",
+      "src.evaluation.human_eval": "src/evaluation/human_eval.py",
+      "src.evaluation.metrics": "src/evaluation/metrics.py",
+      "src.evaluation.robustness": "src/evaluation/robustness.py",
+      "src.evaluation.temperature_scaling": "src/evaluation/temperature_scaling.py",
+      "src.inference.engine": "src/inference/engine.py",
+      "src.inference.parser": "src/inference/parser.py",
+      "src.inference.policy": "src/inference/policy.py",
+      "src.inference.rules": "src/inference/rules.py",
+      "src.models.calibration": "src/models/calibration.py",
+      "src.models.loader": "src/models/loader.py",
+      "src.models.multilingual_dual_stream": "src/models/multilingual_dual_stream.py",
+      "src.models.multitask_v2": "src/models/multitask_v2.py",
+      "src.models.prompt_formatter": "src/models/prompt_formatter.py",
+      "src.models.registry": "src/models/registry.py",
+      "src.pilot.evaluation_protocol": "src/pilot/evaluation_protocol.py",
+      "src.pilot.preflight": "src/pilot/preflight.py",
+      "src.pilot.privacy_redactor": "src/pilot/privacy_redactor.py",
+      "src.pilot.qa_roster": "src/pilot/qa_roster.py",
+      "src.pilot.secret_manager": "src/pilot/secret_manager.py",
+      "src.pilot.shadow_pipeline": "src/pilot/shadow_pipeline.py",
+      "src.quantization.quantizer": "src/quantization/quantizer.py",
+      "src.training.experiments": "src/training/experiments.py",
+      "src.training.tracker": "src/training/tracker.py",
+      "src.training.trainer": "src/training/trainer.py",
+      "src.utils.config": "src/utils/config.py",
+      "src.utils.constants": "src/utils/constants.py",
+      "src.utils.hardware": "src/utils/hardware.py",
+      "src.utils.hashing": "src/utils/hashing.py",
+      "src.utils.logger": "src/utils/logger.py",
+      "src.utils.security": "src/utils/security.py",
+      "src.utils.seeding": "src/utils/seeding.py"
+    }
+  },
+  "dashboard_dependencies": {
+    "present": true,
+    "scanned_files_count": 11,
+    "dependencies": [
+      {
+        "name": "lucide-react",
+        "version": "^1.93.0",
+        "imported_in_source": true,
+        "files": [
+          "dashboard/pages/index.tsx"
+        ],
+        "referenced_in_scripts": false,
+        "note": null
+      },
+      {
+        "name": "next",
+        "version": "^16.5.1",
+        "imported_in_source": true,
+        "files": [
+          "dashboard/lib/backendProxy.ts",
+          "dashboard/pages/_app.tsx",
+          "dashboard/pages/api/backend/[[...path]].ts"
+        ],
+        "referenced_in_scripts": true,
+        "note": null
+      },
+      {
+        "name": "react",
+        "version": "^19.3.1",
+        "imported_in_source": true,
+        "files": [
+          "dashboard/pages/index.tsx",
+          "dashboard/tests/dashboard.test.tsx"
+        ],
+        "referenced_in_scripts": false,
+        "note": null
+      },
+      {
+        "name": "react-dom",
+        "version": "^19.3.1",
+        "imported_in_source": true,
+        "files": [
+          "dashboard/tests/dashboard.test.tsx"
+        ],
+        "referenced_in_scripts": false,
+        "note": null
+      }
+    ],
+    "dev_dependencies": [
+      {
+        "name": "@testing-library/dom",
+        "version": "^10.4.2",
+        "imported_in_source": false,
+        "files": [],
+        "referenced_in_scripts": false,
+        "note": "peer dependency of @testing-library/react"
+      },
+      {
+        "name": "@testing-library/react",
+        "version": "^16.3.3",
+        "imported_in_source": true,
+        "files": [
+          "dashboard/tests/dashboard.test.tsx"
+        ],
+        "referenced_in_scripts": false,
+        "note": null
+      },
+      {
+        "name": "@types/node",
+        "version": "^26.6.12",
+        "imported_in_source": false,
+        "files": [],
+        "referenced_in_scripts": false,
+        "note": "TypeScript ambient types"
+      },
+      {
+        "name": "@types/react",
+        "version": "^19.3.4",
+        "imported_in_source": false,
+        "files": [],
+        "referenced_in_scripts": false,
+        "note": "TypeScript ambient types"
+      },
+      {
+        "name": "@types/react-dom",
+        "version": "^19.3.0",
+        "imported_in_source": false,
+        "files": [],
+        "referenced_in_scripts": false,
+        "note": "TypeScript ambient types"
+      },
+      {
+        "name": "@typescript/native",
+        "version": "npm:typescript@7.1.0-beta",
+        "imported_in_source": false,
+        "files": [],
+        "referenced_in_scripts": false,
+        "note": "TypeScript preview toolchain package"
+      },
+      {
+        "name": "eslint",
+        "version": "^10.16.0",
+        "imported_in_source": true,
+        "files": [
+          "dashboard/eslint.config.mjs"
+        ],
+        "referenced_in_scripts": true,
+        "note": null
+      },
+      {
+        "name": "eslint-config-next",
+        "version": "^16.5.2",
+        "imported_in_source": true,
+        "files": [
+          "dashboard/eslint.config.mjs"
+        ],
+        "referenced_in_scripts": false,
+        "note": null
+      },
+      {
+        "name": "happy-dom",
+        "version": "^21.0.4",
+        "imported_in_source": true,
+        "files": [
+          "dashboard/tests/setup-env.mjs"
+        ],
+        "referenced_in_scripts": false,
+        "note": null
+      },
+      {
+        "name": "tsx",
+        "version": "^4.23.16",
+        "imported_in_source": false,
+        "files": [],
+        "referenced_in_scripts": true,
+        "note": "Node loader invoked by test script"
+      },
+      {
+        "name": "typescript",
+        "version": "npm:@typescript/typescript6@^6.0.2",
+        "imported_in_source": false,
+        "files": [],
+        "referenced_in_scripts": false,
+        "note": "tsc compiler invoked by typecheck script"
+      },
+      {
+        "name": "typescript-eslint",
+        "version": "~8.75.0",
+        "imported_in_source": false,
+        "files": [],
+        "referenced_in_scripts": false,
+        "note": null
+      }
+    ],
+    "unimported_runtime_dependencies": []
+  },
+  "readme_claim_audit": {
+    "scanned_files": [
+      "README.md",
+      "docs/README.md"
+    ],
+    "flagged_terms": [
+      "JWT",
+      "Argon2",
+      "SQLAlchemy",
+      "Alembic",
+      "15 pre-existing Mypy"
+    ],
+    "found_any": false,
+    "match_count": 0,
+    "matches": []
+  }
+}

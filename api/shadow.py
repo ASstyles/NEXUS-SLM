@@ -201,6 +201,7 @@ async def shadow_ingest(
                 f"Shadow ingestion blocked (fail-closed authorization guard): "
                 f"environment_mode={pipeline.environment_mode} requires NEXUS_PILOT_AUTHORIZED=true."
             ),
+            headers={"X-Nexus-Shadow-Mode": "true", "X-Nexus-Ticket-Mutated": "false"},
         )
 
     result: Optional[Dict[str, Any]] = None

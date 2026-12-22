@@ -1,0 +1,1039 @@
+{
+  "generated_at_utc": "2026-12-22T16:39:27.247212+00:00",
+  "scope": "tests/test_*.py",
+  "summary": {
+    "total_test_files": 70,
+    "total_test_functions": 457,
+    "parse_errors": 0,
+    "empty_test_count": 0,
+    "vacuous_assert_test_count": 0,
+    "zero_any_assertion_test_count": 0,
+    "zero_raw_assert_test_count": 14,
+    "heavy_mock_test_count_ge_5": 16,
+    "total_mock_references": 288,
+    "network_calls_outside_mock_test_count": 0
+  },
+  "findings": {
+    "empty_tests": [],
+    "vacuous_assert_tests": [],
+    "zero_any_assertion_tests": [],
+    "zero_raw_assert_tests_sample": [
+      {
+        "file": "tests/test_ci_security_scripts.py",
+        "name": "test_trivy_exceptions_reject_expired_and_malformed",
+        "line": 118,
+        "pytest_check_count": 4,
+        "unittest_assert_count": 0,
+        "helper_assert_calls": 0
+      },
+      {
+        "file": "tests/test_gap04_deployment_readiness.py",
+        "name": "test_gap04_production_config_and_missing_secret_rejection",
+        "line": 62,
+        "pytest_check_count": 6,
+        "unittest_assert_count": 0,
+        "helper_assert_calls": 0
+      },
+      {
+        "file": "tests/test_gap05_redis_and_trivy.py",
+        "name": "test_mandatory_redis_mode_fails_instead_of_skipping",
+        "line": 29,
+        "pytest_check_count": 4,
+        "unittest_assert_count": 0,
+        "helper_assert_calls": 0
+      },
+      {
+        "file": "tests/test_phase1_ml_fixes.py",
+        "name": "test_model_loader_rejects_missing_forward_slash_local_paths",
+        "line": 105,
+        "pytest_check_count": 4,
+        "unittest_assert_count": 0,
+        "helper_assert_calls": 0
+      },
+      {
+        "file": "tests/test_pilot_cli.py",
+        "name": "test_pseudonymize_rejects_default_salt_in_production",
+        "line": 49,
+        "pytest_check_count": 2,
+        "unittest_assert_count": 0,
+        "helper_assert_calls": 0
+      },
+      {
+        "file": "tests/test_qwen_gguf_candidate.py",
+        "name": "test_missing_gguf_file_error_handling",
+        "line": 223,
+        "pytest_check_count": 2,
+        "unittest_assert_count": 0,
+        "helper_assert_calls": 0
+      },
+      {
+        "file": "tests/test_qwen_quantized_candidate.py",
+        "name": "test_missing_model_artifacts_error_handling",
+        "line": 290,
+        "pytest_check_count": 2,
+        "unittest_assert_count": 0,
+        "helper_assert_calls": 0
+      },
+      {
+        "file": "tests/test_schemas.py",
+        "name": "test_ticket_record_empty_text",
+        "line": 25,
+        "pytest_check_count": 2,
+        "unittest_assert_count": 0,
+        "helper_assert_calls": 0
+      },
+      {
+        "file": "tests/test_schemas.py",
+        "name": "test_ticket_record_invalid_category",
+        "line": 37,
+        "pytest_check_count": 2,
+        "unittest_assert_count": 0,
+        "helper_assert_calls": 0
+      },
+      {
+        "file": "tests/test_security_remediation.py",
+        "name": "test_production_fails_on_missing_admin_key",
+        "line": 17,
+        "pytest_check_count": 2,
+        "unittest_assert_count": 0,
+        "helper_assert_calls": 0
+      },
+      {
+        "file": "tests/test_security_remediation.py",
+        "name": "test_production_without_admin_key_does_not_silently_disable_auth",
+        "line": 22,
+        "pytest_check_count": 4,
+        "unittest_assert_count": 0,
+        "helper_assert_calls": 0
+      },
+      {
+        "file": "tests/test_security_remediation.py",
+        "name": "test_production_fails_on_known_insecure_defaults",
+        "line": 33,
+        "pytest_check_count": 2,
+        "unittest_assert_count": 0,
+        "helper_assert_calls": 0
+      },
+      {
+        "file": "tests/test_security_remediation.py",
+        "name": "test_production_fails_on_short_key",
+        "line": 38,
+        "pytest_check_count": 2,
+        "unittest_assert_count": 0,
+        "helper_assert_calls": 0
+      },
+      {
+        "file": "tests/test_security_remediation.py",
+        "name": "test_models_fetch_rejects_non_https_urls",
+        "line": 277,
+        "pytest_check_count": 2,
+        "unittest_assert_count": 0,
+        "helper_assert_calls": 0
+      }
+    ],
+    "heavy_mock_tests": [
+      {
+        "file": "tests/test_gap04_deployment_readiness.py",
+        "name": "test_gap04_preflight_fail_closed_and_full_synthetic_staging_pass",
+        "line": 148,
+        "mock_references": 44,
+        "uses_mock_decorator": false,
+        "uses_monkeypatch_fixture": true
+      },
+      {
+        "file": "tests/test_neural_inference_and_lifecycle.py",
+        "name": "test_model_lifecycle_swap_rollback_concurrency_and_failure_guards",
+        "line": 225,
+        "mock_references": 19,
+        "uses_mock_decorator": false,
+        "uses_monkeypatch_fixture": true
+      },
+      {
+        "file": "tests/test_gap04_deployment_readiness.py",
+        "name": "test_gap04_production_config_and_missing_secret_rejection",
+        "line": 62,
+        "mock_references": 16,
+        "uses_mock_decorator": false,
+        "uses_monkeypatch_fixture": true
+      },
+      {
+        "file": "tests/test_gap05_redis_and_trivy.py",
+        "name": "test_mandatory_redis_mode_fails_instead_of_skipping",
+        "line": 29,
+        "mock_references": 14,
+        "uses_mock_decorator": false,
+        "uses_monkeypatch_fixture": true
+      },
+      {
+        "file": "tests/test_redis_production_acceptance.py",
+        "name": "test_app_config_compose_env_aliases_and_auto_redis",
+        "line": 49,
+        "mock_references": 14,
+        "uses_mock_decorator": false,
+        "uses_monkeypatch_fixture": true
+      },
+      {
+        "file": "tests/test_safety_adversarial_comprehensive.py",
+        "name": "test_security_observability_no_pii_in_telemetry_and_no_auto_actions",
+        "line": 110,
+        "mock_references": 14,
+        "uses_mock_decorator": false,
+        "uses_monkeypatch_fixture": true
+      },
+      {
+        "file": "tests/test_gap03_cpu_optimization.py",
+        "name": "test_configure_cpu_threads_and_config_validation",
+        "line": 50,
+        "mock_references": 8,
+        "uses_mock_decorator": false,
+        "uses_monkeypatch_fixture": true
+      },
+      {
+        "file": "tests/test_gap04_deployment_readiness.py",
+        "name": "test_gap04_vault_file_secret_resolution_and_kms_validation",
+        "line": 81,
+        "mock_references": 8,
+        "uses_mock_decorator": false,
+        "uses_monkeypatch_fixture": true
+      },
+      {
+        "file": "tests/test_gap04_deployment_readiness.py",
+        "name": "test_gap04_qa_roster_sanitized_queue_hmac_rotation_and_env_isolation",
+        "line": 202,
+        "mock_references": 8,
+        "uses_mock_decorator": false,
+        "uses_monkeypatch_fixture": true
+      },
+      {
+        "file": "tests/test_shadow_fail_closed_auth.py",
+        "name": "test_shadow_ingest_endpoint_returns_403_when_unauthorized",
+        "line": 43,
+        "mock_references": 8,
+        "uses_mock_decorator": false,
+        "uses_monkeypatch_fixture": true
+      },
+      {
+        "file": "tests/test_backend_and_intelligence.py",
+        "name": "test_admin_auth_dependency_blocks_unauthorized",
+        "line": 84,
+        "mock_references": 6,
+        "uses_mock_decorator": false,
+        "uses_monkeypatch_fixture": true
+      },
+      {
+        "file": "tests/test_gap02_portal_hardening.py",
+        "name": "test_production_fail_closed_security_headers_rate_limit_and_api_hardening",
+        "line": 156,
+        "mock_references": 6,
+        "uses_mock_decorator": false,
+        "uses_monkeypatch_fixture": true
+      },
+      {
+        "file": "tests/test_gap07_security_and_typing.py",
+        "name": "test_app_config_safe_default_localhost_and_container_override",
+        "line": 74,
+        "mock_references": 6,
+        "uses_mock_decorator": false,
+        "uses_monkeypatch_fixture": false
+      },
+      {
+        "file": "tests/test_gap07_security_and_typing.py",
+        "name": "test_model_loader_passes_pinned_revision_and_safe_trust_remote_code",
+        "line": 168,
+        "mock_references": 6,
+        "uses_mock_decorator": false,
+        "uses_monkeypatch_fixture": true
+      },
+      {
+        "file": "tests/test_phase4_shadow_security.py",
+        "name": "test_webhook_signature_validation_request_bounds_and_rate_limiting",
+        "line": 141,
+        "mock_references": 6,
+        "uses_mock_decorator": false,
+        "uses_monkeypatch_fixture": true
+      },
+      {
+        "file": "tests/test_research_runner_smoke.py",
+        "name": "test_generated_kaggle_notebook_syntax_and_monitoring_safety",
+        "line": 271,
+        "mock_references": 6,
+        "uses_mock_decorator": false,
+        "uses_monkeypatch_fixture": false
+      }
+    ],
+    "network_calls_outside_mock": [],
+    "parse_errors": []
+  },
+  "per_file": [
+    {
+      "file": "tests/test_api.py",
+      "test_function_count": 12,
+      "empty_tests": 0,
+      "vacuous_assert_tests": 0,
+      "zero_raw_assert_tests": 0,
+      "zero_any_assertion_tests": 0,
+      "mock_import_count": 0,
+      "mock_reference_count": 0,
+      "network_calls_outside_mock_count": 0
+    },
+    {
+      "file": "tests/test_api_concurrency_and_failure.py",
+      "test_function_count": 3,
+      "empty_tests": 0,
+      "vacuous_assert_tests": 0,
+      "zero_raw_assert_tests": 0,
+      "zero_any_assertion_tests": 0,
+      "mock_import_count": 0,
+      "mock_reference_count": 2,
+      "network_calls_outside_mock_count": 0
+    },
+    {
+      "file": "tests/test_backend_and_intelligence.py",
+      "test_function_count": 15,
+      "empty_tests": 0,
+      "vacuous_assert_tests": 0,
+      "zero_raw_assert_tests": 0,
+      "zero_any_assertion_tests": 0,
+      "mock_import_count": 0,
+      "mock_reference_count": 6,
+      "network_calls_outside_mock_count": 0
+    },
+    {
+      "file": "tests/test_benchmarks.py",
+      "test_function_count": 3,
+      "empty_tests": 0,
+      "vacuous_assert_tests": 0,
+      "zero_raw_assert_tests": 0,
+      "zero_any_assertion_tests": 0,
+      "mock_import_count": 0,
+      "mock_reference_count": 0,
+      "network_calls_outside_mock_count": 0
+    },
+    {
+      "file": "tests/test_ci_security_scripts.py",
+      "test_function_count": 8,
+      "empty_tests": 0,
+      "vacuous_assert_tests": 0,
+      "zero_raw_assert_tests": 1,
+      "zero_any_assertion_tests": 0,
+      "mock_import_count": 0,
+      "mock_reference_count": 0,
+      "network_calls_outside_mock_count": 0
+    },
+    {
+      "file": "tests/test_clean_v2_and_priority_rubric.py",
+      "test_function_count": 7,
+      "empty_tests": 0,
+      "vacuous_assert_tests": 0,
+      "zero_raw_assert_tests": 0,
+      "zero_any_assertion_tests": 0,
+      "mock_import_count": 0,
+      "mock_reference_count": 0,
+      "network_calls_outside_mock_count": 0
+    },
+    {
+      "file": "tests/test_codeql_security_remediation.py",
+      "test_function_count": 6,
+      "empty_tests": 0,
+      "vacuous_assert_tests": 0,
+      "zero_raw_assert_tests": 0,
+      "zero_any_assertion_tests": 0,
+      "mock_import_count": 0,
+      "mock_reference_count": 2,
+      "network_calls_outside_mock_count": 0
+    },
+    {
+      "file": "tests/test_data_pipeline.py",
+      "test_function_count": 6,
+      "empty_tests": 0,
+      "vacuous_assert_tests": 0,
+      "zero_raw_assert_tests": 0,
+      "zero_any_assertion_tests": 0,
+      "mock_import_count": 0,
+      "mock_reference_count": 0,
+      "network_calls_outside_mock_count": 0
+    },
+    {
+      "file": "tests/test_dataset_licensing_isolation.py",
+      "test_function_count": 2,
+      "empty_tests": 0,
+      "vacuous_assert_tests": 0,
+      "zero_raw_assert_tests": 0,
+      "zero_any_assertion_tests": 0,
+      "mock_import_count": 0,
+      "mock_reference_count": 0,
+      "network_calls_outside_mock_count": 0
+    },
+    {
+      "file": "tests/test_dataset_v5.py",
+      "test_function_count": 5,
+      "empty_tests": 0,
+      "vacuous_assert_tests": 0,
+      "zero_raw_assert_tests": 0,
+      "zero_any_assertion_tests": 0,
+      "mock_import_count": 0,
+      "mock_reference_count": 0,
+      "network_calls_outside_mock_count": 0
+    },
+    {
+      "file": "tests/test_demo_integration.py",
+      "test_function_count": 5,
+      "empty_tests": 0,
+      "vacuous_assert_tests": 0,
+      "zero_raw_assert_tests": 0,
+      "zero_any_assertion_tests": 0,
+      "mock_import_count": 0,
+      "mock_reference_count": 0,
+      "network_calls_outside_mock_count": 0
+    },
+    {
+      "file": "tests/test_distributed_reliability_and_safety.py",
+      "test_function_count": 5,
+      "empty_tests": 0,
+      "vacuous_assert_tests": 0,
+      "zero_raw_assert_tests": 0,
+      "zero_any_assertion_tests": 0,
+      "mock_import_count": 0,
+      "mock_reference_count": 6,
+      "network_calls_outside_mock_count": 0
+    },
+    {
+      "file": "tests/test_dual_stream_architecture_comprehensive.py",
+      "test_function_count": 4,
+      "empty_tests": 0,
+      "vacuous_assert_tests": 0,
+      "zero_raw_assert_tests": 0,
+      "zero_any_assertion_tests": 0,
+      "mock_import_count": 0,
+      "mock_reference_count": 0,
+      "network_calls_outside_mock_count": 0
+    },
+    {
+      "file": "tests/test_evaluation_consistency.py",
+      "test_function_count": 5,
+      "empty_tests": 0,
+      "vacuous_assert_tests": 0,
+      "zero_raw_assert_tests": 0,
+      "zero_any_assertion_tests": 0,
+      "mock_import_count": 0,
+      "mock_reference_count": 0,
+      "network_calls_outside_mock_count": 0
+    },
+    {
+      "file": "tests/test_evaluation_package.py",
+      "test_function_count": 5,
+      "empty_tests": 0,
+      "vacuous_assert_tests": 0,
+      "zero_raw_assert_tests": 0,
+      "zero_any_assertion_tests": 0,
+      "mock_import_count": 0,
+      "mock_reference_count": 0,
+      "network_calls_outside_mock_count": 0
+    },
+    {
+      "file": "tests/test_extended.py",
+      "test_function_count": 14,
+      "empty_tests": 0,
+      "vacuous_assert_tests": 0,
+      "zero_raw_assert_tests": 0,
+      "zero_any_assertion_tests": 0,
+      "mock_import_count": 0,
+      "mock_reference_count": 0,
+      "network_calls_outside_mock_count": 0
+    },
+    {
+      "file": "tests/test_gap01_five_seed_matrix.py",
+      "test_function_count": 5,
+      "empty_tests": 0,
+      "vacuous_assert_tests": 0,
+      "zero_raw_assert_tests": 0,
+      "zero_any_assertion_tests": 0,
+      "mock_import_count": 0,
+      "mock_reference_count": 0,
+      "network_calls_outside_mock_count": 0
+    },
+    {
+      "file": "tests/test_gap02_and_shadow_negative_paths.py",
+      "test_function_count": 6,
+      "empty_tests": 0,
+      "vacuous_assert_tests": 0,
+      "zero_raw_assert_tests": 0,
+      "zero_any_assertion_tests": 0,
+      "mock_import_count": 0,
+      "mock_reference_count": 4,
+      "network_calls_outside_mock_count": 0
+    },
+    {
+      "file": "tests/test_gap02_closure_full_system.py",
+      "test_function_count": 2,
+      "empty_tests": 0,
+      "vacuous_assert_tests": 0,
+      "zero_raw_assert_tests": 0,
+      "zero_any_assertion_tests": 0,
+      "mock_import_count": 0,
+      "mock_reference_count": 4,
+      "network_calls_outside_mock_count": 0
+    },
+    {
+      "file": "tests/test_gap02_human_evaluation.py",
+      "test_function_count": 3,
+      "empty_tests": 0,
+      "vacuous_assert_tests": 0,
+      "zero_raw_assert_tests": 0,
+      "zero_any_assertion_tests": 0,
+      "mock_import_count": 0,
+      "mock_reference_count": 2,
+      "network_calls_outside_mock_count": 0
+    },
+    {
+      "file": "tests/test_gap02_portal_hardening.py",
+      "test_function_count": 6,
+      "empty_tests": 0,
+      "vacuous_assert_tests": 0,
+      "zero_raw_assert_tests": 0,
+      "zero_any_assertion_tests": 0,
+      "mock_import_count": 0,
+      "mock_reference_count": 6,
+      "network_calls_outside_mock_count": 0
+    },
+    {
+      "file": "tests/test_gap02a_ai_judge.py",
+      "test_function_count": 4,
+      "empty_tests": 0,
+      "vacuous_assert_tests": 0,
+      "zero_raw_assert_tests": 0,
+      "zero_any_assertion_tests": 0,
+      "mock_import_count": 0,
+      "mock_reference_count": 4,
+      "network_calls_outside_mock_count": 0
+    },
+    {
+      "file": "tests/test_gap02a_kaggle_backend.py",
+      "test_function_count": 12,
+      "empty_tests": 0,
+      "vacuous_assert_tests": 0,
+      "zero_raw_assert_tests": 0,
+      "zero_any_assertion_tests": 0,
+      "mock_import_count": 0,
+      "mock_reference_count": 16,
+      "network_calls_outside_mock_count": 0
+    },
+    {
+      "file": "tests/test_gap03_cpu_optimization.py",
+      "test_function_count": 6,
+      "empty_tests": 0,
+      "vacuous_assert_tests": 0,
+      "zero_raw_assert_tests": 0,
+      "zero_any_assertion_tests": 0,
+      "mock_import_count": 0,
+      "mock_reference_count": 8,
+      "network_calls_outside_mock_count": 0
+    },
+    {
+      "file": "tests/test_gap04_deployment_readiness.py",
+      "test_function_count": 5,
+      "empty_tests": 0,
+      "vacuous_assert_tests": 0,
+      "zero_raw_assert_tests": 1,
+      "zero_any_assertion_tests": 0,
+      "mock_import_count": 0,
+      "mock_reference_count": 76,
+      "network_calls_outside_mock_count": 0
+    },
+    {
+      "file": "tests/test_gap05_redis_and_trivy.py",
+      "test_function_count": 6,
+      "empty_tests": 0,
+      "vacuous_assert_tests": 0,
+      "zero_raw_assert_tests": 1,
+      "zero_any_assertion_tests": 0,
+      "mock_import_count": 1,
+      "mock_reference_count": 15,
+      "network_calls_outside_mock_count": 0
+    },
+    {
+      "file": "tests/test_gap06_dependency_security.py",
+      "test_function_count": 6,
+      "empty_tests": 0,
+      "vacuous_assert_tests": 0,
+      "zero_raw_assert_tests": 0,
+      "zero_any_assertion_tests": 0,
+      "mock_import_count": 0,
+      "mock_reference_count": 0,
+      "network_calls_outside_mock_count": 0
+    },
+    {
+      "file": "tests/test_gap07_security_and_typing.py",
+      "test_function_count": 8,
+      "empty_tests": 0,
+      "vacuous_assert_tests": 0,
+      "zero_raw_assert_tests": 0,
+      "zero_any_assertion_tests": 0,
+      "mock_import_count": 1,
+      "mock_reference_count": 15,
+      "network_calls_outside_mock_count": 0
+    },
+    {
+      "file": "tests/test_heuristic_and_safety_regression.py",
+      "test_function_count": 14,
+      "empty_tests": 0,
+      "vacuous_assert_tests": 0,
+      "zero_raw_assert_tests": 0,
+      "zero_any_assertion_tests": 0,
+      "mock_import_count": 0,
+      "mock_reference_count": 0,
+      "network_calls_outside_mock_count": 0
+    },
+    {
+      "file": "tests/test_human_eval_v2.py",
+      "test_function_count": 4,
+      "empty_tests": 0,
+      "vacuous_assert_tests": 0,
+      "zero_raw_assert_tests": 0,
+      "zero_any_assertion_tests": 0,
+      "mock_import_count": 0,
+      "mock_reference_count": 0,
+      "network_calls_outside_mock_count": 0
+    },
+    {
+      "file": "tests/test_human_eval_v2_portal.py",
+      "test_function_count": 3,
+      "empty_tests": 0,
+      "vacuous_assert_tests": 0,
+      "zero_raw_assert_tests": 0,
+      "zero_any_assertion_tests": 0,
+      "mock_import_count": 0,
+      "mock_reference_count": 4,
+      "network_calls_outside_mock_count": 0
+    },
+    {
+      "file": "tests/test_inference_contract.py",
+      "test_function_count": 13,
+      "empty_tests": 0,
+      "vacuous_assert_tests": 0,
+      "zero_raw_assert_tests": 0,
+      "zero_any_assertion_tests": 0,
+      "mock_import_count": 0,
+      "mock_reference_count": 0,
+      "network_calls_outside_mock_count": 0
+    },
+    {
+      "file": "tests/test_kaggle_automation_regression.py",
+      "test_function_count": 10,
+      "empty_tests": 0,
+      "vacuous_assert_tests": 0,
+      "zero_raw_assert_tests": 0,
+      "zero_any_assertion_tests": 0,
+      "mock_import_count": 1,
+      "mock_reference_count": 7,
+      "network_calls_outside_mock_count": 0
+    },
+    {
+      "file": "tests/test_kaggle_merge_and_stats.py",
+      "test_function_count": 2,
+      "empty_tests": 0,
+      "vacuous_assert_tests": 0,
+      "zero_raw_assert_tests": 0,
+      "zero_any_assertion_tests": 0,
+      "mock_import_count": 0,
+      "mock_reference_count": 2,
+      "network_calls_outside_mock_count": 0
+    },
+    {
+      "file": "tests/test_load_and_failure_suite.py",
+      "test_function_count": 2,
+      "empty_tests": 0,
+      "vacuous_assert_tests": 0,
+      "zero_raw_assert_tests": 0,
+      "zero_any_assertion_tests": 0,
+      "mock_import_count": 0,
+      "mock_reference_count": 0,
+      "network_calls_outside_mock_count": 0
+    },
+    {
+      "file": "tests/test_metrics_math.py",
+      "test_function_count": 4,
+      "empty_tests": 0,
+      "vacuous_assert_tests": 0,
+      "zero_raw_assert_tests": 0,
+      "zero_any_assertion_tests": 0,
+      "mock_import_count": 0,
+      "mock_reference_count": 0,
+      "network_calls_outside_mock_count": 0
+    },
+    {
+      "file": "tests/test_mlops_and_regression.py",
+      "test_function_count": 5,
+      "empty_tests": 0,
+      "vacuous_assert_tests": 0,
+      "zero_raw_assert_tests": 0,
+      "zero_any_assertion_tests": 0,
+      "mock_import_count": 0,
+      "mock_reference_count": 0,
+      "network_calls_outside_mock_count": 0
+    },
+    {
+      "file": "tests/test_multilingual_and_safety_regression.py",
+      "test_function_count": 3,
+      "empty_tests": 0,
+      "vacuous_assert_tests": 0,
+      "zero_raw_assert_tests": 0,
+      "zero_any_assertion_tests": 0,
+      "mock_import_count": 0,
+      "mock_reference_count": 0,
+      "network_calls_outside_mock_count": 0
+    },
+    {
+      "file": "tests/test_multilingual_dual_stream.py",
+      "test_function_count": 4,
+      "empty_tests": 0,
+      "vacuous_assert_tests": 0,
+      "zero_raw_assert_tests": 0,
+      "zero_any_assertion_tests": 0,
+      "mock_import_count": 0,
+      "mock_reference_count": 0,
+      "network_calls_outside_mock_count": 0
+    },
+    {
+      "file": "tests/test_multilingual_unicode_edge_cases.py",
+      "test_function_count": 14,
+      "empty_tests": 0,
+      "vacuous_assert_tests": 0,
+      "zero_raw_assert_tests": 0,
+      "zero_any_assertion_tests": 0,
+      "mock_import_count": 0,
+      "mock_reference_count": 0,
+      "network_calls_outside_mock_count": 0
+    },
+    {
+      "file": "tests/test_neural_inference_and_lifecycle.py",
+      "test_function_count": 3,
+      "empty_tests": 0,
+      "vacuous_assert_tests": 0,
+      "zero_raw_assert_tests": 0,
+      "zero_any_assertion_tests": 0,
+      "mock_import_count": 0,
+      "mock_reference_count": 21,
+      "network_calls_outside_mock_count": 0
+    },
+    {
+      "file": "tests/test_nexus_governance_cli.py",
+      "test_function_count": 5,
+      "empty_tests": 0,
+      "vacuous_assert_tests": 0,
+      "zero_raw_assert_tests": 0,
+      "zero_any_assertion_tests": 0,
+      "mock_import_count": 0,
+      "mock_reference_count": 8,
+      "network_calls_outside_mock_count": 0
+    },
+    {
+      "file": "tests/test_parser.py",
+      "test_function_count": 7,
+      "empty_tests": 0,
+      "vacuous_assert_tests": 0,
+      "zero_raw_assert_tests": 0,
+      "zero_any_assertion_tests": 0,
+      "mock_import_count": 0,
+      "mock_reference_count": 0,
+      "network_calls_outside_mock_count": 0
+    },
+    {
+      "file": "tests/test_phase1_ml_fixes.py",
+      "test_function_count": 5,
+      "empty_tests": 0,
+      "vacuous_assert_tests": 0,
+      "zero_raw_assert_tests": 1,
+      "zero_any_assertion_tests": 0,
+      "mock_import_count": 0,
+      "mock_reference_count": 0,
+      "network_calls_outside_mock_count": 0
+    },
+    {
+      "file": "tests/test_phase2_reproducibility.py",
+      "test_function_count": 4,
+      "empty_tests": 0,
+      "vacuous_assert_tests": 0,
+      "zero_raw_assert_tests": 0,
+      "zero_any_assertion_tests": 0,
+      "mock_import_count": 0,
+      "mock_reference_count": 0,
+      "network_calls_outside_mock_count": 0
+    },
+    {
+      "file": "tests/test_phase3_human_eval.py",
+      "test_function_count": 4,
+      "empty_tests": 0,
+      "vacuous_assert_tests": 0,
+      "zero_raw_assert_tests": 0,
+      "zero_any_assertion_tests": 0,
+      "mock_import_count": 0,
+      "mock_reference_count": 4,
+      "network_calls_outside_mock_count": 0
+    },
+    {
+      "file": "tests/test_phase4_shadow_security.py",
+      "test_function_count": 5,
+      "empty_tests": 0,
+      "vacuous_assert_tests": 0,
+      "zero_raw_assert_tests": 0,
+      "zero_any_assertion_tests": 0,
+      "mock_import_count": 0,
+      "mock_reference_count": 12,
+      "network_calls_outside_mock_count": 0
+    },
+    {
+      "file": "tests/test_phase5_mlops.py",
+      "test_function_count": 5,
+      "empty_tests": 0,
+      "vacuous_assert_tests": 0,
+      "zero_raw_assert_tests": 0,
+      "zero_any_assertion_tests": 0,
+      "mock_import_count": 0,
+      "mock_reference_count": 0,
+      "network_calls_outside_mock_count": 0
+    },
+    {
+      "file": "tests/test_phase6_security_perf_reliability.py",
+      "test_function_count": 7,
+      "empty_tests": 0,
+      "vacuous_assert_tests": 0,
+      "zero_raw_assert_tests": 0,
+      "zero_any_assertion_tests": 0,
+      "mock_import_count": 0,
+      "mock_reference_count": 0,
+      "network_calls_outside_mock_count": 0
+    },
+    {
+      "file": "tests/test_phase7_documentation_and_evidence.py",
+      "test_function_count": 4,
+      "empty_tests": 0,
+      "vacuous_assert_tests": 0,
+      "zero_raw_assert_tests": 0,
+      "zero_any_assertion_tests": 0,
+      "mock_import_count": 0,
+      "mock_reference_count": 0,
+      "network_calls_outside_mock_count": 0
+    },
+    {
+      "file": "tests/test_pilot_cli.py",
+      "test_function_count": 3,
+      "empty_tests": 0,
+      "vacuous_assert_tests": 0,
+      "zero_raw_assert_tests": 1,
+      "zero_any_assertion_tests": 0,
+      "mock_import_count": 1,
+      "mock_reference_count": 3,
+      "network_calls_outside_mock_count": 0
+    },
+    {
+      "file": "tests/test_qwen_gguf_candidate.py",
+      "test_function_count": 9,
+      "empty_tests": 0,
+      "vacuous_assert_tests": 0,
+      "zero_raw_assert_tests": 1,
+      "zero_any_assertion_tests": 0,
+      "mock_import_count": 0,
+      "mock_reference_count": 0,
+      "network_calls_outside_mock_count": 0
+    },
+    {
+      "file": "tests/test_qwen_quantized_candidate.py",
+      "test_function_count": 13,
+      "empty_tests": 0,
+      "vacuous_assert_tests": 0,
+      "zero_raw_assert_tests": 1,
+      "zero_any_assertion_tests": 0,
+      "mock_import_count": 0,
+      "mock_reference_count": 0,
+      "network_calls_outside_mock_count": 0
+    },
+    {
+      "file": "tests/test_qwen_tokenization_and_masking.py",
+      "test_function_count": 5,
+      "empty_tests": 0,
+      "vacuous_assert_tests": 0,
+      "zero_raw_assert_tests": 0,
+      "zero_any_assertion_tests": 0,
+      "mock_import_count": 0,
+      "mock_reference_count": 0,
+      "network_calls_outside_mock_count": 0
+    },
+    {
+      "file": "tests/test_recovery_verification.py",
+      "test_function_count": 8,
+      "empty_tests": 0,
+      "vacuous_assert_tests": 0,
+      "zero_raw_assert_tests": 0,
+      "zero_any_assertion_tests": 0,
+      "mock_import_count": 1,
+      "mock_reference_count": 3,
+      "network_calls_outside_mock_count": 0
+    },
+    {
+      "file": "tests/test_redis_production_acceptance.py",
+      "test_function_count": 5,
+      "empty_tests": 0,
+      "vacuous_assert_tests": 0,
+      "zero_raw_assert_tests": 0,
+      "zero_any_assertion_tests": 0,
+      "mock_import_count": 0,
+      "mock_reference_count": 14,
+      "network_calls_outside_mock_count": 0
+    },
+    {
+      "file": "tests/test_reproduce_cli.py",
+      "test_function_count": 3,
+      "empty_tests": 0,
+      "vacuous_assert_tests": 0,
+      "zero_raw_assert_tests": 0,
+      "zero_any_assertion_tests": 0,
+      "mock_import_count": 0,
+      "mock_reference_count": 2,
+      "network_calls_outside_mock_count": 0
+    },
+    {
+      "file": "tests/test_research_runner_smoke.py",
+      "test_function_count": 9,
+      "empty_tests": 0,
+      "vacuous_assert_tests": 0,
+      "zero_raw_assert_tests": 0,
+      "zero_any_assertion_tests": 0,
+      "mock_import_count": 1,
+      "mock_reference_count": 9,
+      "network_calls_outside_mock_count": 0
+    },
+    {
+      "file": "tests/test_rollback_and_governance.py",
+      "test_function_count": 6,
+      "empty_tests": 0,
+      "vacuous_assert_tests": 0,
+      "zero_raw_assert_tests": 0,
+      "zero_any_assertion_tests": 0,
+      "mock_import_count": 0,
+      "mock_reference_count": 0,
+      "network_calls_outside_mock_count": 0
+    },
+    {
+      "file": "tests/test_safeguards_audit.py",
+      "test_function_count": 34,
+      "empty_tests": 0,
+      "vacuous_assert_tests": 0,
+      "zero_raw_assert_tests": 0,
+      "zero_any_assertion_tests": 0,
+      "mock_import_count": 0,
+      "mock_reference_count": 0,
+      "network_calls_outside_mock_count": 0
+    },
+    {
+      "file": "tests/test_safety_adversarial_comprehensive.py",
+      "test_function_count": 4,
+      "empty_tests": 0,
+      "vacuous_assert_tests": 0,
+      "zero_raw_assert_tests": 0,
+      "zero_any_assertion_tests": 0,
+      "mock_import_count": 0,
+      "mock_reference_count": 14,
+      "network_calls_outside_mock_count": 0
+    },
+    {
+      "file": "tests/test_safety_tier4_adversarial.py",
+      "test_function_count": 5,
+      "empty_tests": 0,
+      "vacuous_assert_tests": 0,
+      "zero_raw_assert_tests": 0,
+      "zero_any_assertion_tests": 0,
+      "mock_import_count": 0,
+      "mock_reference_count": 0,
+      "network_calls_outside_mock_count": 0
+    },
+    {
+      "file": "tests/test_safety_v4_regression.py",
+      "test_function_count": 3,
+      "empty_tests": 0,
+      "vacuous_assert_tests": 0,
+      "zero_raw_assert_tests": 0,
+      "zero_any_assertion_tests": 0,
+      "mock_import_count": 0,
+      "mock_reference_count": 0,
+      "network_calls_outside_mock_count": 0
+    },
+    {
+      "file": "tests/test_schemas.py",
+      "test_function_count": 6,
+      "empty_tests": 0,
+      "vacuous_assert_tests": 0,
+      "zero_raw_assert_tests": 2,
+      "zero_any_assertion_tests": 0,
+      "mock_import_count": 0,
+      "mock_reference_count": 0,
+      "network_calls_outside_mock_count": 0
+    },
+    {
+      "file": "tests/test_security_remediation.py",
+      "test_function_count": 20,
+      "empty_tests": 0,
+      "vacuous_assert_tests": 0,
+      "zero_raw_assert_tests": 5,
+      "zero_any_assertion_tests": 0,
+      "mock_import_count": 1,
+      "mock_reference_count": 7,
+      "network_calls_outside_mock_count": 0
+    },
+    {
+      "file": "tests/test_seeding_determinism.py",
+      "test_function_count": 4,
+      "empty_tests": 0,
+      "vacuous_assert_tests": 0,
+      "zero_raw_assert_tests": 0,
+      "zero_any_assertion_tests": 0,
+      "mock_import_count": 0,
+      "mock_reference_count": 0,
+      "network_calls_outside_mock_count": 0
+    },
+    {
+      "file": "tests/test_shadow_endpoints.py",
+      "test_function_count": 2,
+      "empty_tests": 0,
+      "vacuous_assert_tests": 0,
+      "zero_raw_assert_tests": 0,
+      "zero_any_assertion_tests": 0,
+      "mock_import_count": 0,
+      "mock_reference_count": 4,
+      "network_calls_outside_mock_count": 0
+    },
+    {
+      "file": "tests/test_shadow_fail_closed_auth.py",
+      "test_function_count": 3,
+      "empty_tests": 0,
+      "vacuous_assert_tests": 0,
+      "zero_raw_assert_tests": 0,
+      "zero_any_assertion_tests": 0,
+      "mock_import_count": 0,
+      "mock_reference_count": 8,
+      "network_calls_outside_mock_count": 0
+    },
+    {
+      "file": "tests/test_shadow_pilot.py",
+      "test_function_count": 12,
+      "empty_tests": 0,
+      "vacuous_assert_tests": 0,
+      "zero_raw_assert_tests": 0,
+      "zero_any_assertion_tests": 0,
+      "mock_import_count": 0,
+      "mock_reference_count": 0,
+      "network_calls_outside_mock_count": 0
+    },
+    {
+      "file": "tests/test_statistical_validation.py",
+      "test_function_count": 2,
+      "empty_tests": 0,
+      "vacuous_assert_tests": 0,
+      "zero_raw_assert_tests": 0,
+      "zero_any_assertion_tests": 0,
+      "mock_import_count": 0,
+      "mock_reference_count": 0,
+      "network_calls_outside_mock_count": 0
+    }
+  ]
+}
