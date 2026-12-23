@@ -37,7 +37,13 @@ async def verify_admin_access(
         )
 
     token = credentials.credentials.strip()
-    configured_key = cfg.admin_api_key.strip()
+    configured_key = (cfg.admin_api_key or "").strip()
+    if not configured_key:
+        logger.error("Administrative request rejected: Server admin API key is not configured.")
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Administrative credentials are not configured on the server.",
+        )
 
     # Constant-time comparison to prevent timing side-channel attacks
     is_valid = hmac.compare_digest(token, configured_key)

@@ -1,5 +1,7 @@
 # NEXUS-SLM Inference Contract & API Reference
 
+> **[HISTORICAL / SUPERSEDED]** Default runtime now serves the deterministic `HumanEscalationPolicy V3.1` fallback (`confidence: null`, `confidence_status: "unavailable"`) rather than neural mode. See [`docs/architecture/SYSTEM_ARCHITECTURE.md`](./architecture/SYSTEM_ARCHITECTURE.md) for the current runtime contract.
+
 ## 1. Strict Inference API Contract
 
 All inference requests must adhere strictly to the schema specification. Arbitrary or unvalidated text is deterministically rejected.

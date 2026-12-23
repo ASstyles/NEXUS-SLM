@@ -1,23 +1,24 @@
-# Final Readiness Scorecard (Evidence-Based, Zero Inflation)
+# Final Readiness Scorecard (Strict, Evidence-Based, Zero Inflation)
 
-**Date (UTC):** `2026-12-22`  
-**Rule:** Zero points for plans, unused infrastructure, synthetic data, or unverified claims.
+**Date (UTC):** `2026-12-23`  
+**Base Commit:** `f8ec485` (PR #55 already merged at `afa1de9`)  
+**Scoring Rule:** Zero points for plans, unused infrastructure, synthetic evidence, uncompleted experiments, or unverified licenses.
 
 | Dimension | Score | Evidence-Based Rationale |
 |---|---:|---|
-| ML quality | **7.5 / 10** | Strong natural F1 (`0.8809`), `tfidf_char_wb_lr_5x` = `0.6833` ML F1, 5-seed SGD & T4 studies verified; `G2` `0.7804 < 0.85` |
-| Multilingual robustness | **6.5 / 10** | `0.0000` UNK rate proven across all 190 `v5_multilingual_test` rows; `277` ML train rows cap F1 at `0.7804` |
-| Safety | **8.5 / 10** | `enriched_safety_challenge_v5` FN dropped `30 -> 12` (`True`) / `52 -> 16` (`False`), `tier_1/2/4 = 0`, FP `-1`, `80/80` tests; `hrc_056` label-policy mismatch & `v5_chl_0204` remain honestly open |
-| Research methodology | **9.5 / 10** | Zero leakage, `sample_weight` CV isolation, negative ablations kept, exact PR-snapshot tokenizer bug fixed, zero label tampering |
-| Reproducibility | **9.5 / 10** | Remote CI lockfile clean install + `pip-audit` GREEN, pinned SHAs, offline SBOM, deterministic validators & benchmarks |
-| Human validation (`GAP-02`) | **2.0 / 10** | Hardened portal/TLS/ethics/recruitment + negative-path tests complete, **but `0/600` real submissions & `0/300` pairs** |
-| Data governance | **7.5 / 10** | Online HF license verification done (`IndicSentiment`, `flipkart`, `hpe-ai` wrapper flags verified); `1,476` NC-SA + `285` unverified isolated; `CC-BY-4.0` candidates identified |
-| Commercial readiness | **3.0 / 10** | Clean subset has `0` NC-SA/unverified rows, **but `0` real public HI/HG rows** and full V5 models remain research-only |
-| Architecture | **8.5 / 10** | `src/` module usage fully mapped (25 runtime / 19 script / 2 unimported), ADRs/failure modes accurate, zero misleading claims |
-| Backend engineering | **9.5 / 10** | Full CPU pytest + `38` new edge-case tests + `0` Mypy (`96` files) + `0` Ruff core + live Redis `7.4` CI GREEN + fail-closed shadow `403` w/ headers |
-| Frontend engineering | **8.5 / 10** | `tsc` `0`, `eslint` `0`, `node --test` `6/6`, `4/4` runtime deps used |
-| Security | **9.0 / 10** | `0` prod Bandit `-ll`, **all 57 `scripts/` `B615` triaged**, **all 6 open CodeQL alerts fixed**, top supply-chain & compose risks remediated, Trivy CI GREEN *(remote CodeQL re-check pending push)* |
-| Performance | **8.5 / 10** | Live ASGI c=1/c=4, SQLite WAL contention (`54.96 -> 39.79 rps`), linear 99k `PrivacyRedactor` (`<101 ms`, fail-closed `0.0068 ms`), V1 `125.79 ms` P95 |
-| Reliability | **8.5 / 10** | Hash-chain tamper detection verified across `92` WAL rows, backup/restore verified, fail-closed auth & rate limiting tested |
-| Production readiness | **3.5 / 10** | Local/CI engineering strong, **but `0/5,000` live shadow tickets, `4/12` preflight, unpromoted model, NC-SA restriction** |
-| Documentation | **9.5 / 10** | Every README/audit/security/data/architecture claim synced with live code, online HF checks, and GitHub CI |
+| **ML quality** | **7.5 / 10** | Strong natural F1 (`0.8809`), `tfidf_char_wb_translit_aug_lr_5x` **`0.6820`** (`+0.0389`), commercial **`0.5655`** (`+0.0629`), 5-backbone GPU probes (`muril_base` `0.6194` vs `hing_roberta` `0.4862`); `G2` `0.7804 < 0.8500` |
+| **Multilingual robustness** | **7.0 / 10** | `0.0000` UNK rate proven, freq→F1 scarcity proved (ρ=`0.7745`, `p=0.0011`), transliteration aug delivers cross-dataset gains; rare classes still only `7–18` `ml_train` rows |
+| **Safety** | **9.0 / 10** | **`41 → 0`** policy↔risk disagreements fixed, JSON-quoted & `Cf` smuggling prompt-injection bypasses closed, `201/201` safety tests pass, `0` new FPs; `hrc_056` & `v5_chl_0204` remain honestly open pending human adjudication |
+| **Research methodology** | **9.5 / 10** | Strict research vs commercial separation, zero test leakage, char_wb near-dup check (`87`/`70` pairs honestly disclosed), negative ablations preserved, exact hardware/thermal transparency |
+| **Reproducibility** | **9.5 / 10** | `requirements-lock.txt` (`43/43` pinned, `1,127` SHA-256), `data/dataset_manifest.json` stale hashes fixed, `SmolLM-135M` pinned, all `data/v5` & commercial hashes exact |
+| **Human validation (`GAP-02`)** | **2.5 / 10** | Hardened portal, WAL restore sidecar fix, 7 new study-package docs, `41/41` tests — **but `0/600` real submissions & `0/300` pairs** |
+| **Data governance** | **8.0 / 10** | Complete `4,144` / `2,383` lineage + dual-vectorizer dedup audit, `HumynLabs` properly rejected, `FIRST_PARTY_COLLECTION_PROTOCOL.md` complete |
+| **Commercial readiness** | **3.0 / 10** | Clean `2,383`-row subset verified (`0` NC-SA/unverified), **but `0` real public HI/HG rows** — strictly `RESEARCH_ONLY` |
+| **Architecture** | **9.0 / 10** | Complete 46-module AST map, `0` phantom framework imports, dashboard `12/12` route parity & `4/4` deps used, 6 legacy docs marked `[HISTORICAL / SUPERSEDED]`, 2 layer inversions documented |
+| **Backend engineering** | **9.5 / 10** | `569/569` full pytest + `18/18` QA gaps + `_dedup_lock` race fix + `api/auth.py` empty-key check + `0` Mypy (`96` files) + `0` Ruff |
+| **Frontend engineering** | **8.5 / 10** | `tsc` `0`, `eslint` `0`, `node --test` `6/6`, `12/12` FastAPI parity |
+| **Security** | **9.5 / 10** | **`CODEQL OPEN ALERTS: 0`** (`15` fixed, `4` dismissed), Bandit core `0`, scripts `57 → 54`, `convert_hf_to_gguf.py` fail-closed, XFF spoof + prod rate-limit bypass fixed, `transformers>=5.25.0` (Py `>=3.11`), fresh SBOM (`122` pkgs) |
+| **Performance** | **9.0 / 10** | 2×2 root-cause proof (`120.46 → 2,464.78 ops/s` `20.5×`), 5 indexes (`9.3×–148.8×`), streaming verify (`443×` less RAM), linear `PrivacyRedactor` |
+| **Reliability** | **9.0 / 10** | Append-only SQLite triggers on `shadow_events`, WAL sidecar restore fix, `_dedup_lock` race fix, backup/restore verified (`450 ms` @ 5k), `0` `SQLITE_BUSY` across `c=1..8` |
+| **Production readiness (`G8`)** | **3.5 / 10** | Strong local/staging engineering, **but `0/5,000` live tickets, `4/12` preflight, unpromoted model, `RESEARCH_ONLY` data** |
+| **Documentation** | **9.5 / 10** | All 23/23 canonical closure artifacts reconciled with live measurements, exact commit SHAs, and zero unsupported claims |

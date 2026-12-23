@@ -1,14 +1,28 @@
 {
-  "generated_at_utc": "2026-12-22T16:39:36.212263+00:00",
+  "generated_at_utc": "2026-12-23T12:21:08.741326+00:00",
+  "repo_head": "f8ec485",
+  "branch": "feat/nexus-slm-comprehensive-closure",
+  "parse_errors": [],
   "src_module_usage": {
     "total_src_modules_excluding_init": 46,
     "counts": {
-      "api_entry_transitive": 21,
+      "api_entry_transitive": 22,
       "active_runtime_transitive_api_nexus_eval": 25,
-      "runtime_reachable_only_via_nexus_or_eval": 4,
-      "scripts_or_monitoring_only": 19,
-      "tests_only": 0,
-      "completely_unimported": 2
+      "runtime_reachable_only_via_nexus_or_eval": 3,
+      "scripts_or_monitoring_only_transitive": 19,
+      "scripts_or_monitoring_direct_only": 13,
+      "tests_only_direct_importers_also_via_src_pipeline_or_preflight": 3,
+      "src_internal_reachable_via_scripts_parent": 3,
+      "completely_unimported": 2,
+      "independently_tested_src": 35,
+      "untested_src": 11
+    },
+    "lifecycle_counts": {
+      "Active": 16,
+      "Optional": 6,
+      "Experimental": 8,
+      "Dev-only": 14,
+      "Obsolete": 2
     },
     "api_entry_direct_imports": [
       "src.benchmarking.comparison_table",
@@ -18,8 +32,6 @@
       "src.inference.rules",
       "src.models.loader",
       "src.models.registry",
-      "src.pilot.qa_roster",
-      "src.pilot.shadow_pipeline",
       "src.utils.config",
       "src.utils.constants",
       "src.utils.hardware",
@@ -48,294 +60,2089 @@
       "src.utils.hardware",
       "src.utils.hashing",
       "src.utils.logger",
-      "src.utils.security"
-    ],
-    "active_runtime_modules": [
-      "src.benchmarking.comparison_table",
-      "src.benchmarking.cost_analysis",
-      "src.data.schemas",
-      "src.evaluation.human_eval",
-      "src.evaluation.metrics",
-      "src.inference.engine",
-      "src.inference.parser",
-      "src.inference.policy",
-      "src.inference.rules",
-      "src.models.loader",
-      "src.models.multilingual_dual_stream",
-      "src.models.multitask_v2",
-      "src.models.prompt_formatter",
-      "src.models.registry",
-      "src.pilot.evaluation_protocol",
-      "src.pilot.privacy_redactor",
-      "src.pilot.qa_roster",
-      "src.pilot.shadow_pipeline",
-      "src.utils.config",
-      "src.utils.constants",
-      "src.utils.hardware",
-      "src.utils.hashing",
-      "src.utils.logger",
       "src.utils.security",
       "src.utils.seeding"
     ],
     "runtime_via_nexus_or_eval_only": [
       "src.evaluation.metrics",
       "src.models.multitask_v2",
-      "src.pilot.evaluation_protocol",
-      "src.utils.seeding"
+      "src.pilot.evaluation_protocol"
     ],
-    "scripts_or_monitoring_only_modules": [
-      "src.benchmarking.large_llm_adapter",
-      "src.data.curated_test_set",
-      "src.data.deduplication",
-      "src.data.leakage_detector",
-      "src.data.pipeline",
-      "src.data.splitter",
-      "src.data.synthetic_generator",
-      "src.data.validator",
-      "src.evaluation.adversarial",
-      "src.evaluation.calibration",
-      "src.evaluation.error_analysis",
-      "src.evaluation.evaluator",
-      "src.evaluation.robustness",
-      "src.models.calibration",
-      "src.pilot.preflight",
-      "src.pilot.secret_manager",
-      "src.training.experiments",
-      "src.training.tracker",
-      "src.training.trainer"
-    ],
-    "tests_only_modules": [],
     "completely_unimported_modules": [
       "src.evaluation.temperature_scaling",
       "src.quantization.quantizer"
     ],
-    "unimported_string_mentions": {
-      "src.evaluation.temperature_scaling": [
-        "tests/test_backend_and_intelligence.py"
-      ],
-      "src.quantization.quantizer": [
-        "scripts/optimization/quantize_qwen_onnx.py"
-      ]
+    "unimported_false_positive_corrections": {
+      "src.evaluation.temperature_scaling": {
+        "prior_audit_claim": "tests/test_backend_and_intelligence.py",
+        "verified_actual_code": "Line 175 defines `def test_temperature_scaling_calibrator():`, which instantiates `TemperatureScalingCalibrator` from `src.models.calibration`. Zero references to `MulticlassTemperatureScaler`.",
+        "exact_code_mentions": [],
+        "recommendation": "SAFE_TO_ARCHIVE (preserve history in archive/ if desired; do not delete without coordinator review)"
+      },
+      "src.quantization.quantizer": {
+        "prior_audit_claim": "scripts/optimization/quantize_qwen_onnx.py",
+        "verified_actual_code": "Line 106 uses local variable `quantizer = ORTQuantizer.from_pretrained(...)` from `optimum.onnxruntime`. Zero references to `src.quantization.quantizer.ModelQuantizer`.",
+        "exact_code_mentions": [],
+        "recommendation": "SAFE_TO_ARCHIVE (stub config dict emitter + JSON math helper; real quantization uses Optimum/llama.cpp)"
+      }
     },
-    "module_paths": {
-      "src.benchmarking.comparison_table": "src/benchmarking/comparison_table.py",
-      "src.benchmarking.cost_analysis": "src/benchmarking/cost_analysis.py",
-      "src.benchmarking.large_llm_adapter": "src/benchmarking/large_llm_adapter.py",
-      "src.data.curated_test_set": "src/data/curated_test_set.py",
-      "src.data.deduplication": "src/data/deduplication.py",
-      "src.data.leakage_detector": "src/data/leakage_detector.py",
-      "src.data.pipeline": "src/data/pipeline.py",
-      "src.data.schemas": "src/data/schemas.py",
-      "src.data.splitter": "src/data/splitter.py",
-      "src.data.synthetic_generator": "src/data/synthetic_generator.py",
-      "src.data.validator": "src/data/validator.py",
-      "src.evaluation.adversarial": "src/evaluation/adversarial.py",
-      "src.evaluation.calibration": "src/evaluation/calibration.py",
-      "src.evaluation.error_analysis": "src/evaluation/error_analysis.py",
-      "src.evaluation.evaluator": "src/evaluation/evaluator.py",
-      "src.evaluation.human_eval": "src/evaluation/human_eval.py",
-      "src.evaluation.metrics": "src/evaluation/metrics.py",
-      "src.evaluation.robustness": "src/evaluation/robustness.py",
-      "src.evaluation.temperature_scaling": "src/evaluation/temperature_scaling.py",
-      "src.inference.engine": "src/inference/engine.py",
-      "src.inference.parser": "src/inference/parser.py",
-      "src.inference.policy": "src/inference/policy.py",
-      "src.inference.rules": "src/inference/rules.py",
-      "src.models.calibration": "src/models/calibration.py",
-      "src.models.loader": "src/models/loader.py",
-      "src.models.multilingual_dual_stream": "src/models/multilingual_dual_stream.py",
-      "src.models.multitask_v2": "src/models/multitask_v2.py",
-      "src.models.prompt_formatter": "src/models/prompt_formatter.py",
-      "src.models.registry": "src/models/registry.py",
-      "src.pilot.evaluation_protocol": "src/pilot/evaluation_protocol.py",
-      "src.pilot.preflight": "src/pilot/preflight.py",
-      "src.pilot.privacy_redactor": "src/pilot/privacy_redactor.py",
-      "src.pilot.qa_roster": "src/pilot/qa_roster.py",
-      "src.pilot.secret_manager": "src/pilot/secret_manager.py",
-      "src.pilot.shadow_pipeline": "src/pilot/shadow_pipeline.py",
-      "src.quantization.quantizer": "src/quantization/quantizer.py",
-      "src.training.experiments": "src/training/experiments.py",
-      "src.training.tracker": "src/training/tracker.py",
-      "src.training.trainer": "src/training/trainer.py",
-      "src.utils.config": "src/utils/config.py",
-      "src.utils.constants": "src/utils/constants.py",
-      "src.utils.hardware": "src/utils/hardware.py",
-      "src.utils.hashing": "src/utils/hashing.py",
-      "src.utils.logger": "src/utils/logger.py",
-      "src.utils.security": "src/utils/security.py",
-      "src.utils.seeding": "src/utils/seeding.py"
+    "untested_src_modules": [
+      "src.data.curated_test_set",
+      "src.data.pipeline",
+      "src.data.synthetic_generator",
+      "src.evaluation.calibration",
+      "src.evaluation.error_analysis",
+      "src.evaluation.human_eval",
+      "src.evaluation.temperature_scaling",
+      "src.quantization.quantizer",
+      "src.training.experiments",
+      "src.training.tracker",
+      "src.utils.logger"
+    ],
+    "module_matrix": [
+      {
+        "module": "src.benchmarking.comparison_table",
+        "path": "src/benchmarking/comparison_table.py",
+        "exists": true,
+        "imported": true,
+        "imported_by_api": [
+          "api.main"
+        ],
+        "imported_by_nexus": [],
+        "imported_by_evaluation": [],
+        "imported_by_src": [],
+        "imported_by_scripts_or_monitoring": [
+          "scripts.benchmarking.run_benchmark"
+        ],
+        "imported_by_tests": [
+          "tests.test_benchmarks"
+        ],
+        "reachable_from_api_main": true,
+        "reachable_from_api_nexus_eval": true,
+        "used": true,
+        "independently_tested": true,
+        "reachability_class": "api_entry_transitive",
+        "lifecycle_status": "Optional",
+        "safe_to_archive_or_remove": false,
+        "notes": "Reachable from api.main via opt-in neural/benchmarking paths."
+      },
+      {
+        "module": "src.benchmarking.cost_analysis",
+        "path": "src/benchmarking/cost_analysis.py",
+        "exists": true,
+        "imported": true,
+        "imported_by_api": [],
+        "imported_by_nexus": [],
+        "imported_by_evaluation": [],
+        "imported_by_src": [
+          "src.benchmarking.comparison_table"
+        ],
+        "imported_by_scripts_or_monitoring": [
+          "scripts.benchmarking.run_benchmark"
+        ],
+        "imported_by_tests": [
+          "tests.test_benchmarks"
+        ],
+        "reachable_from_api_main": true,
+        "reachable_from_api_nexus_eval": true,
+        "used": true,
+        "independently_tested": true,
+        "reachability_class": "api_entry_transitive",
+        "lifecycle_status": "Optional",
+        "safe_to_archive_or_remove": false,
+        "notes": "Reachable from api.main via opt-in neural/benchmarking paths."
+      },
+      {
+        "module": "src.benchmarking.large_llm_adapter",
+        "path": "src/benchmarking/large_llm_adapter.py",
+        "exists": true,
+        "imported": true,
+        "imported_by_api": [],
+        "imported_by_nexus": [],
+        "imported_by_evaluation": [],
+        "imported_by_src": [],
+        "imported_by_scripts_or_monitoring": [
+          "scripts.benchmark.run_model_comparison"
+        ],
+        "imported_by_tests": [
+          "tests.test_benchmarks"
+        ],
+        "reachable_from_api_main": false,
+        "reachable_from_api_nexus_eval": false,
+        "used": true,
+        "independently_tested": true,
+        "reachability_class": "scripts_or_monitoring_only",
+        "lifecycle_status": "Experimental",
+        "safe_to_archive_or_remove": false,
+        "notes": "Used transitively by scripts/monitoring/tooling (scripts_or_monitoring_only)."
+      },
+      {
+        "module": "src.data.curated_test_set",
+        "path": "src/data/curated_test_set.py",
+        "exists": true,
+        "imported": true,
+        "imported_by_api": [],
+        "imported_by_nexus": [],
+        "imported_by_evaluation": [],
+        "imported_by_src": [
+          "src.data.pipeline"
+        ],
+        "imported_by_scripts_or_monitoring": [],
+        "imported_by_tests": [],
+        "reachable_from_api_main": false,
+        "reachable_from_api_nexus_eval": false,
+        "used": true,
+        "independently_tested": false,
+        "reachability_class": "src_internal_unreached",
+        "lifecycle_status": "Dev-only",
+        "safe_to_archive_or_remove": false,
+        "notes": "Used transitively by scripts/monitoring/tooling (src_internal_unreached)."
+      },
+      {
+        "module": "src.data.deduplication",
+        "path": "src/data/deduplication.py",
+        "exists": true,
+        "imported": true,
+        "imported_by_api": [],
+        "imported_by_nexus": [],
+        "imported_by_evaluation": [],
+        "imported_by_src": [
+          "src.data.pipeline"
+        ],
+        "imported_by_scripts_or_monitoring": [],
+        "imported_by_tests": [
+          "tests.test_data_pipeline"
+        ],
+        "reachable_from_api_main": false,
+        "reachable_from_api_nexus_eval": false,
+        "used": true,
+        "independently_tested": true,
+        "reachability_class": "tests_only",
+        "lifecycle_status": "Dev-only",
+        "safe_to_archive_or_remove": false,
+        "notes": "Used transitively by scripts/monitoring/tooling (tests_only)."
+      },
+      {
+        "module": "src.data.leakage_detector",
+        "path": "src/data/leakage_detector.py",
+        "exists": true,
+        "imported": true,
+        "imported_by_api": [],
+        "imported_by_nexus": [],
+        "imported_by_evaluation": [],
+        "imported_by_src": [
+          "src.data.pipeline"
+        ],
+        "imported_by_scripts_or_monitoring": [
+          "scripts.data.audit_dataset_leakage",
+          "scripts.data.build_v3_diverse_dataset",
+          "scripts.verify_dataset_stats"
+        ],
+        "imported_by_tests": [
+          "tests.test_data_pipeline"
+        ],
+        "reachable_from_api_main": false,
+        "reachable_from_api_nexus_eval": false,
+        "used": true,
+        "independently_tested": true,
+        "reachability_class": "scripts_or_monitoring_only",
+        "lifecycle_status": "Dev-only",
+        "safe_to_archive_or_remove": false,
+        "notes": "Used transitively by scripts/monitoring/tooling (scripts_or_monitoring_only)."
+      },
+      {
+        "module": "src.data.pipeline",
+        "path": "src/data/pipeline.py",
+        "exists": true,
+        "imported": true,
+        "imported_by_api": [],
+        "imported_by_nexus": [],
+        "imported_by_evaluation": [],
+        "imported_by_src": [],
+        "imported_by_scripts_or_monitoring": [
+          "scripts.data.prepare_data"
+        ],
+        "imported_by_tests": [],
+        "reachable_from_api_main": false,
+        "reachable_from_api_nexus_eval": false,
+        "used": true,
+        "independently_tested": false,
+        "reachability_class": "scripts_or_monitoring_only",
+        "lifecycle_status": "Dev-only",
+        "safe_to_archive_or_remove": false,
+        "notes": "Used transitively by scripts/monitoring/tooling (scripts_or_monitoring_only)."
+      },
+      {
+        "module": "src.data.schemas",
+        "path": "src/data/schemas.py",
+        "exists": true,
+        "imported": true,
+        "imported_by_api": [],
+        "imported_by_nexus": [],
+        "imported_by_evaluation": [],
+        "imported_by_src": [
+          "src.benchmarking.large_llm_adapter",
+          "src.data.curated_test_set",
+          "src.data.deduplication",
+          "src.data.leakage_detector",
+          "src.data.pipeline",
+          "src.data.splitter",
+          "src.data.synthetic_generator",
+          "src.data.validator",
+          "src.inference.engine"
+        ],
+        "imported_by_scripts_or_monitoring": [
+          "scripts.data.audit_dataset_leakage",
+          "scripts.data.build_v3_diverse_dataset",
+          "scripts.data.verify_dataset_independence",
+          "scripts.verify_dataset_stats"
+        ],
+        "imported_by_tests": [
+          "tests.test_data_pipeline",
+          "tests.test_qwen_gguf_candidate",
+          "tests.test_qwen_quantized_candidate",
+          "tests.test_qwen_tokenization_and_masking",
+          "tests.test_schemas"
+        ],
+        "reachable_from_api_main": true,
+        "reachable_from_api_nexus_eval": true,
+        "used": true,
+        "independently_tested": true,
+        "reachability_class": "api_entry_transitive",
+        "lifecycle_status": "Active",
+        "safe_to_archive_or_remove": false,
+        "notes": "Active runtime module reachable transitively from api.main."
+      },
+      {
+        "module": "src.data.splitter",
+        "path": "src/data/splitter.py",
+        "exists": true,
+        "imported": true,
+        "imported_by_api": [],
+        "imported_by_nexus": [],
+        "imported_by_evaluation": [],
+        "imported_by_src": [
+          "src.data.pipeline"
+        ],
+        "imported_by_scripts_or_monitoring": [],
+        "imported_by_tests": [
+          "tests.test_data_pipeline"
+        ],
+        "reachable_from_api_main": false,
+        "reachable_from_api_nexus_eval": false,
+        "used": true,
+        "independently_tested": true,
+        "reachability_class": "tests_only",
+        "lifecycle_status": "Dev-only",
+        "safe_to_archive_or_remove": false,
+        "notes": "Used transitively by scripts/monitoring/tooling (tests_only)."
+      },
+      {
+        "module": "src.data.synthetic_generator",
+        "path": "src/data/synthetic_generator.py",
+        "exists": true,
+        "imported": true,
+        "imported_by_api": [],
+        "imported_by_nexus": [],
+        "imported_by_evaluation": [],
+        "imported_by_src": [
+          "src.data.pipeline"
+        ],
+        "imported_by_scripts_or_monitoring": [],
+        "imported_by_tests": [],
+        "reachable_from_api_main": false,
+        "reachable_from_api_nexus_eval": false,
+        "used": true,
+        "independently_tested": false,
+        "reachability_class": "src_internal_unreached",
+        "lifecycle_status": "Dev-only",
+        "safe_to_archive_or_remove": false,
+        "notes": "Used transitively by scripts/monitoring/tooling (src_internal_unreached)."
+      },
+      {
+        "module": "src.data.validator",
+        "path": "src/data/validator.py",
+        "exists": true,
+        "imported": true,
+        "imported_by_api": [],
+        "imported_by_nexus": [],
+        "imported_by_evaluation": [],
+        "imported_by_src": [
+          "src.data.pipeline"
+        ],
+        "imported_by_scripts_or_monitoring": [
+          "scripts.data.audit_dataset_leakage",
+          "scripts.verify_dataset_stats"
+        ],
+        "imported_by_tests": [
+          "tests.test_clean_v2_and_priority_rubric",
+          "tests.test_data_pipeline"
+        ],
+        "reachable_from_api_main": false,
+        "reachable_from_api_nexus_eval": false,
+        "used": true,
+        "independently_tested": true,
+        "reachability_class": "scripts_or_monitoring_only",
+        "lifecycle_status": "Dev-only",
+        "safe_to_archive_or_remove": false,
+        "notes": "Used transitively by scripts/monitoring/tooling (scripts_or_monitoring_only)."
+      },
+      {
+        "module": "src.evaluation.adversarial",
+        "path": "src/evaluation/adversarial.py",
+        "exists": true,
+        "imported": true,
+        "imported_by_api": [],
+        "imported_by_nexus": [],
+        "imported_by_evaluation": [],
+        "imported_by_src": [],
+        "imported_by_scripts_or_monitoring": [
+          "scripts.evaluation.run_evaluation"
+        ],
+        "imported_by_tests": [
+          "tests.test_extended"
+        ],
+        "reachable_from_api_main": false,
+        "reachable_from_api_nexus_eval": false,
+        "used": true,
+        "independently_tested": true,
+        "reachability_class": "scripts_or_monitoring_only",
+        "lifecycle_status": "Dev-only",
+        "safe_to_archive_or_remove": false,
+        "notes": "Used transitively by scripts/monitoring/tooling (scripts_or_monitoring_only)."
+      },
+      {
+        "module": "src.evaluation.calibration",
+        "path": "src/evaluation/calibration.py",
+        "exists": true,
+        "imported": true,
+        "imported_by_api": [],
+        "imported_by_nexus": [],
+        "imported_by_evaluation": [],
+        "imported_by_src": [],
+        "imported_by_scripts_or_monitoring": [
+          "scripts.evaluation.calibrate_on_validation",
+          "scripts.evaluation.run_calibration"
+        ],
+        "imported_by_tests": [],
+        "reachable_from_api_main": false,
+        "reachable_from_api_nexus_eval": false,
+        "used": true,
+        "independently_tested": false,
+        "reachability_class": "scripts_or_monitoring_only",
+        "lifecycle_status": "Dev-only",
+        "safe_to_archive_or_remove": false,
+        "notes": "Used transitively by scripts/monitoring/tooling (scripts_or_monitoring_only)."
+      },
+      {
+        "module": "src.evaluation.error_analysis",
+        "path": "src/evaluation/error_analysis.py",
+        "exists": true,
+        "imported": true,
+        "imported_by_api": [],
+        "imported_by_nexus": [],
+        "imported_by_evaluation": [],
+        "imported_by_src": [],
+        "imported_by_scripts_or_monitoring": [
+          "scripts.evaluation.run_evaluation",
+          "scripts.experiments.run_step8_error_analysis"
+        ],
+        "imported_by_tests": [],
+        "reachable_from_api_main": false,
+        "reachable_from_api_nexus_eval": false,
+        "used": true,
+        "independently_tested": false,
+        "reachability_class": "scripts_or_monitoring_only",
+        "lifecycle_status": "Dev-only",
+        "safe_to_archive_or_remove": false,
+        "notes": "Used transitively by scripts/monitoring/tooling (scripts_or_monitoring_only)."
+      },
+      {
+        "module": "src.evaluation.evaluator",
+        "path": "src/evaluation/evaluator.py",
+        "exists": true,
+        "imported": true,
+        "imported_by_api": [],
+        "imported_by_nexus": [],
+        "imported_by_evaluation": [],
+        "imported_by_src": [],
+        "imported_by_scripts_or_monitoring": [
+          "scripts.evaluation.run_evaluation"
+        ],
+        "imported_by_tests": [
+          "tests.test_gap07_security_and_typing"
+        ],
+        "reachable_from_api_main": false,
+        "reachable_from_api_nexus_eval": false,
+        "used": true,
+        "independently_tested": true,
+        "reachability_class": "scripts_or_monitoring_only",
+        "lifecycle_status": "Dev-only",
+        "safe_to_archive_or_remove": false,
+        "notes": "Used transitively by scripts/monitoring/tooling (scripts_or_monitoring_only)."
+      },
+      {
+        "module": "src.evaluation.human_eval",
+        "path": "src/evaluation/human_eval.py",
+        "exists": true,
+        "imported": true,
+        "imported_by_api": [
+          "api.main"
+        ],
+        "imported_by_nexus": [],
+        "imported_by_evaluation": [],
+        "imported_by_src": [],
+        "imported_by_scripts_or_monitoring": [],
+        "imported_by_tests": [],
+        "reachable_from_api_main": true,
+        "reachable_from_api_nexus_eval": true,
+        "used": true,
+        "independently_tested": false,
+        "reachability_class": "api_entry_transitive",
+        "lifecycle_status": "Active",
+        "safe_to_archive_or_remove": false,
+        "notes": "Active runtime module reachable transitively from api.main."
+      },
+      {
+        "module": "src.evaluation.metrics",
+        "path": "src/evaluation/metrics.py",
+        "exists": true,
+        "imported": true,
+        "imported_by_api": [],
+        "imported_by_nexus": [
+          "nexus.baselines",
+          "nexus.evaluate"
+        ],
+        "imported_by_evaluation": [],
+        "imported_by_src": [
+          "src.evaluation.evaluator"
+        ],
+        "imported_by_scripts_or_monitoring": [
+          "scripts.benchmark.run_model_comparison",
+          "scripts.benchmark.run_quantization",
+          "scripts.evaluation.benchmark_all_runtimes_v2",
+          "scripts.evaluation.evaluate_hardened_v3_policy",
+          "scripts.evaluation.reproduce_refined_v2_baseline",
+          "scripts.evaluation.run_gap03_cpu_benchmark",
+          "scripts.evaluation.run_multilingual_and_safety_audit",
+          "scripts.experiments.run_experiment_campaign",
+          "scripts.experiments.run_step4_baseline",
+          "scripts.experiments.run_step6_eval",
+          "scripts.experiments.run_step9_robustness",
+          "scripts.experiments_v2.evaluate_v2_comprehensive",
+          "scripts.experiments_v2.run_class_balancing_study",
+          "scripts.experiments_v2.run_diagnostic_ablations",
+          "scripts.experiments_v2.run_hindi_preprocessing_study",
+          "scripts.experiments_v2.run_v2_architecture_experiments"
+        ],
+        "imported_by_tests": [
+          "tests.test_metrics_math"
+        ],
+        "reachable_from_api_main": false,
+        "reachable_from_api_nexus_eval": true,
+        "used": true,
+        "independently_tested": true,
+        "reachability_class": "runtime_reachable_only_via_nexus_or_eval",
+        "lifecycle_status": "Experimental",
+        "safe_to_archive_or_remove": false,
+        "notes": "Reachable transitively via nexus/ or evaluation/ entrypoints only."
+      },
+      {
+        "module": "src.evaluation.robustness",
+        "path": "src/evaluation/robustness.py",
+        "exists": true,
+        "imported": true,
+        "imported_by_api": [],
+        "imported_by_nexus": [],
+        "imported_by_evaluation": [],
+        "imported_by_src": [],
+        "imported_by_scripts_or_monitoring": [
+          "scripts.evaluation.run_evaluation",
+          "scripts.experiments.run_experiment_campaign",
+          "scripts.experiments.run_step9_robustness"
+        ],
+        "imported_by_tests": [
+          "tests.test_extended",
+          "tests.test_gap07_security_and_typing"
+        ],
+        "reachable_from_api_main": false,
+        "reachable_from_api_nexus_eval": false,
+        "used": true,
+        "independently_tested": true,
+        "reachability_class": "scripts_or_monitoring_only",
+        "lifecycle_status": "Dev-only",
+        "safe_to_archive_or_remove": false,
+        "notes": "Used transitively by scripts/monitoring/tooling (scripts_or_monitoring_only)."
+      },
+      {
+        "module": "src.evaluation.temperature_scaling",
+        "path": "src/evaluation/temperature_scaling.py",
+        "exists": true,
+        "imported": false,
+        "imported_by_api": [],
+        "imported_by_nexus": [],
+        "imported_by_evaluation": [],
+        "imported_by_src": [],
+        "imported_by_scripts_or_monitoring": [],
+        "imported_by_tests": [],
+        "reachable_from_api_main": false,
+        "reachable_from_api_nexus_eval": false,
+        "used": false,
+        "independently_tested": false,
+        "reachability_class": "completely_unimported",
+        "lifecycle_status": "Obsolete",
+        "safe_to_archive_or_remove": true,
+        "notes": "0 AST imports, 0 test imports, 0 exact code mentions. Prior string-mention audit was a false positive (matched test function name `test_temperature_scaling_calibrator` testing `src.models.calibration.TemperatureScalingCalibrator`)."
+      },
+      {
+        "module": "src.inference.engine",
+        "path": "src/inference/engine.py",
+        "exists": true,
+        "imported": true,
+        "imported_by_api": [
+          "api.main"
+        ],
+        "imported_by_nexus": [
+          "nexus.models_fetch"
+        ],
+        "imported_by_evaluation": [],
+        "imported_by_src": [],
+        "imported_by_scripts_or_monitoring": [
+          "scripts.evaluation.calibrate_on_validation",
+          "scripts.evaluation.run_calibration",
+          "scripts.evaluation.run_canonical_evaluation",
+          "scripts.evaluation.run_evaluation",
+          "scripts.evaluation.run_load_and_failure_suite"
+        ],
+        "imported_by_tests": [
+          "tests.test_gap03_cpu_optimization",
+          "tests.test_neural_inference_and_lifecycle",
+          "tests.test_phase1_ml_fixes",
+          "tests.test_phase6_security_perf_reliability",
+          "tests.test_qwen_gguf_candidate",
+          "tests.test_qwen_quantized_candidate"
+        ],
+        "reachable_from_api_main": true,
+        "reachable_from_api_nexus_eval": true,
+        "used": true,
+        "independently_tested": true,
+        "reachability_class": "api_entry_transitive",
+        "lifecycle_status": "Active",
+        "safe_to_archive_or_remove": false,
+        "notes": "Active runtime module reachable transitively from api.main."
+      },
+      {
+        "module": "src.inference.parser",
+        "path": "src/inference/parser.py",
+        "exists": true,
+        "imported": true,
+        "imported_by_api": [],
+        "imported_by_nexus": [
+          "nexus.evaluate",
+          "nexus.research_runner"
+        ],
+        "imported_by_evaluation": [],
+        "imported_by_src": [
+          "src.benchmarking.large_llm_adapter",
+          "src.evaluation.adversarial",
+          "src.evaluation.evaluator",
+          "src.inference.engine"
+        ],
+        "imported_by_scripts_or_monitoring": [
+          "scripts.benchmark.run_latency",
+          "scripts.benchmark.run_model_comparison",
+          "scripts.benchmark.run_quantization",
+          "scripts.benchmark.run_throughput",
+          "scripts.evaluation.benchmark_all_runtimes_v2",
+          "scripts.evaluation.evaluate_qwen_candidate",
+          "scripts.evaluation.evaluate_qwen_clean_test",
+          "scripts.evaluation.run_canonical_evaluation",
+          "scripts.evaluation.run_final_model_acceptance_evaluation",
+          "scripts.experiments.compile_five_seed_report",
+          "scripts.experiments.run_experiment_campaign",
+          "scripts.experiments.run_step4_baseline",
+          "scripts.experiments.run_step6_eval",
+          "scripts.experiments.run_step9_robustness",
+          "scripts.experiments_v2.evaluate_v2_comprehensive",
+          "scripts.experiments_v2.run_diagnostic_ablations",
+          "scripts.experiments_v2.run_hindi_preprocessing_study"
+        ],
+        "imported_by_tests": [
+          "tests.test_extended",
+          "tests.test_parser",
+          "tests.test_qwen_quantized_candidate",
+          "tests.test_qwen_tokenization_and_masking"
+        ],
+        "reachable_from_api_main": true,
+        "reachable_from_api_nexus_eval": true,
+        "used": true,
+        "independently_tested": true,
+        "reachability_class": "api_entry_transitive",
+        "lifecycle_status": "Optional",
+        "safe_to_archive_or_remove": false,
+        "notes": "Reachable from api.main via opt-in neural/benchmarking paths."
+      },
+      {
+        "module": "src.inference.policy",
+        "path": "src/inference/policy.py",
+        "exists": true,
+        "imported": true,
+        "imported_by_api": [
+          "api.main"
+        ],
+        "imported_by_nexus": [
+          "nexus.baselines",
+          "nexus.evaluate",
+          "nexus.research_runner",
+          "nexus.v3_builder"
+        ],
+        "imported_by_evaluation": [],
+        "imported_by_src": [
+          "src.pilot.shadow_pipeline"
+        ],
+        "imported_by_scripts_or_monitoring": [
+          "scripts.analysis.audit_baseline_and_leakage",
+          "scripts.analysis.investigate_hrc056_and_preprocessing",
+          "scripts.analysis.investigate_v5_challenge_safety",
+          "scripts.benchmarking.benchmark_local_demo",
+          "scripts.benchmarking.run_sprint_benchmark",
+          "scripts.evaluation.benchmark_all_runtimes_v2",
+          "scripts.evaluation.evaluate_fallback_clean_test",
+          "scripts.evaluation.evaluate_hardened_v3_policy",
+          "scripts.evaluation.evaluate_qwen_candidate",
+          "scripts.evaluation.evaluate_qwen_clean_test",
+          "scripts.evaluation.reproduce_refined_v2_baseline",
+          "scripts.evaluation.run_adversarial_red_team_v5",
+          "scripts.evaluation.run_escalation_safety_evaluation",
+          "scripts.evaluation.run_final_model_acceptance_evaluation",
+          "scripts.evaluation.run_gap03_cpu_benchmark",
+          "scripts.evaluation.run_multilingual_and_safety_audit",
+          "scripts.evaluation.run_phase6_benchmarks",
+          "scripts.experiments.compile_five_seed_report",
+          "scripts.experiments_closure.run_classical_5seed_closure",
+          "scripts.experiments_v2.run_v2_architecture_experiments",
+          "scripts.training.run_hing_roberta_promotion_study_v2",
+          "scripts.training.run_hing_roberta_promotion_study_v3"
+        ],
+        "imported_by_tests": [
+          "tests.test_heuristic_and_safety_regression",
+          "tests.test_multilingual_and_safety_regression",
+          "tests.test_multilingual_unicode_edge_cases",
+          "tests.test_qwen_gguf_candidate",
+          "tests.test_qwen_quantized_candidate",
+          "tests.test_recovery_verification",
+          "tests.test_safeguards_audit",
+          "tests.test_safety_adversarial_comprehensive",
+          "tests.test_safety_tier4_adversarial",
+          "tests.test_safety_v4_regression"
+        ],
+        "reachable_from_api_main": true,
+        "reachable_from_api_nexus_eval": true,
+        "used": true,
+        "independently_tested": true,
+        "reachability_class": "api_entry_transitive",
+        "lifecycle_status": "Active",
+        "safe_to_archive_or_remove": false,
+        "notes": "Active runtime module reachable transitively from api.main."
+      },
+      {
+        "module": "src.inference.rules",
+        "path": "src/inference/rules.py",
+        "exists": true,
+        "imported": true,
+        "imported_by_api": [
+          "api.main"
+        ],
+        "imported_by_nexus": [
+          "nexus.baselines",
+          "nexus.evaluate",
+          "nexus.pilot_cli",
+          "nexus.research_runner"
+        ],
+        "imported_by_evaluation": [],
+        "imported_by_src": [
+          "src.inference.engine",
+          "src.pilot.shadow_pipeline"
+        ],
+        "imported_by_scripts_or_monitoring": [
+          "scripts.analysis.audit_baseline_and_leakage",
+          "scripts.analysis.investigate_v5_challenge_safety",
+          "scripts.evaluation.benchmark_all_runtimes_v2",
+          "scripts.evaluation.evaluate_fallback_clean_test",
+          "scripts.evaluation.evaluate_hardened_v3_policy",
+          "scripts.evaluation.reproduce_refined_v2_baseline",
+          "scripts.evaluation.run_adversarial_red_team_v5",
+          "scripts.evaluation.run_gap03_cpu_benchmark",
+          "scripts.evaluation.run_multilingual_and_safety_audit",
+          "scripts.evaluation.run_phase5_model_audit",
+          "scripts.evaluation.run_phase6_benchmarks",
+          "scripts.experiments.compile_five_seed_report",
+          "scripts.experiments_closure.run_classical_5seed_closure",
+          "scripts.training.run_hing_roberta_promotion_study_v2",
+          "scripts.training.run_hing_roberta_promotion_study_v3"
+        ],
+        "imported_by_tests": [
+          "tests.test_heuristic_and_safety_regression",
+          "tests.test_multilingual_and_safety_regression",
+          "tests.test_multilingual_unicode_edge_cases",
+          "tests.test_recovery_verification",
+          "tests.test_safety_v4_regression"
+        ],
+        "reachable_from_api_main": true,
+        "reachable_from_api_nexus_eval": true,
+        "used": true,
+        "independently_tested": true,
+        "reachability_class": "api_entry_transitive",
+        "lifecycle_status": "Active",
+        "safe_to_archive_or_remove": false,
+        "notes": "Active runtime module reachable transitively from api.main."
+      },
+      {
+        "module": "src.models.calibration",
+        "path": "src/models/calibration.py",
+        "exists": true,
+        "imported": true,
+        "imported_by_api": [],
+        "imported_by_nexus": [],
+        "imported_by_evaluation": [],
+        "imported_by_src": [],
+        "imported_by_scripts_or_monitoring": [
+          "scripts.evaluation.run_final_model_acceptance_evaluation",
+          "scripts.evaluation.run_gap03_cpu_benchmark"
+        ],
+        "imported_by_tests": [
+          "tests.test_backend_and_intelligence",
+          "tests.test_gap07_security_and_typing",
+          "tests.test_phase1_ml_fixes"
+        ],
+        "reachable_from_api_main": false,
+        "reachable_from_api_nexus_eval": false,
+        "used": true,
+        "independently_tested": true,
+        "reachability_class": "scripts_or_monitoring_only",
+        "lifecycle_status": "Experimental",
+        "safe_to_archive_or_remove": false,
+        "notes": "Used transitively by scripts/monitoring/tooling (scripts_or_monitoring_only)."
+      },
+      {
+        "module": "src.models.loader",
+        "path": "src/models/loader.py",
+        "exists": true,
+        "imported": true,
+        "imported_by_api": [
+          "api.main"
+        ],
+        "imported_by_nexus": [
+          "nexus.evaluate",
+          "nexus.models_fetch",
+          "nexus.v5_builder"
+        ],
+        "imported_by_evaluation": [],
+        "imported_by_src": [
+          "src.inference.engine",
+          "src.training.trainer"
+        ],
+        "imported_by_scripts_or_monitoring": [
+          "scripts.evaluation.benchmark_all_runtimes_v2",
+          "scripts.evaluation.run_evaluation",
+          "scripts.evaluation.run_gap03_cpu_benchmark",
+          "scripts.evaluation.run_phase6_benchmarks",
+          "scripts.optimization.convert_hf_to_gguf",
+          "scripts.security.triage_bandit_scripts",
+          "scripts.training.train_qwen25_05b_lora"
+        ],
+        "imported_by_tests": [
+          "tests.test_gap07_security_and_typing",
+          "tests.test_phase1_ml_fixes",
+          "tests.test_phase6_security_perf_reliability",
+          "tests.test_qwen_gguf_candidate",
+          "tests.test_qwen_quantized_candidate"
+        ],
+        "reachable_from_api_main": true,
+        "reachable_from_api_nexus_eval": true,
+        "used": true,
+        "independently_tested": true,
+        "reachability_class": "api_entry_transitive",
+        "lifecycle_status": "Optional",
+        "safe_to_archive_or_remove": false,
+        "notes": "Reachable from api.main via opt-in neural/benchmarking paths."
+      },
+      {
+        "module": "src.models.multilingual_dual_stream",
+        "path": "src/models/multilingual_dual_stream.py",
+        "exists": true,
+        "imported": true,
+        "imported_by_api": [],
+        "imported_by_nexus": [
+          "nexus.reproduce",
+          "nexus.research_runner"
+        ],
+        "imported_by_evaluation": [],
+        "imported_by_src": [
+          "src.inference.engine"
+        ],
+        "imported_by_scripts_or_monitoring": [
+          "scripts.evaluation.run_gap03_cpu_benchmark",
+          "scripts.evaluation.run_load_and_failure_suite",
+          "scripts.evaluation.run_phase6_benchmarks",
+          "scripts.experiments.compile_five_seed_report"
+        ],
+        "imported_by_tests": [
+          "tests.test_dual_stream_architecture_comprehensive",
+          "tests.test_gap03_cpu_optimization",
+          "tests.test_multilingual_dual_stream",
+          "tests.test_neural_inference_and_lifecycle",
+          "tests.test_phase1_ml_fixes",
+          "tests.test_phase6_security_perf_reliability"
+        ],
+        "reachable_from_api_main": true,
+        "reachable_from_api_nexus_eval": true,
+        "used": true,
+        "independently_tested": true,
+        "reachability_class": "api_entry_transitive",
+        "lifecycle_status": "Optional",
+        "safe_to_archive_or_remove": false,
+        "notes": "Research dual-stream architecture; loaded optionally by ClassifierInferenceEngine (G2/G6 unmet; not default)."
+      },
+      {
+        "module": "src.models.multitask_v2",
+        "path": "src/models/multitask_v2.py",
+        "exists": true,
+        "imported": true,
+        "imported_by_api": [],
+        "imported_by_nexus": [
+          "nexus.baselines",
+          "nexus.evaluate",
+          "nexus.models_fetch"
+        ],
+        "imported_by_evaluation": [],
+        "imported_by_src": [],
+        "imported_by_scripts_or_monitoring": [
+          "scripts.evaluation.benchmark_all_runtimes_v2",
+          "scripts.evaluation.run_multilingual_and_safety_audit",
+          "scripts.experiments_v2.run_v2_architecture_experiments"
+        ],
+        "imported_by_tests": [
+          "tests.test_distributed_reliability_and_safety",
+          "tests.test_nexus_governance_cli",
+          "tests.test_recovery_verification"
+        ],
+        "reachable_from_api_main": false,
+        "reachable_from_api_nexus_eval": true,
+        "used": true,
+        "independently_tested": true,
+        "reachability_class": "runtime_reachable_only_via_nexus_or_eval",
+        "lifecycle_status": "Experimental",
+        "safe_to_archive_or_remove": false,
+        "notes": "Reachable via nexus CLI/research modules only (not imported by api.main)."
+      },
+      {
+        "module": "src.models.prompt_formatter",
+        "path": "src/models/prompt_formatter.py",
+        "exists": true,
+        "imported": true,
+        "imported_by_api": [],
+        "imported_by_nexus": [
+          "nexus.evaluate"
+        ],
+        "imported_by_evaluation": [],
+        "imported_by_src": [
+          "src.benchmarking.large_llm_adapter",
+          "src.inference.engine",
+          "src.training.trainer"
+        ],
+        "imported_by_scripts_or_monitoring": [
+          "scripts.benchmark.run_latency",
+          "scripts.benchmark.run_memory",
+          "scripts.benchmark.run_model_comparison",
+          "scripts.benchmark.run_quantization",
+          "scripts.benchmark.run_throughput",
+          "scripts.evaluation.benchmark_all_runtimes_v2",
+          "scripts.evaluation.evaluate_qwen_candidate",
+          "scripts.evaluation.evaluate_qwen_clean_test",
+          "scripts.evaluation.run_final_model_acceptance_evaluation",
+          "scripts.experiments.run_experiment_campaign",
+          "scripts.experiments.run_step4_baseline",
+          "scripts.experiments.run_step5_qlora",
+          "scripts.experiments.run_step6_eval",
+          "scripts.experiments.run_step9_robustness",
+          "scripts.experiments_v2.evaluate_v2_comprehensive",
+          "scripts.experiments_v2.run_diagnostic_ablations",
+          "scripts.experiments_v2.run_hindi_preprocessing_study",
+          "scripts.experiments_v2.train_nexus_v2",
+          "scripts.training.train_qwen25_05b_lora"
+        ],
+        "imported_by_tests": [
+          "tests.test_metrics_math",
+          "tests.test_qwen_quantized_candidate",
+          "tests.test_qwen_tokenization_and_masking"
+        ],
+        "reachable_from_api_main": true,
+        "reachable_from_api_nexus_eval": true,
+        "used": true,
+        "independently_tested": true,
+        "reachability_class": "api_entry_transitive",
+        "lifecycle_status": "Optional",
+        "safe_to_archive_or_remove": false,
+        "notes": "Reachable from api.main via opt-in neural/benchmarking paths."
+      },
+      {
+        "module": "src.models.registry",
+        "path": "src/models/registry.py",
+        "exists": true,
+        "imported": true,
+        "imported_by_api": [
+          "api.main"
+        ],
+        "imported_by_nexus": [
+          "nexus.mlops"
+        ],
+        "imported_by_evaluation": [],
+        "imported_by_src": [],
+        "imported_by_scripts_or_monitoring": [
+          "scripts.evaluation.run_evaluation",
+          "scripts.experiments.finalize_report",
+          "scripts.experiments.run_experiment_campaign"
+        ],
+        "imported_by_tests": [
+          "tests.test_extended",
+          "tests.test_phase5_mlops"
+        ],
+        "reachable_from_api_main": true,
+        "reachable_from_api_nexus_eval": true,
+        "used": true,
+        "independently_tested": true,
+        "reachability_class": "api_entry_transitive",
+        "lifecycle_status": "Active",
+        "safe_to_archive_or_remove": false,
+        "notes": "Active runtime module reachable transitively from api.main."
+      },
+      {
+        "module": "src.pilot.evaluation_protocol",
+        "path": "src/pilot/evaluation_protocol.py",
+        "exists": true,
+        "imported": true,
+        "imported_by_api": [],
+        "imported_by_nexus": [
+          "nexus.pilot_cli"
+        ],
+        "imported_by_evaluation": [],
+        "imported_by_src": [],
+        "imported_by_scripts_or_monitoring": [],
+        "imported_by_tests": [
+          "tests.test_shadow_pilot"
+        ],
+        "reachable_from_api_main": false,
+        "reachable_from_api_nexus_eval": true,
+        "used": true,
+        "independently_tested": true,
+        "reachability_class": "runtime_reachable_only_via_nexus_or_eval",
+        "lifecycle_status": "Experimental",
+        "safe_to_archive_or_remove": false,
+        "notes": "Reachable via nexus CLI/research modules only (not imported by api.main)."
+      },
+      {
+        "module": "src.pilot.preflight",
+        "path": "src/pilot/preflight.py",
+        "exists": true,
+        "imported": true,
+        "imported_by_api": [],
+        "imported_by_nexus": [],
+        "imported_by_evaluation": [],
+        "imported_by_src": [],
+        "imported_by_scripts_or_monitoring": [
+          "scripts.deployment.run_staging_preflight",
+          "scripts.deployment.verify_g8_preflight_matrix",
+          "scripts.evaluation.shadow_pilot_monitor"
+        ],
+        "imported_by_tests": [
+          "tests.test_gap04_deployment_readiness"
+        ],
+        "reachable_from_api_main": false,
+        "reachable_from_api_nexus_eval": false,
+        "used": true,
+        "independently_tested": true,
+        "reachability_class": "scripts_or_monitoring_only",
+        "lifecycle_status": "Dev-only",
+        "safe_to_archive_or_remove": false,
+        "notes": "Used transitively by scripts/monitoring/tooling (scripts_or_monitoring_only)."
+      },
+      {
+        "module": "src.pilot.privacy_redactor",
+        "path": "src/pilot/privacy_redactor.py",
+        "exists": true,
+        "imported": true,
+        "imported_by_api": [],
+        "imported_by_nexus": [
+          "nexus.human_eval_portal",
+          "nexus.pilot_cli"
+        ],
+        "imported_by_evaluation": [
+          "evaluation.ai_judge.adapters",
+          "evaluation.ai_judge.compile_full_300",
+          "evaluation.canonical_store",
+          "evaluation.inter_annotator_agreement"
+        ],
+        "imported_by_src": [
+          "src.pilot.preflight",
+          "src.pilot.shadow_pipeline"
+        ],
+        "imported_by_scripts_or_monitoring": [
+          "scripts.analysis.multilingual_classical_and_ensemble_bench",
+          "scripts.evaluation.build_human_eval_final_collection",
+          "scripts.evaluation.run_adversarial_red_team_v5"
+        ],
+        "imported_by_tests": [
+          "tests.test_codeql_security_remediation",
+          "tests.test_gap02_human_evaluation",
+          "tests.test_gap04_deployment_readiness",
+          "tests.test_phase4_shadow_security",
+          "tests.test_pilot_cli",
+          "tests.test_shadow_pilot"
+        ],
+        "reachable_from_api_main": true,
+        "reachable_from_api_nexus_eval": true,
+        "used": true,
+        "independently_tested": true,
+        "reachability_class": "api_entry_transitive",
+        "lifecycle_status": "Active",
+        "safe_to_archive_or_remove": false,
+        "notes": "Active runtime module reachable transitively from api.main."
+      },
+      {
+        "module": "src.pilot.qa_roster",
+        "path": "src/pilot/qa_roster.py",
+        "exists": true,
+        "imported": true,
+        "imported_by_api": [
+          "api.shadow"
+        ],
+        "imported_by_nexus": [],
+        "imported_by_evaluation": [],
+        "imported_by_src": [
+          "src.pilot.preflight"
+        ],
+        "imported_by_scripts_or_monitoring": [],
+        "imported_by_tests": [
+          "tests.test_gap04_deployment_readiness"
+        ],
+        "reachable_from_api_main": true,
+        "reachable_from_api_nexus_eval": true,
+        "used": true,
+        "independently_tested": true,
+        "reachability_class": "api_entry_transitive",
+        "lifecycle_status": "Active",
+        "safe_to_archive_or_remove": false,
+        "notes": "Active runtime module reachable transitively from api.main."
+      },
+      {
+        "module": "src.pilot.secret_manager",
+        "path": "src/pilot/secret_manager.py",
+        "exists": true,
+        "imported": true,
+        "imported_by_api": [],
+        "imported_by_nexus": [],
+        "imported_by_evaluation": [],
+        "imported_by_src": [
+          "src.pilot.preflight"
+        ],
+        "imported_by_scripts_or_monitoring": [],
+        "imported_by_tests": [
+          "tests.test_gap04_deployment_readiness"
+        ],
+        "reachable_from_api_main": false,
+        "reachable_from_api_nexus_eval": false,
+        "used": true,
+        "independently_tested": true,
+        "reachability_class": "tests_only",
+        "lifecycle_status": "Dev-only",
+        "safe_to_archive_or_remove": false,
+        "notes": "Used transitively by scripts/monitoring/tooling (tests_only)."
+      },
+      {
+        "module": "src.pilot.shadow_pipeline",
+        "path": "src/pilot/shadow_pipeline.py",
+        "exists": true,
+        "imported": true,
+        "imported_by_api": [
+          "api.shadow"
+        ],
+        "imported_by_nexus": [
+          "nexus.pilot_cli"
+        ],
+        "imported_by_evaluation": [],
+        "imported_by_src": [
+          "src.pilot.preflight"
+        ],
+        "imported_by_scripts_or_monitoring": [
+          "scripts.analysis.multilingual_classical_and_ensemble_bench",
+          "scripts.benchmark.run_db_and_wal_study",
+          "scripts.deployment.run_shadow_local_simulation",
+          "scripts.deployment.smoke_test_shadow_path",
+          "scripts.deployment.verify_g8_preflight_matrix",
+          "scripts.evaluation.run_load_and_failure_suite",
+          "scripts.evaluation.run_phase6_benchmarks"
+        ],
+        "imported_by_tests": [
+          "tests.test_gap02_and_shadow_negative_paths",
+          "tests.test_gap04_deployment_readiness",
+          "tests.test_phase4_shadow_security",
+          "tests.test_phase6_security_perf_reliability",
+          "tests.test_shadow_endpoints",
+          "tests.test_shadow_fail_closed_auth",
+          "tests.test_shadow_pilot"
+        ],
+        "reachable_from_api_main": true,
+        "reachable_from_api_nexus_eval": true,
+        "used": true,
+        "independently_tested": true,
+        "reachability_class": "api_entry_transitive",
+        "lifecycle_status": "Active",
+        "safe_to_archive_or_remove": false,
+        "notes": "Active runtime module reachable transitively from api.main."
+      },
+      {
+        "module": "src.quantization.quantizer",
+        "path": "src/quantization/quantizer.py",
+        "exists": true,
+        "imported": false,
+        "imported_by_api": [],
+        "imported_by_nexus": [],
+        "imported_by_evaluation": [],
+        "imported_by_src": [],
+        "imported_by_scripts_or_monitoring": [],
+        "imported_by_tests": [],
+        "reachable_from_api_main": false,
+        "reachable_from_api_nexus_eval": false,
+        "used": false,
+        "independently_tested": false,
+        "reachability_class": "completely_unimported",
+        "lifecycle_status": "Obsolete",
+        "safe_to_archive_or_remove": true,
+        "notes": "0 AST imports, 0 test imports, 0 exact code mentions. Only emits static BitsAndBytesConfig dicts and JSON trade-off math. Prior string-mention audit was a false positive (matched local variable `quantizer = ORTQuantizer.from_pretrained(...)`)."
+      },
+      {
+        "module": "src.training.experiments",
+        "path": "src/training/experiments.py",
+        "exists": true,
+        "imported": true,
+        "imported_by_api": [],
+        "imported_by_nexus": [],
+        "imported_by_evaluation": [],
+        "imported_by_src": [],
+        "imported_by_scripts_or_monitoring": [
+          "scripts.training.run_experiments"
+        ],
+        "imported_by_tests": [],
+        "reachable_from_api_main": false,
+        "reachable_from_api_nexus_eval": false,
+        "used": true,
+        "independently_tested": false,
+        "reachability_class": "scripts_or_monitoring_only",
+        "lifecycle_status": "Experimental",
+        "safe_to_archive_or_remove": false,
+        "notes": "Used transitively by scripts/monitoring/tooling (scripts_or_monitoring_only)."
+      },
+      {
+        "module": "src.training.tracker",
+        "path": "src/training/tracker.py",
+        "exists": true,
+        "imported": true,
+        "imported_by_api": [],
+        "imported_by_nexus": [],
+        "imported_by_evaluation": [],
+        "imported_by_src": [
+          "src.training.experiments",
+          "src.training.trainer"
+        ],
+        "imported_by_scripts_or_monitoring": [],
+        "imported_by_tests": [],
+        "reachable_from_api_main": false,
+        "reachable_from_api_nexus_eval": false,
+        "used": true,
+        "independently_tested": false,
+        "reachability_class": "src_internal_unreached",
+        "lifecycle_status": "Experimental",
+        "safe_to_archive_or_remove": false,
+        "notes": "Used transitively by scripts/monitoring/tooling (src_internal_unreached)."
+      },
+      {
+        "module": "src.training.trainer",
+        "path": "src/training/trainer.py",
+        "exists": true,
+        "imported": true,
+        "imported_by_api": [],
+        "imported_by_nexus": [],
+        "imported_by_evaluation": [],
+        "imported_by_src": [],
+        "imported_by_scripts_or_monitoring": [
+          "scripts.training.run_training"
+        ],
+        "imported_by_tests": [
+          "tests.test_phase1_ml_fixes"
+        ],
+        "reachable_from_api_main": false,
+        "reachable_from_api_nexus_eval": false,
+        "used": true,
+        "independently_tested": true,
+        "reachability_class": "scripts_or_monitoring_only",
+        "lifecycle_status": "Experimental",
+        "safe_to_archive_or_remove": false,
+        "notes": "Used transitively by scripts/monitoring/tooling (scripts_or_monitoring_only)."
+      },
+      {
+        "module": "src.utils.config",
+        "path": "src/utils/config.py",
+        "exists": true,
+        "imported": true,
+        "imported_by_api": [
+          "api.auth",
+          "api.main",
+          "api.middleware"
+        ],
+        "imported_by_nexus": [],
+        "imported_by_evaluation": [],
+        "imported_by_src": [
+          "src.pilot.preflight",
+          "src.pilot.qa_roster",
+          "src.pilot.secret_manager",
+          "src.pilot.shadow_pipeline",
+          "src.training.experiments",
+          "src.training.trainer"
+        ],
+        "imported_by_scripts_or_monitoring": [
+          "scripts.analysis.multilingual_classical_and_ensemble_bench",
+          "scripts.deployment.run_api",
+          "scripts.deployment.run_security_audit",
+          "scripts.deployment.run_shadow_local_simulation",
+          "scripts.deployment.verify_g8_preflight_matrix",
+          "scripts.evaluation.run_load_and_failure_suite",
+          "scripts.evaluation.run_phase6_benchmarks",
+          "scripts.experiments.run_step5_qlora"
+        ],
+        "imported_by_tests": [
+          "tests.conftest",
+          "tests.test_api_concurrency_and_failure",
+          "tests.test_backend_and_intelligence",
+          "tests.test_demo_integration",
+          "tests.test_distributed_reliability_and_safety",
+          "tests.test_gap02_and_shadow_negative_paths",
+          "tests.test_gap02_closure_full_system",
+          "tests.test_gap02_portal_hardening",
+          "tests.test_gap03_cpu_optimization",
+          "tests.test_gap04_deployment_readiness",
+          "tests.test_gap07_security_and_typing",
+          "tests.test_neural_inference_and_lifecycle",
+          "tests.test_phase4_shadow_security",
+          "tests.test_phase6_security_perf_reliability",
+          "tests.test_redis_production_acceptance",
+          "tests.test_rollback_and_governance",
+          "tests.test_security_remediation",
+          "tests.test_shadow_endpoints",
+          "tests.test_shadow_fail_closed_auth"
+        ],
+        "reachable_from_api_main": true,
+        "reachable_from_api_nexus_eval": true,
+        "used": true,
+        "independently_tested": true,
+        "reachability_class": "api_entry_transitive",
+        "lifecycle_status": "Active",
+        "safe_to_archive_or_remove": false,
+        "notes": "Active runtime module reachable transitively from api.main."
+      },
+      {
+        "module": "src.utils.constants",
+        "path": "src/utils/constants.py",
+        "exists": true,
+        "imported": true,
+        "imported_by_api": [
+          "api.main"
+        ],
+        "imported_by_nexus": [
+          "nexus.audit_data",
+          "nexus.baselines",
+          "nexus.evaluate",
+          "nexus.human_eval_portal",
+          "nexus.models_fetch",
+          "nexus.pilot_cli",
+          "nexus.research_runner",
+          "nexus.statistical_validation",
+          "nexus.v3_builder"
+        ],
+        "imported_by_evaluation": [
+          "evaluation.ai_judge.compile_full_300",
+          "evaluation.ai_judge.metrics",
+          "evaluation.ai_judge.rubric",
+          "evaluation.annotation_dashboard",
+          "evaluation.canonical_store",
+          "evaluation.inter_annotator_agreement"
+        ],
+        "imported_by_src": [
+          "src.data.synthetic_generator",
+          "src.data.validator",
+          "src.evaluation.evaluator",
+          "src.inference.engine",
+          "src.inference.parser",
+          "src.models.multitask_v2",
+          "src.models.prompt_formatter",
+          "src.pilot.evaluation_protocol",
+          "src.pilot.shadow_pipeline"
+        ],
+        "imported_by_scripts_or_monitoring": [
+          "scripts.analysis.deep_multilingual_failure_analysis",
+          "scripts.analysis.generate_closure_reports",
+          "scripts.benchmark.run_model_comparison",
+          "scripts.benchmark.run_quantization",
+          "scripts.benchmarking.benchmark_qwen_vs_smollm",
+          "scripts.benchmarking.run_backend_performance_audit",
+          "scripts.data.audit_dataset_leakage",
+          "scripts.data.audit_experiment_splits",
+          "scripts.data.build_v3_diverse_dataset",
+          "scripts.data.human_eval_v2_manager",
+          "scripts.data.verify_dataset_independence",
+          "scripts.evaluation.benchmark_all_runtimes_v2",
+          "scripts.evaluation.diagnose_prediction_errors",
+          "scripts.evaluation.evaluate_clean_v2_comprehensive",
+          "scripts.evaluation.evaluate_clean_v2_test",
+          "scripts.evaluation.evaluate_fallback_clean_test",
+          "scripts.evaluation.evaluate_hardened_v3_policy",
+          "scripts.evaluation.evaluate_qwen_candidate",
+          "scripts.evaluation.evaluate_qwen_clean_test",
+          "scripts.evaluation.generate_error_taxonomy_v2",
+          "scripts.evaluation.reproduce_refined_v2_baseline",
+          "scripts.evaluation.run_adversarial_red_team_v5",
+          "scripts.evaluation.run_canonical_evaluation",
+          "scripts.evaluation.run_final_model_acceptance_evaluation",
+          "scripts.evaluation.run_gap03_cpu_benchmark",
+          "scripts.evaluation.run_multilingual_and_safety_audit",
+          "scripts.evaluation.run_phase5_model_audit",
+          "scripts.evaluation.run_prompt_injection_test",
+          "scripts.evaluation.verify_model_metrics",
+          "scripts.experiments.compile_five_seed_report",
+          "scripts.experiments.run_experiment_campaign",
+          "scripts.experiments.run_step4_baseline",
+          "scripts.experiments.run_step6_eval",
+          "scripts.experiments.run_step8_error_analysis",
+          "scripts.experiments.run_step9_robustness",
+          "scripts.experiments_closure.run_classical_5seed_closure",
+          "scripts.experiments_v2.evaluate_v2_comprehensive",
+          "scripts.experiments_v2.run_class_balancing_study",
+          "scripts.experiments_v2.run_diagnostic_ablations",
+          "scripts.experiments_v2.run_hindi_preprocessing_study",
+          "scripts.experiments_v2.run_v2_architecture_experiments",
+          "scripts.training.run_hing_roberta_promotion_study_v2",
+          "scripts.training.run_hing_roberta_promotion_study_v3",
+          "scripts.training.train_qwen25_05b_lora"
+        ],
+        "imported_by_tests": [
+          "tests.test_api_concurrency_and_failure",
+          "tests.test_clean_v2_and_priority_rubric",
+          "tests.test_dataset_v5",
+          "tests.test_demo_integration",
+          "tests.test_human_eval_v2_portal",
+          "tests.test_inference_contract",
+          "tests.test_qwen_gguf_candidate",
+          "tests.test_qwen_quantized_candidate",
+          "tests.test_qwen_tokenization_and_masking",
+          "tests.test_research_runner_smoke"
+        ],
+        "reachable_from_api_main": true,
+        "reachable_from_api_nexus_eval": true,
+        "used": true,
+        "independently_tested": true,
+        "reachability_class": "api_entry_transitive",
+        "lifecycle_status": "Active",
+        "safe_to_archive_or_remove": false,
+        "notes": "Active runtime module reachable transitively from api.main."
+      },
+      {
+        "module": "src.utils.hardware",
+        "path": "src/utils/hardware.py",
+        "exists": true,
+        "imported": true,
+        "imported_by_api": [
+          "api.main"
+        ],
+        "imported_by_nexus": [],
+        "imported_by_evaluation": [],
+        "imported_by_src": [
+          "src.models.loader",
+          "src.quantization.quantizer",
+          "src.training.trainer"
+        ],
+        "imported_by_scripts_or_monitoring": [
+          "scripts.evaluation.run_phase6_benchmarks",
+          "scripts.training.run_training"
+        ],
+        "imported_by_tests": [
+          "tests.test_extended"
+        ],
+        "reachable_from_api_main": true,
+        "reachable_from_api_nexus_eval": true,
+        "used": true,
+        "independently_tested": true,
+        "reachability_class": "api_entry_transitive",
+        "lifecycle_status": "Active",
+        "safe_to_archive_or_remove": false,
+        "notes": "Active runtime module reachable transitively from api.main."
+      },
+      {
+        "module": "src.utils.hashing",
+        "path": "src/utils/hashing.py",
+        "exists": true,
+        "imported": true,
+        "imported_by_api": [
+          "api.main"
+        ],
+        "imported_by_nexus": [
+          "nexus.audit_data",
+          "nexus.evaluate",
+          "nexus.human_eval_portal",
+          "nexus.mlops",
+          "nexus.models_fetch",
+          "nexus.reproduce",
+          "nexus.research_runner",
+          "nexus.v3_builder",
+          "nexus.v4_builder",
+          "nexus.v5_builder",
+          "nexus.validate",
+          "nexus.validate_documentation"
+        ],
+        "imported_by_evaluation": [],
+        "imported_by_src": [
+          "src.models.registry"
+        ],
+        "imported_by_scripts_or_monitoring": [
+          "scripts.evaluation.run_load_and_failure_suite",
+          "scripts.evidence.build_evidence_package",
+          "scripts.experiments.compile_five_seed_report",
+          "scripts.training.run_remote_research_v5",
+          "scripts.training.submit_kaggle_research_v5"
+        ],
+        "imported_by_tests": [
+          "tests.test_dataset_v5",
+          "tests.test_gap01_five_seed_matrix",
+          "tests.test_mlops_and_regression",
+          "tests.test_multilingual_unicode_edge_cases",
+          "tests.test_neural_inference_and_lifecycle",
+          "tests.test_phase5_mlops",
+          "tests.test_recovery_verification"
+        ],
+        "reachable_from_api_main": true,
+        "reachable_from_api_nexus_eval": true,
+        "used": true,
+        "independently_tested": true,
+        "reachability_class": "api_entry_transitive",
+        "lifecycle_status": "Active",
+        "safe_to_archive_or_remove": false,
+        "notes": "Active runtime module reachable transitively from api.main."
+      },
+      {
+        "module": "src.utils.logger",
+        "path": "src/utils/logger.py",
+        "exists": true,
+        "imported": true,
+        "imported_by_api": [
+          "api.auth",
+          "api.main",
+          "api.middleware"
+        ],
+        "imported_by_nexus": [],
+        "imported_by_evaluation": [],
+        "imported_by_src": [
+          "src.benchmarking.large_llm_adapter",
+          "src.data.deduplication",
+          "src.data.leakage_detector",
+          "src.data.pipeline",
+          "src.data.splitter",
+          "src.data.synthetic_generator",
+          "src.evaluation.adversarial",
+          "src.evaluation.calibration",
+          "src.evaluation.error_analysis",
+          "src.evaluation.evaluator",
+          "src.evaluation.human_eval",
+          "src.evaluation.robustness",
+          "src.evaluation.temperature_scaling",
+          "src.inference.engine",
+          "src.inference.policy",
+          "src.models.loader",
+          "src.models.registry",
+          "src.pilot.evaluation_protocol",
+          "src.pilot.shadow_pipeline",
+          "src.quantization.quantizer",
+          "src.training.experiments",
+          "src.training.tracker",
+          "src.training.trainer"
+        ],
+        "imported_by_scripts_or_monitoring": [
+          "scripts.benchmarking.benchmark_local_demo",
+          "scripts.benchmarking.benchmark_qwen_vs_smollm",
+          "scripts.benchmarking.run_api_benchmark_and_load_test",
+          "scripts.benchmarking.run_backend_performance_audit",
+          "scripts.benchmarking.run_capacity_evaluation",
+          "scripts.benchmarking.run_sprint_benchmark",
+          "scripts.deployment.run_final_e2e_validation",
+          "scripts.deployment.run_security_audit",
+          "scripts.deployment.test_environment_reproducibility",
+          "scripts.evaluation.calibrate_on_validation",
+          "scripts.evaluation.evaluate_clean_v2_comprehensive",
+          "scripts.evaluation.evaluate_clean_v2_test",
+          "scripts.evaluation.evaluate_qwen_candidate",
+          "scripts.evaluation.run_calibration",
+          "scripts.evaluation.run_canonical_evaluation",
+          "scripts.evaluation.run_escalation_safety_evaluation",
+          "scripts.evaluation.run_final_model_acceptance_evaluation",
+          "scripts.evaluation.run_prompt_injection_test",
+          "scripts.optimization.quantize_qwen_gguf",
+          "scripts.optimization.quantize_qwen_onnx",
+          "scripts.training.train_qwen25_05b_lora"
+        ],
+        "imported_by_tests": [],
+        "reachable_from_api_main": true,
+        "reachable_from_api_nexus_eval": true,
+        "used": true,
+        "independently_tested": false,
+        "reachability_class": "api_entry_transitive",
+        "lifecycle_status": "Active",
+        "safe_to_archive_or_remove": false,
+        "notes": "Active runtime module reachable transitively from api.main."
+      },
+      {
+        "module": "src.utils.security",
+        "path": "src/utils/security.py",
+        "exists": true,
+        "imported": true,
+        "imported_by_api": [
+          "api.main"
+        ],
+        "imported_by_nexus": [
+          "nexus.v3_builder",
+          "nexus.v4_builder"
+        ],
+        "imported_by_evaluation": [],
+        "imported_by_src": [
+          "src.inference.policy",
+          "src.inference.rules"
+        ],
+        "imported_by_scripts_or_monitoring": [
+          "monitoring.telemetry",
+          "scripts.analysis.investigate_v5_challenge_safety",
+          "scripts.data.human_eval_v2_manager",
+          "scripts.deployment.run_security_audit",
+          "scripts.evaluation.run_adversarial_red_team_v5"
+        ],
+        "imported_by_tests": [
+          "tests.test_backend_and_intelligence",
+          "tests.test_multilingual_unicode_edge_cases",
+          "tests.test_safety_adversarial_comprehensive",
+          "tests.test_safety_tier4_adversarial"
+        ],
+        "reachable_from_api_main": true,
+        "reachable_from_api_nexus_eval": true,
+        "used": true,
+        "independently_tested": true,
+        "reachability_class": "api_entry_transitive",
+        "lifecycle_status": "Active",
+        "safe_to_archive_or_remove": false,
+        "notes": "Active runtime module reachable transitively from api.main."
+      },
+      {
+        "module": "src.utils.seeding",
+        "path": "src/utils/seeding.py",
+        "exists": true,
+        "imported": true,
+        "imported_by_api": [],
+        "imported_by_nexus": [
+          "nexus.research_runner"
+        ],
+        "imported_by_evaluation": [],
+        "imported_by_src": [
+          "src.training.trainer"
+        ],
+        "imported_by_scripts_or_monitoring": [
+          "scripts.experiments.compile_five_seed_report"
+        ],
+        "imported_by_tests": [
+          "tests.test_seeding_determinism"
+        ],
+        "reachable_from_api_main": true,
+        "reachable_from_api_nexus_eval": true,
+        "used": true,
+        "independently_tested": true,
+        "reachability_class": "api_entry_transitive",
+        "lifecycle_status": "Active",
+        "safe_to_archive_or_remove": false,
+        "notes": "Active via layer-inverted path api.main -> src.inference.engine -> nexus.research_runner -> src.utils.seeding."
+      }
+    ]
+  },
+  "other_packages_inventory": {
+    "api_modules": 6,
+    "nexus_modules": 23,
+    "evaluation_modules": 17,
+    "monitoring_modules": 1,
+    "test_modules": 72,
+    "fastapi_routes_total": 45
+  },
+  "overlapping_abstractions_and_layer_inversions": [
+    {
+      "id": "OVERLAP-01",
+      "title": "Three Calibration / Temperature Scaling Modules",
+      "modules": [
+        "src/models/calibration.py",
+        "src/evaluation/calibration.py",
+        "src/evaluation/temperature_scaling.py"
+      ],
+      "evidence": "src/models/calibration.py (3 tests, 2 scripts) is active; src/evaluation/calibration.py (2 scripts, 0 tests) adds matplotlib reliability plots; src/evaluation/temperature_scaling.py (0 imports, 0 tests) duplicates L-BFGS-B NLL temperature scaling + ECE + selective prediction curve.",
+      "recommendation": "Archive src/evaluation/temperature_scaling.py; keep src/models/calibration.py as canonical scalar calibrator and src/evaluation/calibration.py as offline plotting utility."
+    },
+    {
+      "id": "OVERLAP-02",
+      "title": "Two Human Evaluation Portal Stacks (JSONL V2.0 vs SQLite WAL v2.2.0)",
+      "modules": [
+        "api/reviewer_portal.py",
+        "nexus/human_eval_portal.py",
+        "evaluation/annotation_dashboard.py",
+        "evaluation/canonical_store.py"
+      ],
+      "evidence": "api/main.py mounts api/reviewer_portal.py (/human-eval/v2/*) backed by JSONL HumanEvalPortalStore (rubric v2.0.0) with a single bridge endpoint GET /human-eval/v2/canonical/status. Production GAP-02 portal uses standalone evaluation/annotation_dashboard.py + SQLite WAL CanonicalAnnotationStore (v2.2.0) in deploy/annotation_portal/.",
+      "recommendation": "Do not remove historical V2 JSONL code blindly; document canonical GAP-02 entrypoint clearly and consider deprecating JSONL write endpoints once GAP-02 completes on SQLite WAL portal."
+    },
+    {
+      "id": "LAYER-01",
+      "title": "Runtime-to-Research Import Inversion in api.main / src.inference.engine",
+      "modules": [
+        "api/main.py:591 -> nexus.v4_builder.detect_underspecified_context",
+        "src/inference/engine.py:407 -> nexus.research_runner._attach_fp32_lora"
+      ],
+      "evidence": "Live request handling in api/main.py imports a helper from dataset builder nexus/v4_builder.py. ClassifierInferenceEngine imports private _attach_fp32_lora from nexus/research_runner.py, pulling src.utils.seeding into api.main's transitive AST closure.",
+      "recommendation": "Extract detect_underspecified_context() to src/inference/policy.py (or rules.py) and _attach_fp32_lora() to src/models/loader.py in a future refactor."
+    }
+  ],
+  "tech_import_verification": {
+    "alembic": {
+      "total_modules": 0,
+      "runtime_or_core": [],
+      "scripts_count": 0,
+      "tests_count": 0
+    },
+    "argon2": {
+      "total_modules": 0,
+      "runtime_or_core": [],
+      "scripts_count": 0,
+      "tests_count": 0
+    },
+    "bcrypt": {
+      "total_modules": 0,
+      "runtime_or_core": [],
+      "scripts_count": 0,
+      "tests_count": 0
+    },
+    "bitsandbytes": {
+      "total_modules": 1,
+      "runtime_or_core": [
+        "src.utils.hardware"
+      ],
+      "scripts_count": 0,
+      "tests_count": 0
+    },
+    "celery": {
+      "total_modules": 0,
+      "runtime_or_core": [],
+      "scripts_count": 0,
+      "tests_count": 0
+    },
+    "fastapi": {
+      "total_modules": 56,
+      "runtime_or_core": [
+        "api.auth",
+        "api.main",
+        "api.middleware",
+        "api.reviewer_portal",
+        "api.shadow",
+        "evaluation.annotation_dashboard"
+      ],
+      "scripts_count": 20,
+      "tests_count": 30
+    },
+    "jwt": {
+      "total_modules": 0,
+      "runtime_or_core": [],
+      "scripts_count": 0,
+      "tests_count": 0
+    },
+    "llama_cpp": {
+      "total_modules": 4,
+      "runtime_or_core": [
+        "api.main",
+        "src.models.loader"
+      ],
+      "scripts_count": 2,
+      "tests_count": 0
+    },
+    "mlflow": {
+      "total_modules": 14,
+      "runtime_or_core": [
+        "src.training.tracker"
+      ],
+      "scripts_count": 13,
+      "tests_count": 0
+    },
+    "onnxruntime": {
+      "total_modules": 2,
+      "runtime_or_core": [
+        "src.inference.engine"
+      ],
+      "scripts_count": 1,
+      "tests_count": 0
+    },
+    "optimum": {
+      "total_modules": 6,
+      "runtime_or_core": [
+        "api.main",
+        "src.models.loader"
+      ],
+      "scripts_count": 3,
+      "tests_count": 1
+    },
+    "peft": {
+      "total_modules": 29,
+      "runtime_or_core": [
+        "api.main",
+        "nexus.evaluate",
+        "nexus.models_fetch",
+        "nexus.research_runner",
+        "src.models.loader",
+        "src.training.trainer"
+      ],
+      "scripts_count": 23,
+      "tests_count": 0
+    },
+    "prometheus_client": {
+      "total_modules": 0,
+      "runtime_or_core": [],
+      "scripts_count": 0,
+      "tests_count": 0
+    },
+    "psycopg": {
+      "total_modules": 0,
+      "runtime_or_core": [],
+      "scripts_count": 0,
+      "tests_count": 0
+    },
+    "psycopg2": {
+      "total_modules": 0,
+      "runtime_or_core": [],
+      "scripts_count": 0,
+      "tests_count": 0
+    },
+    "pydantic": {
+      "total_modules": 10,
+      "runtime_or_core": [
+        "api.reviewer_portal",
+        "api.schemas",
+        "api.shadow",
+        "evaluation.ai_judge.rubric",
+        "evaluation.annotation_dashboard",
+        "src.data.schemas",
+        "src.data.validator"
+      ],
+      "scripts_count": 1,
+      "tests_count": 2
+    },
+    "redis": {
+      "total_modules": 4,
+      "runtime_or_core": [
+        "api.middleware",
+        "src.pilot.preflight"
+      ],
+      "scripts_count": 1,
+      "tests_count": 1
+    },
+    "sklearn": {
+      "total_modules": 30,
+      "runtime_or_core": [
+        "evaluation.ai_judge.metrics",
+        "evaluation.inter_annotator_agreement",
+        "nexus.baselines",
+        "nexus.pilot_cli",
+        "nexus.reproduce",
+        "nexus.research_runner",
+        "nexus.statistical_postprocess",
+        "nexus.statistical_validation",
+        "src.evaluation.metrics",
+        "src.pilot.evaluation_protocol"
+      ],
+      "scripts_count": 19,
+      "tests_count": 1
+    },
+    "sqlalchemy": {
+      "total_modules": 0,
+      "runtime_or_core": [],
+      "scripts_count": 0,
+      "tests_count": 0
+    },
+    "sqlite3": {
+      "total_modules": 13,
+      "runtime_or_core": [
+        "evaluation.canonical_store",
+        "evaluation.inter_annotator_agreement",
+        "src.pilot.qa_roster",
+        "src.pilot.shadow_pipeline"
+      ],
+      "scripts_count": 3,
+      "tests_count": 6
+    },
+    "torch": {
+      "total_modules": 64,
+      "runtime_or_core": [
+        "api.main",
+        "evaluation.ai_judge.kaggle_backend",
+        "nexus.baselines",
+        "nexus.evaluate",
+        "nexus.models_fetch",
+        "nexus.research_runner",
+        "src.evaluation.evaluator",
+        "src.inference.engine",
+        "src.models.loader",
+        "src.models.multilingual_dual_stream",
+        "src.models.multitask_v2",
+        "src.training.trainer",
+        "src.utils.hardware",
+        "src.utils.seeding"
+      ],
+      "scripts_count": 38,
+      "tests_count": 12
+    },
+    "transformers": {
+      "total_modules": 44,
+      "runtime_or_core": [
+        "api.main",
+        "evaluation.ai_judge.kaggle_backend",
+        "nexus.evaluate",
+        "nexus.models_fetch",
+        "nexus.research_runner",
+        "src.inference.engine",
+        "src.models.loader",
+        "src.training.trainer"
+      ],
+      "scripts_count": 34,
+      "tests_count": 2
     }
   },
-  "dashboard_dependencies": {
+  "dashboard_validation": {
     "present": true,
-    "scanned_files_count": 11,
-    "dependencies": [
+    "typecheck_tsc_no_emit": "PASS (exit 0)",
+    "eslint_lint": "PASS (exit 0)",
+    "unit_tests_node_runner": "PASS (6/6 tests, exit 0)",
+    "endpoints_checked": 12,
+    "endpoints_matched_fastapi": 12,
+    "route_parity": [
       {
-        "name": "lucide-react",
-        "version": "^1.93.0",
-        "imported_in_source": true,
-        "files": [
-          "dashboard/pages/index.tsx"
-        ],
-        "referenced_in_scripts": false,
-        "note": null
+        "endpoint": "/benchmark/latency",
+        "matched_fastapi_route": true,
+        "methods": [
+          "GET"
+        ]
       },
       {
-        "name": "next",
-        "version": "^16.5.1",
-        "imported_in_source": true,
-        "files": [
-          "dashboard/lib/backendProxy.ts",
-          "dashboard/pages/_app.tsx",
-          "dashboard/pages/api/backend/[[...path]].ts"
-        ],
-        "referenced_in_scripts": true,
-        "note": null
+        "endpoint": "/benchmark/quantization",
+        "matched_fastapi_route": true,
+        "methods": [
+          "GET"
+        ]
       },
       {
-        "name": "react",
-        "version": "^19.3.1",
-        "imported_in_source": true,
-        "files": [
-          "dashboard/pages/index.tsx",
-          "dashboard/tests/dashboard.test.tsx"
-        ],
-        "referenced_in_scripts": false,
-        "note": null
+        "endpoint": "/error-analysis",
+        "matched_fastapi_route": true,
+        "methods": [
+          "GET"
+        ]
       },
       {
-        "name": "react-dom",
-        "version": "^19.3.1",
-        "imported_in_source": true,
-        "files": [
-          "dashboard/tests/dashboard.test.tsx"
-        ],
-        "referenced_in_scripts": false,
-        "note": null
+        "endpoint": "/evaluation/summary",
+        "matched_fastapi_route": true,
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "endpoint": "/experiments",
+        "matched_fastapi_route": true,
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "endpoint": "/health",
+        "matched_fastapi_route": true,
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "endpoint": "/metrics",
+        "matched_fastapi_route": true,
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "endpoint": "/model",
+        "matched_fastapi_route": true,
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "endpoint": "/model/rollback",
+        "matched_fastapi_route": true,
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "endpoint": "/predict",
+        "matched_fastapi_route": true,
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "endpoint": "/registry",
+        "matched_fastapi_route": true,
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "endpoint": "/scorecard",
+        "matched_fastapi_route": true,
+        "methods": [
+          "GET"
+        ]
       }
     ],
+    "runtime_dependencies": [
+      "lucide-react",
+      "next",
+      "react",
+      "react-dom"
+    ],
     "dev_dependencies": [
-      {
-        "name": "@testing-library/dom",
-        "version": "^10.4.2",
-        "imported_in_source": false,
-        "files": [],
-        "referenced_in_scripts": false,
-        "note": "peer dependency of @testing-library/react"
-      },
-      {
-        "name": "@testing-library/react",
-        "version": "^16.3.3",
-        "imported_in_source": true,
-        "files": [
-          "dashboard/tests/dashboard.test.tsx"
-        ],
-        "referenced_in_scripts": false,
-        "note": null
-      },
-      {
-        "name": "@types/node",
-        "version": "^26.6.12",
-        "imported_in_source": false,
-        "files": [],
-        "referenced_in_scripts": false,
-        "note": "TypeScript ambient types"
-      },
-      {
-        "name": "@types/react",
-        "version": "^19.3.4",
-        "imported_in_source": false,
-        "files": [],
-        "referenced_in_scripts": false,
-        "note": "TypeScript ambient types"
-      },
-      {
-        "name": "@types/react-dom",
-        "version": "^19.3.0",
-        "imported_in_source": false,
-        "files": [],
-        "referenced_in_scripts": false,
-        "note": "TypeScript ambient types"
-      },
-      {
-        "name": "@typescript/native",
-        "version": "npm:typescript@7.1.0-beta",
-        "imported_in_source": false,
-        "files": [],
-        "referenced_in_scripts": false,
-        "note": "TypeScript preview toolchain package"
-      },
-      {
-        "name": "eslint",
-        "version": "^10.16.0",
-        "imported_in_source": true,
-        "files": [
-          "dashboard/eslint.config.mjs"
-        ],
-        "referenced_in_scripts": true,
-        "note": null
-      },
-      {
-        "name": "eslint-config-next",
-        "version": "^16.5.2",
-        "imported_in_source": true,
-        "files": [
-          "dashboard/eslint.config.mjs"
-        ],
-        "referenced_in_scripts": false,
-        "note": null
-      },
-      {
-        "name": "happy-dom",
-        "version": "^21.0.4",
-        "imported_in_source": true,
-        "files": [
-          "dashboard/tests/setup-env.mjs"
-        ],
-        "referenced_in_scripts": false,
-        "note": null
-      },
-      {
-        "name": "tsx",
-        "version": "^4.23.16",
-        "imported_in_source": false,
-        "files": [],
-        "referenced_in_scripts": true,
-        "note": "Node loader invoked by test script"
-      },
-      {
-        "name": "typescript",
-        "version": "npm:@typescript/typescript6@^6.0.2",
-        "imported_in_source": false,
-        "files": [],
-        "referenced_in_scripts": false,
-        "note": "tsc compiler invoked by typecheck script"
-      },
-      {
-        "name": "typescript-eslint",
-        "version": "~8.75.0",
-        "imported_in_source": false,
-        "files": [],
-        "referenced_in_scripts": false,
-        "note": null
-      }
+      "@testing-library/dom",
+      "@testing-library/react",
+      "@types/node",
+      "@types/react",
+      "@types/react-dom",
+      "@typescript/native",
+      "eslint",
+      "eslint-config-next",
+      "happy-dom",
+      "tsx",
+      "typescript",
+      "typescript-eslint"
     ],
     "unimported_runtime_dependencies": []
   },
-  "readme_claim_audit": {
+  "doc_claim_audit": {
     "scanned_files": [
       "README.md",
-      "docs/README.md"
+      "docs/README.md",
+      "docs/architecture/SYSTEM_ARCHITECTURE.md",
+      "docs/architecture/COMPONENT_JUSTIFICATION.md",
+      "docs/architecture/ARCHITECTURAL_DECISION_RECORDS.md",
+      "docs/architecture/FAILURE_MODES.md",
+      "docs/architecture.md",
+      "docs/security.md",
+      "docs/deployment.md",
+      "docs/inference.md",
+      "docs/monitoring.md"
     ],
-    "flagged_terms": [
-      "JWT",
-      "Argon2",
-      "SQLAlchemy",
-      "Alembic",
-      "15 pre-existing Mypy"
+    "unsupported_framework_claims_in_readme": {
+      "JWT": 0,
+      "Argon2": 0,
+      "SQLAlchemy": 0,
+      "Alembic": 0,
+      "15 pre-existing Mypy": 0
+    },
+    "stale_doc_findings_outside_write_scope": [
+      {
+        "file": "docs/README.md",
+        "lines": [
+          12
+        ],
+        "issue": "Claims seeds `[7, 99]` are pending quota reset `2026-12-12T00:00:00.000Z`, contradicting verified `20/20` five-seed completion.",
+        "recommended_fix": "Update line 12 to reflect completed 20/20 matrix (`[7, 42, 99, 1337, 2026]`)."
+      },
+      {
+        "file": "docs/architecture.md",
+        "lines": [
+          19,
+          41,
+          73
+        ],
+        "issue": "Describes legacy V1 `SmolLM-135M-Instruct` + `LoRA` (`torch.set_num_threads(12)`) and `baseline-smollm-135m` as active production architecture.",
+        "recommended_fix": "Add `[HISTORICAL / SUPERSEDED]` banner redirecting to `docs/architecture/SYSTEM_ARCHITECTURE.md`."
+      },
+      {
+        "file": "docs/deployment.md",
+        "lines": [
+          25,
+          85,
+          113,
+          122,
+          144,
+          171
+        ],
+        "issue": "Implies plain `docker compose up -d` starts MLflow on `:5000` (actually gated behind `profiles: [\"mlops\"]`), references obsolete `LOG_SENSITIVE_TEXT` env var (actual: `NEXUS_PII_REDACTION`), shows `inference_mode: \"neural\"` default `/health` output (actual default: `NEXUS_FALLBACK_ONLY=true`), and references `baseline-smollm-135m`.",
+        "recommended_fix": "Clarify `--profile mlops`, update env var table to match `src/utils/config.py`, and update `/health` example to deterministic fallback mode."
+      },
+      {
+        "file": "docs/inference.md",
+        "lines": [
+          32,
+          96,
+          117,
+          137
+        ],
+        "issue": "Shows `confidence\": 0.7498` / `0.95` and `inference_mode: \"neural\"` as default response examples.",
+        "recommended_fix": "Add default `HumanEscalationPolicy V3.1` response example (`confidence: null`, `confidence_status: \"unavailable\"`)."
+      },
+      {
+        "file": "docs/monitoring.md",
+        "lines": [
+          6,
+          23
+        ],
+        "issue": "References obsolete `LOG_SENSITIVE_TEXT=false` and `confidence: 0.7498` example.",
+        "recommended_fix": "Update to `log_ticket_text=False` / `NEXUS_PII_REDACTION` and `confidence: null` fallback note."
+      },
+      {
+        "file": "docs/security.md",
+        "lines": [
+          1,
+          47
+        ],
+        "issue": "Documents superseded V1 SmolLM-135M threat model (8 injection vectors, 75% escalation).",
+        "recommended_fix": "Mark `[HISTORICAL / SUPERSEDED]` and link to `security/SECURITY_AUDIT.md` and `docs/audit/final_master_closure/FINAL_SECURITY_ASSESSMENT.md`."
+      },
+      {
+        "file": "docs/model_card.md",
+        "lines": [
+          1,
+          89
+        ],
+        "issue": "Documents legacy `qwen25_05b_clean_v2_lora` without banner pointing to V5 `ScriptAwareDualStreamClassifier` / `hing_roberta_cls`.",
+        "recommended_fix": "Add historical scope banner and link to V5 reports."
+      }
     ],
-    "found_any": false,
-    "match_count": 0,
-    "matches": []
+    "verified_accurate_claims": [
+      "Dockerfile uses digest-pinned `python:3.15-slim-trixie@sha256:08a4c22c...`.",
+      "README.md and docs/README.md contain 0 unsupported claims of JWT, Argon2, SQLAlchemy, Alembic, or 15 pre-existing Mypy.",
+      "docker-compose.yml includes `mlflow-server` under `profiles: [\"mlops\"]` and `nexus-api-replica` under `profiles: [\"ha\"]`.",
+      "src/utils/config.py accepts both `NEXUS_ADMIN_KEY` and `ADMIN_API_KEY` (docker-compose.yml compatibility verified).",
+      "models/registry.json contains 12 entries with 0 neural models in APPROVED state."
+    ]
   }
 }

@@ -1,8 +1,10 @@
 name: CodeQL Security Analysis
 
+permissions: {}
+
 on:
   push:
-    branches: ["main", "sprint/**", "feat/**"]
+    branches: ["main", "sprint/**", "feat/**", "fix/**"]
   pull_request:
     branches: ["main"]
   schedule:

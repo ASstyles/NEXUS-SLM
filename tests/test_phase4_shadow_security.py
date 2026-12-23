@@ -338,8 +338,11 @@ async def test_failure_isolation_retries_malformed_outputs_and_db_restart_recove
     assert m_staging["per_environment_prediction_counts"]["LOCAL_SIMULATION"] == 4
     assert m_staging["per_environment_prediction_counts"]["AUTHORIZED_STAGING"] == 0
 
-    # 6. Audit tampering detection
+    # 6. Audit tampering protection: append-only trigger + offline hash-chain detection
     with sqlite3.connect(str(tmp_path / "shadow_store.sqlite3")) as conn:
+        with pytest.raises(sqlite3.IntegrityError, match="append-only"):
+            conn.execute("UPDATE shadow_events SET ticket_id = 'tampered' WHERE seq = 1")
+        conn.execute("DROP TRIGGER trg_shadow_events_no_update")
         conn.execute("UPDATE shadow_events SET ticket_id = 'tampered' WHERE seq = 1")
     assert staging.verify_audit_chain()["valid"] is False
 

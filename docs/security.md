@@ -1,5 +1,7 @@
 # NEXUS-SLM Security & Threat Model Audit
 
+> **[HISTORICAL / SUPERSEDED]** This document reflects the V1 `SmolLM-135M` threat model. For the current verified security posture, CodeQL alert status, Bandit `scripts/` triage, and dependency audit, see [`docs/audit/final_master_closure/FINAL_SECURITY_VERIFICATION.md`](./audit/final_master_closure/FINAL_SECURITY_VERIFICATION.md).
+
 ## 1. Security Audit Summary
 
 An automated and manual security audit of the repository, API endpoints, model pipeline, and configuration files was completed:

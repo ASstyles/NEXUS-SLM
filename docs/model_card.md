@@ -1,5 +1,7 @@
 # NEXUS-SLM Model Card: Qwen2.5-0.5B LoRA Clean V2
 
+> **[HISTORICAL / SUPERSEDED]** This card covers the historical V2 `qwen25_05b_clean_v2_lora` artifact. For current V5 multilingual candidates, promotion gate results, and `RESEARCH_ONLY` licensing status, see [`docs/audit/final_master_closure/MODEL_COMPARISON_AND_PROMOTION.md`](./audit/final_master_closure/MODEL_COMPARISON_AND_PROMOTION.md).
+
 ## 1. Model Details
 
 - **Model Identifier**: `qwen25_05b_clean_v2_lora`

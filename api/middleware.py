@@ -34,10 +34,14 @@ def resolve_client_ip(request: Request, trusted_proxies: List[str]) -> str:
 
     forwarded = request.headers.get("X-Forwarded-For")
     if is_trusted and forwarded:
-        # Leftmost entry in X-Forwarded-For represents the original client IP
-        client_ip = forwarded.split(",")[0].strip()
-        if client_ip:
-            return client_ip
+        # Walk from rightmost hop backward so an attacker-prepended client X-Forwarded-For entry
+        # cannot spoof the IP when a trusted reverse proxy appends the real peer address.
+        hops = [h.strip() for h in forwarded.split(",") if h.strip()]
+        for hop in reversed(hops):
+            if hop not in trusted_set and hop not in ("127.0.0.1", "::1", "localhost"):
+                return hop
+        if hops:
+            return hops[0]
 
     return peer_ip
 
@@ -429,10 +433,9 @@ class RateLimitingMiddleware(BaseHTTPMiddleware):
         self.exempt_paths = {"/health", "/ready", "/live", "/metrics", "/docs", "/openapi.json", "/redoc"}
 
     async def dispatch(self, request: Request, call_next: Callable) -> Response:
-        if (
-            request.url.path in self.exempt_paths
-            or os.getenv("EVALUATION_RUN") == "1"
-            or os.getenv("DISABLE_RATE_LIMIT") == "1"
+        is_prod = self.cfg.is_production()
+        if request.url.path in self.exempt_paths or (
+            not is_prod and (os.getenv("EVALUATION_RUN") == "1" or os.getenv("DISABLE_RATE_LIMIT") == "1")
         ):
             return await call_next(request)
 
@@ -512,10 +515,13 @@ class ConcurrencyAndTimeoutMiddleware(BaseHTTPMiddleware):
         return self._semaphore
 
     async def dispatch(self, request: Request, call_next: Callable) -> Response:
+        is_prod = get_config().is_production()
         if (
             request.url.path in {"/health", "/ready", "/live", "/metrics"}
-            or os.getenv("EVALUATION_RUN") == "1"
-            or os.getenv("DISABLE_CONCURRENCY_LIMIT") == "1"
+            or (
+                not is_prod
+                and (os.getenv("EVALUATION_RUN") == "1" or os.getenv("DISABLE_CONCURRENCY_LIMIT") == "1")
+            )
             or self.max_concurrency <= 0
         ):
             return await call_next(request)

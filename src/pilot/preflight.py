@@ -154,18 +154,19 @@ def run_deployment_preflight(
         "NEXUS_ADMIN_KEY", env_vars=("NEXUS_ADMIN_KEY", "ADMIN_API_KEY"), min_length=32
     )
     allowed_origins = (os.getenv("ALLOWED_ORIGINS") or "").strip()
+    has_wildcard_origin = any(o.strip() == "*" for o in allowed_origins.split(",") if o.strip())
     auth_sec_issues: List[str] = []
     if not admin_auth_enforced:
         auth_sec_issues.append("NEXUS_ENFORCE_ADMIN_AUTH must be true.")
     if not admin_key_meta.entropy_ok:
         auth_sec_issues.append(f"NEXUS_ADMIN_KEY failed entropy/placeholder validation (source={admin_key_meta.source}).")
-    if allowed_origins == "*":
-        auth_sec_issues.append("ALLOWED_ORIGINS must not be wildcard '*' in staging/production.")
+    if has_wildcard_origin:
+        auth_sec_issues.append("ALLOWED_ORIGINS must not contain wildcard '*' in staging/production.")
     admin_check = {
         "passed": len(auth_sec_issues) == 0,
         "enforce_admin_auth": admin_auth_enforced,
         "admin_key_meta": admin_key_meta.to_safe_dict(),
-        "cors_wildcard_blocked": allowed_origins != "*",
+        "cors_wildcard_blocked": not has_wildcard_origin,
         "issues": auth_sec_issues,
     }
 

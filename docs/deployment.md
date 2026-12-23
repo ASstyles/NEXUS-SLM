@@ -1,5 +1,7 @@
 # NEXUS-SLM Deployment Guide
 
+> **[HISTORICAL / SUPERSEDED]** Some V1 examples below (e.g., plain `docker compose up` starting MLflow, `LOG_SENSITIVE_TEXT`, default `neural` `/health`) are superseded. See [`docs/architecture/SYSTEM_ARCHITECTURE.md`](./architecture/SYSTEM_ARCHITECTURE.md) and [`docs/audit/final_master_closure/G8_SHADOW_DEPLOYMENT_REPORT.md`](./audit/final_master_closure/G8_SHADOW_DEPLOYMENT_REPORT.md) for current deployment facts.
+
 ## 1. Hardware & Resource Requirements
 
 | Resource | Minimum | Recommended Production |

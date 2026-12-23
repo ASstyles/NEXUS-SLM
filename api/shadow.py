@@ -172,6 +172,7 @@ async def shadow_ingest(
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Missing required X-Nexus-Signature header.",
+            headers={"X-Nexus-Shadow-Mode": "true", "X-Nexus-Ticket-Mutated": "false"},
         )
     if x_nexus_signature is not None:
         if not pipeline.verify_payload_signature(
@@ -183,6 +184,7 @@ async def shadow_ingest(
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail="Invalid webhook payload signature.",
+                headers={"X-Nexus-Shadow-Mode": "true", "X-Nexus-Ticket-Mutated": "false"},
             )
 
     status_code, accepted = pipeline.ingest_ticket(

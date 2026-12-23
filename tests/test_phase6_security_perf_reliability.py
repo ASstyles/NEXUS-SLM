@@ -178,10 +178,13 @@ def test_shadow_backup_verify_restore_and_tamper_detection(tmp_path: Path):
     assert backup_info["reviews"] == 1
     assert backup_info["audit_entries"] == 3
 
-    # Corrupt a backed-up audit entry row and verify tamper detection triggers
+    # Corrupt a backed-up audit entry row: append-only trigger blocks UPDATE, and hash-chain catches offline edits
     tampered_file = tmp_path / "backups" / "tampered.sqlite3"
     shutil.copy2(backup_file, tampered_file)
     with sqlite3.connect(str(tampered_file)) as conn:
+        with pytest.raises(sqlite3.IntegrityError, match="append-only"):
+            conn.execute("UPDATE shadow_events SET event_type = 'FORGED' WHERE seq = 1")
+        conn.execute("DROP TRIGGER trg_shadow_events_no_update")
         conn.execute("UPDATE shadow_events SET event_type = 'FORGED' WHERE seq = 1")
     tamper_check = ShadowPipeline.verify_backup(tampered_file)
     assert tamper_check["valid"] is False

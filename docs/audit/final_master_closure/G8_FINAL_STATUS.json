@@ -1,0 +1,113 @@
+{
+  "schema_version": "g8_final_status_v1",
+  "generated_at_utc": "2026-12-23T12:18:30+00:00",
+  "git_branch": "feat/nexus-slm-comprehensive-closure",
+  "git_head": "f8ec485",
+  "overall_status": "BLOCKED_EXTERNAL_DEPENDENCY",
+  "validator_overall_status": "AUTHORIZATION_PENDING",
+  "authorized_production_shadow_tickets": 0,
+  "target_tickets": 5000,
+  "observation_days_completed": 0,
+  "target_observation_days": 14,
+  "g8_shadow_completed": false,
+  "local_simulations_excluded": true,
+  "preserved_local_logs": {
+    "shadow_predictions_rows": 7,
+    "predictions_by_environment": {
+      "LOCAL_SIMULATION_UNLABELLED": 7
+    },
+    "shadow_escalations_rows": 6,
+    "shadow_reviews_rows": 0,
+    "monitoring_telemetry_rows": 285
+  },
+  "preflight_summary": {
+    "validator_source": "src/pilot/preflight.py::run_deployment_preflight",
+    "target_environment": "AUTHORIZED_PRODUCTION_SHADOW",
+    "passed_checks": 4,
+    "total_checks": 12,
+    "all_passed": false,
+    "passing_check_ids": [
+      "2_environment_mode_and_isolation",
+      "9_database_persistence_and_scaling",
+      "10_model_artifact_integrity",
+      "11_pii_redaction_self_test"
+    ],
+    "blocked_check_ids": [
+      "1_partner_authorization_and_dpa",
+      "3_admin_authentication_and_cors",
+      "4_hmac_secret_and_signatures",
+      "5_tls_ingress_configuration",
+      "6_kms_encryption_at_rest",
+      "7_vault_secret_management",
+      "8_redis_readiness",
+      "12_monitoring_backup_and_qa_roster"
+    ],
+    "matrix_artifact": "evidence/shadow/g8_preflight_12_matrix.json",
+    "verifier_script": "scripts/deployment/verify_g8_preflight_matrix.py"
+  },
+  "test_execution": {
+    "command": ".venv\\Scripts\\python.exe -m pytest tests/test_shadow_fail_closed_auth.py tests/test_shadow_endpoints.py tests/test_shadow_pilot.py tests/test_gap04_deployment_readiness.py tests/test_gap02_and_shadow_negative_paths.py tests/test_phase4_shadow_security.py tests/test_pilot_cli.py tests/test_security_remediation.py tests/test_codeql_security_remediation.py tests/test_phase6_security_perf_reliability.py tests/test_ci_security_scripts.py tests/test_gap06_dependency_security.py tests/test_gap07_security_and_typing.py tests/test_redis_production_acceptance.py tests/test_gap05_redis_and_trivy.py -q",
+    "exit_code": 0,
+    "passed": 125,
+    "failed": 0,
+    "skipped": 1,
+    "warnings": 1,
+    "duration_seconds": 246.61,
+    "skipped_detail": "tests/test_security_remediation.py:243 (real Redis instance not reachable locally on Windows; fails instead of skipping when NEXUS_REDIS_TEST_REQUIRED=true in CI)"
+  },
+  "empirical_security_verification": {
+    "probe_isolation": "tempfile.TemporaryDirectory (zero repo artifacts mutated)",
+    "execute_customer_action_raises_permission_error": true,
+    "shadow_health_status": 200,
+    "unauthenticated_status_code": 401,
+    "unauthenticated_metrics_code": 401,
+    "unauthenticated_ingest_code": 401,
+    "invalid_bearer_ingest_code": 403,
+    "unauthorized_prod_ingest_status_code": 403,
+    "unauthorized_prod_ingest_headers": {
+      "X-Nexus-Shadow-Mode": "true",
+      "X-Nexus-Ticket-Mutated": "false"
+    },
+    "unauthorized_prod_queue_depth_after": 0,
+    "local_sim_ingest_status_code": 200,
+    "local_sim_ingest_headers": {
+      "X-Nexus-Shadow-Mode": "true",
+      "X-Nexus-Ticket-Mutated": "false"
+    },
+    "local_sim_body_customer_ticket_mutated": false,
+    "local_sim_pseudonymized_ticket_prefix": "anon_"
+  },
+  "operational_controls_implemented_vs_external": {
+    "monitoring_and_alerts": "IMPLEMENTED_LOCAL (GET /shadow/metrics, GET /metrics?format=prometheus, GET /monitoring/drift, GET /monitoring/alerts, scripts/evaluation/shadow_pilot_monitor.py); EXTERNAL: live Prometheus/Alertmanager scraping and baseline",
+    "retention_and_deletion": "IMPLEMENTED_LOCAL (POST /shadow/purge, purge_expired_records() on shadow_predictions/shadow_escalations + JSONL); GAP: shadow_reviews and rotated *.jsonl.1 not yet pruned; EXTERNAL: DPA retention schedule & certificate of destruction",
+    "incident_handling_and_rollback": "IMPLEMENTED_LOCAL (pilot/GAP04_INCIDENT_RESPONSE_PLAN.md 9-step protocol & 13 scenarios, pilot/OPERATIONAL_RUNBOOK.md, POST /model/rollback, NEXUS_SHADOW_SAMPLING_RATE=0.0 kill switch, SQLite online backup/verify_backup); EXTERNAL: named on-call responder & partner SecOps escalation channel",
+    "vault_and_kms_integration": "IMPLEMENTED_LOCAL (file mount resolution under /run/secrets, env var fallback, KMS identifier format & flag validation); GAP: VAULT_ADDR HTTP client not implemented, KMS disk encryption not cloud-attested; EXTERNAL: live Vault/KMS provisioning & rotation",
+    "redis_tls": "IMPLEMENTED_LOCAL (RedisSlidingWindowRateLimiter Lua script, strict_reject HTTP 503 outage policy, rediss:// check in preflight); BUG_PROPOSED_PATCH: docker-compose.staging.yml:77 uses plaintext redis:// instead of rediss://; EXTERNAL: live TLS Redis server",
+    "tls13_ingress": "IMPLEMENTED_LOCAL (deploy/nginx/staging_tls13.conf strictly TLSv1.3 + security headers, X.509 expiry validator); GAP: docker-compose.staging.yml does not expose NEXUS_TLS_CERT_PATH to nexus-staging-api; EXTERNAL: CA-issued TLS 1.3 cert & key",
+    "data_minimization": "IMPLEMENTED_LOCAL (PrivacyRedactor 17 categories, O(n) OTP/account scanners, 100k char fail-closed cap, HMAC-SHA256 anon_* pseudonymization, sanitized review queue without raw text); MINOR_FIX: +919876543210 matched by AADHAAR_REGEX before PHONE_REGEX; EXTERNAL: InfoSec field catalog sign-off",
+    "access_control": "IMPLEMENTED_LOCAL (fail-closed Bearer admin auth, hmac.compare_digest, webhook X-Nexus-Signature verification, ShadowQARoster PBKDF2-HMAC tokens, synthetic reviewer ID block); GAP: POST /shadow/review uses shared admin key rather than per-reviewer QA token; EXTERNAL: real human QA roster staffing"
+  },
+  "recommended_patches_count": 9,
+  "recommended_patch_ids": [
+    "INFRA-CFG-01",
+    "INFRA-CFG-02",
+    "CODE-AUDIT-01",
+    "CODE-AUDIT-02",
+    "CODE-AUDIT-03",
+    "CODE-AUDIT-04",
+    "CODE-AUDIT-05",
+    "CODE-AUDIT-06",
+    "CODE-AUDIT-07"
+  ],
+  "external_requirements_remaining": [
+    "Signed written partner authorization (NEXUS_PARTNER_AUTH_REF, NEXUS_PILOT_AUTHORIZED=true) and executed DPA (NEXUS_DPA_APPROVED=true)",
+    "Provisioned high-entropy NEXUS_ADMIN_KEY (>=32 chars) and approved ALLOWED_ORIGINS allowlist",
+    "Provisioned persistent NEXUS_PILOT_HMAC_SALT (>=32 chars) with key versioning and NEXUS_PILOT_REQUIRE_SIGNATURE=true",
+    "CA-issued TLS 1.3 certificate and key configured at NGINX mount and NEXUS_TLS_CERT_PATH",
+    "Cloud KMS / Vault Transit key with automated rotation, encrypted storage volumes at rest, and encrypted backup storage",
+    "Active HashiCorp Vault / Docker secrets mount at /run/secrets injecting runtime secrets",
+    "Reachable TLS-enabled authenticated Redis instance (rediss://) with RATE_LIMIT_FAIL_CLOSED=true / strict_reject and passing --ping-redis",
+    "Onboarded real human QA roster (>=1 shadow_reviewer, >=1 shadow_lead, plus incident_responder) in qa_roster.sqlite3",
+    "Collection of 5,000 deduplicated live AUTHORIZED_PRODUCTION_SHADOW tickets over >=14 days (currently 0/5,000)"
+  ]
+}

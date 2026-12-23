@@ -1,0 +1,254 @@
+{
+  "schema_version": "nexus_local_security_closure_audit_v1",
+  "generated_at_utc": "2026-12-23T12:19:00+00:00",
+  "repo": "ASstyles/NEXUS-SLM",
+  "branch": "feat/nexus-slm-comprehensive-closure",
+  "head_sha": "f8ec485",
+  "python_venv": "3.10.11 (.venv/Scripts/python.exe)",
+  "gates": {
+    "ruff": {
+      "command": ".venv/Scripts/python.exe -m ruff check src api nexus evaluation scripts/deployment/run_security_audit.py",
+      "exit_code": 0,
+      "status": "PASS",
+      "summary": "All checks passed!"
+    },
+    "mypy": {
+      "command": ".venv/Scripts/python.exe -m mypy src api nexus evaluation",
+      "exit_code": 0,
+      "status": "PASS",
+      "summary": "Success: no issues found in 96 source files"
+    },
+    "bandit_core": {
+      "command": ".venv/Scripts/python.exe -m bandit -r src api nexus evaluation -ll -f json -o evidence/security/bandit_core.json",
+      "exit_code": 0,
+      "status": "PASS",
+      "report_path": "evidence/security/bandit_core.json",
+      "loc": 33339,
+      "high": 0,
+      "medium": 0,
+      "low_excluded": 53,
+      "nosec": 0
+    },
+    "bandit_scripts": {
+      "command": ".venv/Scripts/python.exe -m bandit -r scripts -ll -f json -o evidence/security/bandit_scripts.json",
+      "exit_code": 1,
+      "status": "FINDINGS_TRIAGED",
+      "report_path": "evidence/security/bandit_scripts.json",
+      "loc": 34923,
+      "high": 0,
+      "medium": 54,
+      "low_excluded": 159,
+      "nosec": 0,
+      "test_id_breakdown": {
+        "B615": 54
+      },
+      "delta_vs_prior_triage_57": {
+        "prior_count": 57,
+        "current_count": 54,
+        "removed_by_f76b67d": [
+          {
+            "file": "scripts/optimization/convert_hf_to_gguf.py",
+            "line": 199,
+            "prior_disposition": "GENUINE_RISK",
+            "code_review_verdict": "PARTIAL_FIX_BYPASS_REMAINS",
+            "detail": "Bandit B615 cleared by passing revision=hf_rev, but lines 195-199 catch Exception and silently set hf_rev=None with no repo allowlist or --revision requirement."
+          },
+          {
+            "file": "scripts/training/train_qwen25_05b_lora.py",
+            "line": 251,
+            "prior_disposition": "OFFLINE_RESEARCH_SCRIPT_REQUIRES_PIN",
+            "code_review_verdict": "REMEDIATED",
+            "detail": "AutoConfig.from_pretrained now passes revision=base_revision and trust_remote_code=False."
+          },
+          {
+            "file": "scripts/training/train_qwen25_05b_lora.py",
+            "line": 252,
+            "prior_disposition": "GENUINE_RISK",
+            "code_review_verdict": "REMEDIATED",
+            "detail": "AutoTokenizer.from_pretrained now passes revision=base_revision (via resolve_hf_revision) and trust_remote_code=False."
+          },
+          {
+            "file": "scripts/training/train_qwen25_05b_lora.py",
+            "line": 285,
+            "prior_disposition": "GENUINE_RISK",
+            "code_review_verdict": "REMEDIATED",
+            "detail": "AutoModelForCausalLM.from_pretrained now passes revision=base_revision (via resolve_hf_revision) and trust_remote_code=False."
+          }
+        ],
+        "added_since_f76b67d": [
+          {
+            "file": "scripts/analysis/multilingual_classical_and_ensemble_bench.py",
+            "line": 344,
+            "disposition": "FALSE_POSITIVE_WITH_EVIDENCE",
+            "detail": "AutoTokenizer.from_pretrained(str(snap_path), local_files_only=True, trust_remote_code=False, use_fast=True) — strictly local snapshot."
+          }
+        ],
+        "updated_disposition_counts": {
+          "GENUINE_RISK_BANDIT_FLAGGED": 0,
+          "PARTIAL_FIX_HIDDEN_FALLBACK": 1,
+          "OFFLINE_RESEARCH_SCRIPT_REQUIRES_PIN": 36,
+          "RISK_ACCEPTED_WITH_JUSTIFICATION": 11,
+          "FALSE_POSITIVE_WITH_EVIDENCE": 7,
+          "note": "Total Bandit B615 findings = 54 (36 + 11 + 7); convert_hf_to_gguf.py:195-207 is tracked separately because its revision=hf_rev argument silences Bandit AST despite silent None fallback."
+        }
+      }
+    },
+    "run_security_audit": {
+      "command": ".venv/Scripts/python.exe scripts/deployment/run_security_audit.py",
+      "exit_code": 0,
+      "status": "PASS",
+      "summary": "Overall Security Status: PASS (pattern_scan_status=PASS findings=0 allowlisted_fixtures=4; environment_and_gitignore=PASS; pii_and_config_guards=PASS; api_security_controls=PASS)"
+    },
+    "check_dependency_sync": {
+      "command": ".venv/Scripts/python.exe scripts/ci/check_dependency_sync.py",
+      "exit_code": 0,
+      "status": "PASS",
+      "summary": "PASS: Core runtime (`19` specs) and manifest delegations are 100% synchronized with pyproject.toml."
+    },
+    "pip_audit_venv": {
+      "command_sandboxed": ".venv/Scripts/python.exe -m pip_audit --format json --output evidence/security/pip_audit_venv.json",
+      "sandboxed_result": "BLOCKED_NO_NETWORK (HTTP 403 Forbidden from pypi.org)",
+      "command_unsandboxed": ".venv/Scripts/python.exe -m pip_audit --local --skip-editable --progress-spinner off -f json -o evidence/security/pip_audit_venv.json",
+      "exit_code": 1,
+      "status": "VULNERABILITIES_FOUND",
+      "report_path": "evidence/security/pip_audit_venv.json",
+      "total_packages_scanned": 122,
+      "vulnerable_packages": 4,
+      "total_vulnerability_entries": 99,
+      "unique_vulnerability_ids": 95
+    },
+    "sbom_regeneration": {
+      "command": ".venv/Scripts/python.exe scripts/ci/generate_offline_sbom.py",
+      "exit_code": 0,
+      "status": "PASS",
+      "output_path": "docs/audit/final_master_closure/sbom_venv_cyclonedx.json",
+      "format": "CycloneDX 1.5",
+      "component_count": 122,
+      "timestamp_utc": "2026-12-23T12:14:26.040512+00:00"
+    }
+  },
+  "historical_codeql_alerts": {
+    "remote_verification_status": "PENDING_POST_PUSH_API_RECHECK",
+    "cached_snapshot_note": "evidence/security/github_ci_and_codeql_status.json (cached prior run) showed http=200, open_count=0 for f8ec485/afa1de9; live GitHub Code Scanning API was not queried in this run and remote closure MUST be re-verified after pushing any new commits.",
+    "alerts": [
+      {
+        "id": 9,
+        "rule": "py/polynomial-redos",
+        "file": "nexus/v4_builder.py",
+        "local_fix_status": "VERIFIED_LOCAL_FIX",
+        "evidence": "f76b67d bounded unbounded regex gaps (.{0,120}, .{0,80}) in HIGH_URGENT_CANCEL_PURGE_RE and replaced re.sub(r'[?!.,।]+$', ...) in detect_underspecified_context with core_text.strip().rstrip('?!.,।').strip()."
+      },
+      {
+        "id": 10,
+        "rule": "py/polynomial-redos",
+        "file": "nexus/v4_builder.py",
+        "local_fix_status": "VERIFIED_LOCAL_FIX",
+        "evidence": "f76b67d replaced re.split(r'\\s+', cleaned) with linear str.split() in detect_underspecified_context."
+      },
+      {
+        "id": 11,
+        "rule": "py/polynomial-redos",
+        "file": "nexus/v4_builder.py",
+        "local_fix_status": "VERIFIED_LOCAL_FIX",
+        "evidence": "f76b67d bounded all quantifiers in has_id_or_amt regex (\\d{1,12}, \\s{0,4}, \\d{1,6})."
+      },
+      {
+        "id": 13,
+        "rule": "py/stack-trace-exposure",
+        "file": "api/main.py",
+        "local_fix_status": "VERIFIED_LOCAL_FIX",
+        "evidence": "f76b67d removed raw exception string {exc} from _verify_runtime_manifests() issues list (line 118), logging server-side via logger.warning and returning constant 'dataset_v5_manifest_parse_error'. unhandled_exception_handler (line 401) and predict_ticket (line 658) sanitize PII and return only trace request_id."
+      },
+      {
+        "id": 14,
+        "rule": "py/stack-trace-exposure",
+        "file": "api/main.py",
+        "local_fix_status": "VERIFIED_LOCAL_FIX",
+        "evidence": "f76b67d removed raw exception string {exc} from _verify_runtime_manifests() issues list (line 131), logging server-side via logger.warning and returning constant 'artifact_manifest_parse_error'."
+      },
+      {
+        "id": 16,
+        "rule": "py/stack-trace-exposure",
+        "file": "api/main.py",
+        "local_fix_status": "VERIFIED_LOCAL_FIX",
+        "evidence": "Verified pre-f76b67d git diff and full current api/main.py exception handler scan: no endpoint returns raw exception strings or tracebacks in HTTP responses. Only constant error codes and trace request_id are returned."
+      }
+    ]
+  },
+  "new_and_residual_findings": [
+    {
+      "id": "SEC-NEW-001",
+      "severity": "HIGH",
+      "file": "pyproject.toml",
+      "line": 69,
+      "category": "vulnerable_dependency_floor",
+      "summary": "transformers floor for Python >=3.11 is >=5.20.2,<6.0.0, below the CVE-2026-145808 fix version 5.25.0. Local Python 3.10 .venv also has 95 unique vulnerabilities across 4 packages (filelock 4.1.0, pillow 12.3.0, transformers 4.57.6, diskcache 5.6.3)."
+    },
+    {
+      "id": "SEC-NEW-002",
+      "severity": "MEDIUM",
+      "file": "scripts/optimization/convert_hf_to_gguf.py",
+      "line": 195,
+      "category": "silent_revision_pin_bypass",
+      "summary": "try/except Exception sets hf_rev = None and passes revision=None to snapshot_download() with no repo allowlist or required --revision flag, bypassing fail-closed pinning while clearing Bandit B615."
+    },
+    {
+      "id": "SEC-NEW-003",
+      "severity": "MEDIUM",
+      "file": "deploy/nginx/staging_tls13.conf",
+      "line": 44,
+      "category": "xff_rate_limit_spoofing",
+      "summary": "NGINX uses proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for (appends client-supplied value) while api/middleware.py:37 reads the leftmost IP (forwarded.split(',')[0]), allowing rate-limit bypass via spoofed X-Forwarded-For header in staging."
+    },
+    {
+      "id": "SEC-NEW-004",
+      "severity": "MEDIUM",
+      "file": "api/middleware.py",
+      "line": 424,
+      "category": "env_bypass_guard_missing_prod_check",
+      "summary": "EVALUATION_RUN=1, DISABLE_RATE_LIMIT=1 (line 425-426), and DISABLE_CONCURRENCY_LIMIT=1 (line 513) disable protections even if ENVIRONMENT=production."
+    },
+    {
+      "id": "SEC-NEW-005",
+      "severity": "MEDIUM",
+      "file": "src/models/loader.py",
+      "line": 11,
+      "category": "hf_revision_pin_gaps",
+      "summary": "KNOWN_PINNED_HF_REVISIONS omits HuggingFaceTB/SmolLM-135M-Instruct (api/main.py:289) and Qwen/Qwen2.5-1.5B-Instruct (loader.py:51,91). nexus/research_runner.py:117 _from_pretrained_safe() omits revision= when allow_download=True. evaluation/ai_judge/adapters.py:57,160 defaults revision='main' and allows YAML trust_remote_code=true."
+    },
+    {
+      "id": "SEC-NEW-006",
+      "severity": "LOW",
+      "file": "api/main.py",
+      "line": 123,
+      "category": "manifest_path_containment",
+      "summary": "_verify_runtime_manifests() opens Path(str(entry.get('path', ''))) without asserting resolved path stays within project root."
+    },
+    {
+      "id": "SEC-NEW-007",
+      "severity": "LOW",
+      "file": "api/auth.py",
+      "line": 40,
+      "category": "empty_admin_key_defense_in_depth",
+      "summary": "If enforce_admin_auth=True under an env alias not equal to 'production' (e.g. 'prod'/'staging'), verify_admin_access does not explicitly reject empty configured_key before compare_digest."
+    },
+    {
+      "id": "SEC-NEW-008",
+      "severity": "LOW",
+      "file": "scripts/training/generate_clean_training_notebook.py",
+      "line": 208,
+      "category": "notebook_generator_trust_remote_code",
+      "summary": "generate_clean_training_notebook.py:208,305 and generate_clean_training_notebook_v2.py:218,315 emit trust_remote_code=True without revision= in generated notebooks (invisible to Bandit AST scan)."
+    }
+  ],
+  "cicd_and_container_highlights": {
+    "ci_yml_sha_pinned": "21/21 actions pinned to full 40-char commit SHAs; top-level permissions: contents: read; no pull_request_target.",
+    "codeql_yml_sha_pinned": "3/3 actions pinned to full 40-char commit SHAs; least-privilege job-level permissions; residual gaps: no top-level permissions: {}, omits fix/** branch.",
+    "root_dockerfile": "PASS — digest-pinned python:3.15-slim-trixie, multi-stage, strips pip/setuptools/wheel/ensurepip, non-root nexususer (10001:10001), HEALTHCHECK, no baked secrets.",
+    "docker_compose_yml": "Fixed in f76b67d: redis bound to 127.0.0.1:6379:6379. Residual: no redis --requirepass, mutable tags (redis:7.4-alpine, mlflow:v2.16.2), mlflow 5000:5000 unauthenticated & no user:/healthcheck, no read_only: true, empty ADMIN_API_KEY default (mitigated in prod by AppConfig.validate()), replica missing Compose-level /ready healthcheck.",
+    "docker_compose_staging_yml": "Strong isolation (internal bridge, API/Redis no host port, Vault ro mount, required Redis password, TLS 1.3 ingress, cap_drop ALL, no-new-privileges). Residual: mutable redis/nginx tags, nginx master starts root (switch to nginx-unprivileged), missing ingress healthcheck, no read_only: true, REDIS_URL contains password in env/CLI.",
+    "staging_tls13_conf": "Fixed in f76b67d: added server_tokens off, Referrer-Policy, Permissions-Policy. Strict TLSv1.3, HSTS, nosniff, DENY, no-store, 1m body limit. Residual: $proxy_add_x_forwarded_for spoof risk (SEC-NEW-003), no CSP or nginx-layer limit_req_zone.",
+    "dashboard_dockerfile": "Multi-stage, non-root nextjs (10001:10001), strips npm/corepack/yarn, omits devDeps, HEALTHCHECK. Residual: unpinned FROM node:26-alpine (drifts from CI Node 22 LTS).",
+    "annotation_portal": "Dockerfile unpinned single-stage python:3.12-slim; docker-compose.annotation.yml unpinned caddy:2.9-alpine, no resource limits/caddy healthcheck; Caddyfile strong TLS 1.3 + header redaction + overwrites X-Forwarded-For, missing CSP."
+  }
+}

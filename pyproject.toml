@@ -66,7 +66,7 @@ dev = [
 # Neural transformer/PEFT inference & encoder stack (Python 3.10 uses transformers 4.x; >=3.11 uses 5.x)
 neural = [
     "transformers>=4.44.0,<5.0.0; python_version < '3.11'",
-    "transformers>=5.20.2,<6.0.0; python_version >= '3.11'",
+    "transformers>=5.25.0,<6.0.0; python_version >= '3.11'",
     "huggingface-hub>=0.34.0,<3.0; python_version < '3.11'",
     "huggingface-hub>=2.4.0,<3.0; python_version >= '3.11'",
     "peft>=0.12.0",
@@ -82,7 +82,7 @@ onnx = [
 llamacpp = [
     "llama-cpp-python>=0.2.80",
     "transformers>=4.44.0,<5.0.0; python_version < '3.11'",
-    "transformers>=5.20.2,<6.0.0; python_version >= '3.11'",
+    "transformers>=5.25.0,<6.0.0; python_version >= '3.11'",
     "huggingface-hub>=0.34.0,<3.0; python_version < '3.11'",
     "huggingface-hub>=2.4.0,<3.0; python_version >= '3.11'",
 ]
@@ -95,7 +95,7 @@ training = [
     "matplotlib>=3.8.0",
     "seaborn>=0.13.0",
     "pillow>=13.0.0; python_version >= '3.11'",
-    "transformers>=5.20.2,<6.0.0; python_version >= '3.11'",
+    "transformers>=5.25.0,<6.0.0; python_version >= '3.11'",
     "bitsandbytes>=0.43.0; sys_platform != 'win32'",
     "huggingface-hub>=0.34.0",
 ]

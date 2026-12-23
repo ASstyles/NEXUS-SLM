@@ -1,0 +1,324 @@
+{
+  "schema_version": "nexus_reproducibility_audit_v2",
+  "generated_at_utc": "2026-12-23T12:21:51.902168+00:00",
+  "branch": "feat/nexus-slm-comprehensive-closure",
+  "base_head": "f8ec485",
+  "auditor": "Agent 9 (Test Quality, Reproducibility & Independent QA)",
+  "overall_status": "PASS_WITH_DOCUMENTED_GAPS",
+  "dependency_lock_verification": {
+    "exists": true,
+    "path": "requirements-lock.txt",
+    "sha256": "369f8ead0626618bfc6c1facf4ef0016e84c3f82da9d0b168b76210372a9e448",
+    "generated_by": "python -m piptools, version 7.7.0",
+    "target_environment": "Python 3.14.3 / Windows AMD64",
+    "runtime_python_version": "3.10.11 (tags/v3.10.11:7d4cc5a, Apr  5 2023, 00:38:17) [MSC v.1929 64 bit (AMD64)]",
+    "recorded_pyproject_sha256": "bd805c1bbab201476a62e31bcc33f3b909fcec593dc438f0d7aba391d33c5101",
+    "actual_pyproject_raw_sha256": "bd805c1bbab201476a62e31bcc33f3b909fcec593dc438f0d7aba391d33c5101",
+    "actual_pyproject_lf_sha256": "bd805c1bbab201476a62e31bcc33f3b909fcec593dc438f0d7aba391d33c5101",
+    "pyproject_sha_matches_raw": true,
+    "pyproject_sha_matches_lf": true,
+    "total_packages": 43,
+    "total_sha256_hashes": 1127,
+    "unpinned_packages": [],
+    "packages_missing_hashes": [],
+    "invalid_hash_entries": [],
+    "sample_packages_with_markers": [
+      "filelock==4.7.0 ; python_version >= \"3.11\"",
+      "opentelemetry-api==1.46.2 ; python_version >= \"3.11\"",
+      "torch==2.15.0+cpu ; python_version >= \"3.13\""
+    ]
+  },
+  "other_requirements_files": [
+    {
+      "path": "requirements.txt",
+      "sha256": "0c6afcb4a0f8866f2e776562a1195d9004ea4ba664ed9f6ab2547a1dd33b6e06",
+      "entry_count": 0,
+      "exact_pinned_count": 0,
+      "sha256_hash_count": 0,
+      "references_lock": false
+    },
+    {
+      "path": "requirements-ci.txt",
+      "sha256": "362e171eacafbe24e2794191d06922d55dec4e7841f07b1c03c27b3cd5604074",
+      "entry_count": 0,
+      "exact_pinned_count": 0,
+      "sha256_hash_count": 0,
+      "references_lock": false
+    },
+    {
+      "path": "requirements-runtime.txt",
+      "sha256": "83e8ea22bfc9d88256b6931aa9515255f06a761987a351a95e5c6a268af38149",
+      "entry_count": 19,
+      "exact_pinned_count": 0,
+      "sha256_hash_count": 0,
+      "references_lock": false
+    },
+    {
+      "path": "requirements-training.txt",
+      "sha256": "5077e130acaf7964f2d0dac9dd9b190dffa9683d0b33f6172ca84ddcff65c3f6",
+      "entry_count": 0,
+      "exact_pinned_count": 0,
+      "sha256_hash_count": 0,
+      "references_lock": false
+    }
+  ],
+  "model_and_dataset_revision_pinning": {
+    "pinned_model_revisions_count": 7,
+    "pinned_dataset_revisions_count": 5,
+    "source_file": "src/models/loader.py",
+    "reproduce_py_catalog": "nexus/reproduce.py (PINNED_MODEL_REVISIONS)",
+    "all_pinned_shas_valid_40char_hex": true,
+    "unpinned_default_model_gap": "Qwen/Qwen2.5-1.5B-Instruct (default arg in ModelLoader.load_tokenizer/load_model, not in KNOWN_PINNED_HF_REVISIONS)",
+    "other_unpinned_model_ids_in_configs_or_scripts": [
+      "google/gemma-2-2b-it",
+      "meta-llama/Llama-3.2-1B-Instruct",
+      "meta-llama/Llama-3.2-3B-Instruct"
+    ],
+    "verified_pins": [
+      {
+        "file": "src/models/loader.py",
+        "line": 12,
+        "code": "\"Qwen/Qwen2.5-0.5B-Instruct\": \"7ae557604adf67be50417f59c2c2f167def9a775\","
+      },
+      {
+        "file": "src/models/loader.py",
+        "line": 13,
+        "code": "\"google/muril-base-cased\": \"afd9f36c7923d54e97903922ff1b260d091d202f\","
+      },
+      {
+        "file": "src/models/loader.py",
+        "line": 14,
+        "code": "\"l3cube-pune/hing-roberta\": \"f714c4bdce6b008a2fbb84193eee99e651c59e15\","
+      },
+      {
+        "file": "src/models/loader.py",
+        "line": 15,
+        "code": "\"ai4bharat/IndicBERTv2-MLM-only\": \"8598f13fe52443bc3fc054fcd665944560145b5c\","
+      },
+      {
+        "file": "src/models/loader.py",
+        "line": 16,
+        "code": "\"distilbert/distilbert-base-multilingual-cased\": \"45c032ab32cc946ad88a166f7cb282f58c753c2e\","
+      },
+      {
+        "file": "src/models/loader.py",
+        "line": 17,
+        "code": "\"google-bert/bert-base-multilingual-cased\": \"3f076fdb1ab68d5b2880cb87a0886f315b8146f8\","
+      },
+      {
+        "file": "src/models/loader.py",
+        "line": 18,
+        "code": "\"FacebookAI/xlm-roberta-base\": \"e73636d4f797dec63c3081bb6ed5c7b0bb3f2089\","
+      },
+      {
+        "file": "src/models/loader.py",
+        "line": 22,
+        "code": "\"PolyAI/banking77\": \"1846984189f2bc0ac51c6fc3a600fa9e1714e0c6\","
+      },
+      {
+        "file": "src/models/loader.py",
+        "line": 23,
+        "code": "\"hpe-ai/customer-complaints\": \"e5fec64e1f0688e47699b9cf8c26fe4ed350123a\","
+      },
+      {
+        "file": "src/models/loader.py",
+        "line": 24,
+        "code": "\"MohammadOthman/mo-customer-support-tweets-945k\": \"edd299bba12cb076030822ea97b4329d6041f218\","
+      },
+      {
+        "file": "src/models/loader.py",
+        "line": 25,
+        "code": "\"ml-hub/flipkart-reviews\": \"2b7bf77a94b39334fc2fffab7491a3c18ebbf903\","
+      },
+      {
+        "file": "src/models/loader.py",
+        "line": 26,
+        "code": "\"ai4bharat/IndicSentiment\": \"dc8f3f66886531c6897fedffca1e938a68fc5013\","
+      }
+    ]
+  },
+  "dataset_and_manifest_sha256_verification": {
+    "manifests_audited": 10,
+    "total_hash_checks_across_manifests": 36,
+    "exact_raw_matches": 34,
+    "lf_normalized_matches": 19,
+    "mismatched_entries": [
+      {
+        "source": "data/dataset_manifest.json:root.datasets[11]",
+        "path": "data/human_eval_v2/allocation_plan_v2.json",
+        "hash_kind": "sha256",
+        "expected": "40751158539cfc2b98c05d5ef9b8bebdaf71097c086cc42a94b5d3c9815d304e",
+        "actual_raw": "b0326d14a41f3bf833ef15494416a0805d16f6f0993df04ed5995b8a9d8b39ff",
+        "actual_lf": "60600b71a8708e174806a2267e6ba89c0be802b413f9b21e7635712ae846de4a",
+        "match_raw": false,
+        "match_lf": false
+      },
+      {
+        "source": "data/dataset_manifest.json:root.datasets[12]",
+        "path": "data/human_eval_v2/intake_collection_template.jsonl",
+        "hash_kind": "sha256",
+        "expected": "73526aa7d29f7101a0ca9ee7e19e0ecbff7370b39cb902c4920876d487d55f9e",
+        "actual_raw": "d01e16bd488936f8328c07400fe16f6f37163fd92a66c102c779dda333a9006e",
+        "actual_lf": "9b9ad9083a3b73fee30fcab6d167716819e6177f7ed9d220b4278dd680881e7d",
+        "match_raw": false,
+        "match_lf": false
+      }
+    ],
+    "missing_files": [],
+    "v5_commercial_subset_manifest_verified": {
+      "splits_checked": 11,
+      "source_and_subset_sha256_all_match": true,
+      "manifest_sha256": "68eb3a621c3eb5ef41907c1b99915cc82fdcd79d6909253eeccc135a7bb5d68c",
+      "verified_by": "tests/test_closure_qa_gaps.py::test_data_v5_and_commercial_subset_manifest_sha256_integrity"
+    },
+    "data_v5_vs_evidence_v5_manifest_copy": {
+      "data_path_raw_sha256": "955436759b2b570689d0b2bb862c57210dbae53448fc9df9083ee8fe795d5d5c",
+      "evidence_path_raw_sha256": "0f7848b76522249c981b79d07d17ab033d310332286f6bafa4174e4ba9447120",
+      "lf_normalized_sha256_both": "0f7848b76522249c981b79d07d17ab033d310332286f6bafa4174e4ba9447120",
+      "json_equal": true,
+      "explanation": "CRLF vs LF line endings only; zero semantic or hash drift."
+    }
+  },
+  "local_weight_artifacts_verification": {
+    "manifest_path": "evidence/reproducibility/artifact_manifest.json",
+    "manifest_sha256": "0fb695797ff37b72b79e3caf5ca566433efcaeb776232886cbefa76e7f1cb65a",
+    "total_listed": 8,
+    "present_on_disk": 8,
+    "exact_byte_size_match": 8,
+    "note": "Large binary weights are gitignored; clean clones run deterministic Heuristic Fallback V3.1 without external downloads."
+  },
+  "seeds_and_configs": {
+    "canonical_seeding_module": "src/utils/seeding.py",
+    "canonical_five_seeds": [
+      7,
+      42,
+      99,
+      1337,
+      2026
+    ],
+    "execution_five_seeds": [
+      42,
+      1337,
+      2026,
+      7,
+      99
+    ],
+    "config_files": [
+      {
+        "path": "configs/dataset/dataset_config.yaml",
+        "sha256": "1c014d1a8b4930eb1d8e2194d7d79c0fd5ae2e712a8f1912ed2aa8dd34517667",
+        "size_bytes": 1136,
+        "seed_definitions": [
+          "42"
+        ]
+      },
+      {
+        "path": "configs/deployment/deployment_config.yaml",
+        "sha256": "194986b1578d3e3a09d0d36874bf0ea0574541a91bfb8d9378edfd132e1a9f61",
+        "size_bytes": 616,
+        "seed_definitions": []
+      },
+      {
+        "path": "configs/evaluation/evaluation_config.yaml",
+        "sha256": "5f5edd15a6bf9d1bb2943094ad102f8c54172e23777a7f33e6e65cafcac7a092",
+        "size_bytes": 1782,
+        "seed_definitions": []
+      },
+      {
+        "path": "configs/model/candidate_models.yaml",
+        "sha256": "e7aee07c02a44ebd45f97655ab4173ecceba3ea853943d1846f2d5e91be99493",
+        "size_bytes": 3775,
+        "seed_definitions": []
+      },
+      {
+        "path": "configs/training/experiments.yaml",
+        "sha256": "f42534dcbe4ed90ff1dbac7b91048f464c3a0496826cce86a2b9c2a9273c4025",
+        "size_bytes": 3000,
+        "seed_definitions": []
+      },
+      {
+        "path": "configs/training/qlora_default.yaml",
+        "sha256": "6e0fe04ae50dc7e1d32a5e0e7533acfb47f815dc10210d41d6ccd62dfe4578b3",
+        "size_bytes": 1265,
+        "seed_definitions": [
+          "42"
+        ]
+      },
+      {
+        "path": "configs/training/qlora_step5.yaml",
+        "sha256": "7173b0a499e8aca6e5d3ad33a3bc7a5d70d54984e71952f10ec9c34a5f8bf52a",
+        "size_bytes": 902,
+        "seed_definitions": [
+          "42"
+        ]
+      },
+      {
+        "path": "configs/training/research_v5_remote_gpu.yaml",
+        "sha256": "1e7ed678ae5ce6b6a440dd223fcc257df16c45dbeda0a2be8a543d3aa9dac5cc",
+        "size_bytes": 1581,
+        "seed_definitions": [
+          "[42, 1337, 2026, 7, 99]"
+        ]
+      }
+    ]
+  },
+  "negative_ablations_and_historical_archives_preserved": {
+    "total_evidence_files_checked": 9,
+    "files": [
+      {
+        "path": "evidence/experiments/five_seed_comparison.csv",
+        "size_bytes": 15010,
+        "sha256": "89fe7518b3b15cbe8d2bed975c21af606256bb093b3704abaf0d9a020c0cfcb5"
+      },
+      {
+        "path": "evidence/experiments/five_seed_report.md",
+        "size_bytes": 9029,
+        "sha256": "dddc040ee2bcb4ab192a57ed288ca69eaccd6f7a2db4a61a5de6c8996f8c0223"
+      },
+      {
+        "path": "evidence/experiments/five_seed_results.json",
+        "size_bytes": 5989019,
+        "sha256": "c28a2013bd96e63041a96ca0c9bf9feb776bb75492ec14a0aa1af6ccdc2ab7b6"
+      },
+      {
+        "path": "evidence/experiments/seed_manifest.json",
+        "size_bytes": 24797,
+        "sha256": "9ab7382ea44c4a8dfcaf26e5d6c82b1ada54335460b37f20486f13d271509f7c"
+      },
+      {
+        "path": "evidence/multilingual_closure/hrc056_and_preprocessing_ablation.json",
+        "size_bytes": 24513,
+        "sha256": "0c29d35d03eddc60f0e150bbb84468b545020013581c55ea1f3c07ee42572833"
+      },
+      {
+        "path": "evidence/reproducibility/artifact_manifest.json",
+        "size_bytes": 3884,
+        "sha256": "0fb695797ff37b72b79e3caf5ca566433efcaeb776232886cbefa76e7f1cb65a"
+      },
+      {
+        "path": "evidence/reproducibility/dataset_v5_manifest.json",
+        "size_bytes": 14892,
+        "sha256": "0f7848b76522249c981b79d07d17ab033d310332286f6bafa4174e4ba9447120"
+      },
+      {
+        "path": "experiments/results/archive_v1/ARCHIVE_MANIFEST.json",
+        "size_bytes": 5805,
+        "sha256": "46e9f16e4543194e825818e9182e7675d5822da941360b2e96d64decf1b51f09"
+      },
+      {
+        "path": "experiments/results/reproduced_refined_v2_baseline.json",
+        "size_bytes": 2057,
+        "sha256": "6436b366fec3e8f3c3761efff3cdbf99b21b0acb4d4b3a313e4de3004f8c9447"
+      }
+    ],
+    "archive_v1_preserved": true,
+    "archive_v1_manifest_sha256": "46e9f16e4543194e825818e9182e7675d5822da941360b2e96d64decf1b51f09",
+    "note": "Historical V1/V2 baselines and underperforming ablations (e.g., char_cnn_script_only, dual_stream_gated_muril vs hing_roberta_cls) remain preserved and un-erased."
+  },
+  "documented_gaps": [
+    "requirements-lock.txt compiled on Python 3.14.3; leaves filelock, opentelemetry-api (>=3.11), and torch (>=3.13) unpinned for Python 3.10.11.",
+    "data/dataset_manifest.json contains 2 stale SHA-256 hashes for data/human_eval_v2/allocation_plan_v2.json and intake_collection_template.jsonl.",
+    "ModelLoader default argument 'Qwen/Qwen2.5-1.5B-Instruct' is not present in KNOWN_PINNED_HF_REVISIONS.",
+    "data/v5/dataset_v5_manifest.json (CRLF) and evidence/reproducibility/dataset_v5_manifest.json (LF) differ in raw SHA-256 only (json_equal=True, LF SHA-256 identical)."
+  ]
+}

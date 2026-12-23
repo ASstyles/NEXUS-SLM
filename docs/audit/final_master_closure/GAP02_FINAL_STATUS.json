@@ -1,0 +1,75 @@
+{
+  "schema_version": "1.1.0",
+  "generated_at_utc": "2026-12-23T12:15:00Z",
+  "gap_id": "GAP-02",
+  "overall_status": "BLOCKED_EXTERNAL_DEPENDENCY",
+  "infrastructure_status": "INFRASTRUCTURE_READY",
+  "infrastructure_implemented": true,
+  "infrastructure_tested": true,
+  "pytest_summary": {
+    "total_passed": 41,
+    "total_failed": 0,
+    "exit_code": 0,
+    "gap02_and_human_eval_suite": "28/28 passed",
+    "evaluation_package_and_consistency_suite": "13/13 passed"
+  },
+  "study_package_ready": true,
+  "study_package_path": "evaluation/human_evaluation/study_package/",
+  "ethics_approval_verified": false,
+  "ethics_template_status": "TEMPLATE — PENDING IRB/OWNER FILL-IN",
+  "reviewers_recruited": 0,
+  "reviewers_qualified": 0,
+  "reviewers_onboarded": 0,
+  "adjudicators_onboarded": 0,
+  "target_primary_reviewers": 6,
+  "target_adjudicators": "1-2",
+  "frozen_manifest": {
+    "csv_path": "evaluation/annotation_dataset_template.csv",
+    "csv_sha256": "7eecf260d4c758e6c359a5bed0c1d7ab4ed753307cfcf36257e42fb498bdd0bc",
+    "manifest_match": true,
+    "frozen_samples": 300,
+    "cohort_counts": {
+      "english": 100,
+      "hindi": 100,
+      "hinglish": 100
+    },
+    "residual_pii_regex_hits": 0,
+    "train_split_id_overlap": 0,
+    "sqlite_db_sha256": "0735088c911e6cdc3c3728e673978fe5aace8327102360d8e1b096faef782f76",
+    "sqlite_audit_chain_valid": true,
+    "sqlite_audit_chain_entries": 1
+  },
+  "collection_progress": {
+    "assignments_created": 0,
+    "individual_submissions_collected": 0,
+    "target_individual_submissions": 600,
+    "complete_pairs_collected": 0,
+    "target_paired_samples": 300,
+    "adjudications_completed": 0,
+    "final_human_reference_labels": 0
+  },
+  "iaa": {
+    "computed": false,
+    "category_cohens_kappa": null,
+    "priority_linear_weighted_kappa": null,
+    "acceptance_thresholds": {
+      "category_kappa_min": 0.80,
+      "priority_linear_weighted_kappa_min": 0.80
+    }
+  },
+  "ai_judge_separation_notice": {
+    "separate_track_id": "GAP-02A full_300_v4",
+    "replaces_human_evaluation": false,
+    "counted_toward_human_submissions": 0,
+    "note": "AI Judge (GLM-4) outputs are strictly excluded from human evaluation counts and IAA."
+  },
+  "recommended_hardening_patches_count": 8,
+  "technical_verification_evidence": "evidence/gap02/gap02_technical_verification.json",
+  "blocking_external_dependencies": [
+    "Institutional IRB / ethics committee approval or documented exemption determination",
+    "Completion of owner-only placeholders (PI name, institutional email, IRB contact, compensation/credit disclosure, retention window, third-party data-governance confirmation)",
+    "Recruitment, qualification quiz completion (>=8/10 overall and 3/3 safety), and consent sign-off for 6 independent primary reviewers (2 EN / 2 HI / 2 HG) and 1-2 independent adjudicators",
+    "Provisioning of a public Linux VM with encrypted disk storage, DNS domain, TLS 1.3 via Caddy, TRUSTED_PROXIES setting, and high-entropy NEXUS_ADMIN_KEY (>=32 chars)",
+    "Genuine collection of 600 server-timestamped blind individual submissions (300 paired samples), third-party adjudication of all disagreements, and verification of Category kappa >= 0.80 and linear-weighted Priority kappa >= 0.80"
+  ]
+}

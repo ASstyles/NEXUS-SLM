@@ -1,0 +1,108 @@
+{
+  "torch_version": "2.11.0+cu128",
+  "cuda_device": "NVIDIA GeForce RTX 2050",
+  "results": [
+    {
+      "repo_id": "distilbert/distilbert-base-multilingual-cased",
+      "revision": "45c032ab32cc946ad88a166f7cb282f58c753c2e",
+      "snapshot_path": "C:\\Users\\avira\\.cache\\huggingface\\hub\\models--distilbert--distilbert-base-multilingual-cased\\snapshots\\45c032ab32cc946ad88a166f7cb282f58c753c2e",
+      "batch_size": 8,
+      "max_len": 128,
+      "gpu_before": {
+        "name": "NVIDIA GeForce RTX 2050",
+        "mem_total_mib": 4096.0,
+        "mem_free_mib": 3962.0,
+        "mem_used_mib": 0.0,
+        "temp_c": 81.0,
+        "power_w": "13.15"
+      },
+      "total_params": 134734080,
+      "hidden_size": 768,
+      "num_hidden_layers": 6,
+      "status": "OK",
+      "peak_allocated_mib": 2608.7,
+      "peak_reserved_mib": 2724.0,
+      "avg_step_ms": 678.85,
+      "est_epoch_s_for_3009": 255.3,
+      "est_6ep_1seed_min": 25.53,
+      "est_6ep_5seed_min": 127.67,
+      "total_smoke_s": 20.93,
+      "gpu_after": {
+        "name": "NVIDIA GeForce RTX 2050",
+        "mem_total_mib": 4096.0,
+        "mem_free_mib": 1142.0,
+        "mem_used_mib": 2821.0,
+        "temp_c": 82.0,
+        "power_w": "14.02"
+      }
+    },
+    {
+      "repo_id": "google/muril-base-cased",
+      "revision": "afd9f36c7923d54e97903922ff1b260d091d202f",
+      "snapshot_path": "C:\\Users\\avira\\.cache\\huggingface\\hub\\models--google--muril-base-cased\\snapshots\\afd9f36c7923d54e97903922ff1b260d091d202f",
+      "batch_size": 4,
+      "max_len": 128,
+      "gpu_before": {
+        "name": "NVIDIA GeForce RTX 2050",
+        "mem_total_mib": 4096.0,
+        "mem_free_mib": 3824.0,
+        "mem_used_mib": 139.0,
+        "temp_c": 82.0,
+        "power_w": "12.09"
+      },
+      "total_params": 237556224,
+      "hidden_size": 768,
+      "num_hidden_layers": 12,
+      "status": "OK",
+      "peak_allocated_mib": 4548.7,
+      "peak_reserved_mib": 4834.0,
+      "avg_step_ms": 2323.04,
+      "est_epoch_s_for_3009": 1747.5,
+      "est_6ep_1seed_min": 174.75,
+      "est_6ep_5seed_min": 873.76,
+      "total_smoke_s": 54.49,
+      "gpu_after": {
+        "name": "NVIDIA GeForce RTX 2050",
+        "mem_total_mib": 4096.0,
+        "mem_free_mib": 8.0,
+        "mem_used_mib": 3955.0,
+        "temp_c": 87.0,
+        "power_w": "13.61"
+      }
+    },
+    {
+      "repo_id": "l3cube-pune/hing-roberta",
+      "revision": "f714c4bdce6b008a2fbb84193eee99e651c59e15",
+      "snapshot_path": "C:\\Users\\avira\\.cache\\huggingface\\hub\\models--l3cube-pune--hing-roberta\\snapshots\\f714c4bdce6b008a2fbb84193eee99e651c59e15",
+      "batch_size": 4,
+      "max_len": 128,
+      "gpu_before": {
+        "name": "NVIDIA GeForce RTX 2050",
+        "mem_total_mib": 4096.0,
+        "mem_free_mib": 3824.0,
+        "mem_used_mib": 139.0,
+        "temp_c": 86.0,
+        "power_w": "10.94"
+      },
+      "total_params": 278043648,
+      "hidden_size": 768,
+      "num_hidden_layers": 12,
+      "status": "OK",
+      "peak_allocated_mib": 5322.1,
+      "peak_reserved_mib": 5614.0,
+      "avg_step_ms": 2290.57,
+      "est_epoch_s_for_3009": 1723.1,
+      "est_6ep_1seed_min": 172.31,
+      "est_6ep_5seed_min": 861.54,
+      "total_smoke_s": 32.28,
+      "gpu_after": {
+        "name": "NVIDIA GeForce RTX 2050",
+        "mem_total_mib": 4096.0,
+        "mem_free_mib": 24.0,
+        "mem_used_mib": 3939.0,
+        "temp_c": 89.0,
+        "power_w": "12.01"
+      }
+    }
+  ]
+}

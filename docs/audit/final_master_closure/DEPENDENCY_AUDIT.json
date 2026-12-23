@@ -1,8 +1,11 @@
 {
-  "schema_version": "1.0.0",
-  "generated_at_utc": "2026-12-22T16:43:00+00:00",
+  "schema_version": "1.1.0",
+  "generated_at_utc": "2026-12-23T12:19:00+00:00",
+  "branch": "feat/nexus-slm-comprehensive-closure",
+  "head_sha": "f8ec485",
+  "python_environment": "3.10.11 (.venv/Scripts/python.exe)",
   "dependency_sync_check": {
-    "command": ".venv\\Scripts\\python.exe scripts/ci/check_dependency_sync.py",
+    "command": ".venv/Scripts/python.exe scripts/ci/check_dependency_sync.py",
     "exit_code": 0,
     "status": "PASS",
     "core_specs_synced": 19
@@ -11,7 +14,59 @@
     "path": "docs/audit/final_master_closure/sbom_venv_cyclonedx.json",
     "format": "CycloneDX 1.5",
     "component_count": 122,
+    "timestamp_utc": "2026-12-23T12:14:26.040512+00:00",
     "source": "offline_venv_importlib_metadata_py310"
+  },
+  "local_pip_audit": {
+    "command": ".venv/Scripts/python.exe -m pip_audit --local --skip-editable --progress-spinner off -f json -o evidence/security/pip_audit_venv.json",
+    "sandboxed_note": "Initial sandboxed run failed offline with HTTP 403 Forbidden from pypi.org; re-run with network access succeeded.",
+    "exit_code": 1,
+    "status": "VULNERABILITIES_FOUND",
+    "report_path": "evidence/security/pip_audit_venv.json",
+    "total_dependencies_scanned": 122,
+    "vulnerable_package_count": 4,
+    "total_vulnerability_entries": 99,
+    "unique_vulnerability_ids": 95,
+    "vulnerable_packages": [
+      {
+        "name": "filelock",
+        "installed_version": "4.1.0",
+        "vulnerability_entries": 44,
+        "unique_ids": 44,
+        "fix_versions": ["4.2.1", "4.2.12", "4.3.0"],
+        "scope": "core_runtime (py3.10 floor in pyproject.toml is >=4.1.0; py>=3.11 is already >=4.3.0)",
+        "remediation": "Upgrade runtime/venv to Python >=3.11 (uses filelock>=4.3.0) or verify whether filelock 4.3.0 supports Python 3.10."
+      },
+      {
+        "name": "pillow",
+        "installed_version": "12.3.0",
+        "vulnerability_entries": 43,
+        "unique_ids": 43,
+        "fix_versions": ["13.0.0"],
+        "scope": "optional_training (pyproject.toml [training] already pins pillow>=13.0.0 for python_version >= '3.11')",
+        "remediation": "Not shipped in minimal core runtime container. Upgrade training env to Python >=3.11 with pillow>=13.0.0."
+      },
+      {
+        "name": "transformers",
+        "installed_version": "4.57.6",
+        "vulnerability_entries": 10,
+        "unique_ids": 7,
+        "fix_versions": ["5.0.0", "5.0.0rc3", "5.3.0", "5.5.0", "5.10.0", "5.25.0"],
+        "unfixed_ids": ["PYSEC-2025-217 (CVE-2025-14929)", "PYSEC-2026-4174 (CVE-2026-80047)"],
+        "scope": "optional_neural_and_onnx (pyproject.toml [neural]/[llamacpp]/[training] pin >=5.20.2 for py>=3.11; [onnx] requires <4.58.0)",
+        "remediation": "ACTION REQUIRED: Bump pyproject.toml transformers floor for python_version >= '3.11' from >=5.20.2 to >=5.25.0 (covers CVE-2026-145808). Keep [onnx] isolated in a separate container/venv and plan migration off 4.57.x."
+      },
+      {
+        "name": "diskcache",
+        "installed_version": "5.6.3",
+        "vulnerability_entries": 2,
+        "unique_ids": 1,
+        "advisory": "PYSEC-2026-2447 (CVE-2025-69872 / GHSA-w8v5-vhqr-4h9v)",
+        "fix_versions": [],
+        "scope": "transitive_optional (not in requirements-runtime.txt core runtime)",
+        "remediation": "Monitor upstream fix; restrict cache directory permissions and do not deserialize untrusted cache files."
+      }
+    ]
   },
   "remote_ci_pip_audit_and_lockfile": {
     "commit_sha": "f36241475d2ff7ef0b062a200988321c748c5f73",
@@ -21,6 +76,6 @@
     "dedicated_live_redis_74_job": "SUCCESS",
     "onnx_and_llamacpp_job": "SUCCESS",
     "neural_compatibility_py310_py311": "SUCCESS",
-    "note": "Re-verify on GitHub Actions after pushing the new closure commits."
+    "note": "Re-verify on GitHub Actions (especially Python >=3.11 hashed lockfile & pip-audit) after pushing closure commits."
   }
 }
