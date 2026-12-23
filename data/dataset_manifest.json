@@ -105,19 +105,19 @@
       "key": "human_eval_v2_plan",
       "path": "data/human_eval_v2/allocation_plan_v2.json",
       "description": "V2 independent human eval cohort scaffold (PENDING external reviewers)",
-      "size_bytes": 1985,
+      "size_bytes": 1987,
       "record_count": null,
-      "sha256": "40751158539cfc2b98c05d5ef9b8bebdaf71097c086cc42a94b5d3c9815d304e",
-      "sha256_canonical_lf": "4a93cd0f001cbf04e82f6060a1893239a4ef3e9c2952778226a53bcfd4a7f3eb"
+      "sha256": "b0326d14a41f3bf833ef15494416a0805d16f6f0993df04ed5995b8a9d8b39ff",
+      "sha256_canonical_lf": "60600b71a8708e174806a2267e6ba89c0be802b413f9b21e7635712ae846de4a"
     },
     {
       "key": "human_eval_v2_intake",
       "path": "data/human_eval_v2/intake_collection_template.jsonl",
       "description": "V2 400-slot intake template (320 sealed + 80 dev reserved)",
-      "size_bytes": 208235,
+      "size_bytes": 208090,
       "record_count": 400,
-      "sha256": "73526aa7d29f7101a0ca9ee7e19e0ecbff7370b39cb902c4920876d487d55f9e",
-      "sha256_canonical_lf": "b5598f23ae17663a953531429ca1b2c854d3c4d0b27188819c89c4ea16ee54a2"
+      "sha256": "d01e16bd488936f8328c07400fe16f6f37163fd92a66c102c779dda333a9006e",
+      "sha256_canonical_lf": "9b9ad9083a3b73fee30fcab6d167716819e6177f7ed9d220b4278dd680881e7d"
     }
   ]
 }

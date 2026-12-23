@@ -1,5 +1,7 @@
 # NEXUS-SLM System Architecture
 
+> **[HISTORICAL / SUPERSEDED]** This document reflects an earlier V1 `SmolLM-135M + LoRA` snapshot. For the current verified system architecture, runtime paths, and layer boundaries, see [`docs/architecture/SYSTEM_ARCHITECTURE.md`](./architecture/SYSTEM_ARCHITECTURE.md) and [`docs/audit/final_master_closure/ARCHITECTURE_VALUE_AND_SIMPLIFICATION.md`](./audit/final_master_closure/ARCHITECTURE_VALUE_AND_SIMPLIFICATION.md).
+
 ## 1. Overview
 
 **NEXUS-SLM** (Neural Execution for Unified Support Intelligence) is an enterprise small language model system designed for low-latency, privacy-compliant, multilingual customer support ticket triage. The system performs structured categorization, urgency priority assessment, language detection, and human escalation decisioning completely on edge or private CPU infrastructure.

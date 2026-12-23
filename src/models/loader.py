@@ -10,6 +10,7 @@ logger = get_logger(__name__)
 
 KNOWN_PINNED_HF_REVISIONS: Dict[str, str] = {
     "Qwen/Qwen2.5-0.5B-Instruct": "7ae557604adf67be50417f59c2c2f167def9a775",
+    "HuggingFaceTB/SmolLM-135M-Instruct": "fcc320f490e08fdb4b99d935b2c58d40bf35b0d0",
     "google/muril-base-cased": "afd9f36c7923d54e97903922ff1b260d091d202f",
     "l3cube-pune/hing-roberta": "f714c4bdce6b008a2fbb84193eee99e651c59e15",
     "ai4bharat/IndicBERTv2-MLM-only": "8598f13fe52443bc3fc054fcd665944560145b5c",

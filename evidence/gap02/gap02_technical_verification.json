@@ -1,0 +1,285 @@
+{
+  "schema_version": "1.0.0",
+  "generated_at_utc": "2026-12-23T12:15:00Z",
+  "gap_id": "GAP-02",
+  "branch": "feat/nexus-slm-comprehensive-closure",
+  "head_commit": "f8ec485",
+  "overall_status": "BLOCKED_EXTERNAL_DEPENDENCY",
+  "infrastructure_status": "INFRASTRUCTURE_READY",
+  "frozen_manifest_verification": {
+    "csv_path": "evaluation/annotation_dataset_template.csv",
+    "csv_bytes": 99413,
+    "csv_columns": 37,
+    "csv_sha256": "7eecf260d4c758e6c359a5bed0c1d7ab4ed753307cfcf36257e42fb498bdd0bc",
+    "manifest_path": "evidence/human_evaluation/gap02/sample_selection_manifest.json",
+    "manifest_sha256": "064ab4fc37a1447c5fbab4211db5d951ef1d45a30bc73b4cda5ce0a10c72adee",
+    "manifest_template_csv_sha256_match": true,
+    "sample_count": 300,
+    "unique_sample_ids": 300,
+    "target_individual_submissions": 600,
+    "target_paired_samples": 300,
+    "cohort_counts": {
+      "english": 100,
+      "hindi": 100,
+      "hinglish": 100
+    },
+    "split_counts": {
+      "multilingual_test": 125,
+      "challenge_v5": 77,
+      "natural_test": 70,
+      "natural_unseen_org": 23,
+      "natural_future_time": 5
+    },
+    "gt_categories_represented": 14,
+    "gt_priority_counts": {
+      "high": 105,
+      "medium": 108,
+      "critical": 49,
+      "low": 38
+    },
+    "gt_requires_human_counts": {
+      "true": 119,
+      "false": 181
+    },
+    "csv_status_counts": {
+      "PENDING": 300
+    },
+    "csv_filled_annotator_a": 0,
+    "csv_filled_annotator_b": 0,
+    "csv_filled_final": 0,
+    "residual_pii_regex_hits": 0,
+    "train_split_id_overlap_count": 0,
+    "linked_protocol_sha256": "74cc58384ddcaee68cc49ac0d59a649fab73d41d51e97ba53f8c48739bae9293",
+    "linked_schema_sha256": "4143c440af1b8c6f170048d8b38fb1e6a8597c7161a46b3c7858dea82c99972a",
+    "linked_iaa_summary_sha256": "331a4413affb7e2600d65daa6b42c723771beb69e05af91799dc807d17b59218",
+    "frozen_model_predictions_sha256": "a6e5141957c4e68c0fe21ea1736e2b801d306e7bb876a596194b291198c6b997",
+    "final_collection_checksums_verified": "5/5 match"
+  },
+  "sqlite_canonical_db_verification": {
+    "db_path": "evaluation/annotation_dataset_template.sqlite3",
+    "db_bytes": 290816,
+    "db_sha256": "0735088c911e6cdc3c3728e673978fe5aace8327102360d8e1b096faef782f76",
+    "journal_mode": "wal",
+    "db_ids_match_csv_exactly": true,
+    "tables": [
+      "adjudications",
+      "annotation_drafts",
+      "assignments",
+      "audit_log",
+      "independent_annotations",
+      "reference_labels",
+      "reviewers",
+      "samples"
+    ],
+    "table_counts": {
+      "samples": 300,
+      "reviewers": 0,
+      "assignments": 0,
+      "annotation_drafts": 0,
+      "independent_annotations": 0,
+      "adjudications": 0,
+      "reference_labels": 0,
+      "audit_log": 1
+    },
+    "immutability_triggers": [
+      "trg_adjudications_no_delete",
+      "trg_adjudications_no_update",
+      "trg_audit_log_no_delete",
+      "trg_audit_log_no_update",
+      "trg_independent_annotations_immutable_labels",
+      "trg_independent_annotations_no_delete"
+    ],
+    "reviewer_columns_include_qualification_and_consent": true,
+    "audit_chain_valid": true,
+    "audit_chain_entries": 1,
+    "audit_chain_head_hash": "f9ea9deb1b171492604fabb2071922ace025db654253d71d03ccc4879676f1cb",
+    "audit_chain_entry_1": {
+      "seq": 1,
+      "timestamp_utc": "2026-12-16T16:57:51.428277+00:00",
+      "actor_id": "system",
+      "action": "HYDRATE_SAMPLES"
+    }
+  },
+  "legacy_stores_audit": {
+    "data_human_eval_v2": {
+      "adjudication_log_v2_lines": 0,
+      "blind_annotator_a_packet_lines": 0,
+      "blind_annotator_b_packet_lines": 0,
+      "intake_collection_template_lines": 400,
+      "human_submissions": 0
+    },
+    "experiments_human_eval_reviews_json": {
+      "exists": true,
+      "record_count": 0
+    }
+  },
+  "portal_security_audit_matrix": {
+    "authentication_pbkdf2_hmac_sha256": {
+      "status": "PASS",
+      "details": "Both CanonicalAnnotationStore and HumanEvalPortalStore hash tokens with 16-byte random salt + PBKDF2-HMAC-SHA256 (120,000 iter) and verify via hmac.compare_digest. CanonicalAnnotationStore additionally enforces expires_at TTL, revoke_reviewer_token(), rotate_reviewer_token(), and withdraw_reviewer()."
+    },
+    "qualification_checks": {
+      "status": "PARTIAL",
+      "details": "CanonicalAnnotationStore records qualification_score, qualification_safety_passed, coi_declared, no_ai_agreed, and eligibility_verified columns, and scripts/evaluation/score_reviewer_qualification.py enforces >=8/10 and 3/3 safety externally. However, onboard_reviewer() and assign_sample() do not enforce these gates programmatically when called directly or via API."
+    },
+    "blind_independent_assignment": {
+      "status": "PASS",
+      "details": "UNIQUE(sample_id, slot) and UNIQUE(sample_id, annotator_pseudonymous_id) prevent self-pairing; _redact_blind_sample() and get_adjudication_queue() strip ground_truth_*, nexus_slm_pred_*, confidence, and peer annotations."
+    },
+    "language_balancing": {
+      "status": "PASS",
+      "details": "assign_balanced_cohort(seed=42) balances workload by lowest load, matches reviewer languages_json to sample cohort, shuffles sample order, and sets randomized display_order. get_next_blind_sample() unassigned fallback also filters by qualified languages."
+    },
+    "duplicate_prevention": {
+      "status": "PASS",
+      "details": "Enforced at DB schema level via UNIQUE constraints in canonical_store.py and in-memory scan in human_eval_portal.py."
+    },
+    "server_side_timestamps": {
+      "status": "PASS",
+      "details": "HTTP POST /api/submit enforces server_generated_timestamp_only=True and rejects client-supplied submitted_at."
+    },
+    "audit_hash_chain": {
+      "status": "PARTIAL",
+      "details": "SHA-256 hash-chained audit_log verified valid (1 entry). Gap: GET /api/admin/export in evaluation/annotation_dashboard.py does not append an export event despite ANNOTATION_SECURITY.md stating exports are audited."
+    },
+    "sqlite_triggers": {
+      "status": "PASS_WITH_HARDENING_NOTE",
+      "details": "6 BEFORE UPDATE/DELETE immutability triggers exist on independent_annotations, adjudications, and audit_log. Note: reference_labels and samples lack explicit BEFORE DELETE/UPDATE triggers (reference_labels uses INSERT OR REPLACE)."
+    },
+    "reviewer_isolation": {
+      "status": "PASS",
+      "details": "GET /api/me/progress returns strictly the caller's own counts; X-Reviewer-Token must match supplied annotator_id (HTTP 403 otherwise)."
+    },
+    "adjudication_workflow": {
+      "status": "PASS",
+      "details": "Independent third-party adjudicator check blocks author/annotator_a/annotator_b; HTTP requires all 5 fields and >=10 char rationale; original independent_annotations remain immutable."
+    },
+    "export": {
+      "status": "PASS",
+      "details": "CSV/JSON/JSONL export defaults to include_model_predictions=False, accepts fmt or format query param, strips credentials."
+    },
+    "iaa_calculation": {
+      "status": "PASS",
+      "details": "Computes unweighted Cohen's kappa (category, language, sentiment, requires_human), linear & quadratic weighted Cohen's kappa (priority), Fleiss' kappa, Krippendorff's alpha (nominal & ordinal), 95% asymptotic CIs, confusion matrices, class prevalence, and per-cohort breakdowns on original blind pairs. Pre-registered thresholds >= 0.80 category & linear-weighted priority unchanged."
+    },
+    "rbac": {
+      "status": "PASS_WITH_HARDENING_NOTE",
+      "details": "annotator_a, annotator_b, adjudicator, study_admin separated on HTTP routes; /api/admin/* requires Bearer NEXUS_ADMIN_KEY. Minor note: /api/next and /api/queue allow study_admin role; tightening to ['annotator_a', 'annotator_b'] improves blindness."
+    },
+    "rate_limiting": {
+      "status": "PASS_WITH_HARDENING_NOTE",
+      "details": "annotation_dashboard.py enforces SlidingWindowRateLimiter (default 60/min) keyed on truncated SHA-256 of X-Reviewer-Token or client IP. Gaps: (1) api/reviewer_portal.py router has no built-in rate limiter of its own; (2) docker-compose.annotation.yml defaults TRUSTED_PROXIES to empty string so unauthenticated traffic behind Caddy shares Caddy's bridge IP bucket."
+    },
+    "backup_and_recovery": {
+      "status": "PARTIAL",
+      "details": "backup_store() uses SQLite online backup API with SHA-256; restore_store() verifies SHA-256 and audit chain. Bug found: restore_store() overwrites dst_db via shutil.copy2 without removing stale -wal/-shm sidecar files first."
+    },
+    "https_tls_config": {
+      "status": "PASS",
+      "details": "deploy/annotation_portal/Caddyfile enforces TLS 1.3, HSTS preload, X-Content-Type-Options, X-Frame-Options DENY, Referrer-Policy no-referrer, Permissions-Policy, and redacts X-Reviewer-Token/Authorization/Cookie from logs. Dockerfile runs as non-root UID 10001 with --require-auth hardcoded."
+    },
+    "default_credential_blocking": {
+      "status": "PASS",
+      "details": "src/utils/config.py blocks missing, short (<32 chars), and known-insecure/placeholder NEXUS_ADMIN_KEY values and blocks NEXUS_ENFORCE_ADMIN_AUTH=false in production. annotation_dashboard.py raises RuntimeError in production when require_auth=False."
+    }
+  },
+  "recommended_patches_for_coordinator": [
+    {
+      "id": "PATCH-GAP02-01",
+      "severity": "HIGH",
+      "file": "evaluation/canonical_store.py",
+      "location": "CanonicalAnnotationStore.restore_store",
+      "finding": "Overwriting dst_db via shutil.copy2 in WAL mode without removing stale -wal/-shm sidecar files can replay old WAL frames or corrupt the restored snapshot.",
+      "recommended_fix": "Before shutil.copy2(src, dst_db), unlink dst_db.with_name(dst_db.name + '-wal') and '-shm' if present."
+    },
+    {
+      "id": "PATCH-GAP02-02",
+      "severity": "MEDIUM",
+      "file": "evaluation/canonical_store.py",
+      "location": "onboard_reviewer() / assign_sample() / submit_blind_annotation()",
+      "finding": "onboard_reviewer() allows qualification_score=None, qualification_safety_passed=None, coi_declared=False, no_ai_agreed=False, eligibility_verified=False; assign_sample() does not require reviewer existence or cohort language match.",
+      "recommended_fix": "Add optional strict enforcement flag (default True on HTTP /api/admin/reviewers/onboard, opt-out for unit test fixtures) requiring qualification_score >= 8, qualification_safety_passed=True, coi_declared=True, no_ai_agreed=True, eligibility_verified=True for primary/adjudicator roles, and require reviewer existence + cohort match in assign_sample()."
+    },
+    {
+      "id": "PATCH-GAP02-03",
+      "severity": "MEDIUM",
+      "file": "api/reviewer_portal.py",
+      "location": "get_canonical_human_eval_status() (GET /human-eval/v2/canonical/status)",
+      "finding": "Returns raw store.get_progress_summary() including local filesystem csv_path and audit_chain.head_hash, unlike hardened /api/status in evaluation/annotation_dashboard.py.",
+      "recommended_fix": "Pop csv_path and redact audit_chain to {'valid': bool, 'entries': int} before returning."
+    },
+    {
+      "id": "PATCH-GAP02-04",
+      "severity": "MEDIUM",
+      "file": "nexus/human_eval_portal.py",
+      "location": "HumanEvalPortalStore.onboard_reviewer()",
+      "finding": "Legacy V2 portal store does not call validate_annotator_provenance() (allows LLM/synthetic ID tokens) and lacks token TTL/revocation.",
+      "recommended_fix": "Call validate_annotator_provenance(reviewer_id) on onboarding and add optional expires_at / revoke helper; or deprecate V2 intake endpoints in favor of CanonicalAnnotationStore."
+    },
+    {
+      "id": "PATCH-GAP02-05",
+      "severity": "LOW",
+      "file": "evaluation/annotation_dashboard.py",
+      "location": "api_admin_export() and api_next()/api_queue()",
+      "finding": "GET /api/admin/export does not append an audit_log entry; api_next/api_queue permit study_admin role; MaxRequestBodySizeMiddleware is not mounted on the portal app.",
+      "recommended_fix": "Append EXPORT_RECORDS event to audit_log on export, restrict api_next/api_queue to ['annotator_a', 'annotator_b'], and mount MaxRequestBodySizeMiddleware."
+    },
+    {
+      "id": "PATCH-GAP02-06",
+      "severity": "LOW",
+      "file": "deploy/annotation_portal/docker-compose.annotation.yml",
+      "location": "annotation-portal environment.TRUSTED_PROXIES",
+      "finding": "TRUSTED_PROXIES defaults to empty string, so Caddy bridge IP is untrusted and unauthenticated requests share one 60 req/min rate-limit bucket.",
+      "recommended_fix": "Assign a fixed subnet/IP for caddy on gap02-net and set TRUSTED_PROXIES to Caddy's IP."
+    },
+    {
+      "id": "PATCH-GAP02-07",
+      "severity": "LOW",
+      "file": "evaluation/annotation_schema.json",
+      "location": "annotator_id pattern regex",
+      "finding": "Pattern omits claude, gemini, glm, ai_judge tokens and case-insensitive matching compared to DISALLOWED_SYNTHETIC_ANNOTATOR_TOKENS in evaluation/inter_annotator_agreement.py.",
+      "recommended_fix": "Align schema pattern and Python blocklist (add glm, ai_judge, case-insensitive check)."
+    },
+    {
+      "id": "PATCH-GAP02-08",
+      "severity": "LOW",
+      "file": "evaluation/human_evaluation/final_collection/HTTPS_ACCESS_AND_SECURITY_RUNBOOK.md",
+      "location": "Section 2 reverse-proxy command",
+      "finding": "References nonexistent 'uvicorn api.reviewer_portal:app' (api/reviewer_portal.py exports only APIRouter).",
+      "recommended_fix": "Point to deploy/annotation_portal/docker-compose.annotation.yml and evaluation.annotation_dashboard."
+    }
+  ],
+  "pytest_verification": {
+    "python_executable": ".venv/Scripts/python.exe",
+    "runs": [
+      {
+        "command": ".venv/Scripts/python.exe -m pytest tests/test_gap02_human_evaluation.py tests/test_gap02_closure_full_system.py tests/test_gap02_portal_hardening.py tests/test_gap02_and_shadow_negative_paths.py tests/test_phase3_human_eval.py tests/test_human_eval_v2.py tests/test_human_eval_v2_portal.py -v",
+        "exit_code": 0,
+        "passed": 28,
+        "failed": 0,
+        "warnings": 15,
+        "duration_seconds": 96.27
+      },
+      {
+        "command": ".venv/Scripts/python.exe -m pytest tests/test_evaluation_package.py tests/test_evaluation_consistency.py -v",
+        "exit_code": 0,
+        "passed": 13,
+        "failed": 0,
+        "warnings": 1,
+        "duration_seconds": 19.50
+      }
+    ],
+    "total_passed": 41,
+    "total_failed": 0,
+    "overall_exit_code": 0
+  },
+  "study_package_created": [
+    "evaluation/human_evaluation/study_package/README_STUDY_PACKAGE_INDEX.md",
+    "evaluation/human_evaluation/study_package/01_ETHICS_IRB_APPLICATION_EXEMPTION_PACKAGE.md",
+    "evaluation/human_evaluation/study_package/02_PARTICIPANT_INFORMATION_AND_CONSENT_FORM.md",
+    "evaluation/human_evaluation/study_package/03_PRIVACY_NOTICE_AND_CONFIDENTIALITY_AGREEMENT.md",
+    "evaluation/human_evaluation/study_package/04_COMPENSATION_WITHDRAWAL_AND_RETENTION_POLICY.md",
+    "evaluation/human_evaluation/study_package/05_ADJUDICATION_INSTRUCTIONS.md",
+    "evaluation/human_evaluation/study_package/06_HOSTING_AND_DEPLOYMENT_MANUAL.md"
+  ]
+}

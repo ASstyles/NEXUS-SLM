@@ -492,9 +492,15 @@ async def test_shadow_audit_chain_tamper_and_corrupted_db_detection(tmp_path: Pa
     assert valid_before["valid"] is True
     assert valid_before["entries"] >= 2
 
-    # Tamper with event #1's details_json directly in SQLite
+    # Direct UPDATE/DELETE must be blocked by SQLite append-only immutability triggers
     conn = sqlite3.connect(str(pipeline.db_path))
     try:
+        with pytest.raises(sqlite3.IntegrityError, match="append-only"):
+            conn.execute("UPDATE shadow_events SET details_json = '{\"tampered\": 1}' WHERE seq = 1")
+        with pytest.raises(sqlite3.IntegrityError, match="append-only"):
+            conn.execute("DELETE FROM shadow_events WHERE seq = 1")
+        # Simulate offline tampering with triggers removed — hash chain must still detect it
+        conn.execute("DROP TRIGGER trg_shadow_events_no_update")
         conn.execute("UPDATE shadow_events SET details_json = '{\"tampered\": 1}' WHERE seq = 1")
         conn.commit()
     finally:

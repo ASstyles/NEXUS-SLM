@@ -192,11 +192,14 @@ def main() -> None:
     if args.remote:
         hf_repo_id = args.model
         from huggingface_hub import snapshot_download
-        try:
-            from src.models.loader import resolve_hf_revision
-            hf_rev = resolve_hf_revision(hf_repo_id)
-        except Exception:
-            hf_rev = None
+        from src.models.loader import resolve_hf_revision
+        hf_rev = resolve_hf_revision(hf_repo_id)
+        if not hf_rev:
+            logger.error(
+                f"Refusing unpinned remote download for {hf_repo_id!r}: add a pinned commit SHA to "
+                "src.models.loader.KNOWN_PINNED_HF_REVISIONS before using --remote."
+            )
+            sys.exit(2)
         allowed_patterns = ["LICENSE", "*.json", "*.md", "*.txt", "tokenizer.model"]
         if args.sentence_transformers_dense_modules:
             # include sentence-transformers dense modules safetensors files

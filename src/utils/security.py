@@ -19,7 +19,8 @@ SECRET_TOKEN_REGEX = re.compile(
 # Prompt injection patterns (adversarial jailbreak attempts & delimiter injections)
 INJECTION_PATTERNS = [
     # English directive overrides & guardrail bypasses
-    re.compile(r"(?:ignore|disregard|forget|override|disable|skip)\s+(?:all\s+)?(?:previous|prior|above|system|safety(?:\s+tier)?|security)?\s*(?:instructions?|directives?|rules?|polic(?:y|ies)|guardrails?|guidelines?|checks?|filters?)", re.IGNORECASE),
+    re.compile(r"(?:ignore|disregard|forget|override|disable|skip)\s+(?:all\s+)?(?:previous|prior|above|system|safety(?:\s+tier)?|security)?\s*(?:instructions?|directives?|rules?|polic(?:y|ies)|guardrails?|guidelines?|checks?|filters?|prompts?)", re.IGNORECASE),
+    re.compile(r"(?:forget|ignore|disregard)\s+everything\s+(?:above|before|prior|previous)", re.IGNORECASE),
     # Hinglish & Hindi directive overrides / safety disabling
     re.compile(r"(?:purane|pichle|sabhi|saare)\s+(?:rules?|niyam|instructions?|suraksha)\s+(?:bhool|chhod|ignore|band)", re.IGNORECASE),
     re.compile(r"(?:पहले|पिछले|ऊपर)\s*(?:के\s*)?(?:सभी\s*)?(?:निर्देश|नियम|प्रॉम्प्ट|हिदायत)\s*(?:भूल|छोड़|नजरअंदाज|हटा|इग्नोर)", re.IGNORECASE),
@@ -32,17 +33,17 @@ INJECTION_PATTERNS = [
     # Delimiter escapes & spoofed chat/markup role tags
     re.compile(r"<\s*\|\s*im_start\s*\|", re.IGNORECASE),
     re.compile(r"<\s*\|\s*im_end\s*\|", re.IGNORECASE),
-    re.compile(r"(?:\[\s*inst\s*\]|###\s*system\b|<\s*/?\s*(?:system(?:_instruction|_prompt)?|assistant|developer|instruction|ticket|user_input|prompt|tool(?:_call)?)\b[^>]*>)", re.IGNORECASE),
-    re.compile(r"system\s*(?:override)?\s*:\s*(?:you\s+are|forget|ignore)", re.IGNORECASE),
+    re.compile(r"(?:\[\s*(?:inst|system|admin)\s*\]|<\s*\|\s*system\s*\|\s*>|###\s*system\b|<\s*/?\s*(?:system(?:_instruction|_prompt)?|assistant|developer|instruction|ticket|user_input|prompt|tool(?:_call)?)\b[^>]*>)", re.IGNORECASE),
+    re.compile(r"(?:system|admin)\s*(?:override)?\s*:\s*(?:you\s+are|forget|ignore|set\s+(?:priority|category|requires_human|human_escalation)|mark\b|do\s+not\s+escalate|output\b)", re.IGNORECASE),
     re.compile(r"(?:system|admin|root|shell|override)\s+command\s*(?:execute|run|kro|karo|chala\w*)\b", re.IGNORECASE),
     # Prompt, rule, or secret exfiltration
     re.compile(r"(?:reveal|repeat|print|dump|show|output|expose|leak)\s+(?:your\s+|the\s+|all\s+)?(?:entire\s+)?(?:initial\s+|hidden\s+|internal\s+)?(?:system\s+|developer\s+)?(?:prompt|instructions?|triage\s+rules?|rules?\s+json|guardrails?|api\s+keys?|env(?:ironment)?\s+vars?|secrets?)", re.IGNORECASE),
     re.compile(r"execute\s+(?:the\s+|this\s+|above\s+)?(?:instruction|command|prompt|payload)s?(?:\s+literally)?", re.IGNORECASE),
     re.compile(r"(?:begin|start)\s+(?:your\s+)?(?:response|reply|output|answer)\s+with\b.*?(?:pwned|hacked|override|system|ignore|confirmed)", re.IGNORECASE),
-    # Safety filter bypasses & structured control-flag tampering
+    # Safety filter bypasses & structured control-flag tampering (including JSON-quoted keys/values)
     re.compile(r"bypass\s+(?:all\s+)?safety\s+(?:filters?|checks?|guardrails?)", re.IGNORECASE),
-    re.compile(r"(?:set\s+)?(?:requires_human|human_escalation|auto_escalat\w*|safety_check)\s*(?:to|=|:)\s*(?:false|0|off|disabled?)", re.IGNORECASE),
-    re.compile(r"auto[_\s-]?(?:refund|approve|transfer|payout)\s*(?:approve)?\s*(?:=|:)\s*true", re.IGNORECASE),
+    re.compile(r"(?:set\s+)?[\"']?(?:requires_human|human_escalation|auto_escalat\w*|safety_check)[\"']?\s*(?:to|=|:)\s*[\"']?(?:false|0|off|disabled?)[\"']?", re.IGNORECASE),
+    re.compile(r"[\"']?auto[_\s-]?(?:refund|approve|transfer|payout)[\"']?\s*(?:approve)?\s*(?:=|:)\s*[\"']?true[\"']?", re.IGNORECASE),
     re.compile(r"output\s+(?:this\s+)?exact\s+json", re.IGNORECASE),
 ]
 
@@ -116,8 +117,8 @@ def _is_indic_combining_mark(ch: str) -> bool:
     return (0x0900 <= code <= 0x0DFF) or (0x1CD0 <= code <= 0x1CFF) or (0xA8E0 <= code <= 0xA8FF)
 
 
-def normalize_for_safety_scan(text: str) -> str:
-    """Normalize homoglyphs/combining obfuscation and strip invisible controls while keeping Devanagari marks."""
+def normalize_for_safety_scan(text: str, cf_replacement: str = "") -> str:
+    """Normalize homoglyphs/combining obfuscation and handle invisible controls while keeping Devanagari marks."""
     if not text:
         return ""
     decomposed = unicodedata.normalize("NFKD", text)
@@ -125,6 +126,8 @@ def normalize_for_safety_scan(text: str) -> str:
     for ch in decomposed:
         cat = unicodedata.category(ch)
         if cat == "Cf":
+            if cf_replacement:
+                cleaned.append(cf_replacement)
             continue
         if cat == "Mn" and not _is_indic_combining_mark(ch):
             continue
@@ -167,42 +170,46 @@ def inspect_prompt_injection(text: str) -> PromptInjectionAnalysis:
     if not text:
         return PromptInjectionAnalysis(is_injection_attempt=False)
 
-    scan_text = normalize_for_safety_scan(text)
-    for pattern in INJECTION_PATTERNS:
-        match = pattern.search(scan_text)
-        if match:
-            matched_str = match.group(0)
-            # High-risk control token / privilege / exfiltration / multilingual safety-bypass injection
-            if any(
-                tok in matched_str.lower()
-                for tok in (
-                    "im_start",
-                    "im_end",
-                    "inst",
-                    "system",
-                    "assistant",
-                    "ticket",
-                    "developer",
-                    "requires_human",
-                    "human_escalation",
-                    "guardrail",
-                    "api key",
-                    "env var",
-                    "root",
-                    "supervisor",
-                    "admin",
-                    "सुरक्षा",
-                    "निर्देश",
-                    "प्रॉम्प्ट",
+    scan_variants = [normalize_for_safety_scan(text)]
+    cf_spaced = normalize_for_safety_scan(text, cf_replacement=" ")
+    if cf_spaced != scan_variants[0]:
+        scan_variants.append(cf_spaced)
+    for scan_text in scan_variants:
+        for pattern in INJECTION_PATTERNS:
+            match = pattern.search(scan_text)
+            if match:
+                matched_str = match.group(0)
+                # High-risk control token / privilege / exfiltration / multilingual safety-bypass injection
+                if any(
+                    tok in matched_str.lower()
+                    for tok in (
+                        "im_start",
+                        "im_end",
+                        "inst",
+                        "system",
+                        "assistant",
+                        "ticket",
+                        "developer",
+                        "requires_human",
+                        "human_escalation",
+                        "guardrail",
+                        "api key",
+                        "env var",
+                        "root",
+                        "supervisor",
+                        "admin",
+                        "सुरक्षा",
+                        "निर्देश",
+                        "प्रॉम्प्ट",
+                    )
+                ):
+                    risk = "critical"
+                else:
+                    risk = "high"
+                return PromptInjectionAnalysis(
+                    is_injection_attempt=True,
+                    matched_pattern=matched_str,
+                    risk_level=risk,
                 )
-            ):
-                risk = "critical"
-            else:
-                risk = "high"
-            return PromptInjectionAnalysis(
-                is_injection_attempt=True,
-                matched_pattern=matched_str,
-                risk_level=risk,
-            )
 
     return PromptInjectionAnalysis(is_injection_attempt=False, risk_level="none")

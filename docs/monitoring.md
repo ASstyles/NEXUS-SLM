@@ -1,5 +1,7 @@
 # NEXUS-SLM Production Monitoring & Data Drift Architecture
 
+> **[HISTORICAL / SUPERSEDED]** `LOG_SENSITIVE_TEXT` and default neural `confidence: 0.7498` examples below are historical V1 references. See [`docs/audit/final_master_closure/G8_SHADOW_DEPLOYMENT_REPORT.md`](./audit/final_master_closure/G8_SHADOW_DEPLOYMENT_REPORT.md) and [`docs/audit/final_master_closure/DATABASE_PERFORMANCE_REPORT.md`](./audit/final_master_closure/DATABASE_PERFORMANCE_REPORT.md) for current telemetry and storage behavior.
+
 ## 1. Observability Principles
 
 Enterprise deployment requires comprehensive observability while strictly respecting user privacy:

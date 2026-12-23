@@ -1,6 +1,6 @@
 {
   "schema_version": "nexus_security_audit_report_v2",
-  "timestamp_utc": "2026-12-21T10:05:14.057393+00:00",
+  "timestamp_utc": "2026-12-23T13:02:58.357711+00:00",
   "overall_security_status": "PASS",
   "audits": {
     "secrets_scan": {

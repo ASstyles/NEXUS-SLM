@@ -1,0 +1,112 @@
+{
+  "schema_version": "nexus_final_test_results_v3",
+  "generated_at_utc": "2026-12-23T12:25:00+00:00",
+  "branch": "feat/nexus-slm-comprehensive-closure",
+  "base_head": "f8ec485",
+  "auditor": "Agent 9 (Test Quality, Reproducibility & Independent QA)",
+  "environment": {
+    "os": "Windows AMD64",
+    "python": "3.10.11",
+    "venv": ".venv/Scripts/python.exe",
+    "pytest": "9.1.1"
+  },
+  "suites": [
+    {
+      "name": "full_existing_pytest_suite_excl_redis",
+      "command": ".venv/Scripts/python.exe -m pytest -q --tb=short -m \"not redis\" --durations=10",
+      "scope_note": "Collected the 70 pre-existing test files present at invocation time (before concurrent creation of tests/test_closure_qa_gaps.py and tests/test_safety_closure_hardening.py).",
+      "exit_code": 0,
+      "passed": 569,
+      "failed": 0,
+      "skipped": 0,
+      "deselected": 1,
+      "errors": 0,
+      "warnings": 810,
+      "duration_seconds": 1017.16,
+      "wall_clock_duration": "16m57s",
+      "excluded_markers": [
+        "redis (1 test deselected; live Redis server not running locally)"
+      ],
+      "slowest_10_durations": [
+        { "seconds": 91.85, "node": "tests/test_dual_stream_architecture_comprehensive.py::test_all_four_fusions_end_to_end_gradient_flow[concat]" },
+        { "seconds": 76.51, "node": "tests/test_nexus_governance_cli.py::test_models_fetch_validate_reports_and_cli" },
+        { "seconds": 72.97, "node": "tests/test_gap02a_kaggle_backend.py::test_compile_full_300_artifacts_synthetic" },
+        { "seconds": 57.73, "node": "tests/test_gap04_deployment_readiness.py::test_gap04_preflight_fail_closed_and_full_synthetic_staging_pass" },
+        { "seconds": 51.77, "node": "tests/test_gap02a_kaggle_backend.py::test_sequential_judge_loading_pilot_resume_and_full_reports" },
+        { "seconds": 40.80, "node": "tests/test_gap02a_ai_judge.py::test_authorization_guard_retry_limits_cost_caps_and_resume" },
+        { "seconds": 38.94, "node": "tests/test_neural_inference_and_lifecycle.py::test_opt_in_pinned_pretrained_hf_dual_stream_integration" },
+        { "seconds": 32.14, "node": "tests/test_gap02a_kaggle_backend.py::test_afm_use_cache_batched_resume_and_clean_full_fail_closed" },
+        { "seconds": 30.96, "node": "tests/test_reproduce_cli.py::test_reproduce_compact_neural_1epoch_and_transformer_cpu_guard" },
+        { "seconds": 30.11, "node": "tests/test_neural_inference_and_lifecycle.py::test_model_lifecycle_swap_rollback_concurrency_and_failure_guards" }
+      ],
+      "warning_highlights": [
+        "749 sklearn UserWarning: single label found in y_true/y_pred in confusion matrix (mostly test_gap02a_kaggle_backend.py: 439, test_gap02a_ai_judge.py: 295)",
+        "52 sklearn UserWarning: unique classes > 50% of samples in test_nexus_governance_cli.py",
+        "8 PyTorch quantization / legacy TorchScript ONNX export deprecation & TracerWarning in test_gap03_cpu_optimization.py",
+        "1 StarletteDeprecationWarning: httpx with starlette.testclient"
+      ]
+    },
+    {
+      "name": "closure_qa_gaps_new_suite",
+      "command": ".venv/Scripts/python.exe -m pytest tests/test_closure_qa_gaps.py -v --tb=short",
+      "exit_code": 0,
+      "test_functions": 10,
+      "passed": 18,
+      "failed": 0,
+      "skipped": 0,
+      "deselected": 0,
+      "errors": 0,
+      "warnings": 1,
+      "duration_seconds": 26.10,
+      "ruff_exit_code": 0,
+      "mypy_exit_code": 0
+    }
+  ],
+  "combined_verified_passed_by_agent9": {
+    "total_passed": 587,
+    "breakdown": "569 (full 70-file existing suite excl. redis) + 18 (new tests/test_closure_qa_gaps.py)",
+    "failed": 0,
+    "errors": 0,
+    "deselected": 1,
+    "unrun_concurrent_sibling_file": "tests/test_safety_closure_hardening.py (created concurrently by sibling safety agent after full suite started; audited statically in test_quality_audit.json, not executed by Agent 9)"
+  },
+  "static_test_quality_summary": {
+    "total_test_files_audited": 72,
+    "total_test_functions_audited": 476,
+    "parse_errors": 0,
+    "empty_tests": 0,
+    "vacuous_asserts": 0,
+    "zero_assertion_tests": 0,
+    "broad_except_pass": 0,
+    "unmocked_live_network_calls": 0,
+    "duplicate_names_within_file": 0,
+    "duplicate_names_cross_file": 0,
+    "module_level_skips": 0,
+    "functions_with_conditional_skip_or_importorskip": 12
+  },
+  "reproducibility_summary": {
+    "requirements_lock_packages": 43,
+    "requirements_lock_sha256_hashes": 1127,
+    "requirements_lock_unpinned": 0,
+    "requirements_lock_pyproject_sha_match": true,
+    "manifest_hash_checks_exact_raw": "34/36",
+    "v5_and_commercial_subset_splits_verified": "all v5 + 11 commercial subset splits match disk SHA-256",
+    "local_weight_artifacts_verified": "8/8 present with exact byte size",
+    "pinned_hf_model_revisions": 7,
+    "pinned_hf_dataset_revisions": 5,
+    "open_gaps": [
+      "QA-BUG-001 (MEDIUM): ShadowPipeline.ingest_ticket _dedup_cache unlocked race (10/10 trials under 6-thread Barrier; DB stays unique via ON CONFLICT DO NOTHING, but duplicate queue/inference work occurs)",
+      "QA-BUG-002 (LOW): api/shadow.py signature-failure 401/403 HTTPExceptions omit X-Nexus-Ticket-Mutated: false header",
+      "QA-REPRO-001 (MEDIUM): ModelLoader default 'Qwen/Qwen2.5-1.5B-Instruct' not in KNOWN_PINNED_HF_REVISIONS",
+      "QA-REPRO-002 (MEDIUM): data/dataset_manifest.json has 2 stale SHA-256 hashes (allocation_plan_v2.json, intake_collection_template.jsonl)",
+      "QA-REPRO-003 (MEDIUM): requirements-lock.txt compiled on Python 3.14.3; leaves filelock, opentelemetry-api (>=3.11), and torch (>=3.13) unpinned on Python 3.10.11"
+    ]
+  },
+  "owned_artifacts_written": [
+    "tests/test_closure_qa_gaps.py",
+    "evidence/qa/test_quality_audit.json",
+    "evidence/qa/reproducibility_audit.json",
+    "docs/audit/final_master_closure/FINAL_TEST_RESULTS.json",
+    "docs/audit/final_master_closure/REPRODUCIBILITY_GUIDE.md"
+  ]
+}

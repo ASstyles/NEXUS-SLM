@@ -296,25 +296,30 @@ class CanonicalAnnotationStore:
         return entry_hash
 
     def verify_audit_chain(self) -> Dict[str, Any]:
-        with self._connect() as conn:
-            rows = conn.execute("SELECT * FROM audit_log ORDER BY seq ASC").fetchall()
         expected_prev = "0" * 64
-        for idx, r in enumerate(rows):
-            if r["prev_hash"] != expected_prev:
-                return {"valid": False, "entries": len(rows), "broken_at_index": idx}
-            payload = {
-                "timestamp_utc": r["timestamp_utc"],
-                "actor_id": r["actor_id"],
-                "action": r["action"],
-                "sample_id": r["sample_id"],
-                "details": json.loads(r["details_json"]),
-                "prev_hash": r["prev_hash"],
-            }
-            computed = hashlib.sha256(_canonical_json(payload).encode("utf-8")).hexdigest()
-            if computed != r["entry_hash"]:
-                return {"valid": False, "entries": len(rows), "broken_at_index": idx}
-            expected_prev = r["entry_hash"]
-        return {"valid": True, "entries": len(rows), "head_hash": expected_prev}
+        count = 0
+        with self._connect() as conn:
+            cur = conn.execute(
+                "SELECT timestamp_utc, actor_id, action, sample_id, details_json, prev_hash, entry_hash "
+                "FROM audit_log ORDER BY seq ASC"
+            )
+            for idx, r in enumerate(cur):
+                count += 1
+                if not hmac.compare_digest(str(r["prev_hash"]), expected_prev):
+                    return {"valid": False, "entries": count, "broken_at_index": idx}
+                payload = {
+                    "timestamp_utc": r["timestamp_utc"],
+                    "actor_id": r["actor_id"],
+                    "action": r["action"],
+                    "sample_id": r["sample_id"],
+                    "details": json.loads(r["details_json"]),
+                    "prev_hash": r["prev_hash"],
+                }
+                computed = hashlib.sha256(_canonical_json(payload).encode("utf-8")).hexdigest()
+                if not hmac.compare_digest(computed, str(r["entry_hash"])):
+                    return {"valid": False, "entries": count, "broken_at_index": idx}
+                expected_prev = str(r["entry_hash"])
+        return {"valid": True, "entries": count, "head_hash": expected_prev}
 
     def _hydrate_from_csv_if_empty(self) -> None:
         csv_rows = load_annotation_csv(self.csv_path)
@@ -1717,6 +1722,11 @@ class CanonicalAnnotationStore:
             raise ValueError(f"Backup SHA-256 mismatch: expected {expected_sha256}, got {actual_sha}")
         dst_db = Path(target_db_path) if target_db_path else Path(csv_path).with_suffix(".sqlite3")
         dst_db.parent.mkdir(parents=True, exist_ok=True)
+        # Remove stale WAL/SHM sidecars so prior uncheckpointed frames cannot replay over the restored snapshot.
+        for suffix in ("-wal", "-shm"):
+            sidecar = Path(f"{dst_db}{suffix}")
+            if sidecar.exists():
+                sidecar.unlink()
         shutil.copy2(src, dst_db)
         store = cls(csv_path=csv_path, db_path=dst_db)
         store._sync_csv_from_db()

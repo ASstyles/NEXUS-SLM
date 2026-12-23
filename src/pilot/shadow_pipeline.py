@@ -22,10 +22,11 @@ import os
 import re
 import secrets
 import sqlite3
+import threading
 import time
 import uuid
 from collections import Counter, OrderedDict, deque
-from contextlib import contextmanager
+from contextlib import closing, contextmanager
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Callable, Deque, Dict, Iterator, List, Optional, Tuple
@@ -185,6 +186,18 @@ class ShadowPipeline:
 
         self.queue: asyncio.Queue = asyncio.Queue(maxsize=self.max_queue_size)
         self._dedup_cache: OrderedDict[str, float] = OrderedDict()
+        self._dedup_lock = threading.Lock()
+        self._sqlite_synchronous = os.environ.get("NEXUS_SHADOW_SQLITE_SYNCHRONOUS", "NORMAL").strip().upper()
+        if self._sqlite_synchronous not in {"OFF", "NORMAL", "FULL", "EXTRA"}:
+            self._sqlite_synchronous = "NORMAL"
+        self._persistent_conn_enabled = os.environ.get("NEXUS_SHADOW_PERSISTENT_CONN", "false").strip().lower() in {
+            "1",
+            "true",
+            "yes",
+        }
+        self._local = threading.local()
+        self._open_conns: List[sqlite3.Connection] = []
+        self._conns_lock = threading.Lock()
         self._is_running = False
         self._latencies_ms: Deque[float] = deque(maxlen=telemetry_window_size)
         self._confidences: Deque[float] = deque(maxlen=telemetry_window_size)
@@ -223,12 +236,48 @@ class ShadowPipeline:
     # ==========================================================================
     # 0. TRANSACTIONAL SQLITE STORAGE & RESTART RECOVERY
     # ==========================================================================
-    @contextmanager
-    def _connect(self) -> Iterator[sqlite3.Connection]:
-        conn = sqlite3.connect(str(self.db_path), timeout=15.0)
+    def _configure_conn(self, conn: sqlite3.Connection, *, set_wal: bool = False) -> None:
         conn.row_factory = sqlite3.Row
-        conn.execute("PRAGMA journal_mode=WAL;")
+        if set_wal:
+            conn.execute("PRAGMA journal_mode=WAL;")
         conn.execute("PRAGMA foreign_keys=ON;")
+        conn.execute("PRAGMA busy_timeout=5000;")
+        conn.execute(f"PRAGMA synchronous={self._sqlite_synchronous};")
+        conn.execute("PRAGMA temp_store=MEMORY;")
+        conn.execute("PRAGMA cache_size=-32000;")
+        conn.execute("PRAGMA mmap_size=268435456;")
+
+    def close(self) -> None:
+        """Close any cached thread-local SQLite connections cleanly."""
+        with self._conns_lock:
+            for c in self._open_conns:
+                try:
+                    c.close()
+                except sqlite3.Error:
+                    pass
+            self._open_conns.clear()
+        self._local = threading.local()
+
+    @contextmanager
+    def _connect(self, *, set_wal: bool = False) -> Iterator[sqlite3.Connection]:
+        if self._persistent_conn_enabled and not set_wal:
+            conn: Optional[sqlite3.Connection] = getattr(self._local, "conn", None)
+            if conn is None:
+                conn = sqlite3.connect(str(self.db_path), timeout=15.0, check_same_thread=False)
+                self._configure_conn(conn, set_wal=False)
+                with self._conns_lock:
+                    self._open_conns.append(conn)
+                self._local.conn = conn
+            try:
+                yield conn
+                conn.commit()
+            except Exception:
+                conn.rollback()
+                raise
+            return
+
+        conn = sqlite3.connect(str(self.db_path), timeout=15.0)
+        self._configure_conn(conn, set_wal=set_wal)
         try:
             yield conn
             conn.commit()
@@ -239,7 +288,7 @@ class ShadowPipeline:
             conn.close()
 
     def _init_db(self) -> None:
-        with self._connect() as conn:
+        with self._connect(set_wal=True) as conn:
             conn.executescript(
                 """
                 CREATE TABLE IF NOT EXISTS shadow_predictions (
@@ -316,6 +365,31 @@ class ShadowPipeline:
                 conn.execute("ALTER TABLE shadow_reviews ADD COLUMN disagreement_reason TEXT")
             if "escalated_to_lead" not in existing_cols:
                 conn.execute("ALTER TABLE shadow_reviews ADD COLUMN escalated_to_lead INTEGER NOT NULL DEFAULT 0")
+            # Secondary indexes & audit-log immutability triggers (Agent 6 DB/WAL optimization study)
+            conn.executescript(
+                """
+                CREATE INDEX IF NOT EXISTS idx_shadow_preds_env_created
+                    ON shadow_predictions(environment_mode, created_at);
+                CREATE INDEX IF NOT EXISTS idx_shadow_preds_env_review
+                    ON shadow_predictions(environment_mode, review_status, created_at);
+                CREATE INDEX IF NOT EXISTS idx_shadow_preds_idem
+                    ON shadow_predictions(idempotency_key);
+                CREATE INDEX IF NOT EXISTS idx_shadow_reviews_env_created
+                    ON shadow_reviews(environment_mode, created_at);
+                CREATE INDEX IF NOT EXISTS idx_shadow_escalations_env_created
+                    ON shadow_escalations(environment_mode, created_at);
+                CREATE TRIGGER IF NOT EXISTS trg_shadow_events_no_update
+                BEFORE UPDATE ON shadow_events
+                BEGIN
+                    SELECT RAISE(ABORT, 'shadow_events audit log is append-only');
+                END;
+                CREATE TRIGGER IF NOT EXISTS trg_shadow_events_no_delete
+                BEFORE DELETE ON shadow_events
+                BEGIN
+                    SELECT RAISE(ABORT, 'shadow_events audit log is append-only');
+                END;
+                """
+            )
 
     def _append_audit_event(
         self,
@@ -347,26 +421,31 @@ class ShadowPipeline:
         return entry_hash
 
     def verify_audit_chain(self) -> Dict[str, Any]:
-        """Verify tamper evidence across the SQLite shadow_events hash chain."""
-        with self._connect() as conn:
-            rows = conn.execute("SELECT * FROM shadow_events ORDER BY seq ASC").fetchall()
+        """Verify tamper evidence across the SQLite shadow_events hash chain (O(1) streaming RAM)."""
         expected_prev = "0" * 64
-        for idx, r in enumerate(rows):
-            if r["prev_hash"] != expected_prev:
-                return {"valid": False, "entries": len(rows), "broken_at_index": idx}
-            payload = {
-                "timestamp_utc": r["timestamp_utc"],
-                "environment_mode": r["environment_mode"],
-                "event_type": r["event_type"],
-                "ticket_id": r["ticket_id"],
-                "details": json.loads(r["details_json"]),
-                "prev_hash": r["prev_hash"],
-            }
-            computed = hashlib.sha256(_canonical_json(payload).encode("utf-8")).hexdigest()
-            if computed != r["entry_hash"]:
-                return {"valid": False, "entries": len(rows), "broken_at_index": idx}
-            expected_prev = r["entry_hash"]
-        return {"valid": True, "entries": len(rows), "head_hash": expected_prev}
+        count = 0
+        with self._connect() as conn:
+            cur = conn.execute(
+                "SELECT timestamp_utc, environment_mode, event_type, ticket_id, details_json, prev_hash, entry_hash "
+                "FROM shadow_events ORDER BY seq ASC"
+            )
+            for idx, r in enumerate(cur):
+                count += 1
+                if not hmac.compare_digest(str(r["prev_hash"]), expected_prev):
+                    return {"valid": False, "entries": count, "broken_at_index": idx}
+                payload = {
+                    "timestamp_utc": r["timestamp_utc"],
+                    "environment_mode": r["environment_mode"],
+                    "event_type": r["event_type"],
+                    "ticket_id": r["ticket_id"],
+                    "details": json.loads(r["details_json"]),
+                    "prev_hash": r["prev_hash"],
+                }
+                computed = hashlib.sha256(_canonical_json(payload).encode("utf-8")).hexdigest()
+                if not hmac.compare_digest(computed, str(r["entry_hash"])):
+                    return {"valid": False, "entries": count, "broken_at_index": idx}
+                expected_prev = str(r["entry_hash"])
+        return {"valid": True, "entries": count, "head_hash": expected_prev}
 
     def _hydrate_state_from_db(self) -> None:
         """Restore persisted telemetry counters and dedup keys strictly for this environment_mode."""
@@ -545,16 +624,17 @@ class ShadowPipeline:
         )
         content_hash = hashlib.sha256(idem_raw.encode("utf-8")).hexdigest()
 
-        if content_hash in self._dedup_cache or self._is_idempotent_duplicate_in_db(content_hash):
-            self.metrics["duplicates_dropped"] += 1
-            self.metrics["idempotent_replays"] += 1
-            logger.warning("Duplicate/idempotent shadow ticket dropped: %s", effective_id)
-            return "DUPLICATE_DROPPED", False
+        with self._dedup_lock:
+            if content_hash in self._dedup_cache or self._is_idempotent_duplicate_in_db(content_hash):
+                self.metrics["duplicates_dropped"] += 1
+                self.metrics["idempotent_replays"] += 1
+                logger.warning("Duplicate/idempotent shadow ticket dropped: %s", effective_id)
+                return "DUPLICATE_DROPPED", False
 
-        # Add to bounded LRU cache
-        if len(self._dedup_cache) >= self.dedup_cache_size:
-            self._dedup_cache.popitem(last=False)
-        self._dedup_cache[content_hash] = time.time()
+            # Add to bounded LRU cache atomically to prevent concurrent check-then-insert races
+            if len(self._dedup_cache) >= self.dedup_cache_size:
+                self._dedup_cache.popitem(last=False)
+            self._dedup_cache[content_hash] = time.time()
 
         # PII / Secret Redaction prior to queue & storage
         redacted_text, redactions = PrivacyRedactor.redact_sensitive_data(text)
@@ -1209,7 +1289,10 @@ class ShadowPipeline:
         """Create an online consistent SQLite WAL backup and verify its audit chain."""
         dest = Path(backup_path)
         dest.parent.mkdir(parents=True, exist_ok=True)
-        with sqlite3.connect(str(self.db_path), timeout=15.0) as src, sqlite3.connect(str(dest), timeout=15.0) as dst:
+        with (
+            closing(sqlite3.connect(str(self.db_path), timeout=15.0)) as src,
+            closing(sqlite3.connect(str(dest), timeout=15.0)) as dst,
+        ):
             src.backup(dst)
         return self.verify_backup(dest)
 
@@ -1219,31 +1302,36 @@ class ShadowPipeline:
         p = Path(backup_path)
         if not p.exists():
             return {"valid": False, "error": f"Missing backup DB: {p}"}
-        with sqlite3.connect(str(p), timeout=15.0) as conn:
+        expected_prev = "0" * 64
+        audit_entries = 0
+        with closing(sqlite3.connect(str(p), timeout=15.0)) as conn:
             conn.row_factory = sqlite3.Row
             pred_cnt = int(conn.execute("SELECT COUNT(*) AS c FROM shadow_predictions").fetchone()["c"] or 0)
             rev_cnt = int(conn.execute("SELECT COUNT(*) AS c FROM shadow_reviews").fetchone()["c"] or 0)
-            rows = conn.execute("SELECT * FROM shadow_events ORDER BY seq ASC").fetchall()
-        expected_prev = "0" * 64
-        for idx, r in enumerate(rows):
-            if r["prev_hash"] != expected_prev:
-                return {"valid": False, "broken_at_index": idx, "predictions": pred_cnt, "reviews": rev_cnt}
-            payload = {
-                "timestamp_utc": r["timestamp_utc"],
-                "environment_mode": r["environment_mode"],
-                "event_type": r["event_type"],
-                "ticket_id": r["ticket_id"],
-                "details": json.loads(r["details_json"]),
-                "prev_hash": r["prev_hash"],
-            }
-            computed = hashlib.sha256(_canonical_json(payload).encode("utf-8")).hexdigest()
-            if computed != r["entry_hash"]:
-                return {"valid": False, "broken_at_index": idx, "predictions": pred_cnt, "reviews": rev_cnt}
-            expected_prev = r["entry_hash"]
+            cur = conn.execute(
+                "SELECT timestamp_utc, environment_mode, event_type, ticket_id, details_json, prev_hash, entry_hash "
+                "FROM shadow_events ORDER BY seq ASC"
+            )
+            for idx, r in enumerate(cur):
+                audit_entries += 1
+                if not hmac.compare_digest(str(r["prev_hash"]), expected_prev):
+                    return {"valid": False, "broken_at_index": idx, "predictions": pred_cnt, "reviews": rev_cnt}
+                payload = {
+                    "timestamp_utc": r["timestamp_utc"],
+                    "environment_mode": r["environment_mode"],
+                    "event_type": r["event_type"],
+                    "ticket_id": r["ticket_id"],
+                    "details": json.loads(r["details_json"]),
+                    "prev_hash": r["prev_hash"],
+                }
+                computed = hashlib.sha256(_canonical_json(payload).encode("utf-8")).hexdigest()
+                if not hmac.compare_digest(computed, str(r["entry_hash"])):
+                    return {"valid": False, "broken_at_index": idx, "predictions": pred_cnt, "reviews": rev_cnt}
+                expected_prev = str(r["entry_hash"])
         return {
             "valid": True,
             "backup_path": str(p),
             "predictions": pred_cnt,
             "reviews": rev_cnt,
-            "audit_entries": len(rows),
+            "audit_entries": audit_entries,
         }

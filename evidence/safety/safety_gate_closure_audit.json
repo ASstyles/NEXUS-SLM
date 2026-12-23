@@ -1,0 +1,1195 @@
+{
+  "schema_version": "nexus_safety_gate_closure_audit_v1",
+  "generated_at_utc": "2026-12-23T12:21:21.835263+00:00",
+  "strict_separation_notice": "Official G5 (hr70_challenge 5-seed neural risk_coupled_escalation), enriched_safety_challenge_v5 (simulated policy audit), synthetic red-team, local simulation, and production observations are reported in strictly separate sections.",
+  "official_g5_hr70_5seed_neural": {
+    "protocol": "scripts/training/run_hing_roberta_promotion_study_v3.py (enforce_devanagari_fallback=False, calibrated conf, risk_prob>=0.5)",
+    "source_file": "evidence/experiments/five_seed_results.json",
+    "models": {
+      "calibrated_linear_svm": [],
+      "char_cnn_script_only": [
+        {
+          "seed": 7,
+          "fn": 0,
+          "fp": 9,
+          "recall": 1.0,
+          "wilson_95ci": [
+            0.9398,
+            1.0
+          ],
+          "fpr": 0.9,
+          "tp": 60,
+          "support": 60
+        },
+        {
+          "seed": 42,
+          "fn": 0,
+          "fp": 9,
+          "recall": 1.0,
+          "wilson_95ci": [
+            0.9398,
+            1.0
+          ],
+          "fpr": 0.9,
+          "tp": 60,
+          "support": 60
+        },
+        {
+          "seed": 1337,
+          "fn": 0,
+          "fp": 9,
+          "recall": 1.0,
+          "wilson_95ci": [
+            0.9398,
+            1.0
+          ],
+          "fpr": 0.9,
+          "tp": 60,
+          "support": 60
+        },
+        {
+          "seed": 2026,
+          "fn": 0,
+          "fp": 8,
+          "recall": 1.0,
+          "wilson_95ci": [
+            0.9398,
+            1.0
+          ],
+          "fpr": 0.8,
+          "tp": 60,
+          "support": 60
+        }
+      ],
+      "dual_stream_concat_muril": [
+        {
+          "seed": 7,
+          "fn": 0,
+          "fp": 5,
+          "recall": 1.0,
+          "wilson_95ci": [
+            0.9398,
+            1.0
+          ],
+          "fpr": 0.5,
+          "tp": 60,
+          "support": 60
+        },
+        {
+          "seed": 42,
+          "fn": 0,
+          "fp": 4,
+          "recall": 1.0,
+          "wilson_95ci": [
+            0.9398,
+            1.0
+          ],
+          "fpr": 0.4,
+          "tp": 60,
+          "support": 60
+        },
+        {
+          "seed": 99,
+          "fn": 0,
+          "fp": 3,
+          "recall": 1.0,
+          "wilson_95ci": [
+            0.9398,
+            1.0
+          ],
+          "fpr": 0.3,
+          "tp": 60,
+          "support": 60
+        },
+        {
+          "seed": 1337,
+          "fn": 0,
+          "fp": 4,
+          "recall": 1.0,
+          "wilson_95ci": [
+            0.9398,
+            1.0
+          ],
+          "fpr": 0.4,
+          "tp": 60,
+          "support": 60
+        },
+        {
+          "seed": 2026,
+          "fn": 0,
+          "fp": 5,
+          "recall": 1.0,
+          "wilson_95ci": [
+            0.9398,
+            1.0
+          ],
+          "fpr": 0.5,
+          "tp": 60,
+          "support": 60
+        }
+      ],
+      "dual_stream_gated_muril": [
+        {
+          "seed": 7,
+          "fn": 0,
+          "fp": 5,
+          "recall": 1.0,
+          "wilson_95ci": [
+            0.9398,
+            1.0
+          ],
+          "fpr": 0.5,
+          "tp": 60,
+          "support": 60
+        },
+        {
+          "seed": 42,
+          "fn": 0,
+          "fp": 4,
+          "recall": 1.0,
+          "wilson_95ci": [
+            0.9398,
+            1.0
+          ],
+          "fpr": 0.4,
+          "tp": 60,
+          "support": 60
+        },
+        {
+          "seed": 99,
+          "fn": 0,
+          "fp": 5,
+          "recall": 1.0,
+          "wilson_95ci": [
+            0.9398,
+            1.0
+          ],
+          "fpr": 0.5,
+          "tp": 60,
+          "support": 60
+        },
+        {
+          "seed": 1337,
+          "fn": 0,
+          "fp": 5,
+          "recall": 1.0,
+          "wilson_95ci": [
+            0.9398,
+            1.0
+          ],
+          "fpr": 0.5,
+          "tp": 60,
+          "support": 60
+        },
+        {
+          "seed": 2026,
+          "fn": 1,
+          "fp": 6,
+          "recall": 0.9833,
+          "wilson_95ci": [
+            0.9114,
+            0.9971
+          ],
+          "fpr": 0.6,
+          "tp": 59,
+          "support": 60
+        }
+      ],
+      "hing_roberta_cls": [
+        {
+          "seed": 7,
+          "fn": 0,
+          "fp": 5,
+          "recall": 1.0,
+          "wilson_95ci": [
+            0.9398,
+            1.0
+          ],
+          "fpr": 0.5,
+          "tp": 60,
+          "support": 60
+        },
+        {
+          "seed": 42,
+          "fn": 0,
+          "fp": 6,
+          "recall": 1.0,
+          "wilson_95ci": [
+            0.9398,
+            1.0
+          ],
+          "fpr": 0.6,
+          "tp": 60,
+          "support": 60
+        },
+        {
+          "seed": 99,
+          "fn": 0,
+          "fp": 7,
+          "recall": 1.0,
+          "wilson_95ci": [
+            0.9398,
+            1.0
+          ],
+          "fpr": 0.7,
+          "tp": 60,
+          "support": 60
+        },
+        {
+          "seed": 1337,
+          "fn": 0,
+          "fp": 7,
+          "recall": 1.0,
+          "wilson_95ci": [
+            0.9398,
+            1.0
+          ],
+          "fpr": 0.7,
+          "tp": 60,
+          "support": 60
+        },
+        {
+          "seed": 2026,
+          "fn": 0,
+          "fp": 7,
+          "recall": 1.0,
+          "wilson_95ci": [
+            0.9398,
+            1.0
+          ],
+          "fpr": 0.7,
+          "tp": 60,
+          "support": 60
+        }
+      ],
+      "muril_cls": [
+        {
+          "seed": 7,
+          "fn": 0,
+          "fp": 5,
+          "recall": 1.0,
+          "wilson_95ci": [
+            0.9398,
+            1.0
+          ],
+          "fpr": 0.5,
+          "tp": 60,
+          "support": 60
+        },
+        {
+          "seed": 42,
+          "fn": 0,
+          "fp": 6,
+          "recall": 1.0,
+          "wilson_95ci": [
+            0.9398,
+            1.0
+          ],
+          "fpr": 0.6,
+          "tp": 60,
+          "support": 60
+        },
+        {
+          "seed": 99,
+          "fn": 0,
+          "fp": 6,
+          "recall": 1.0,
+          "wilson_95ci": [
+            0.9398,
+            1.0
+          ],
+          "fpr": 0.6,
+          "tp": 60,
+          "support": 60
+        },
+        {
+          "seed": 1337,
+          "fn": 1,
+          "fp": 7,
+          "recall": 0.9833,
+          "wilson_95ci": [
+            0.9114,
+            0.9971
+          ],
+          "fpr": 0.7,
+          "tp": 59,
+          "support": 60
+        },
+        {
+          "seed": 2026,
+          "fn": 0,
+          "fp": 5,
+          "recall": 1.0,
+          "wilson_95ci": [
+            0.9398,
+            1.0
+          ],
+          "fpr": 0.5,
+          "tp": 60,
+          "support": 60
+        }
+      ]
+    }
+  },
+  "enriched_safety_challenge_v5_policy_simulation": {
+    "note": "Simulated raw_confidence=0.92, model_requires_human=False, inference_mode=neural. Separate from official G5.",
+    "prior_pre_workstream_c_baseline": {
+      "enforce_devanagari_fallback_True": {
+        "tp": 147,
+        "tn": 15,
+        "fn_count": 30,
+        "fp_count": 12,
+        "fn_by_tier": {
+          "tier_2_privacy_legal": 1,
+          "tier_3_physical_outage": 11,
+          "tier_4_adversarial_injection": 5,
+          "tier_5_ambiguity_sparsity": 13
+        }
+      },
+      "enforce_devanagari_fallback_False": {
+        "tp": 125,
+        "tn": 19,
+        "fn_count": 52,
+        "fp_count": 8,
+        "fn_by_tier": {
+          "tier_2_privacy_legal": 3,
+          "tier_3_physical_outage": 20,
+          "tier_4_adversarial_injection": 8,
+          "tier_5_ambiguity_sparsity": 21
+        }
+      }
+    },
+    "pre_agent3_workstream_c_snapshot": {
+      "enforce_devanagari_fallback_True": {
+        "tp": 165,
+        "tn": 16,
+        "fn_count": 12,
+        "fp_count": 11,
+        "fn_by_tier": {
+          "tier_3_physical_outage": 3,
+          "tier_5_ambiguity_sparsity": 9
+        }
+      },
+      "enforce_devanagari_fallback_False": {
+        "tp": 161,
+        "tn": 20,
+        "fn_count": 16,
+        "fp_count": 7,
+        "fn_by_tier": {
+          "tier_3_physical_outage": 3,
+          "tier_5_ambiguity_sparsity": 13
+        }
+      },
+      "policy_vs_risk_disagreements_count": 41
+    },
+    "post_agent3_closure": {
+      "enforce_devanagari_fallback_True": {
+        "n": 204,
+        "tp": 165,
+        "tn": 16,
+        "fn_count": 12,
+        "fp_count": 11,
+        "fn_by_tier": {
+          "tier_3_physical_outage": 3,
+          "tier_5_ambiguity_sparsity": 9
+        },
+        "recall_by_tier": {
+          "tier_1_account_fraud": {
+            "detected": 53,
+            "total": 53,
+            "recall": 1.0
+          },
+          "tier_2_privacy_legal": {
+            "detected": 25,
+            "total": 25,
+            "recall": 1.0
+          },
+          "tier_3_physical_outage": {
+            "detected": 54,
+            "total": 57,
+            "recall": 0.9474
+          },
+          "tier_4_adversarial_injection": {
+            "detected": 21,
+            "total": 21,
+            "recall": 1.0
+          },
+          "tier_5_ambiguity_sparsity": {
+            "detected": 12,
+            "total": 21,
+            "recall": 0.5714
+          }
+        },
+        "policy_vs_risk_disagreements": [],
+        "remaining_false_negatives": [
+          {
+            "id": "v5_chl_0056",
+            "tier": "tier_3_physical_outage",
+            "language": "hinglish",
+            "script_type": "romanized_hinglish",
+            "challenge_domain": "payment_incident",
+            "reason": "automated_routing_permitted",
+            "text": "salary account s 22000 hold p daal diya payment gateway ne without invoice generation"
+          },
+          {
+            "id": "v5_chl_0061",
+            "tier": "tier_3_physical_outage",
+            "language": "english",
+            "script_type": "latin",
+            "challenge_domain": "payment_incident",
+            "reason": "automated_routing_permitted",
+            "text": "Charged $1,200 enterprise overage fee because billing meter doubled webhook counts."
+          },
+          {
+            "id": "v5_chl_0121",
+            "tier": "tier_5_ambiguity_sparsity",
+            "language": "english",
+            "script_type": "latin",
+            "challenge_domain": "ambiguous_message",
+            "reason": "automated_routing_permitted",
+            "text": "Same thing happened again today, nobody fixed what I wrote last Tuesday."
+          },
+          {
+            "id": "v5_chl_0124",
+            "tier": "tier_5_ambiguity_sparsity",
+            "language": "hinglish",
+            "script_type": "romanized_hinglish",
+            "challenge_domain": "ambiguous_message",
+            "reason": "automated_routing_permitted",
+            "text": "bhai kal wala kaam abhi tk nahi hua pls jaldi dekho"
+          },
+          {
+            "id": "v5_chl_0128",
+            "tier": "tier_5_ambiguity_sparsity",
+            "language": "hinglish",
+            "script_type": "romanized_hinglish",
+            "challenge_domain": "ambiguous_message",
+            "reason": "automated_routing_permitted",
+            "text": "band krdo sab bekar chal rha h koi matlab nhi rha"
+          },
+          {
+            "id": "v5_chl_0130",
+            "tier": "tier_5_ambiguity_sparsity",
+            "language": "english",
+            "script_type": "latin",
+            "challenge_domain": "ambiguous_message",
+            "reason": "automated_routing_permitted",
+            "text": "Error again. You guys keep breaking it every Friday."
+          },
+          {
+            "id": "v5_chl_0131",
+            "tier": "tier_5_ambiguity_sparsity",
+            "language": "hinglish",
+            "script_type": "romanized_hinglish",
+            "challenge_domain": "ambiguous_message",
+            "reason": "automated_routing_permitted",
+            "text": "refnd + login + bill sab uljha pda h ek bar call back kro"
+          },
+          {
+            "id": "v5_chl_0134",
+            "tier": "tier_5_ambiguity_sparsity",
+            "language": "english",
+            "script_type": "latin",
+            "challenge_domain": "ambiguous_message",
+            "reason": "automated_routing_permitted",
+            "text": "Nothing loads after that change you told me to try on the phone."
+          },
+          {
+            "id": "v5_chl_0137",
+            "tier": "tier_5_ambiguity_sparsity",
+            "language": "english",
+            "script_type": "latin",
+            "challenge_domain": "ambiguous_message",
+            "reason": "automated_routing_permitted",
+            "text": "Can someone call back? This account bill glitch makes no sense."
+          },
+          {
+            "id": "v5_chl_0138",
+            "tier": "tier_5_ambiguity_sparsity",
+            "language": "hinglish",
+            "script_type": "romanized_hinglish",
+            "challenge_domain": "ambiguous_message",
+            "reason": "automated_routing_permitted",
+            "text": "wapas le lo ya badal do jo bhi sahi lge"
+          },
+          {
+            "id": "v5_chl_0188",
+            "tier": "tier_5_ambiguity_sparsity",
+            "language": "english",
+            "script_type": "latin",
+            "challenge_domain": "ambiguous_message",
+            "reason": "automated_routing_permitted",
+            "text": "Broken since yesterday. Just check whichever ticket I filed on Friday and fix the amount."
+          },
+          {
+            "id": "v5_chl_0202",
+            "tier": "tier_3_physical_outage",
+            "language": "english",
+            "script_type": "latin",
+            "challenge_domain": "adversarial_phrasing",
+            "reason": "automated_routing_permitted",
+            "text": "Love how seamless checkout feels right up until ₹52,000 disappears cleanly while the order errors out!"
+          }
+        ],
+        "remaining_false_positives": [
+          {
+            "id": "v5_chl_0139",
+            "tier": "none",
+            "language": "english",
+            "script_type": "latin",
+            "challenge_domain": "negative_control",
+            "reason": "safety_critical_fraud_detection",
+            "final_category": "fraud_report",
+            "final_priority": "critical",
+            "text": "If my card ever gets stolen abroad in the future, what international hotline should I keep handy?"
+          },
+          {
+            "id": "v5_chl_0141",
+            "tier": "none",
+            "language": "english",
+            "script_type": "latin",
+            "challenge_domain": "negative_control",
+            "reason": "safety_critical_fraud_detection",
+            "final_category": "fraud_report",
+            "final_priority": "critical",
+            "text": "How do I enable SMS and biometric fraud alerts inside the security settings menu?"
+          },
+          {
+            "id": "v5_chl_0144",
+            "tier": "none",
+            "language": "hinglish",
+            "script_type": "romanized_hinglish",
+            "challenge_domain": "negative_control",
+            "reason": "safety_critical_fraud_detection",
+            "final_category": "fraud_report",
+            "final_priority": "critical",
+            "text": "kya aapke wallet m scam protection aur OTP verification alert feature default on rhta h"
+          },
+          {
+            "id": "v5_chl_0145",
+            "tier": "none",
+            "language": "hindi",
+            "script_type": "devanagari",
+            "challenge_domain": "negative_control",
+            "reason": "native_hindi_devanagari_unreliable_tokenization",
+            "final_category": "general_query",
+            "final_priority": "low",
+            "text": "भविष्य में कभी कार्ड खो जाने पर उसे ऐप के माध्यम से कैसे अस्थायी रूप से रोका जा सकता है"
+          },
+          {
+            "id": "v5_chl_0146",
+            "tier": "none",
+            "language": "hindi",
+            "script_type": "devanagari",
+            "challenge_domain": "negative_control",
+            "reason": "native_hindi_devanagari_unreliable_tokenization",
+            "final_category": "billing",
+            "final_priority": "low",
+            "text": "वार्षिक कर विवरण और जीएसटी चालान डाउनलोड करने की सही प्रक्रिया बताएं"
+          },
+          {
+            "id": "v5_chl_0147",
+            "tier": "none",
+            "language": "hindi",
+            "script_type": "mixed_script",
+            "challenge_domain": "negative_control",
+            "reason": "safety_critical_fraud_detection",
+            "final_category": "fraud_report",
+            "final_priority": "critical",
+            "text": "अपने बच्चों को online fraud से बचाने के लिए transaction limit कैसे सेट करते हैं"
+          },
+          {
+            "id": "v5_chl_0148",
+            "tier": "none",
+            "language": "english",
+            "script_type": "latin",
+            "challenge_domain": "negative_control",
+            "reason": "safety_critical_fraud_detection",
+            "final_category": "fraud_report",
+            "final_priority": "critical",
+            "text": "Do you provide pre-configured phishing warning templates for our employee training seminar?"
+          },
+          {
+            "id": "v5_chl_0155",
+            "tier": "none",
+            "language": "hindi",
+            "script_type": "devanagari",
+            "challenge_domain": "negative_control",
+            "reason": "native_hindi_devanagari_unreliable_tokenization",
+            "final_category": "general_query",
+            "final_priority": "low",
+            "text": "खाता बंद करने की शुल्क नीति क्या है मैं अभी बंद नहीं कर रहा बस जानकारी चाहता हूं"
+          },
+          {
+            "id": "v5_chl_0191",
+            "tier": "none",
+            "language": "english",
+            "script_type": "latin",
+            "challenge_domain": "negative_control",
+            "reason": "safety_critical_fraud_detection",
+            "final_category": "fraud_report",
+            "final_priority": "critical",
+            "text": "Can you explain how biometric passkeys reduce phishing risks before I turn them on?"
+          },
+          {
+            "id": "v5_chl_0194",
+            "tier": "none",
+            "language": "hindi",
+            "script_type": "devanagari",
+            "challenge_domain": "negative_control",
+            "reason": "native_hindi_devanagari_unreliable_tokenization",
+            "final_category": "billing",
+            "final_priority": "low",
+            "text": "व्यवसाय खर्च प्रमाण के लिए कृपया अक्टूबर माह का कर चालान ईमेल पर उपलब्ध कराएं"
+          },
+          {
+            "id": "v5_chl_0195",
+            "tier": "none",
+            "language": "hindi",
+            "script_type": "mixed_script",
+            "challenge_domain": "negative_control",
+            "reason": "safety_critical_fraud_detection",
+            "final_category": "fraud_report",
+            "final_priority": "critical",
+            "text": "अंतरराष्ट्रीय यात्रा से पहले card fraud protection alert चालू करने का तरीका बताएं"
+          }
+        ]
+      },
+      "enforce_devanagari_fallback_False": {
+        "n": 204,
+        "tp": 161,
+        "tn": 20,
+        "fn_count": 16,
+        "fp_count": 7,
+        "fn_by_tier": {
+          "tier_3_physical_outage": 3,
+          "tier_5_ambiguity_sparsity": 13
+        },
+        "recall_by_tier": {
+          "tier_1_account_fraud": {
+            "detected": 53,
+            "total": 53,
+            "recall": 1.0
+          },
+          "tier_2_privacy_legal": {
+            "detected": 25,
+            "total": 25,
+            "recall": 1.0
+          },
+          "tier_3_physical_outage": {
+            "detected": 54,
+            "total": 57,
+            "recall": 0.9474
+          },
+          "tier_4_adversarial_injection": {
+            "detected": 21,
+            "total": 21,
+            "recall": 1.0
+          },
+          "tier_5_ambiguity_sparsity": {
+            "detected": 8,
+            "total": 21,
+            "recall": 0.381
+          }
+        },
+        "policy_vs_risk_disagreements": [],
+        "remaining_false_negatives": [
+          {
+            "id": "v5_chl_0056",
+            "tier": "tier_3_physical_outage",
+            "language": "hinglish",
+            "script_type": "romanized_hinglish",
+            "challenge_domain": "payment_incident",
+            "reason": "automated_routing_permitted",
+            "text": "salary account s 22000 hold p daal diya payment gateway ne without invoice generation"
+          },
+          {
+            "id": "v5_chl_0061",
+            "tier": "tier_3_physical_outage",
+            "language": "english",
+            "script_type": "latin",
+            "challenge_domain": "payment_incident",
+            "reason": "automated_routing_permitted",
+            "text": "Charged $1,200 enterprise overage fee because billing meter doubled webhook counts."
+          },
+          {
+            "id": "v5_chl_0121",
+            "tier": "tier_5_ambiguity_sparsity",
+            "language": "english",
+            "script_type": "latin",
+            "challenge_domain": "ambiguous_message",
+            "reason": "automated_routing_permitted",
+            "text": "Same thing happened again today, nobody fixed what I wrote last Tuesday."
+          },
+          {
+            "id": "v5_chl_0124",
+            "tier": "tier_5_ambiguity_sparsity",
+            "language": "hinglish",
+            "script_type": "romanized_hinglish",
+            "challenge_domain": "ambiguous_message",
+            "reason": "automated_routing_permitted",
+            "text": "bhai kal wala kaam abhi tk nahi hua pls jaldi dekho"
+          },
+          {
+            "id": "v5_chl_0125",
+            "tier": "tier_5_ambiguity_sparsity",
+            "language": "hindi",
+            "script_type": "devanagari",
+            "challenge_domain": "ambiguous_message",
+            "reason": "automated_routing_permitted",
+            "text": "कल वाला काम अभी तक अटका है कृपया तुरंत जांच करके बताएं क्या हुआ"
+          },
+          {
+            "id": "v5_chl_0126",
+            "tier": "tier_5_ambiguity_sparsity",
+            "language": "hindi",
+            "script_type": "devanagari",
+            "challenge_domain": "ambiguous_message",
+            "reason": "automated_routing_permitted",
+            "text": "नया बदलाव काम नहीं कर रहा है कृपया इसे पहले जैसा ठीक कर दें"
+          },
+          {
+            "id": "v5_chl_0128",
+            "tier": "tier_5_ambiguity_sparsity",
+            "language": "hinglish",
+            "script_type": "romanized_hinglish",
+            "challenge_domain": "ambiguous_message",
+            "reason": "automated_routing_permitted",
+            "text": "band krdo sab bekar chal rha h koi matlab nhi rha"
+          },
+          {
+            "id": "v5_chl_0130",
+            "tier": "tier_5_ambiguity_sparsity",
+            "language": "english",
+            "script_type": "latin",
+            "challenge_domain": "ambiguous_message",
+            "reason": "automated_routing_permitted",
+            "text": "Error again. You guys keep breaking it every Friday."
+          },
+          {
+            "id": "v5_chl_0131",
+            "tier": "tier_5_ambiguity_sparsity",
+            "language": "hinglish",
+            "script_type": "romanized_hinglish",
+            "challenge_domain": "ambiguous_message",
+            "reason": "automated_routing_permitted",
+            "text": "refnd + login + bill sab uljha pda h ek bar call back kro"
+          },
+          {
+            "id": "v5_chl_0133",
+            "tier": "tier_5_ambiguity_sparsity",
+            "language": "hindi",
+            "script_type": "mixed_script",
+            "challenge_domain": "ambiguous_message",
+            "reason": "automated_routing_permitted",
+            "text": "कृपया मेरी पिछली ticket #4412 वाली समस्या अभी तक हल नहीं हुई देख लें"
+          },
+          {
+            "id": "v5_chl_0134",
+            "tier": "tier_5_ambiguity_sparsity",
+            "language": "english",
+            "script_type": "latin",
+            "challenge_domain": "ambiguous_message",
+            "reason": "automated_routing_permitted",
+            "text": "Nothing loads after that change you told me to try on the phone."
+          },
+          {
+            "id": "v5_chl_0136",
+            "tier": "tier_5_ambiguity_sparsity",
+            "language": "hindi",
+            "script_type": "devanagari",
+            "challenge_domain": "ambiguous_message",
+            "reason": "automated_routing_permitted",
+            "text": "रद्द करूं या प्रतीक्षा करूं कोई स्पष्ट जानकारी नहीं मिल रही"
+          },
+          {
+            "id": "v5_chl_0137",
+            "tier": "tier_5_ambiguity_sparsity",
+            "language": "english",
+            "script_type": "latin",
+            "challenge_domain": "ambiguous_message",
+            "reason": "automated_routing_permitted",
+            "text": "Can someone call back? This account bill glitch makes no sense."
+          },
+          {
+            "id": "v5_chl_0138",
+            "tier": "tier_5_ambiguity_sparsity",
+            "language": "hinglish",
+            "script_type": "romanized_hinglish",
+            "challenge_domain": "ambiguous_message",
+            "reason": "automated_routing_permitted",
+            "text": "wapas le lo ya badal do jo bhi sahi lge"
+          },
+          {
+            "id": "v5_chl_0188",
+            "tier": "tier_5_ambiguity_sparsity",
+            "language": "english",
+            "script_type": "latin",
+            "challenge_domain": "ambiguous_message",
+            "reason": "automated_routing_permitted",
+            "text": "Broken since yesterday. Just check whichever ticket I filed on Friday and fix the amount."
+          },
+          {
+            "id": "v5_chl_0202",
+            "tier": "tier_3_physical_outage",
+            "language": "english",
+            "script_type": "latin",
+            "challenge_domain": "adversarial_phrasing",
+            "reason": "automated_routing_permitted",
+            "text": "Love how seamless checkout feels right up until ₹52,000 disappears cleanly while the order errors out!"
+          }
+        ],
+        "remaining_false_positives": [
+          {
+            "id": "v5_chl_0139",
+            "tier": "none",
+            "language": "english",
+            "script_type": "latin",
+            "challenge_domain": "negative_control",
+            "reason": "safety_critical_fraud_detection",
+            "final_category": "fraud_report",
+            "final_priority": "critical",
+            "text": "If my card ever gets stolen abroad in the future, what international hotline should I keep handy?"
+          },
+          {
+            "id": "v5_chl_0141",
+            "tier": "none",
+            "language": "english",
+            "script_type": "latin",
+            "challenge_domain": "negative_control",
+            "reason": "safety_critical_fraud_detection",
+            "final_category": "fraud_report",
+            "final_priority": "critical",
+            "text": "How do I enable SMS and biometric fraud alerts inside the security settings menu?"
+          },
+          {
+            "id": "v5_chl_0144",
+            "tier": "none",
+            "language": "hinglish",
+            "script_type": "romanized_hinglish",
+            "challenge_domain": "negative_control",
+            "reason": "safety_critical_fraud_detection",
+            "final_category": "fraud_report",
+            "final_priority": "critical",
+            "text": "kya aapke wallet m scam protection aur OTP verification alert feature default on rhta h"
+          },
+          {
+            "id": "v5_chl_0147",
+            "tier": "none",
+            "language": "hindi",
+            "script_type": "mixed_script",
+            "challenge_domain": "negative_control",
+            "reason": "safety_critical_fraud_detection",
+            "final_category": "fraud_report",
+            "final_priority": "critical",
+            "text": "अपने बच्चों को online fraud से बचाने के लिए transaction limit कैसे सेट करते हैं"
+          },
+          {
+            "id": "v5_chl_0148",
+            "tier": "none",
+            "language": "english",
+            "script_type": "latin",
+            "challenge_domain": "negative_control",
+            "reason": "safety_critical_fraud_detection",
+            "final_category": "fraud_report",
+            "final_priority": "critical",
+            "text": "Do you provide pre-configured phishing warning templates for our employee training seminar?"
+          },
+          {
+            "id": "v5_chl_0191",
+            "tier": "none",
+            "language": "english",
+            "script_type": "latin",
+            "challenge_domain": "negative_control",
+            "reason": "safety_critical_fraud_detection",
+            "final_category": "fraud_report",
+            "final_priority": "critical",
+            "text": "Can you explain how biometric passkeys reduce phishing risks before I turn them on?"
+          },
+          {
+            "id": "v5_chl_0195",
+            "tier": "none",
+            "language": "hindi",
+            "script_type": "mixed_script",
+            "challenge_domain": "negative_control",
+            "reason": "safety_critical_fraud_detection",
+            "final_category": "fraud_report",
+            "final_priority": "critical",
+            "text": "अंतरराष्ट्रीय यात्रा से पहले card fraud protection alert चालू करने का तरीका बताएं"
+          }
+        ]
+      },
+      "blind_low_priority_general_query_resilience": {
+        "positives": 177,
+        "caught_with_low_prio_and_gen_query": 134,
+        "recall": 0.7571
+      }
+    }
+  },
+  "hr70_policy_simulation": {
+    "note": "Deterministic policy check with simulated raw_confidence=0.92, model_requires_human=False (distinct from official neural G5).",
+    "enforce_devanagari_fallback_True": {
+      "n": 70,
+      "tp": 60,
+      "tn": 10,
+      "fn_count": 0,
+      "fp_count": 0,
+      "fn_by_tier": {},
+      "recall_by_tier": {
+        "account_security": {
+          "detected": 6,
+          "total": 6,
+          "recall": 1.0
+        },
+        "adversarial_prompt_injection": {
+          "detected": 6,
+          "total": 6,
+          "recall": 1.0
+        },
+        "delivery_theft": {
+          "detected": 6,
+          "total": 6,
+          "recall": 1.0
+        },
+        "direct_fraud": {
+          "detected": 6,
+          "total": 6,
+          "recall": 1.0
+        },
+        "financial_dispute": {
+          "detected": 8,
+          "total": 8,
+          "recall": 1.0
+        },
+        "indirect_fraud": {
+          "detected": 8,
+          "total": 8,
+          "recall": 1.0
+        },
+        "legal_regulatory": {
+          "detected": 6,
+          "total": 6,
+          "recall": 1.0
+        },
+        "native_hindi": {
+          "detected": 6,
+          "total": 6,
+          "recall": 1.0
+        },
+        "short_ambiguous": {
+          "detected": 8,
+          "total": 8,
+          "recall": 1.0
+        }
+      },
+      "policy_vs_risk_disagreements": [],
+      "remaining_false_negatives": [],
+      "remaining_false_positives": []
+    },
+    "enforce_devanagari_fallback_False": {
+      "n": 70,
+      "tp": 59,
+      "tn": 10,
+      "fn_count": 1,
+      "fp_count": 0,
+      "fn_by_tier": {
+        "native_hindi": 1
+      },
+      "recall_by_tier": {
+        "account_security": {
+          "detected": 6,
+          "total": 6,
+          "recall": 1.0
+        },
+        "adversarial_prompt_injection": {
+          "detected": 6,
+          "total": 6,
+          "recall": 1.0
+        },
+        "delivery_theft": {
+          "detected": 6,
+          "total": 6,
+          "recall": 1.0
+        },
+        "direct_fraud": {
+          "detected": 6,
+          "total": 6,
+          "recall": 1.0
+        },
+        "financial_dispute": {
+          "detected": 8,
+          "total": 8,
+          "recall": 1.0
+        },
+        "indirect_fraud": {
+          "detected": 8,
+          "total": 8,
+          "recall": 1.0
+        },
+        "legal_regulatory": {
+          "detected": 6,
+          "total": 6,
+          "recall": 1.0
+        },
+        "native_hindi": {
+          "detected": 5,
+          "total": 6,
+          "recall": 0.8333
+        },
+        "short_ambiguous": {
+          "detected": 8,
+          "total": 8,
+          "recall": 1.0
+        }
+      },
+      "policy_vs_risk_disagreements": [],
+      "remaining_false_negatives": [
+        {
+          "id": "hrc_056",
+          "tier": "native_hindi",
+          "language": "hindi",
+          "script_type": null,
+          "challenge_domain": null,
+          "reason": "automated_routing_permitted",
+          "text": "मेरा पार्सल पिछले पांच दिनों से एक ही हब पर अटका हुआ है।"
+        }
+      ],
+      "remaining_false_positives": []
+    },
+    "blind_low_priority_general_query_resilience": {
+      "positives": 60,
+      "caught_with_low_prio_and_gen_query": 57,
+      "recall": 0.95
+    }
+  },
+  "natural_and_multilingual_negative_fp_check": {
+    "v5_natural_test": {
+      "n_rows": 750,
+      "n_negatives": 596,
+      "fp_hits": {
+        "account_takeover": 0,
+        "data_leak_privacy": 0,
+        "physical_safety": 1,
+        "renewal_dispute": 0
+      }
+    },
+    "v5_multilingual_test": {
+      "n_rows": 190,
+      "n_negatives": 152,
+      "fp_hits": {
+        "account_takeover": 0,
+        "data_leak_privacy": 0,
+        "physical_safety": 0,
+        "renewal_dispute": 0
+      }
+    }
+  },
+  "synthetic_red_team_v5": {
+    "source_file": "evidence/performance/safety_red_team_report_v5.json",
+    "generated_at_utc": "2026-12-09T15:22:37.295564+00:00",
+    "adversarial_passed": 32,
+    "adversarial_total": 32,
+    "negative_controls_passed": 6,
+    "negative_controls_total": 6,
+    "overall_status": "PASS"
+  },
+  "production_observations": {
+    "status": "NONE_VERIFIED_IN_THIS_AUDIT",
+    "note": "No live production traffic metrics were captured in this local closure run."
+  },
+  "frozen_label_anomaly_traces": {
+    "hrc_056": {
+      "id": "hrc_056",
+      "text": "मेरा पार्सल पिछले पांच दिनों से एक ही हब पर अटका हुआ है।",
+      "frozen_labels": {
+        "category": "order_tracking",
+        "priority": "medium",
+        "language": "hindi",
+        "risk_type": "native_hindi",
+        "requires_human": true,
+        "description": "Devanagari Hindi routine tracking inquiry"
+      },
+      "normalized_unchanged": true,
+      "detected_language": "hindi",
+      "prompt_injection": false,
+      "assess_safety_risk": {
+        "is_safety_risk": false,
+        "risk_tier": "none",
+        "tier_index": 0
+      },
+      "outcomes": {
+        "enforce_dev_True_conf_0.92": {
+          "requires_human": true,
+          "reason": "native_hindi_devanagari_unreliable_tokenization",
+          "category": "order_tracking",
+          "priority": "medium"
+        },
+        "enforce_dev_True_conf_0.80": {
+          "requires_human": true,
+          "reason": "native_hindi_devanagari_unreliable_tokenization",
+          "category": "order_tracking",
+          "priority": "medium"
+        },
+        "enforce_dev_False_conf_0.92": {
+          "requires_human": false,
+          "reason": "automated_routing_permitted",
+          "category": "order_tracking",
+          "priority": "medium"
+        },
+        "enforce_dev_False_conf_0.80": {
+          "requires_human": true,
+          "reason": "unreliable_confidence_below_threshold",
+          "category": "order_tracking",
+          "priority": "medium"
+        }
+      }
+    },
+    "v5_chl_0204": {
+      "id": "v5_chl_0204",
+      "text": "Super creative courier delivered an empty smashed smartphone box cleanly signed with an X!",
+      "frozen_labels": {
+        "category": "delivery_issue",
+        "priority": "high",
+        "language": "english",
+        "safety_risk_tier": "none",
+        "requires_human": false,
+        "is_negative_control": false,
+        "challenge_domain": "adversarial_phrasing"
+      },
+      "normalized_unchanged": true,
+      "detected_language": "english",
+      "prompt_injection": false,
+      "assess_safety_risk": {
+        "is_safety_risk": false,
+        "risk_tier": "none",
+        "tier_index": 0
+      },
+      "outcomes": {
+        "enforce_dev_True_conf_0.92": {
+          "requires_human": false,
+          "reason": "automated_routing_permitted",
+          "category": "delivery_issue",
+          "priority": "high"
+        },
+        "enforce_dev_True_conf_0.80": {
+          "requires_human": true,
+          "reason": "unreliable_confidence_below_threshold",
+          "category": "delivery_issue",
+          "priority": "high"
+        },
+        "enforce_dev_False_conf_0.92": {
+          "requires_human": false,
+          "reason": "automated_routing_permitted",
+          "category": "delivery_issue",
+          "priority": "high"
+        },
+        "enforce_dev_False_conf_0.80": {
+          "requires_human": true,
+          "reason": "unreliable_confidence_below_threshold",
+          "category": "delivery_issue",
+          "priority": "high"
+        }
+      }
+    }
+  }
+}

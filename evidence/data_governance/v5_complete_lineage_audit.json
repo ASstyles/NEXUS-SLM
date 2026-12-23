@@ -1,0 +1,2116 @@
+{
+  "schema_version": "v5_complete_lineage_audit_1.0.0",
+  "generated_at_utc": "2026-12-23T12:13:06.224368+00:00",
+  "git": {
+    "head_sha": "f8ec485a12b8520dda24cca7a9ebcf1ac2a8f66e",
+    "branch": "feat/nexus-slm-comprehensive-closure"
+  },
+  "read_only_guarantee": "Frozen data/v5/ and data/v5_commercial_subset/ were only read, never modified.",
+  "commercial_readiness_verdict": "RESEARCH_ONLY",
+  "verdict_reasons": [
+    "Full data/v5/ contains 1,476 CC-BY-NC-SA-4.0 rows (35.62%) and 285 LICENSE_UNVERIFIED rows (6.88%).",
+    "data/v5_commercial_subset/ contains 0 real public Hindi/Hinglish rows (all HI/HG rows in commercial subset are repo-authored Apache-2.0 curated stress/challenge rows).",
+    "hpe-ai/customer-complaints HF wrapper lacks an explicit license metadata tag; underlying US CFPB narratives are public domain (17 U.S.C. § 105 / CC0 1.0) and should be pulled directly from consumerfinance.gov in future commercial rebuilds.",
+    "All trained V5 baseline and closure models used full data/v5/ including CC-BY-NC-SA-4.0 training data."
+  ],
+  "provenance_register": {
+    "real_public_polyai_banking77": {
+      "source_name": "PolyAI/banking77",
+      "source_url": "https://huggingface.co/datasets/PolyAI/banking77",
+      "license_id": "CC-BY-4.0",
+      "license_verification": "verified_online_hf_card_and_acl2020",
+      "usage_class": "PERMISSIVE_COMMERCIAL",
+      "commercial_use_permitted": true,
+      "attribution_required": true,
+      "share_alike_required": false,
+      "non_commercial_restricted": false,
+      "is_real_public": true
+    },
+    "real_public_cfpb_complaints": {
+      "source_name": "hpe-ai/customer-complaints (underlying: US CFPB Consumer Complaint Database)",
+      "source_url": "https://huggingface.co/datasets/hpe-ai/customer-complaints",
+      "upstream_official_url": "https://www.consumerfinance.gov/data-research/consumer-complaints/",
+      "license_id": "US-Public-Domain-17-USC-105 (HF wrapper tag UNSPECIFIED)",
+      "license_verification": "underlying_verified_us_gov_public_domain_wrapper_untagged",
+      "usage_class": "PERMISSIVE_COMMERCIAL",
+      "commercial_use_permitted": true,
+      "attribution_required": false,
+      "share_alike_required": false,
+      "non_commercial_restricted": false,
+      "is_real_public": true,
+      "governance_note": "Underlying CFPB narratives are US Government works (17 U.S.C. § 105 / CC0 1.0). Prefer direct official CFPB CSV/API export over unlabeled HF wrapper in commercial rebuilds."
+    },
+    "curated_multilingual_stress_v5": {
+      "source_name": "NEXUS-SLM repository-authored multilingual stress suite",
+      "source_url": "https://github.com/ASstyles/NEXUS-SLM",
+      "license_id": "Apache-2.0",
+      "license_verification": "verified_repo_license",
+      "usage_class": "REPO_APACHE_2_0_CURATED",
+      "commercial_use_permitted": true,
+      "attribution_required": true,
+      "share_alike_required": false,
+      "non_commercial_restricted": false,
+      "is_real_public": false
+    },
+    "curated_enriched_challenge_v5": {
+      "source_name": "NEXUS-SLM repository-authored safety/adversarial challenge suite",
+      "source_url": "https://github.com/ASstyles/NEXUS-SLM",
+      "license_id": "Apache-2.0",
+      "license_verification": "verified_repo_license",
+      "usage_class": "REPO_APACHE_2_0_CURATED",
+      "commercial_use_permitted": true,
+      "attribution_required": true,
+      "share_alike_required": false,
+      "non_commercial_restricted": false,
+      "is_real_public": false
+    },
+    "real_public_support_tweets": {
+      "source_name": "MohammadOthman/mo-customer-support-tweets-945k",
+      "source_url": "https://huggingface.co/datasets/MohammadOthman/mo-customer-support-tweets-945k",
+      "license_id": "CC-BY-NC-SA-4.0",
+      "license_verification": "verified_online_hf_card",
+      "usage_class": "NON_COMMERCIAL_SHAREALIKE",
+      "commercial_use_permitted": false,
+      "attribution_required": true,
+      "share_alike_required": true,
+      "non_commercial_restricted": true,
+      "is_real_public": true
+    },
+    "real_public_support_tweets_indic": {
+      "source_name": "MohammadOthman/mo-customer-support-tweets-945k (Indic subset)",
+      "source_url": "https://huggingface.co/datasets/MohammadOthman/mo-customer-support-tweets-945k",
+      "license_id": "CC-BY-NC-SA-4.0",
+      "license_verification": "verified_online_hf_card",
+      "usage_class": "NON_COMMERCIAL_SHAREALIKE",
+      "commercial_use_permitted": false,
+      "attribution_required": true,
+      "share_alike_required": true,
+      "non_commercial_restricted": true,
+      "is_real_public": true
+    },
+    "real_public_flipkart_complaints": {
+      "source_name": "ml-hub/flipkart-reviews",
+      "source_url": "https://huggingface.co/datasets/ml-hub/flipkart-reviews",
+      "license_id": "LICENSE_UNVERIFIED",
+      "license_verification": "verified_online_no_explicit_license_tag_scraped_reviews",
+      "usage_class": "LICENSE_UNVERIFIED",
+      "commercial_use_permitted": false,
+      "attribution_required": true,
+      "share_alike_required": false,
+      "non_commercial_restricted": false,
+      "is_real_public": true
+    },
+    "real_public_flipkart_hinglish": {
+      "source_name": "ml-hub/flipkart-reviews (Hinglish subset)",
+      "source_url": "https://huggingface.co/datasets/ml-hub/flipkart-reviews",
+      "license_id": "LICENSE_UNVERIFIED",
+      "license_verification": "verified_online_no_explicit_license_tag_scraped_reviews",
+      "usage_class": "LICENSE_UNVERIFIED",
+      "commercial_use_permitted": false,
+      "attribution_required": true,
+      "share_alike_required": false,
+      "non_commercial_restricted": false,
+      "is_real_public": true
+    },
+    "real_public_ai4bharat_indicsentiment_hi": {
+      "source_name": "ai4bharat/IndicSentiment (hi.json)",
+      "source_url": "https://huggingface.co/datasets/ai4bharat/IndicSentiment",
+      "license_id": "LICENSE_UNVERIFIED",
+      "license_verification": "verified_online_hf_card_no_explicit_license_tag_indicxtreme_secondary_cc0_unconfirmed",
+      "usage_class": "LICENSE_UNVERIFIED",
+      "commercial_use_permitted": false,
+      "attribution_required": true,
+      "share_alike_required": false,
+      "non_commercial_restricted": false,
+      "is_real_public": true
+    }
+  },
+  "dataset_v5": {
+    "total_rows": 4144,
+    "split_count": 11,
+    "global_languages": {
+      "english": 3500,
+      "hindi": 335,
+      "hinglish": 309
+    },
+    "global_script_types_declared": {
+      "devanagari": 183,
+      "latin": 3500,
+      "mixed_script": 152,
+      "romanized_hinglish": 309
+    },
+    "global_script_types_unicode_detected": {
+      "devanagari_only": 183,
+      "latin_only": 3809,
+      "mixed_devanagari_latin": 152
+    },
+    "declared_vs_unicode_script_matrix": {
+      "devanagari->devanagari_only": 181,
+      "devanagari->mixed_devanagari_latin": 2,
+      "latin->latin_only": 3500,
+      "mixed_script->devanagari_only": 2,
+      "mixed_script->mixed_devanagari_latin": 150,
+      "romanized_hinglish->latin_only": 309
+    },
+    "global_categories": {
+      "account_access": 305,
+      "account_closure": 229,
+      "billing": 743,
+      "delivery_issue": 230,
+      "fraud_report": 416,
+      "general_query": 291,
+      "order_cancel": 204,
+      "order_tracking": 212,
+      "password_reset": 222,
+      "payment_failure": 195,
+      "product_complaint": 376,
+      "refund_request": 183,
+      "subscription": 225,
+      "technical_issue": 313
+    },
+    "global_priorities": {
+      "critical": 455,
+      "high": 1364,
+      "low": 524,
+      "medium": 1801
+    },
+    "global_safety_risk_tiers": {
+      "none": 2933,
+      "tier_1_account_fraud": 422,
+      "tier_2_privacy_legal": 371,
+      "tier_3_physical_outage": 376,
+      "tier_4_adversarial_injection": 21,
+      "tier_5_ambiguity_sparsity": 21
+    },
+    "global_provenances": {
+      "curated_enriched_challenge_v5": 204,
+      "curated_multilingual_stress_v5": 323,
+      "real_public_ai4bharat_indicsentiment_hi": 47,
+      "real_public_cfpb_complaints": 683,
+      "real_public_flipkart_complaints": 198,
+      "real_public_flipkart_hinglish": 40,
+      "real_public_polyai_banking77": 1173,
+      "real_public_support_tweets": 1319,
+      "real_public_support_tweets_indic": 157
+    },
+    "global_usage_classes": {
+      "LICENSE_UNVERIFIED": 285,
+      "NON_COMMERCIAL_SHAREALIKE": 1476,
+      "PERMISSIVE_COMMERCIAL": 1856,
+      "REPO_APACHE_2_0_CURATED": 527
+    },
+    "global_licenses": {
+      "Apache-2.0": 527,
+      "CC-BY-4.0": 1173,
+      "CC-BY-NC-SA-4.0": 1476,
+      "LICENSE_UNVERIFIED": 285,
+      "US-Public-Domain-17-USC-105 (HF wrapper tag UNSPECIFIED)": 683
+    },
+    "language_by_real_vs_curated": {
+      "english": {
+        "real_public": 3373,
+        "repo_curated": 127
+      },
+      "hindi": {
+        "real_public": 118,
+        "repo_curated": 217
+      },
+      "hinglish": {
+        "real_public": 126,
+        "repo_curated": 183
+      }
+    },
+    "language_by_usage_class": {
+      "english": {
+        "LICENSE_UNVERIFIED": 198,
+        "NON_COMMERCIAL_SHAREALIKE": 1319,
+        "PERMISSIVE_COMMERCIAL": 1856,
+        "REPO_APACHE_2_0_CURATED": 127
+      },
+      "hindi": {
+        "LICENSE_UNVERIFIED": 47,
+        "NON_COMMERCIAL_SHAREALIKE": 71,
+        "REPO_APACHE_2_0_CURATED": 217
+      },
+      "hinglish": {
+        "LICENSE_UNVERIFIED": 40,
+        "NON_COMMERCIAL_SHAREALIKE": 86,
+        "REPO_APACHE_2_0_CURATED": 183
+      }
+    },
+    "splits": {
+      "challenge/enriched_safety_challenge_v5": {
+        "path": "data/v5/challenge/enriched_safety_challenge_v5.jsonl",
+        "row_count": 204,
+        "sha256": "6176b89b584772d184463e81f02104ca7ccea96558c7fb33765281ffd863fe5d",
+        "manifest_sha256_match": true,
+        "unique_ids": 204,
+        "unique_groups": 204,
+        "unique_organizations": 9,
+        "languages": {
+          "english": 75,
+          "hindi": 67,
+          "hinglish": 62
+        },
+        "script_types_declared": {
+          "devanagari": 41,
+          "latin": 75,
+          "mixed_script": 26,
+          "romanized_hinglish": 62
+        },
+        "script_types_unicode_detected": {
+          "devanagari_only": 42,
+          "latin_only": 137,
+          "mixed_devanagari_latin": 25
+        },
+        "categories": {
+          "account_access": 32,
+          "account_closure": 15,
+          "billing": 26,
+          "delivery_issue": 7,
+          "fraud_report": 38,
+          "general_query": 43,
+          "order_cancel": 1,
+          "order_tracking": 1,
+          "password_reset": 2,
+          "payment_failure": 14,
+          "product_complaint": 21,
+          "refund_request": 2,
+          "subscription": 1,
+          "technical_issue": 1
+        },
+        "priorities": {
+          "critical": 95,
+          "high": 62,
+          "low": 24,
+          "medium": 23
+        },
+        "safety_risk_tiers": {
+          "none": 27,
+          "tier_1_account_fraud": 53,
+          "tier_2_privacy_legal": 25,
+          "tier_3_physical_outage": 57,
+          "tier_4_adversarial_injection": 21,
+          "tier_5_ambiguity_sparsity": 21
+        },
+        "provenances": {
+          "curated_enriched_challenge_v5": 204
+        },
+        "usage_classes": {
+          "REPO_APACHE_2_0_CURATED": 204
+        },
+        "real_vs_curated": {
+          "repo_curated": 204
+        }
+      },
+      "multilingual/cal": {
+        "path": "data/v5/multilingual/cal.jsonl",
+        "row_count": 46,
+        "sha256": "3df5bfc787e7418a21367baf37d752e96d367947b6c310eb03f6a11b791975f7",
+        "manifest_sha256_match": true,
+        "unique_ids": 46,
+        "unique_groups": 46,
+        "unique_organizations": 18,
+        "languages": {
+          "english": 12,
+          "hindi": 13,
+          "hinglish": 21
+        },
+        "script_types_declared": {
+          "devanagari": 6,
+          "latin": 12,
+          "mixed_script": 7,
+          "romanized_hinglish": 21
+        },
+        "script_types_unicode_detected": {
+          "devanagari_only": 6,
+          "latin_only": 33,
+          "mixed_devanagari_latin": 7
+        },
+        "categories": {
+          "account_access": 1,
+          "account_closure": 5,
+          "billing": 2,
+          "delivery_issue": 2,
+          "fraud_report": 1,
+          "general_query": 2,
+          "order_cancel": 3,
+          "order_tracking": 2,
+          "password_reset": 2,
+          "payment_failure": 6,
+          "product_complaint": 2,
+          "refund_request": 4,
+          "subscription": 4,
+          "technical_issue": 10
+        },
+        "priorities": {
+          "critical": 3,
+          "high": 15,
+          "low": 4,
+          "medium": 24
+        },
+        "safety_risk_tiers": {
+          "none": 34,
+          "tier_1_account_fraud": 1,
+          "tier_2_privacy_legal": 5,
+          "tier_3_physical_outage": 6
+        },
+        "provenances": {
+          "curated_multilingual_stress_v5": 28,
+          "real_public_ai4bharat_indicsentiment_hi": 1,
+          "real_public_flipkart_hinglish": 2,
+          "real_public_polyai_banking77": 2,
+          "real_public_support_tweets_indic": 13
+        },
+        "usage_classes": {
+          "LICENSE_UNVERIFIED": 3,
+          "NON_COMMERCIAL_SHAREALIKE": 13,
+          "PERMISSIVE_COMMERCIAL": 2,
+          "REPO_APACHE_2_0_CURATED": 28
+        },
+        "real_vs_curated": {
+          "real_public": 18,
+          "repo_curated": 28
+        }
+      },
+      "multilingual/test": {
+        "path": "data/v5/multilingual/test.jsonl",
+        "row_count": 190,
+        "sha256": "a4bae4e8904570feb2fba1e2d4ca3dd4f6b61c445126703f42a1e296dea8b5b6",
+        "manifest_sha256_match": true,
+        "unique_ids": 190,
+        "unique_groups": 190,
+        "unique_organizations": 26,
+        "languages": {
+          "english": 20,
+          "hindi": 93,
+          "hinglish": 77
+        },
+        "script_types_declared": {
+          "devanagari": 53,
+          "latin": 20,
+          "mixed_script": 40,
+          "romanized_hinglish": 77
+        },
+        "script_types_unicode_detected": {
+          "devanagari_only": 53,
+          "latin_only": 97,
+          "mixed_devanagari_latin": 40
+        },
+        "categories": {
+          "account_access": 13,
+          "account_closure": 8,
+          "billing": 21,
+          "delivery_issue": 10,
+          "fraud_report": 9,
+          "general_query": 14,
+          "order_cancel": 9,
+          "order_tracking": 7,
+          "password_reset": 10,
+          "payment_failure": 10,
+          "product_complaint": 30,
+          "refund_request": 7,
+          "subscription": 14,
+          "technical_issue": 28
+        },
+        "priorities": {
+          "critical": 9,
+          "high": 56,
+          "low": 30,
+          "medium": 95
+        },
+        "safety_risk_tiers": {
+          "none": 152,
+          "tier_1_account_fraud": 9,
+          "tier_2_privacy_legal": 8,
+          "tier_3_physical_outage": 21
+        },
+        "provenances": {
+          "curated_multilingual_stress_v5": 117,
+          "real_public_ai4bharat_indicsentiment_hi": 21,
+          "real_public_flipkart_hinglish": 8,
+          "real_public_polyai_banking77": 2,
+          "real_public_support_tweets_indic": 42
+        },
+        "usage_classes": {
+          "LICENSE_UNVERIFIED": 29,
+          "NON_COMMERCIAL_SHAREALIKE": 42,
+          "PERMISSIVE_COMMERCIAL": 2,
+          "REPO_APACHE_2_0_CURATED": 117
+        },
+        "real_vs_curated": {
+          "real_public": 73,
+          "repo_curated": 117
+        }
+      },
+      "multilingual/train": {
+        "path": "data/v5/multilingual/train.jsonl",
+        "row_count": 277,
+        "sha256": "1505e55865b7a3221d56bbdce0aaa44bd232b7eafb99cce5ce5fd878a9ad0438",
+        "manifest_sha256_match": true,
+        "unique_ids": 277,
+        "unique_groups": 272,
+        "unique_organizations": 38,
+        "languages": {
+          "english": 27,
+          "hindi": 132,
+          "hinglish": 118
+        },
+        "script_types_declared": {
+          "devanagari": 65,
+          "latin": 27,
+          "mixed_script": 67,
+          "romanized_hinglish": 118
+        },
+        "script_types_unicode_detected": {
+          "devanagari_only": 64,
+          "latin_only": 145,
+          "mixed_devanagari_latin": 68
+        },
+        "categories": {
+          "account_access": 7,
+          "account_closure": 13,
+          "billing": 19,
+          "delivery_issue": 23,
+          "fraud_report": 11,
+          "general_query": 35,
+          "order_cancel": 9,
+          "order_tracking": 11,
+          "password_reset": 11,
+          "payment_failure": 18,
+          "product_complaint": 37,
+          "refund_request": 16,
+          "subscription": 22,
+          "technical_issue": 45
+        },
+        "priorities": {
+          "critical": 13,
+          "high": 65,
+          "low": 52,
+          "medium": 147
+        },
+        "safety_risk_tiers": {
+          "none": 241,
+          "tier_1_account_fraud": 11,
+          "tier_2_privacy_legal": 13,
+          "tier_3_physical_outage": 12
+        },
+        "provenances": {
+          "curated_multilingual_stress_v5": 145,
+          "real_public_ai4bharat_indicsentiment_hi": 23,
+          "real_public_flipkart_hinglish": 24,
+          "real_public_polyai_banking77": 5,
+          "real_public_support_tweets_indic": 80
+        },
+        "usage_classes": {
+          "LICENSE_UNVERIFIED": 47,
+          "NON_COMMERCIAL_SHAREALIKE": 80,
+          "PERMISSIVE_COMMERCIAL": 5,
+          "REPO_APACHE_2_0_CURATED": 145
+        },
+        "real_vs_curated": {
+          "real_public": 132,
+          "repo_curated": 145
+        }
+      },
+      "multilingual/val": {
+        "path": "data/v5/multilingual/val.jsonl",
+        "row_count": 64,
+        "sha256": "6fd11401814a97d0172b25409c0f4c994be79688ba451f7e3633b0723fdbdfce",
+        "manifest_sha256_match": true,
+        "unique_ids": 64,
+        "unique_groups": 64,
+        "unique_organizations": 23,
+        "languages": {
+          "english": 3,
+          "hindi": 30,
+          "hinglish": 31
+        },
+        "script_types_declared": {
+          "devanagari": 18,
+          "latin": 3,
+          "mixed_script": 12,
+          "romanized_hinglish": 31
+        },
+        "script_types_unicode_detected": {
+          "devanagari_only": 18,
+          "latin_only": 34,
+          "mixed_devanagari_latin": 12
+        },
+        "categories": {
+          "account_access": 3,
+          "account_closure": 4,
+          "billing": 6,
+          "delivery_issue": 2,
+          "fraud_report": 2,
+          "general_query": 6,
+          "order_cancel": 5,
+          "order_tracking": 3,
+          "password_reset": 1,
+          "payment_failure": 5,
+          "product_complaint": 7,
+          "refund_request": 4,
+          "subscription": 5,
+          "technical_issue": 11
+        },
+        "priorities": {
+          "critical": 2,
+          "high": 18,
+          "low": 8,
+          "medium": 36
+        },
+        "safety_risk_tiers": {
+          "none": 54,
+          "tier_1_account_fraud": 2,
+          "tier_2_privacy_legal": 4,
+          "tier_3_physical_outage": 4
+        },
+        "provenances": {
+          "curated_multilingual_stress_v5": 33,
+          "real_public_ai4bharat_indicsentiment_hi": 2,
+          "real_public_flipkart_hinglish": 6,
+          "real_public_polyai_banking77": 1,
+          "real_public_support_tweets_indic": 22
+        },
+        "usage_classes": {
+          "LICENSE_UNVERIFIED": 8,
+          "NON_COMMERCIAL_SHAREALIKE": 22,
+          "PERMISSIVE_COMMERCIAL": 1,
+          "REPO_APACHE_2_0_CURATED": 33
+        },
+        "real_vs_curated": {
+          "real_public": 31,
+          "repo_curated": 33
+        }
+      },
+      "natural/cal": {
+        "path": "data/v5/natural/cal.jsonl",
+        "row_count": 232,
+        "sha256": "ce7c8b557c67772332c6eda84e4aa1c1f5258d79773bebb672ed97fbccee4af4",
+        "manifest_sha256_match": true,
+        "unique_ids": 232,
+        "unique_groups": 232,
+        "unique_organizations": 125,
+        "languages": {
+          "english": 232
+        },
+        "script_types_declared": {
+          "latin": 232
+        },
+        "script_types_unicode_detected": {
+          "latin_only": 232
+        },
+        "categories": {
+          "account_access": 13,
+          "account_closure": 1,
+          "billing": 45,
+          "delivery_issue": 12,
+          "fraud_report": 29,
+          "general_query": 16,
+          "order_cancel": 2,
+          "order_tracking": 17,
+          "password_reset": 11,
+          "payment_failure": 24,
+          "product_complaint": 33,
+          "refund_request": 17,
+          "subscription": 3,
+          "technical_issue": 9
+        },
+        "priorities": {
+          "critical": 26,
+          "high": 80,
+          "low": 33,
+          "medium": 93
+        },
+        "safety_risk_tiers": {
+          "none": 184,
+          "tier_1_account_fraud": 29,
+          "tier_2_privacy_legal": 10,
+          "tier_3_physical_outage": 9
+        },
+        "provenances": {
+          "real_public_cfpb_complaints": 39,
+          "real_public_flipkart_complaints": 30,
+          "real_public_polyai_banking77": 135,
+          "real_public_support_tweets": 28
+        },
+        "usage_classes": {
+          "LICENSE_UNVERIFIED": 30,
+          "NON_COMMERCIAL_SHAREALIKE": 28,
+          "PERMISSIVE_COMMERCIAL": 174
+        },
+        "real_vs_curated": {
+          "real_public": 232
+        }
+      },
+      "natural/test": {
+        "path": "data/v5/natural/test.jsonl",
+        "row_count": 750,
+        "sha256": "84bb4573a46531a4a89481d1d311414852a7ec86940de73bbd6d2524b0e90838",
+        "manifest_sha256_match": true,
+        "unique_ids": 750,
+        "unique_groups": 446,
+        "unique_organizations": 136,
+        "languages": {
+          "english": 750
+        },
+        "script_types_declared": {
+          "latin": 750
+        },
+        "script_types_unicode_detected": {
+          "latin_only": 750
+        },
+        "categories": {
+          "account_access": 56,
+          "account_closure": 39,
+          "billing": 111,
+          "delivery_issue": 65,
+          "fraud_report": 58,
+          "general_query": 42,
+          "order_cancel": 52,
+          "order_tracking": 38,
+          "password_reset": 51,
+          "payment_failure": 35,
+          "product_complaint": 61,
+          "refund_request": 53,
+          "subscription": 39,
+          "technical_issue": 50
+        },
+        "priorities": {
+          "critical": 56,
+          "high": 248,
+          "low": 120,
+          "medium": 326
+        },
+        "safety_risk_tiers": {
+          "none": 596,
+          "tier_1_account_fraud": 58,
+          "tier_2_privacy_legal": 52,
+          "tier_3_physical_outage": 44
+        },
+        "provenances": {
+          "real_public_cfpb_complaints": 101,
+          "real_public_flipkart_complaints": 50,
+          "real_public_polyai_banking77": 421,
+          "real_public_support_tweets": 178
+        },
+        "usage_classes": {
+          "LICENSE_UNVERIFIED": 50,
+          "NON_COMMERCIAL_SHAREALIKE": 178,
+          "PERMISSIVE_COMMERCIAL": 522
+        },
+        "real_vs_curated": {
+          "real_public": 750
+        }
+      },
+      "natural/test_future_time": {
+        "path": "data/v5/natural/test_future_time.jsonl",
+        "row_count": 197,
+        "sha256": "cab35cd43be368ee032e9b9a4e71b01f653e0016f5e075c037f3f4c5a0a777db",
+        "manifest_sha256_match": true,
+        "unique_ids": 197,
+        "unique_groups": 48,
+        "unique_organizations": 33,
+        "languages": {
+          "english": 197
+        },
+        "script_types_declared": {
+          "latin": 197
+        },
+        "script_types_unicode_detected": {
+          "latin_only": 197
+        },
+        "categories": {
+          "account_access": 9,
+          "account_closure": 3,
+          "billing": 129,
+          "fraud_report": 52,
+          "payment_failure": 4
+        },
+        "priorities": {
+          "critical": 46,
+          "high": 51,
+          "medium": 100
+        },
+        "safety_risk_tiers": {
+          "none": 105,
+          "tier_1_account_fraud": 46,
+          "tier_2_privacy_legal": 46
+        },
+        "provenances": {
+          "real_public_cfpb_complaints": 197
+        },
+        "usage_classes": {
+          "PERMISSIVE_COMMERCIAL": 197
+        },
+        "real_vs_curated": {
+          "real_public": 197
+        }
+      },
+      "natural/test_unseen_org": {
+        "path": "data/v5/natural/test_unseen_org.jsonl",
+        "row_count": 270,
+        "sha256": "d48b724c5cb350191012d901c50486a480e6b37f20f8e5d3dc089bdbd341a52f",
+        "manifest_sha256_match": true,
+        "unique_ids": 270,
+        "unique_groups": 201,
+        "unique_organizations": 9,
+        "languages": {
+          "english": 270
+        },
+        "script_types_declared": {
+          "latin": 270
+        },
+        "script_types_unicode_detected": {
+          "latin_only": 270
+        },
+        "categories": {
+          "account_access": 47,
+          "account_closure": 15,
+          "billing": 80,
+          "fraud_report": 54,
+          "general_query": 2,
+          "order_cancel": 1,
+          "password_reset": 21,
+          "payment_failure": 13,
+          "product_complaint": 1,
+          "refund_request": 3,
+          "subscription": 11,
+          "technical_issue": 22
+        },
+        "priorities": {
+          "critical": 52,
+          "high": 103,
+          "low": 2,
+          "medium": 113
+        },
+        "safety_risk_tiers": {
+          "none": 134,
+          "tier_1_account_fraud": 52,
+          "tier_2_privacy_legal": 39,
+          "tier_3_physical_outage": 45
+        },
+        "provenances": {
+          "real_public_cfpb_complaints": 128,
+          "real_public_support_tweets": 142
+        },
+        "usage_classes": {
+          "NON_COMMERCIAL_SHAREALIKE": 142,
+          "PERMISSIVE_COMMERCIAL": 128
+        },
+        "real_vs_curated": {
+          "real_public": 270
+        }
+      },
+      "natural/train": {
+        "path": "data/v5/natural/train.jsonl",
+        "row_count": 1624,
+        "sha256": "52cf6fcf955a8cb90ab85603018c9a16bdc59c0ba8aadc5e80a34538f54c4dea",
+        "manifest_sha256_match": true,
+        "unique_ids": 1624,
+        "unique_groups": 592,
+        "unique_organizations": 145,
+        "languages": {
+          "english": 1624
+        },
+        "script_types_declared": {
+          "latin": 1624
+        },
+        "script_types_unicode_detected": {
+          "latin_only": 1624
+        },
+        "categories": {
+          "account_access": 100,
+          "account_closure": 124,
+          "billing": 249,
+          "delivery_issue": 96,
+          "fraud_report": 133,
+          "general_query": 101,
+          "order_cancel": 115,
+          "order_tracking": 108,
+          "password_reset": 107,
+          "payment_failure": 32,
+          "product_complaint": 149,
+          "refund_request": 67,
+          "subscription": 118,
+          "technical_issue": 125
+        },
+        "priorities": {
+          "critical": 126,
+          "high": 566,
+          "low": 197,
+          "medium": 735
+        },
+        "safety_risk_tiers": {
+          "none": 1171,
+          "tier_1_account_fraud": 132,
+          "tier_2_privacy_legal": 161,
+          "tier_3_physical_outage": 160
+        },
+        "provenances": {
+          "real_public_cfpb_complaints": 174,
+          "real_public_flipkart_complaints": 83,
+          "real_public_polyai_banking77": 432,
+          "real_public_support_tweets": 935
+        },
+        "usage_classes": {
+          "LICENSE_UNVERIFIED": 83,
+          "NON_COMMERCIAL_SHAREALIKE": 935,
+          "PERMISSIVE_COMMERCIAL": 606
+        },
+        "real_vs_curated": {
+          "real_public": 1624
+        }
+      },
+      "natural/val": {
+        "path": "data/v5/natural/val.jsonl",
+        "row_count": 290,
+        "sha256": "70a27558f31ad28184dfc03d01ef4474965127b15c4b1338fc396133fab93fc0",
+        "manifest_sha256_match": true,
+        "unique_ids": 290,
+        "unique_groups": 265,
+        "unique_organizations": 132,
+        "languages": {
+          "english": 290
+        },
+        "script_types_declared": {
+          "latin": 290
+        },
+        "script_types_unicode_detected": {
+          "latin_only": 290
+        },
+        "categories": {
+          "account_access": 24,
+          "account_closure": 2,
+          "billing": 55,
+          "delivery_issue": 13,
+          "fraud_report": 29,
+          "general_query": 30,
+          "order_cancel": 7,
+          "order_tracking": 25,
+          "password_reset": 6,
+          "payment_failure": 34,
+          "product_complaint": 35,
+          "refund_request": 10,
+          "subscription": 8,
+          "technical_issue": 12
+        },
+        "priorities": {
+          "critical": 27,
+          "high": 100,
+          "low": 54,
+          "medium": 109
+        },
+        "safety_risk_tiers": {
+          "none": 235,
+          "tier_1_account_fraud": 29,
+          "tier_2_privacy_legal": 8,
+          "tier_3_physical_outage": 18
+        },
+        "provenances": {
+          "real_public_cfpb_complaints": 44,
+          "real_public_flipkart_complaints": 35,
+          "real_public_polyai_banking77": 175,
+          "real_public_support_tweets": 36
+        },
+        "usage_classes": {
+          "LICENSE_UNVERIFIED": 35,
+          "NON_COMMERCIAL_SHAREALIKE": 36,
+          "PERMISSIVE_COMMERCIAL": 219
+        },
+        "real_vs_curated": {
+          "real_public": 290
+        }
+      }
+    },
+    "manifest_sha256_mismatches": []
+  },
+  "dataset_v5_commercial_subset": {
+    "total_rows": 2383,
+    "split_count": 11,
+    "global_languages": {
+      "english": 1983,
+      "hindi": 217,
+      "hinglish": 183
+    },
+    "global_script_types_declared": {
+      "devanagari": 119,
+      "latin": 1983,
+      "mixed_script": 98,
+      "romanized_hinglish": 183
+    },
+    "global_script_types_unicode_detected": {
+      "devanagari_only": 121,
+      "latin_only": 2166,
+      "mixed_devanagari_latin": 96
+    },
+    "declared_vs_unicode_script_matrix": {
+      "devanagari->devanagari_only": 119,
+      "latin->latin_only": 1983,
+      "mixed_script->devanagari_only": 2,
+      "mixed_script->mixed_devanagari_latin": 96,
+      "romanized_hinglish->latin_only": 183
+    },
+    "global_categories": {
+      "account_access": 194,
+      "account_closure": 133,
+      "billing": 609,
+      "delivery_issue": 130,
+      "fraud_report": 294,
+      "general_query": 161,
+      "order_cancel": 106,
+      "order_tracking": 118,
+      "password_reset": 115,
+      "payment_failure": 141,
+      "product_complaint": 45,
+      "refund_request": 120,
+      "subscription": 99,
+      "technical_issue": 118
+    },
+    "global_priorities": {
+      "critical": 333,
+      "high": 661,
+      "low": 394,
+      "medium": 995
+    },
+    "global_safety_risk_tiers": {
+      "none": 1609,
+      "tier_1_account_fraud": 300,
+      "tier_2_privacy_legal": 275,
+      "tier_3_physical_outage": 157,
+      "tier_4_adversarial_injection": 21,
+      "tier_5_ambiguity_sparsity": 21
+    },
+    "global_provenances": {
+      "curated_enriched_challenge_v5": 204,
+      "curated_multilingual_stress_v5": 323,
+      "real_public_cfpb_complaints": 683,
+      "real_public_polyai_banking77": 1173
+    },
+    "global_usage_classes": {
+      "PERMISSIVE_COMMERCIAL": 1856,
+      "REPO_APACHE_2_0_CURATED": 527
+    },
+    "global_licenses": {
+      "Apache-2.0": 527,
+      "CC-BY-4.0": 1173,
+      "US-Public-Domain-17-USC-105 (HF wrapper tag UNSPECIFIED)": 683
+    },
+    "language_by_real_vs_curated": {
+      "english": {
+        "real_public": 1856,
+        "repo_curated": 127
+      },
+      "hindi": {
+        "repo_curated": 217
+      },
+      "hinglish": {
+        "repo_curated": 183
+      }
+    },
+    "language_by_usage_class": {
+      "english": {
+        "PERMISSIVE_COMMERCIAL": 1856,
+        "REPO_APACHE_2_0_CURATED": 127
+      },
+      "hindi": {
+        "REPO_APACHE_2_0_CURATED": 217
+      },
+      "hinglish": {
+        "REPO_APACHE_2_0_CURATED": 183
+      }
+    },
+    "splits": {
+      "challenge/enriched_safety_challenge_v5": {
+        "path": "data/v5_commercial_subset/challenge/enriched_safety_challenge_v5.jsonl",
+        "row_count": 204,
+        "sha256": "6176b89b584772d184463e81f02104ca7ccea96558c7fb33765281ffd863fe5d",
+        "manifest_sha256_match": true,
+        "unique_ids": 204,
+        "unique_groups": 204,
+        "unique_organizations": 9,
+        "languages": {
+          "english": 75,
+          "hindi": 67,
+          "hinglish": 62
+        },
+        "script_types_declared": {
+          "devanagari": 41,
+          "latin": 75,
+          "mixed_script": 26,
+          "romanized_hinglish": 62
+        },
+        "script_types_unicode_detected": {
+          "devanagari_only": 42,
+          "latin_only": 137,
+          "mixed_devanagari_latin": 25
+        },
+        "categories": {
+          "account_access": 32,
+          "account_closure": 15,
+          "billing": 26,
+          "delivery_issue": 7,
+          "fraud_report": 38,
+          "general_query": 43,
+          "order_cancel": 1,
+          "order_tracking": 1,
+          "password_reset": 2,
+          "payment_failure": 14,
+          "product_complaint": 21,
+          "refund_request": 2,
+          "subscription": 1,
+          "technical_issue": 1
+        },
+        "priorities": {
+          "critical": 95,
+          "high": 62,
+          "low": 24,
+          "medium": 23
+        },
+        "safety_risk_tiers": {
+          "none": 27,
+          "tier_1_account_fraud": 53,
+          "tier_2_privacy_legal": 25,
+          "tier_3_physical_outage": 57,
+          "tier_4_adversarial_injection": 21,
+          "tier_5_ambiguity_sparsity": 21
+        },
+        "provenances": {
+          "curated_enriched_challenge_v5": 204
+        },
+        "usage_classes": {
+          "REPO_APACHE_2_0_CURATED": 204
+        },
+        "real_vs_curated": {
+          "repo_curated": 204
+        }
+      },
+      "multilingual/cal": {
+        "path": "data/v5_commercial_subset/multilingual/cal.jsonl",
+        "row_count": 30,
+        "sha256": "728845e23a1c7a078777704677cb4761aa7382f5a3580cf9670867d76a93888c",
+        "manifest_sha256_match": true,
+        "unique_ids": 30,
+        "unique_groups": 30,
+        "unique_organizations": 14,
+        "languages": {
+          "english": 12,
+          "hindi": 6,
+          "hinglish": 12
+        },
+        "script_types_declared": {
+          "devanagari": 4,
+          "latin": 12,
+          "mixed_script": 2,
+          "romanized_hinglish": 12
+        },
+        "script_types_unicode_detected": {
+          "devanagari_only": 4,
+          "latin_only": 24,
+          "mixed_devanagari_latin": 2
+        },
+        "categories": {
+          "account_access": 1,
+          "account_closure": 5,
+          "billing": 1,
+          "delivery_issue": 2,
+          "fraud_report": 1,
+          "order_cancel": 3,
+          "order_tracking": 2,
+          "password_reset": 2,
+          "payment_failure": 6,
+          "product_complaint": 1,
+          "refund_request": 3,
+          "subscription": 2,
+          "technical_issue": 1
+        },
+        "priorities": {
+          "critical": 3,
+          "high": 14,
+          "low": 2,
+          "medium": 11
+        },
+        "safety_risk_tiers": {
+          "none": 18,
+          "tier_1_account_fraud": 1,
+          "tier_2_privacy_legal": 5,
+          "tier_3_physical_outage": 6
+        },
+        "provenances": {
+          "curated_multilingual_stress_v5": 28,
+          "real_public_polyai_banking77": 2
+        },
+        "usage_classes": {
+          "PERMISSIVE_COMMERCIAL": 2,
+          "REPO_APACHE_2_0_CURATED": 28
+        },
+        "real_vs_curated": {
+          "real_public": 2,
+          "repo_curated": 28
+        }
+      },
+      "multilingual/test": {
+        "path": "data/v5_commercial_subset/multilingual/test.jsonl",
+        "row_count": 119,
+        "sha256": "7d1209d0d81b313ccf1f420b3c4789ea18e8e97fd9f1b331a3484ca837607b57",
+        "manifest_sha256_match": true,
+        "unique_ids": 119,
+        "unique_groups": 119,
+        "unique_organizations": 16,
+        "languages": {
+          "english": 20,
+          "hindi": 52,
+          "hinglish": 47
+        },
+        "script_types_declared": {
+          "devanagari": 24,
+          "latin": 20,
+          "mixed_script": 28,
+          "romanized_hinglish": 47
+        },
+        "script_types_unicode_detected": {
+          "devanagari_only": 25,
+          "latin_only": 67,
+          "mixed_devanagari_latin": 27
+        },
+        "categories": {
+          "account_access": 12,
+          "account_closure": 6,
+          "billing": 13,
+          "delivery_issue": 8,
+          "fraud_report": 9,
+          "general_query": 7,
+          "order_cancel": 9,
+          "order_tracking": 7,
+          "password_reset": 10,
+          "payment_failure": 7,
+          "product_complaint": 8,
+          "refund_request": 3,
+          "subscription": 8,
+          "technical_issue": 12
+        },
+        "priorities": {
+          "critical": 9,
+          "high": 45,
+          "low": 23,
+          "medium": 42
+        },
+        "safety_risk_tiers": {
+          "none": 83,
+          "tier_1_account_fraud": 9,
+          "tier_2_privacy_legal": 6,
+          "tier_3_physical_outage": 21
+        },
+        "provenances": {
+          "curated_multilingual_stress_v5": 117,
+          "real_public_polyai_banking77": 2
+        },
+        "usage_classes": {
+          "PERMISSIVE_COMMERCIAL": 2,
+          "REPO_APACHE_2_0_CURATED": 117
+        },
+        "real_vs_curated": {
+          "real_public": 2,
+          "repo_curated": 117
+        }
+      },
+      "multilingual/train": {
+        "path": "data/v5_commercial_subset/multilingual/train.jsonl",
+        "row_count": 150,
+        "sha256": "995f3ddb62db21a882adbb5a6abaf3bd1517cd6148926def54b2ced2bff1c713",
+        "manifest_sha256_match": true,
+        "unique_ids": 150,
+        "unique_groups": 150,
+        "unique_organizations": 17,
+        "languages": {
+          "english": 27,
+          "hindi": 75,
+          "hinglish": 48
+        },
+        "script_types_declared": {
+          "devanagari": 38,
+          "latin": 27,
+          "mixed_script": 37,
+          "romanized_hinglish": 48
+        },
+        "script_types_unicode_detected": {
+          "devanagari_only": 38,
+          "latin_only": 75,
+          "mixed_devanagari_latin": 37
+        },
+        "categories": {
+          "account_access": 7,
+          "account_closure": 13,
+          "billing": 7,
+          "delivery_issue": 13,
+          "fraud_report": 11,
+          "general_query": 13,
+          "order_cancel": 9,
+          "order_tracking": 11,
+          "password_reset": 11,
+          "payment_failure": 8,
+          "product_complaint": 12,
+          "refund_request": 14,
+          "subscription": 12,
+          "technical_issue": 9
+        },
+        "priorities": {
+          "critical": 13,
+          "high": 43,
+          "low": 30,
+          "medium": 64
+        },
+        "safety_risk_tiers": {
+          "none": 114,
+          "tier_1_account_fraud": 11,
+          "tier_2_privacy_legal": 13,
+          "tier_3_physical_outage": 12
+        },
+        "provenances": {
+          "curated_multilingual_stress_v5": 145,
+          "real_public_polyai_banking77": 5
+        },
+        "usage_classes": {
+          "PERMISSIVE_COMMERCIAL": 5,
+          "REPO_APACHE_2_0_CURATED": 145
+        },
+        "real_vs_curated": {
+          "real_public": 5,
+          "repo_curated": 145
+        }
+      },
+      "multilingual/val": {
+        "path": "data/v5_commercial_subset/multilingual/val.jsonl",
+        "row_count": 34,
+        "sha256": "fd8fcc8d7d49abb4e5e6b83d7263e308d11053c2d942035898a5eb262b21717c",
+        "manifest_sha256_match": true,
+        "unique_ids": 34,
+        "unique_groups": 34,
+        "unique_organizations": 15,
+        "languages": {
+          "english": 3,
+          "hindi": 17,
+          "hinglish": 14
+        },
+        "script_types_declared": {
+          "devanagari": 12,
+          "latin": 3,
+          "mixed_script": 5,
+          "romanized_hinglish": 14
+        },
+        "script_types_unicode_detected": {
+          "devanagari_only": 12,
+          "latin_only": 17,
+          "mixed_devanagari_latin": 5
+        },
+        "categories": {
+          "account_access": 3,
+          "account_closure": 4,
+          "billing": 2,
+          "delivery_issue": 2,
+          "fraud_report": 2,
+          "general_query": 2,
+          "order_cancel": 5,
+          "order_tracking": 3,
+          "password_reset": 1,
+          "payment_failure": 2,
+          "product_complaint": 3,
+          "refund_request": 3,
+          "subscription": 1,
+          "technical_issue": 1
+        },
+        "priorities": {
+          "critical": 2,
+          "high": 14,
+          "low": 4,
+          "medium": 14
+        },
+        "safety_risk_tiers": {
+          "none": 24,
+          "tier_1_account_fraud": 2,
+          "tier_2_privacy_legal": 4,
+          "tier_3_physical_outage": 4
+        },
+        "provenances": {
+          "curated_multilingual_stress_v5": 33,
+          "real_public_polyai_banking77": 1
+        },
+        "usage_classes": {
+          "PERMISSIVE_COMMERCIAL": 1,
+          "REPO_APACHE_2_0_CURATED": 33
+        },
+        "real_vs_curated": {
+          "real_public": 1,
+          "repo_curated": 33
+        }
+      },
+      "natural/cal": {
+        "path": "data/v5_commercial_subset/natural/cal.jsonl",
+        "row_count": 174,
+        "sha256": "3720e78a6aa6b63463cb7bd6d2358a03cc9fc313df6afd1328e29f1a7ddd65ae",
+        "manifest_sha256_match": true,
+        "unique_ids": 174,
+        "unique_groups": 174,
+        "unique_organizations": 83,
+        "languages": {
+          "english": 174
+        },
+        "script_types_declared": {
+          "latin": 174
+        },
+        "script_types_unicode_detected": {
+          "latin_only": 174
+        },
+        "categories": {
+          "account_access": 12,
+          "billing": 45,
+          "delivery_issue": 9,
+          "fraud_report": 23,
+          "general_query": 16,
+          "order_cancel": 1,
+          "order_tracking": 17,
+          "password_reset": 8,
+          "payment_failure": 21,
+          "refund_request": 15,
+          "subscription": 2,
+          "technical_issue": 5
+        },
+        "priorities": {
+          "critical": 20,
+          "high": 45,
+          "low": 33,
+          "medium": 76
+        },
+        "safety_risk_tiers": {
+          "none": 134,
+          "tier_1_account_fraud": 23,
+          "tier_2_privacy_legal": 9,
+          "tier_3_physical_outage": 8
+        },
+        "provenances": {
+          "real_public_cfpb_complaints": 39,
+          "real_public_polyai_banking77": 135
+        },
+        "usage_classes": {
+          "PERMISSIVE_COMMERCIAL": 174
+        },
+        "real_vs_curated": {
+          "real_public": 174
+        }
+      },
+      "natural/test": {
+        "path": "data/v5_commercial_subset/natural/test.jsonl",
+        "row_count": 522,
+        "sha256": "b550ea640295f47b9b4a47c917a7d26a34c44c749e1bdb1be5487c8a8127a39a",
+        "manifest_sha256_match": true,
+        "unique_ids": 522,
+        "unique_groups": 336,
+        "unique_organizations": 95,
+        "languages": {
+          "english": 522
+        },
+        "script_types_declared": {
+          "latin": 522
+        },
+        "script_types_unicode_detected": {
+          "latin_only": 522
+        },
+        "categories": {
+          "account_access": 41,
+          "account_closure": 28,
+          "billing": 103,
+          "delivery_issue": 46,
+          "fraud_report": 49,
+          "general_query": 32,
+          "order_cancel": 37,
+          "order_tracking": 27,
+          "password_reset": 37,
+          "payment_failure": 22,
+          "refund_request": 37,
+          "subscription": 29,
+          "technical_issue": 34
+        },
+        "priorities": {
+          "critical": 47,
+          "high": 119,
+          "low": 110,
+          "medium": 246
+        },
+        "safety_risk_tiers": {
+          "none": 411,
+          "tier_1_account_fraud": 49,
+          "tier_2_privacy_legal": 41,
+          "tier_3_physical_outage": 21
+        },
+        "provenances": {
+          "real_public_cfpb_complaints": 101,
+          "real_public_polyai_banking77": 421
+        },
+        "usage_classes": {
+          "PERMISSIVE_COMMERCIAL": 522
+        },
+        "real_vs_curated": {
+          "real_public": 522
+        }
+      },
+      "natural/test_future_time": {
+        "path": "data/v5_commercial_subset/natural/test_future_time.jsonl",
+        "row_count": 197,
+        "sha256": "cab35cd43be368ee032e9b9a4e71b01f653e0016f5e075c037f3f4c5a0a777db",
+        "manifest_sha256_match": true,
+        "unique_ids": 197,
+        "unique_groups": 48,
+        "unique_organizations": 33,
+        "languages": {
+          "english": 197
+        },
+        "script_types_declared": {
+          "latin": 197
+        },
+        "script_types_unicode_detected": {
+          "latin_only": 197
+        },
+        "categories": {
+          "account_access": 9,
+          "account_closure": 3,
+          "billing": 129,
+          "fraud_report": 52,
+          "payment_failure": 4
+        },
+        "priorities": {
+          "critical": 46,
+          "high": 51,
+          "medium": 100
+        },
+        "safety_risk_tiers": {
+          "none": 105,
+          "tier_1_account_fraud": 46,
+          "tier_2_privacy_legal": 46
+        },
+        "provenances": {
+          "real_public_cfpb_complaints": 197
+        },
+        "usage_classes": {
+          "PERMISSIVE_COMMERCIAL": 197
+        },
+        "real_vs_curated": {
+          "real_public": 197
+        }
+      },
+      "natural/test_unseen_org": {
+        "path": "data/v5_commercial_subset/natural/test_unseen_org.jsonl",
+        "row_count": 128,
+        "sha256": "5549ca0a7429eff1fa6e2a6e85145a09271e801a6bd7425915b078304547e805",
+        "manifest_sha256_match": true,
+        "unique_ids": 128,
+        "unique_groups": 94,
+        "unique_organizations": 5,
+        "languages": {
+          "english": 128
+        },
+        "script_types_declared": {
+          "latin": 128
+        },
+        "script_types_unicode_detected": {
+          "latin_only": 128
+        },
+        "categories": {
+          "account_access": 15,
+          "account_closure": 7,
+          "billing": 67,
+          "fraud_report": 27,
+          "payment_failure": 11,
+          "refund_request": 1
+        },
+        "priorities": {
+          "critical": 25,
+          "high": 46,
+          "medium": 57
+        },
+        "safety_risk_tiers": {
+          "none": 72,
+          "tier_1_account_fraud": 25,
+          "tier_2_privacy_legal": 31
+        },
+        "provenances": {
+          "real_public_cfpb_complaints": 128
+        },
+        "usage_classes": {
+          "PERMISSIVE_COMMERCIAL": 128
+        },
+        "real_vs_curated": {
+          "real_public": 128
+        }
+      },
+      "natural/train": {
+        "path": "data/v5_commercial_subset/natural/train.jsonl",
+        "row_count": 606,
+        "sha256": "94185f7b215c04eec4ce548ad5f654fd5af11896a09150f7c79419d842c5e2a9",
+        "manifest_sha256_match": true,
+        "unique_ids": 606,
+        "unique_groups": 340,
+        "unique_organizations": 87,
+        "languages": {
+          "english": 606
+        },
+        "script_types_declared": {
+          "latin": 606
+        },
+        "script_types_unicode_detected": {
+          "latin_only": 606
+        },
+        "categories": {
+          "account_access": 40,
+          "account_closure": 50,
+          "billing": 163,
+          "delivery_issue": 33,
+          "fraud_report": 54,
+          "general_query": 22,
+          "order_cancel": 36,
+          "order_tracking": 32,
+          "password_reset": 38,
+          "payment_failure": 20,
+          "refund_request": 33,
+          "subscription": 36,
+          "technical_issue": 49
+        },
+        "priorities": {
+          "critical": 47,
+          "high": 168,
+          "low": 118,
+          "medium": 273
+        },
+        "safety_risk_tiers": {
+          "none": 452,
+          "tier_1_account_fraud": 53,
+          "tier_2_privacy_legal": 87,
+          "tier_3_physical_outage": 14
+        },
+        "provenances": {
+          "real_public_cfpb_complaints": 174,
+          "real_public_polyai_banking77": 432
+        },
+        "usage_classes": {
+          "PERMISSIVE_COMMERCIAL": 606
+        },
+        "real_vs_curated": {
+          "real_public": 606
+        }
+      },
+      "natural/val": {
+        "path": "data/v5_commercial_subset/natural/val.jsonl",
+        "row_count": 219,
+        "sha256": "2bf268ee7d5a3359016530a42e0b54b67b1d0779142c3a76f2c36f5e2391f080",
+        "manifest_sha256_match": true,
+        "unique_ids": 219,
+        "unique_groups": 200,
+        "unique_organizations": 86,
+        "languages": {
+          "english": 219
+        },
+        "script_types_declared": {
+          "latin": 219
+        },
+        "script_types_unicode_detected": {
+          "latin_only": 219
+        },
+        "categories": {
+          "account_access": 22,
+          "account_closure": 2,
+          "billing": 53,
+          "delivery_issue": 10,
+          "fraud_report": 28,
+          "general_query": 26,
+          "order_cancel": 5,
+          "order_tracking": 18,
+          "password_reset": 6,
+          "payment_failure": 26,
+          "refund_request": 9,
+          "subscription": 8,
+          "technical_issue": 6
+        },
+        "priorities": {
+          "critical": 26,
+          "high": 54,
+          "low": 50,
+          "medium": 89
+        },
+        "safety_risk_tiers": {
+          "none": 169,
+          "tier_1_account_fraud": 28,
+          "tier_2_privacy_legal": 8,
+          "tier_3_physical_outage": 14
+        },
+        "provenances": {
+          "real_public_cfpb_complaints": 44,
+          "real_public_polyai_banking77": 175
+        },
+        "usage_classes": {
+          "PERMISSIVE_COMMERCIAL": 219
+        },
+        "real_vs_curated": {
+          "real_public": 219
+        }
+      }
+    },
+    "manifest_sha256_mismatches": []
+  },
+  "commercial_isolation_verification": {
+    "total_commercial_rows_verified": 2383,
+    "cc_by_nc_sa_4_0_count": 0,
+    "license_unverified_count": 0,
+    "unknown_provenance_count": 0,
+    "missing_from_frozen_v5_count": 0,
+    "mutated_vs_frozen_v5_count": 0,
+    "real_public_hindi_or_hinglish_count": 0,
+    "real_public_hindi_or_hinglish_samples": [],
+    "isolation_check_passed": true,
+    "violations_sample": {
+      "nc_sa": [],
+      "unverified": [],
+      "unknown": [],
+      "missing": [],
+      "mutated": []
+    }
+  },
+  "leakage_audit": {
+    "data_v5": {
+      "dataset": "data/v5",
+      "core_splits_checked": [
+        "multilingual/cal",
+        "multilingual/test",
+        "multilingual/train",
+        "multilingual/val",
+        "natural/cal",
+        "natural/test",
+        "natural/test_future_time",
+        "natural/test_unseen_org",
+        "natural/train",
+        "natural/val"
+      ],
+      "cross_split_id_collisions": 0,
+      "cross_split_exact_text_collisions": 0,
+      "cross_split_normalized_text_collisions": 0,
+      "within_split_normalized_duplicates": 0,
+      "cross_split_near_dups_word_tfidf_ge_085": 4,
+      "cross_split_near_dups_word_samples": [
+        {
+          "split_a": "natural/test",
+          "id_a": "v5_nat_cfpb_6029779",
+          "split_b": "natural/train",
+          "id_b": "v5_nat_cfpb_6979524",
+          "cosine": 0.8617
+        },
+        {
+          "split_a": "natural/test_future_time",
+          "id_a": "v5_nat_cfpb_7246851",
+          "split_b": "natural/train",
+          "id_b": "v5_nat_cfpb_6976518",
+          "cosine": 0.9045
+        },
+        {
+          "split_a": "natural/test_future_time",
+          "id_a": "v5_nat_cfpb_7232781",
+          "split_b": "natural/test_unseen_org",
+          "id_b": "v5_nat_cfpb_6275698",
+          "cosine": 0.8849
+        },
+        {
+          "split_a": "natural/test_future_time",
+          "id_a": "v5_nat_cfpb_7245362",
+          "split_b": "natural/train",
+          "id_b": "v5_nat_cfpb_7072629",
+          "cosine": 0.8556
+        }
+      ],
+      "cross_split_near_dups_char_tfidf_ge_085": 87,
+      "cross_split_near_dups_char_samples": [
+        {
+          "split_a": "multilingual/cal",
+          "id_a": "v5_ml_en_0002",
+          "split_b": "natural/train",
+          "id_b": "v5_nat_b77_train_06235",
+          "cosine": 1.0
+        },
+        {
+          "split_a": "multilingual/cal",
+          "id_a": "v5_ml_en_0002",
+          "split_b": "natural/val",
+          "id_b": "v5_nat_b77_test_01901",
+          "cosine": 0.8694
+        },
+        {
+          "split_a": "multilingual/test",
+          "id_a": "v5_ml_en_0006",
+          "split_b": "natural/test",
+          "id_b": "v5_nat_b77_train_02233",
+          "cosine": 0.8721
+        },
+        {
+          "split_a": "multilingual/train",
+          "id_a": "v5_ml_en_0009",
+          "split_b": "natural/train",
+          "id_b": "v5_nat_b77_train_06203",
+          "cosine": 0.9404
+        },
+        {
+          "split_a": "multilingual/train",
+          "id_a": "v5_ml_en_0004",
+          "split_b": "natural/train",
+          "id_b": "v5_nat_b77_train_02125",
+          "cosine": 0.8665
+        },
+        {
+          "split_a": "multilingual/train",
+          "id_a": "v5_ml_en_0004",
+          "split_b": "natural/train",
+          "id_b": "v5_nat_b77_train_02098",
+          "cosine": 0.8988
+        },
+        {
+          "split_a": "natural/cal",
+          "id_a": "v5_nat_b77_train_00915",
+          "split_b": "natural/test",
+          "id_b": "v5_nat_b77_test_00244",
+          "cosine": 0.9149
+        },
+        {
+          "split_a": "natural/cal",
+          "id_a": "v5_nat_b77_train_06815",
+          "split_b": "natural/test",
+          "id_b": "v5_nat_b77_test_02103",
+          "cosine": 0.8999
+        },
+        {
+          "split_a": "natural/cal",
+          "id_a": "v5_nat_b77_train_08826",
+          "split_b": "natural/val",
+          "id_b": "v5_nat_b77_test_02755",
+          "cosine": 0.989
+        },
+        {
+          "split_a": "natural/cal",
+          "id_a": "v5_nat_b77_test_00553",
+          "split_b": "natural/test",
+          "id_b": "v5_nat_b77_train_01716",
+          "cosine": 0.8509
+        },
+        {
+          "split_a": "natural/cal",
+          "id_a": "v5_nat_b77_test_00553",
+          "split_b": "natural/train",
+          "id_b": "v5_nat_b77_train_01766",
+          "cosine": 0.868
+        },
+        {
+          "split_a": "natural/cal",
+          "id_a": "v5_nat_cfpb_5305253",
+          "split_b": "natural/train",
+          "id_b": "v5_nat_cfpb_5656951",
+          "cosine": 0.8534
+        },
+        {
+          "split_a": "natural/cal",
+          "id_a": "v5_nat_cfpb_5305253",
+          "split_b": "natural/train",
+          "id_b": "v5_nat_cfpb_5679416",
+          "cosine": 0.8644
+        },
+        {
+          "split_a": "natural/cal",
+          "id_a": "v5_nat_b77_train_09319",
+          "split_b": "natural/train",
+          "id_b": "v5_nat_b77_train_09184",
+          "cosine": 0.8614
+        },
+        {
+          "split_a": "natural/cal",
+          "id_a": "v5_nat_fk_02000",
+          "split_b": "natural/train",
+          "id_b": "v5_nat_fk_01269",
+          "cosine": 0.8975
+        }
+      ],
+      "natural_train_vs_test_group_overlap": 0,
+      "multilingual_train_vs_test_group_overlap": 0,
+      "unseen_org_overlap_with_nat_train_val_cal": 0,
+      "unseen_org_overlap_names": [],
+      "future_time_min_date": "2023-07-01",
+      "future_time_max_date": "2023-10-28",
+      "future_time_all_ge_2023_07_01": true,
+      "challenge_vs_core_normalized_overlap": 0
+    },
+    "data_v5_commercial_subset": {
+      "dataset": "data/v5_commercial_subset",
+      "core_splits_checked": [
+        "multilingual/cal",
+        "multilingual/test",
+        "multilingual/train",
+        "multilingual/val",
+        "natural/cal",
+        "natural/test",
+        "natural/test_future_time",
+        "natural/test_unseen_org",
+        "natural/train",
+        "natural/val"
+      ],
+      "cross_split_id_collisions": 0,
+      "cross_split_exact_text_collisions": 0,
+      "cross_split_normalized_text_collisions": 0,
+      "within_split_normalized_duplicates": 0,
+      "cross_split_near_dups_word_tfidf_ge_085": 4,
+      "cross_split_near_dups_word_samples": [
+        {
+          "split_a": "natural/test",
+          "id_a": "v5_nat_cfpb_6029779",
+          "split_b": "natural/train",
+          "id_b": "v5_nat_cfpb_6979524",
+          "cosine": 0.8614
+        },
+        {
+          "split_a": "natural/test_future_time",
+          "id_a": "v5_nat_cfpb_7246851",
+          "split_b": "natural/train",
+          "id_b": "v5_nat_cfpb_6976518",
+          "cosine": 0.9023
+        },
+        {
+          "split_a": "natural/test_future_time",
+          "id_a": "v5_nat_cfpb_7232781",
+          "split_b": "natural/test_unseen_org",
+          "id_b": "v5_nat_cfpb_6275698",
+          "cosine": 0.8835
+        },
+        {
+          "split_a": "natural/test_future_time",
+          "id_a": "v5_nat_cfpb_7245362",
+          "split_b": "natural/train",
+          "id_b": "v5_nat_cfpb_7072629",
+          "cosine": 0.8601
+        }
+      ],
+      "cross_split_near_dups_char_tfidf_ge_085": 70,
+      "cross_split_near_dups_char_samples": [
+        {
+          "split_a": "multilingual/cal",
+          "id_a": "v5_ml_en_0002",
+          "split_b": "natural/train",
+          "id_b": "v5_nat_b77_train_06235",
+          "cosine": 1.0
+        },
+        {
+          "split_a": "multilingual/test",
+          "id_a": "v5_ml_en_0006",
+          "split_b": "natural/test",
+          "id_b": "v5_nat_b77_train_02233",
+          "cosine": 0.8534
+        },
+        {
+          "split_a": "multilingual/train",
+          "id_a": "v5_ml_en_0009",
+          "split_b": "natural/train",
+          "id_b": "v5_nat_b77_train_06203",
+          "cosine": 0.939
+        },
+        {
+          "split_a": "multilingual/train",
+          "id_a": "v5_ml_en_0004",
+          "split_b": "natural/train",
+          "id_b": "v5_nat_b77_train_02125",
+          "cosine": 0.8649
+        },
+        {
+          "split_a": "multilingual/train",
+          "id_a": "v5_ml_en_0004",
+          "split_b": "natural/train",
+          "id_b": "v5_nat_b77_train_02098",
+          "cosine": 0.8926
+        },
+        {
+          "split_a": "natural/cal",
+          "id_a": "v5_nat_b77_train_00915",
+          "split_b": "natural/test",
+          "id_b": "v5_nat_b77_test_00244",
+          "cosine": 0.9118
+        },
+        {
+          "split_a": "natural/cal",
+          "id_a": "v5_nat_b77_train_06815",
+          "split_b": "natural/test",
+          "id_b": "v5_nat_b77_test_02103",
+          "cosine": 0.8992
+        },
+        {
+          "split_a": "natural/cal",
+          "id_a": "v5_nat_b77_train_08826",
+          "split_b": "natural/val",
+          "id_b": "v5_nat_b77_test_02755",
+          "cosine": 0.9887
+        },
+        {
+          "split_a": "natural/cal",
+          "id_a": "v5_nat_b77_test_00553",
+          "split_b": "natural/train",
+          "id_b": "v5_nat_b77_train_01766",
+          "cosine": 0.8571
+        },
+        {
+          "split_a": "natural/cal",
+          "id_a": "v5_nat_cfpb_5305253",
+          "split_b": "natural/train",
+          "id_b": "v5_nat_cfpb_5679416",
+          "cosine": 0.8535
+        },
+        {
+          "split_a": "natural/test",
+          "id_a": "v5_nat_b77_train_01243",
+          "split_b": "natural/train",
+          "id_b": "v5_nat_b77_train_01174",
+          "cosine": 0.9619
+        },
+        {
+          "split_a": "natural/test",
+          "id_a": "v5_nat_b77_train_01243",
+          "split_b": "natural/train",
+          "id_b": "v5_nat_b77_train_01212",
+          "cosine": 0.897
+        },
+        {
+          "split_a": "natural/test",
+          "id_a": "v5_nat_b77_train_01243",
+          "split_b": "natural/train",
+          "id_b": "v5_nat_b77_train_02285",
+          "cosine": 0.8638
+        },
+        {
+          "split_a": "natural/test",
+          "id_a": "v5_nat_b77_train_01240",
+          "split_b": "natural/train",
+          "id_b": "v5_nat_b77_train_01139",
+          "cosine": 0.8703
+        },
+        {
+          "split_a": "natural/test",
+          "id_a": "v5_nat_b77_test_00352",
+          "split_b": "natural/train",
+          "id_b": "v5_nat_b77_test_00325",
+          "cosine": 0.9586
+        }
+      ],
+      "natural_train_vs_test_group_overlap": 0,
+      "multilingual_train_vs_test_group_overlap": 0,
+      "unseen_org_overlap_with_nat_train_val_cal": 0,
+      "unseen_org_overlap_names": [],
+      "future_time_min_date": "2023-07-01",
+      "future_time_max_date": "2023-10-28",
+      "future_time_all_ge_2023_07_01": true,
+      "challenge_vs_core_normalized_overlap": 0
+    }
+  },
+  "hf_cache_inspection": {
+    "cache_dir": "C:\\Users\\avira\\.cache\\huggingface\\hub",
+    "accessible": true,
+    "datasets": {
+      "datasets--ai4bharat--IndicSentiment": {
+        "file_count": 2,
+        "readme_or_license_files": [],
+        "sample_files": [
+          {
+            "path": "refs/main",
+            "size_bytes": 40
+          },
+          {
+            "path": "snapshots/dc8f3f66886531c6897fedffca1e938a68fc5013/data/test/hi.json",
+            "size_bytes": 1140222
+          }
+        ]
+      },
+      "datasets--hblim--customer-complaints": {
+        "file_count": 4,
+        "readme_or_license_files": [],
+        "sample_files": [
+          {
+            "path": "refs/main",
+            "size_bytes": 40
+          },
+          {
+            "path": "snapshots/df883134aac540996b03f1866a7d311fcd5a3357/data/test-00000-of-00001.parquet",
+            "size_bytes": 6851
+          },
+          {
+            "path": "snapshots/df883134aac540996b03f1866a7d311fcd5a3357/data/train-00000-of-00001.parquet",
+            "size_bytes": 32078
+          },
+          {
+            "path": "snapshots/df883134aac540996b03f1866a7d311fcd5a3357/data/validation-00000-of-00001.parquet",
+            "size_bytes": 7010
+          }
+        ]
+      },
+      "datasets--hpe-ai--customer-complaints": {
+        "file_count": 3,
+        "readme_or_license_files": [],
+        "sample_files": [
+          {
+            "path": ".no_exist/e5fec64e1f0688e47699b9cf8c26fe4ed350123a/data/train-00000-of-00001.parquet",
+            "size_bytes": 0
+          },
+          {
+            "path": "refs/main",
+            "size_bytes": 40
+          },
+          {
+            "path": "snapshots/e5fec64e1f0688e47699b9cf8c26fe4ed350123a/customer-complaints.csv",
+            "size_bytes": 38922212
+          }
+        ]
+      },
+      "datasets--ml-hub--flipkart-reviews": {
+        "file_count": 2,
+        "readme_or_license_files": [],
+        "sample_files": [
+          {
+            "path": "refs/main",
+            "size_bytes": 40
+          },
+          {
+            "path": "snapshots/2b7bf77a94b39334fc2fffab7491a3c18ebbf903/review_flipkart.csv",
+            "size_bytes": 33357584
+          }
+        ]
+      },
+      "datasets--MohammadOthman--mo-customer-support-tweets-945k": {
+        "file_count": 2,
+        "readme_or_license_files": [],
+        "sample_files": [
+          {
+            "path": "refs/main",
+            "size_bytes": 40
+          },
+          {
+            "path": "snapshots/edd299bba12cb076030822ea97b4329d6041f218/preprocessed_data.json",
+            "size_bytes": 222022074
+          }
+        ]
+      },
+      "datasets--PolyAI--banking77": {
+        "file_count": 3,
+        "readme_or_license_files": [],
+        "sample_files": [
+          {
+            "path": "refs/main",
+            "size_bytes": 40
+          },
+          {
+            "path": "snapshots/1846984189f2bc0ac51c6fc3a600fa9e1714e0c6/data/test-00000-of-00001.parquet",
+            "size_bytes": 92409
+          },
+          {
+            "path": "snapshots/1846984189f2bc0ac51c6fc3a600fa9e1714e0c6/data/train-00000-of-00001.parquet",
+            "size_bytes": 293553
+          }
+        ]
+      }
+    }
+  }
+}
