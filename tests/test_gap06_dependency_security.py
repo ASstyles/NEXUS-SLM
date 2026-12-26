@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 from datetime import datetime, timezone
@@ -11,9 +12,12 @@ import pytest
 import yaml
 
 from packaging.requirements import Requirement
+from packaging.utils import canonicalize_name
+from packaging.version import Version
 
 from scripts.ci.check_dependency_sync import (
     _extract_pyproject_core_deps,
+    _extract_req_lines,
     compare_dependency_lists,
     main as check_sync_main,
 )
@@ -37,57 +41,201 @@ def test_dependency_manifests_synchronized() -> None:
     """pyproject.toml and all requirements*.txt delegations must stay synchronized (PEP 508 + markers)."""
     assert check_sync_main() == 0
     deps = _extract_pyproject_core_deps(REPO_ROOT / "pyproject.toml")
+    runtime_deps = _extract_req_lines(REPO_ROOT / "requirements-runtime.txt")
     parsed = [Requirement(d) for d in deps]
+    runtime_parsed = [Requirement(d) for d in runtime_deps]
+
     # Validate filelock Py 3.10 vs >=3.11 split
-    assert any(r.name == "filelock" and r.marker and r.marker.evaluate({"python_version": "3.10"}) and "4.1.0" in str(r.specifier) for r in parsed)
-    assert any(r.name == "filelock" and r.marker and r.marker.evaluate({"python_version": "3.11"}) and "4.3.0" in str(r.specifier) for r in parsed)
+    assert any(
+        canonicalize_name(r.name) == "filelock"
+        and r.marker
+        and r.marker.evaluate({"python_version": "3.10"})
+        and r.specifier.contains(Version("4.1.0"))
+        for r in parsed
+    )
+    assert any(
+        canonicalize_name(r.name) == "filelock"
+        and r.marker
+        and r.marker.evaluate({"python_version": "3.11"})
+        and r.specifier.contains(Version("4.3.0"))
+        and not r.specifier.contains(Version("4.2.1"))
+        for r in parsed
+    )
+
     # Validate torch Py <3.13 (<2.16.0; torch 2.16.0 requires >=3.11) vs >=3.13 (<2.17.0) split across matrix
-    torch_reqs = [r for r in parsed if r.name == "torch"]
+    torch_reqs = [r for r in parsed if canonicalize_name(r.name) == "torch"]
     for pv in ("3.10", "3.11", "3.12"):
         matched = [r for r in torch_reqs if r.marker and r.marker.evaluate({"python_version": pv})]
         assert len(matched) == 1
-        assert "2.15.0" in matched[0].specifier and "2.16.0" not in matched[0].specifier
+        assert matched[0].specifier.contains(Version("2.15.0"))
+        assert not matched[0].specifier.contains(Version("2.16.0"))
     matched_313 = [r for r in torch_reqs if r.marker and r.marker.evaluate({"python_version": "3.13"})]
     assert len(matched_313) == 1
-    assert "2.16.0" in matched_313[0].specifier and "2.17.0" not in matched_313[0].specifier
-    # PR #57 deferred: starlette 1.7.0 / 1.11.2 both declare httpx<0.29.0,>=0.27.0
-    httpx_reqs = [r for r in parsed if r.name == "httpx"]
-    assert len(httpx_reqs) == 1
-    assert "0.28.1" in httpx_reqs[0].specifier and "0.29.0" not in httpx_reqs[0].specifier
+    assert matched_313[0].specifier.contains(Version("2.16.0"))
+    assert not matched_313[0].specifier.contains(Version("2.17.0"))
 
-    # Negative check: swapped Python markers (as in PR #63) MUST fail semantic comparison
+    # Anchor HTTPX policy dynamically to pyproject.toml and confirm runtime manifest agrees exactly
+    httpx_reqs = [r for r in parsed if canonicalize_name(r.name) == "httpx"]
+    runtime_httpx_reqs = [r for r in runtime_parsed if canonicalize_name(r.name) == "httpx"]
+    assert len(httpx_reqs) == 1 and len(runtime_httpx_reqs) == 1
+    assert httpx_reqs[0].specifier == runtime_httpx_reqs[0].specifier
+    assert httpx_reqs[0].marker == runtime_httpx_reqs[0].marker
+    assert httpx_reqs[0].specifier.contains(Version("0.28.1"))
+    assert not httpx_reqs[0].specifier.contains(Version("0.26.9"))
+
+    # PEP 508 semantic equivalence (quotes, whitespace, specifier order, canonicalized package name/extras)
+    ok_equiv, equiv_diffs = compare_dependency_lists(
+        ["torch>=2.2.0,<2.16.0; python_version < '3.13'", "Uvicorn[standard]>=0.30.0"],
+        ["torch<2.16.0,>=2.2.0; python_version<\"3.13\"", "uvicorn[STANDARD]>=0.30.0"],
+    )
+    assert ok_equiv and equiv_diffs == []
+
+    # Negative checks: swapped markers (PR #63), wrong bounds, missing/extra, and duplicates MUST fail
     ok_swapped, diffs = compare_dependency_lists(
         ["torch>=2.2.0,<2.16.0; python_version < '3.13'", "torch>=2.5.0,<2.17.0; python_version >= '3.13'"],
         ["torch>=2.2.0,<2.17.0; python_version < '3.13'", "torch>=2.5.0,<2.16.0; python_version >= '3.13'"],
     )
     assert not ok_swapped and len(diffs) == 4
 
+    ok_bounds, bound_diffs = compare_dependency_lists(
+        ["httpx>=0.27.0,<0.30.0"],
+        ["httpx>=0.26.0,<0.30.0"],
+    )
+    assert not ok_bounds and len(bound_diffs) == 2
+
+    ok_missing, missing_diffs = compare_dependency_lists(
+        ["httpx>=0.27.0,<0.30.0", "requests>=2.32.0"],
+        ["httpx>=0.27.0,<0.30.0"],
+    )
+    assert not ok_missing and any("Only in pyproject.toml" in d for d in missing_diffs)
+
+    ok_extra, extra_diffs = compare_dependency_lists(
+        ["httpx>=0.27.0,<0.30.0"],
+        ["httpx>=0.27.0,<0.30.0", "unexpected-pkg>=1.0.0"],
+    )
+    assert not ok_extra and any("Only in requirements-runtime.txt" in d for d in extra_diffs)
+
+    ok_dup, dup_diffs = compare_dependency_lists(
+        ["httpx>=0.27.0,<0.30.0"],
+        ["httpx>=0.27.0,<0.30.0", "httpx>=0.27.0,<0.30.0"],
+    )
+    assert not ok_dup and any("requirements-runtime.txt" in d for d in dup_diffs)
+
 
 @pytest.mark.unit
 @pytest.mark.security
 def test_lockfile_validation_detects_missing_and_incompatible_pins(tmp_path: Path) -> None:
-    """validate_lockfile_against_runtime catches missing deps and httpx/filelock mismatches."""
-    # Starlette 1.7.0 / 1.11.2 require httpx<0.29.0,>=0.27.0, so httpx==0.29.0 must remain rejected.
-    deps = _extract_pyproject_core_deps(REPO_ROOT / "pyproject.toml")
+    """validate_lockfile_against_runtime enforces PEP 508/440 bounds, markers, hashes, and manifest freshness."""
+    pyproject_path = REPO_ROOT / "pyproject.toml"
+    deps = _extract_pyproject_core_deps(pyproject_path)
+    httpx_spec = next(Requirement(d).specifier for d in deps if canonicalize_name(Requirement(d).name) == "httpx")
+    upper_bounds = sorted(Version(s.version) for s in httpx_spec if s.operator in {"<", "<="})
+    lower_bounds = sorted(Version(s.version) for s in httpx_spec if s.operator in {">", ">="})
+    assert upper_bounds and lower_bounds
+    first_incompatible_high = str(upper_bounds[0])
+    first_incompatible_low = f"{lower_bounds[0].major}.{max(lower_bounds[0].minor - 1, 0)}.0"
+
+    # Incompatible pins (at upper bound of active httpx policy, below filelock >=3.11 lower bound, missing requests)
     bad_lock = tmp_path / "bad-lock.txt"
     bad_lock.write_text(
-        "torch==2.15.0\nhttpx==0.29.0\nfilelock==4.2.1\n",
+        f"torch==2.15.0\nhttpx=={first_incompatible_high}\nfilelock==4.2.1\n",
         encoding="utf-8",
     )
-    res = validate_lockfile_against_runtime(deps, bad_lock)
+    res = validate_lockfile_against_runtime(deps, bad_lock, require_hashes=True)
     assert res["valid"] is False
     assert "requests" in res["missing_runtime_packages"]
-    assert any("httpx==0.29.0" in c for c in res["version_conflicts"])
+    assert any(f"httpx=={first_incompatible_high}" in c for c in res["version_conflicts"])
     assert any("filelock==4.2.1" in c for c in res["version_conflicts"])
+    assert len(res["missing_hashes"]) == 3
 
+    # Missing httpx and below-lower-bound httpx MUST fail
+    missing_httpx_lock = tmp_path / "missing-httpx-lock.txt"
+    missing_httpx_lock.write_text("requests==2.32.5\n", encoding="utf-8")
+    missing_res = validate_lockfile_against_runtime(deps, missing_httpx_lock)
+    assert missing_res["valid"] is False
+    assert "httpx" in missing_res["missing_runtime_packages"]
+
+    low_httpx_lock = tmp_path / "low-httpx-lock.txt"
+    low_httpx_lock.write_text(f"httpx=={first_incompatible_low}\n", encoding="utf-8")
+    low_res = validate_lockfile_against_runtime(deps, low_httpx_lock)
+    assert any(f"httpx=={first_incompatible_low}" in c for c in low_res["version_conflicts"])
+
+    # Python-specific marker evaluation for torch (<3.13 excludes 2.16.0; >=3.13 allows 2.16.0 and excludes 2.17.0)
+    marker_lock = tmp_path / "marker-lock.txt"
+    marker_lock.write_text(
+        "torch==2.16.0+cpu ; python_version >= \"3.13\"\n"
+        "torch==2.15.0+cpu ; python_version < \"3.13\"\n"
+        "filelock==4.2.1 ; python_version < \"3.11\"\n"
+        "filelock==4.3.0 ; python_version >= \"3.11\"\n"
+        "httpx==0.28.1\n",
+        encoding="utf-8",
+    )
+    for pv in ("3.10", "3.11", "3.12", "3.13"):
+        mv_res = validate_lockfile_against_runtime(deps, marker_lock, python_version=pv)
+        assert mv_res["version_conflicts"] == [], f"Unexpected conflicts for Python {pv}: {mv_res['version_conflicts']}"
+
+    bad_torch_marker_lock = tmp_path / "bad-torch-marker.txt"
+    bad_torch_marker_lock.write_text("torch==2.16.0+cpu ; python_version < \"3.13\"\n", encoding="utf-8")
+    bad_tm_311 = validate_lockfile_against_runtime(deps, bad_torch_marker_lock, python_version="3.11")
+    assert any("torch==2.16.0+cpu" in c for c in bad_tm_311["version_conflicts"])
+
+    bad_torch_high_lock = tmp_path / "bad-torch-high.txt"
+    bad_torch_high_lock.write_text("torch==2.17.0+cpu ; python_version >= \"3.13\"\n", encoding="utf-8")
+    bad_tm_313 = validate_lockfile_against_runtime(deps, bad_torch_high_lock, python_version="3.13")
+    assert any("torch==2.17.0+cpu" in c for c in bad_tm_313["version_conflicts"])
+
+    # Stale lockfile manifest SHA-256 detection
+    stale_lock = tmp_path / "stale-lock.txt"
+    stale_sha = "0" * 64
+    stale_lock.write_text(
+        f"# Source-Manifest: pyproject.toml (sha256:{stale_sha})\nhttpx==0.28.1\n",
+        encoding="utf-8",
+    )
+    stale_res = validate_lockfile_against_runtime(deps, stale_lock, pyproject_path=pyproject_path)
+    assert stale_res["valid"] is False
+    assert stale_res["stale_manifest"] is True
+    assert stale_res["manifest_sha256"] == stale_sha
+    assert stale_res["expected_manifest_sha256"] == hashlib.sha256(pyproject_path.read_bytes()).hexdigest()
+
+    # Committed lockfile must be valid, hash-verified, and synchronized with pyproject.toml
     real_lock = REPO_ROOT / "requirements-lock.txt"
-    real_res = validate_lockfile_against_runtime(deps, real_lock)
-    assert real_res["valid"] is True
+    real_res = validate_lockfile_against_runtime(
+        deps,
+        real_lock,
+        pyproject_path=pyproject_path,
+        require_hashes=True,
+    )
+    assert real_res["valid"] is True, real_res
     assert real_res["missing_runtime_packages"] == []
     assert real_res["version_conflicts"] == []
+    assert real_res["stale_manifest"] is False
+    assert real_res["missing_hashes"] == []
     real_text = real_lock.read_text(encoding="utf-8")
     assert "--hash=sha256:" in real_text
     assert "# WARNING:" not in real_text
+
+
+@pytest.mark.unit
+@pytest.mark.security
+def test_httpx_boundary_policy_matrix(tmp_path: Path) -> None:
+    """Validate HTTPX 0.28.1, 0.29.0, and 0.30.0 against both active policy and range contracts."""
+    deps = _extract_pyproject_core_deps(REPO_ROOT / "pyproject.toml")
+    httpx_req = next(Requirement(d) for d in deps if canonicalize_name(Requirement(d).name) == "httpx")
+    other_deps = [d for d in deps if canonicalize_name(Requirement(d).name) != "httpx"]
+
+    # Proposed widened range (>=0.27.0,<0.30.0) accepts 0.28.1 and 0.29.0, rejects 0.30.0
+    widened_deps = [*other_deps, "httpx>=0.27.0,<0.30.0"]
+    for ver, should_allow in (("0.28.1", True), ("0.29.0", True), ("0.30.0", False)):
+        lf = tmp_path / f"httpx-{ver}.txt"
+        lf.write_text(f"httpx=={ver}\n", encoding="utf-8")
+        res_w = validate_lockfile_against_runtime(widened_deps, lf)
+        has_conflict = any(f"httpx=={ver}" in c for c in res_w["version_conflicts"])
+        assert has_conflict is (not should_allow)
+
+        # Active policy check matches pyproject.toml's authoritative specifier
+        res_active = validate_lockfile_against_runtime([httpx_req.name + str(httpx_req.specifier)], lf)
+        expected_ok = httpx_req.specifier.contains(Version(ver), prereleases=True)
+        assert res_active["valid"] is expected_ok
 
 
 @pytest.mark.unit

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+from collections import Counter
 from pathlib import Path
 from typing import List, Tuple
 
@@ -12,6 +13,19 @@ from packaging.utils import canonicalize_name
 ROOT = Path(__file__).resolve().parents[2]
 
 
+def _strip_inline_comment(line: str) -> str:
+    in_quote: str | None = None
+    for idx, ch in enumerate(line):
+        if ch in ("'", '"'):
+            if in_quote is None:
+                in_quote = ch
+            elif in_quote == ch:
+                in_quote = None
+        elif ch == "#" and in_quote is None:
+            return line[:idx].strip()
+    return line.strip()
+
+
 def _extract_pyproject_core_deps(pyproject_path: Path) -> List[str]:
     text = pyproject_path.read_text(encoding="utf-8")
     m = re.search(r"^dependencies\s*=\s*\[(.*?)^\]", text, re.MULTILINE | re.DOTALL)
@@ -19,8 +33,8 @@ def _extract_pyproject_core_deps(pyproject_path: Path) -> List[str]:
         raise ValueError("Could not locate [project].dependencies array in pyproject.toml")
     deps: List[str] = []
     for raw_line in m.group(1).splitlines():
-        line = raw_line.strip()
-        if not line or line.startswith("#"):
+        line = _strip_inline_comment(raw_line.strip())
+        if not line:
             continue
         if line.endswith(","):
             line = line[:-1].strip()
@@ -32,8 +46,8 @@ def _extract_pyproject_core_deps(pyproject_path: Path) -> List[str]:
 def _extract_req_lines(req_path: Path) -> List[str]:
     lines: List[str] = []
     for raw_line in req_path.read_text(encoding="utf-8").splitlines():
-        line = raw_line.strip()
-        if not line or line.startswith("#"):
+        line = _strip_inline_comment(raw_line.strip())
+        if not line:
             continue
         lines.append(line)
     return lines
@@ -48,18 +62,20 @@ def _normalize_requirement(spec: str) -> Tuple[str, Tuple[str, ...], str, str]:
 
 
 def compare_dependency_lists(pyproject_deps: List[str], runtime_deps: List[str]) -> Tuple[bool, List[str]]:
-    """Compare two PEP 508 requirement lists semantically, including Python markers."""
-    norm_py = sorted(_normalize_requirement(s) for s in pyproject_deps)
-    norm_rt = sorted(_normalize_requirement(s) for s in runtime_deps)
-    if norm_py == norm_rt:
+    """Compare two PEP 508 requirement lists semantically, including Python markers and multiplicity."""
+    counts_py = Counter(_normalize_requirement(s) for s in pyproject_deps)
+    counts_rt = Counter(_normalize_requirement(s) for s in runtime_deps)
+    if counts_py == counts_rt:
         return True, []
-    set_py = set(norm_py)
-    set_rt = set(norm_rt)
     diffs: List[str] = []
-    for item in sorted(set_py - set_rt):
-        diffs.append(f"Only in pyproject.toml: {item}")
-    for item in sorted(set_rt - set_py):
-        diffs.append(f"Only in requirements-runtime.txt: {item}")
+    for item in sorted(counts_py.keys() | counts_rt.keys()):
+        delta = counts_py[item] - counts_rt[item]
+        if delta > 0:
+            suffix = f" (x{delta})" if delta > 1 else ""
+            diffs.append(f"Only in pyproject.toml: {item}{suffix}")
+        elif delta < 0:
+            suffix = f" (x{-delta})" if delta < -1 else ""
+            diffs.append(f"Only in requirements-runtime.txt: {item}{suffix}")
     return False, diffs
 
 

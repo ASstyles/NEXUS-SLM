@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import math
 import re
@@ -12,6 +13,11 @@ from datetime import datetime, timezone
 from enum import Enum
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional, Tuple
+
+from packaging.markers import Marker
+from packaging.requirements import Requirement
+from packaging.utils import canonicalize_name
+from packaging.version import Version
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_EXCEPTIONS_PATH = REPO_ROOT / "security" / "dependency_exceptions.json"
@@ -39,8 +45,6 @@ NETWORK_ERROR_INDICATORS = (
     "network is unreachable",
     "temporary failure in name resolution",
 )
-
-PEP508_REQ_RE = re.compile(r"^([A-Za-z0-9][A-Za-z0-9._-]*)\s*(.*)$")
 
 
 def classify_scan_failure(stderr_text: str, returncode: int) -> ScanStatus:
@@ -340,53 +344,149 @@ def validate_sbom_json(sbom_path: Path) -> Dict[str, Any]:
     }
 
 
+SUPPORTED_PYTHON_VERSIONS: Tuple[str, ...] = ("3.10", "3.11", "3.12", "3.13", "3.14", "3.15")
+LOCKFILE_TARGET_PY_RE = re.compile(r"^#\s*Target-Environment:\s*Python\s+(\d+\.\d+)", re.MULTILINE)
+LOCKFILE_MANIFEST_SHA_RE = re.compile(r"^#\s*Source-Manifest:\s*pyproject\.toml\s*\(sha256:([0-9a-f]{64})\)", re.MULTILINE)
+
+
+def _extract_lockfile_header(lockfile_path: Path) -> Dict[str, Optional[str]]:
+    """Extract target Python version and source manifest SHA-256 metadata from lockfile header."""
+    text = lockfile_path.read_text(encoding="utf-8")
+    header_lines = "\n".join(line for line in text.splitlines()[:20] if line.startswith("#"))
+    py_match = LOCKFILE_TARGET_PY_RE.search(header_lines)
+    sha_match = LOCKFILE_MANIFEST_SHA_RE.search(header_lines)
+    return {
+        "target_python": py_match.group(1) if py_match else None,
+        "source_manifest_sha256": sha_match.group(1) if sha_match else None,
+    }
+
+
+def parse_lockfile_entries(lockfile_path: Path) -> List[Dict[str, Any]]:
+    """Parse exact package==version entries, optional markers, and SHA-256 hashes from a lockfile."""
+    entries: List[Dict[str, Any]] = []
+    current: Optional[Dict[str, Any]] = None
+    for raw_line in lockfile_path.read_text(encoding="utf-8").splitlines():
+        stripped = raw_line.strip()
+        if not stripped or stripped.startswith("#"):
+            continue
+        if stripped.startswith("--hash="):
+            if current is not None:
+                hash_val = stripped.split("--hash=", 1)[1].rstrip("\\").strip()
+                current["hashes"].append(hash_val)
+            continue
+        if stripped.startswith("-"):
+            continue
+        cleaned = stripped.split("\\")[0].strip().split("#")[0].strip()
+        if "==" in cleaned:
+            pkg_part, rest = cleaned.split("==", 1)
+            ver_part, _, marker_part = rest.partition(";")
+            pkg = canonicalize_name(pkg_part.split("[")[0].strip())
+            ver = ver_part.strip()
+            marker = marker_part.strip()
+            current = {
+                "package": pkg,
+                "version": ver,
+                "marker": marker,
+                "hashes": [],
+            }
+            entries.append(current)
+    return entries
+
+
 def parse_lockfile_pins(lockfile_path: Path) -> Dict[str, str]:
     """Parse exact package==version pins from a pip/pip-compile lockfile (supports multi-line --hash entries)."""
     pins: Dict[str, str] = {}
-    for raw_line in lockfile_path.read_text(encoding="utf-8").splitlines():
-        line = raw_line.strip()
-        if not line or line.startswith(("#", "-", "--hash=")):
-            continue
-        cleaned = line.split("\\")[0].strip().split("#")[0].strip()
-        if "==" in cleaned:
-            pkg_raw, ver_raw = cleaned.split("==", 1)
-            pkg = pkg_raw.split("[")[0].strip().lower().replace("_", "-")
-            ver = ver_raw.split(";")[0].strip()
-            pins[pkg] = ver
+    for entry in parse_lockfile_entries(lockfile_path):
+        pins[entry["package"]] = entry["version"]
     return pins
+
+
+def _marker_matches(marker_str: str, python_version: str) -> bool:
+    if not marker_str:
+        return True
+    return Marker(marker_str).evaluate({"python_version": python_version})
 
 
 def validate_lockfile_against_runtime(
     pyproject_deps: Iterable[str],
     lockfile_path: Path,
+    *,
+    python_version: Optional[str] = None,
+    pyproject_path: Optional[Path] = None,
+    require_hashes: bool = False,
 ) -> Dict[str, Any]:
-    """Verify every unconditional runtime package in pyproject.toml is present and compatible in lockfile."""
-    pins = parse_lockfile_pins(lockfile_path)
+    """Verify runtime packages in pyproject.toml match lockfile pins using PEP 508/440 semantics."""
+    entries = parse_lockfile_entries(lockfile_path)
+    entries_by_pkg: Dict[str, List[Dict[str, Any]]] = {}
+    missing_hashes: List[str] = []
+    for entry in entries:
+        entries_by_pkg.setdefault(entry["package"], []).append(entry)
+        if require_hashes and not any(h.startswith("sha256:") for h in entry["hashes"]):
+            missing_hashes.append(f"{entry['package']}=={entry['version']}")
+
+    header = _extract_lockfile_header(lockfile_path)
+    expected_sha: Optional[str] = None
+    header_sha = header["source_manifest_sha256"]
+    stale_manifest = False
+    if pyproject_path is not None:
+        expected_sha = hashlib.sha256(pyproject_path.read_bytes()).hexdigest()
+        stale_manifest = header_sha != expected_sha
+
+    if python_version is not None:
+        eval_versions: Tuple[str, ...] = (python_version,)
+        presence_versions: Tuple[str, ...] = (python_version,)
+    else:
+        eval_versions = SUPPORTED_PYTHON_VERSIONS
+        if header["target_python"]:
+            presence_versions = (header["target_python"],)
+        else:
+            presence_versions = ("3.11", "3.13")
+
     missing: List[str] = []
+    seen_missing: set[str] = set()
     conflicts: List[str] = []
+    seen_conflicts: set[str] = set()
 
     for spec in pyproject_deps:
-        spec_clean, _, marker = spec.partition(";")
-        if "python_version <" in marker:
-            continue
-        m = PEP508_REQ_RE.match(spec_clean.strip())
-        if not m:
-            continue
-        pkg = m.group(1).split("[")[0].strip().lower().replace("_", "-")
-        bounds = m.group(2).strip()
-        if pkg not in pins:
-            missing.append(pkg)
-            continue
-        if "httpx" == pkg and "<0.29.0" in bounds and pins[pkg] >= "0.29.0":
-            conflicts.append(f"{pkg}=={pins[pkg]} violates {spec_clean.strip()}")
-        elif pkg == "filelock" and ">=4.3.0" in bounds and tuple(int(p) for p in pins[pkg].split(".")[:3]) < (4, 3, 0):
-            conflicts.append(f"{pkg}=={pins[pkg]} violates {spec_clean.strip()}")
+        req = Requirement(spec)
+        pkg = canonicalize_name(req.name)
+        req_marker = str(req.marker) if req.marker is not None else ""
+        pkg_entries = entries_by_pkg.get(pkg, [])
 
+        for pv in presence_versions:
+            if not _marker_matches(req_marker, pv):
+                continue
+            has_matching_entry = any(_marker_matches(e["marker"], pv) for e in pkg_entries)
+            if not has_matching_entry and pkg not in seen_missing:
+                seen_missing.add(pkg)
+                missing.append(pkg)
+
+        for entry in pkg_entries:
+            ver_obj = Version(entry["version"])
+            for pv in eval_versions:
+                if not _marker_matches(req_marker, pv) or not _marker_matches(entry["marker"], pv):
+                    continue
+                if not req.specifier.contains(ver_obj, prereleases=True):
+                    msg = f"{pkg}=={entry['version']} violates {req} (python {pv})"
+                    if msg not in seen_conflicts:
+                        seen_conflicts.add(msg)
+                        conflicts.append(msg)
+
+    locked_count = len({e["package"] for e in entries})
     return {
-        "valid": len(missing) == 0 and len(conflicts) == 0,
-        "locked_package_count": len(pins),
+        "valid": (
+            len(missing) == 0
+            and len(conflicts) == 0
+            and not stale_manifest
+            and len(missing_hashes) == 0
+        ),
+        "locked_package_count": locked_count,
         "missing_runtime_packages": missing,
         "version_conflicts": conflicts,
+        "stale_manifest": stale_manifest,
+        "missing_hashes": missing_hashes,
+        "manifest_sha256": header_sha,
+        "expected_manifest_sha256": expected_sha,
     }
 
 
