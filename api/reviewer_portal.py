@@ -29,7 +29,13 @@ async def get_canonical_human_eval_status():
 
     csv_p = Path(os.environ.get("NEXUS_CANONICAL_EVAL_CSV", str(ROOT / "evaluation/annotation_dataset_template.csv")))
     store = CanonicalAnnotationStore(csv_p)
-    return store.get_progress_summary()
+    summary = store.get_progress_summary()
+    # Match hardened /api/status redaction: omit local filesystem path and internal audit head hash.
+    summary.pop("csv_path", None)
+    ac = summary.get("audit_chain")
+    if isinstance(ac, dict):
+        summary["audit_chain"] = {"valid": bool(ac.get("valid")), "entries": int(ac.get("entries", 0))}
+    return summary
 
 
 def _require_reviewer(

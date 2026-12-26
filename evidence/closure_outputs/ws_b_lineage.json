@@ -1,0 +1,20 @@
+{
+  "schema_version": "data_lineage_summary_v1",
+  "generated_at_utc": "2026-12-26T14:10:33.389266+00:00",
+  "source_artifact": "C:\\Users\\avira\\Desktop\\NEXUS-SLM\\evidence\\data_governance\\v5_complete_lineage_audit.json",
+  "commercial_readiness_verdict": "RESEARCH_ONLY",
+  "verdict_reasons": [
+    "Full data/v5/ contains 1,476 CC-BY-NC-SA-4.0 rows (35.62%) and 285 LICENSE_UNVERIFIED rows (6.88%).",
+    "data/v5_commercial_subset/ contains 0 real public Hindi/Hinglish rows (all HI/HG rows in commercial subset are repo-authored Apache-2.0 curated stress/challenge rows).",
+    "hpe-ai/customer-complaints HF wrapper lacks an explicit license metadata tag; underlying US CFPB narratives are public domain (17 U.S.C. \u00a7 105 / CC0 1.0) and should be pulled directly from consumerfinance.gov in future commercial rebuilds.",
+    "All trained V5 baseline and closure models used full data/v5/ including CC-BY-NC-SA-4.0 training data."
+  ],
+  "isolation_check_passed": true,
+  "commercial_rows_verified": 2383,
+  "nc_sa_leak_count": 0,
+  "license_unverified_leak_count": 0,
+  "mutated_vs_frozen_v5_count": 0,
+  "real_public_hi_hg_in_commercial": 0,
+  "data_v5_total_rows": 4144,
+  "provenance_count": 9
+}

@@ -3,7 +3,7 @@
 # containing patched sqlite3 (CVE-2025-7458) and zlib (CVE-2023-45853).
 # Refresh digest via `docker buildx imagetools inspect python:3.15-slim-trixie` / Dependabot.
 
-FROM python:3.15-slim-trixie@sha256:08a4c22c92b79ec821a7ad49768480039ee5b7accac3955228e75366e30abc8e AS builder
+FROM python:3.15-slim-trixie@sha256:0f67aa500f18586fe4e9bb124c4431661e28e5254fddab76027fc8b8fc751b8a AS builder
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
@@ -29,7 +29,7 @@ ARG INSTALL_NEURAL=false
 ARG INSTALL_ONNX=false
 ARG INSTALL_GGUF=false
 COPY requirements-runtime.txt pyproject.toml ./
-RUN /usr/local/bin/python -m pip --python /opt/venv install --no-cache-dir --index-url https://download.pytorch.org/whl/cpu "torch>=2.5.0,<2.16.0" \
+RUN /usr/local/bin/python -m pip --python /opt/venv install --no-cache-dir --index-url https://download.pytorch.org/whl/cpu "torch>=2.5.0,<2.17.0" \
     && /usr/local/bin/python -m pip --python /opt/venv install --no-cache-dir -r requirements-runtime.txt \
     && if [ "$INSTALL_NEURAL" = "true" ]; then /usr/local/bin/python -m pip --python /opt/venv install --no-cache-dir ".[neural]"; fi \
     && if [ "$INSTALL_ONNX" = "true" ]; then /usr/local/bin/python -m pip --python /opt/venv install --no-cache-dir ".[onnx]"; fi \
@@ -42,7 +42,7 @@ RUN /opt/venv/bin/python /tmp/verify_docker_image.py --builder-venv /opt/venv \
     && rm -f /tmp/verify_docker_image.py
 
 
-FROM python:3.15-slim-trixie@sha256:08a4c22c92b79ec821a7ad49768480039ee5b7accac3955228e75366e30abc8e AS runtime
+FROM python:3.15-slim-trixie@sha256:0f67aa500f18586fe4e9bb124c4431661e28e5254fddab76027fc8b8fc751b8a AS runtime
 
 LABEL org.opencontainers.image.title="NEXUS-SLM API" \
       org.opencontainers.image.description="Multilingual Support Ticket Triage SLM Production Inference API" \

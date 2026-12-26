@@ -1,0 +1,92 @@
+........................................................................ [ 11%]
+........................................................................ [ 23%]
+.............................................F.......................... [ 35%]
+........................................................................ [ 46%]
+........................................................................ [ 58%]
+........................................................................ [ 70%]
+........................................................................ [ 82%]
+........................................................................ [ 93%]
+......................................                                   [100%]
+================================== FAILURES ===================================
+____ test_gap04_qa_roster_sanitized_queue_hmac_rotation_and_env_isolation _____
+tests\test_gap04_deployment_readiness.py:304: in test_gap04_qa_roster_sanitized_queue_hmac_rotation_and_env_isolation
+    assert r_rev.status_code == 200
+E   assert 401 == 200
+E    +  where 401 = <Response [401 Unauthorized]>.status_code
+---------------------------- Captured stdout call -----------------------------
+{"timestamp": "2026-12-26T14:13:26.945482+00:00", "level": "INFO", "logger": "api.main", "message": "Initializing NEXUS-SLM inference service..."}
+{"timestamp": "2026-12-26T14:13:27.113906+00:00", "level": "INFO", "logger": "api.main", "message": "Service running with verified deterministic heuristic fallback for nexus-qlora-v1."}
+{"timestamp": "2026-12-26T14:13:27.266775+00:00", "level": "INFO", "logger": "api.main", "message": "Shutting down NEXUS-SLM inference service..."}
+------------------------------ Captured log call ------------------------------
+INFO     api.main:main.py:337 Initializing NEXUS-SLM inference service...
+INFO     api.main:main.py:343 Service running with verified deterministic heuristic fallback for nexus-qlora-v1.
+INFO     api.main:main.py:347 Shutting down NEXUS-SLM inference service...
+============================== warnings summary ===============================
+.venv\lib\site-packages\fastapi\testclient.py:1
+  C:\Users\avira\Desktop\NEXUS-SLM\.venv\lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+tests/test_gap02_closure_full_system.py: 2 warnings
+tests/test_gap02_human_evaluation.py: 4 warnings
+tests/test_gap02_portal_hardening.py: 4 warnings
+tests/test_gap02a_ai_judge.py: 295 warnings
+tests/test_gap02a_kaggle_backend.py: 439 warnings
+tests/test_phase3_human_eval.py: 4 warnings
+tests/test_research_runner_smoke.py: 1 warning
+  C:\Users\avira\Desktop\NEXUS-SLM\.venv\lib\site-packages\sklearn\metrics\_classification.py:534: UserWarning: A single label was found in 'y_true' and 'y_pred'. For the confusion matrix to have the correct shape, use the 'labels' parameter to pass all known labels.
+    warnings.warn(
+
+tests/test_gap03_cpu_optimization.py::test_work_dtype_supports_pytorch_dynamic_int8_quantization
+  C:\Users\avira\Desktop\NEXUS-SLM\tests\test_gap03_cpu_optimization.py:39: DeprecationWarning: torch.ao.quantization is deprecated and will be removed in 2.10. 
+  For migrations of users: 
+  1. Eager mode quantization (torch.ao.quantization.quantize, torch.ao.quantization.quantize_dynamic), please migrate to use torchao eager mode quantize_ API instead 
+  2. FX graph mode quantization (torch.ao.quantization.quantize_fx.prepare_fx,torch.ao.quantization.quantize_fx.convert_fx, please migrate to use torchao pt2e quantization API instead (prepare_pt2e, convert_pt2e) 
+  3. pt2e quantization has been migrated to torchao (https://github.com/pytorch/ao/tree/main/torchao/quantization/pt2e) 
+  see https://github.com/pytorch/ao/issues/2259 for more details
+    q_model: Any = torch.ao.quantization.quantize_dynamic(model, {nn.Linear}, dtype=torch.qint8)
+
+tests/test_gap03_cpu_optimization.py::test_work_dtype_supports_pytorch_dynamic_int8_quantization
+  C:\Users\avira\Desktop\NEXUS-SLM\.venv\lib\site-packages\torch\ao\quantization\quantize.py:570: DeprecationWarning: torch.ao.quantization is deprecated and will be removed in 2.10. 
+  For migrations of users: 
+  1. Eager mode quantization (torch.ao.quantization.quantize, torch.ao.quantization.quantize_dynamic), please migrate to use torchao eager mode quantize_ API instead 
+  2. FX graph mode quantization (torch.ao.quantization.quantize_fx.prepare_fx,torch.ao.quantization.quantize_fx.convert_fx, please migrate to use torchao pt2e quantization API instead (prepare_pt2e, convert_pt2e) 
+  3. pt2e quantization has been migrated to torchao (https://github.com/pytorch/ao/tree/main/torchao/quantization/pt2e) 
+  see https://github.com/pytorch/ao/issues/2259 for more details
+    convert(model, mapping, inplace=True)
+
+tests/test_gap03_cpu_optimization.py::test_work_dtype_supports_pytorch_dynamic_int8_quantization
+  C:\Users\avira\Desktop\NEXUS-SLM\.venv\lib\site-packages\torch\ao\nn\quantized\modules\utils.py:72: UserWarning: torch.quantize_per_tensor, torch.quantize_per_channel and other quantized tensor creation functions that produce tensors with dtype torch.quint8, torch.qint8, and torch.qint32 are deprecated and will be removed in a future PyTorch release. Please see https://github.com/pytorch/pytorch/issues/184982 for more information. (Triggered internally at C:\actions-runner\_work\pytorch\pytorch\aten\src\ATen\quantized\Quantizer.cpp:116.)
+    qweight = torch.quantize_per_tensor(
+
+tests/test_gap03_cpu_optimization.py::test_onnx_export_parity_and_checkpoint_loading
+  C:\Users\avira\Desktop\NEXUS-SLM\src\inference\engine.py:512: DeprecationWarning: You are using the legacy TorchScript-based ONNX export. Starting in PyTorch 2.9, the new torch.export-based ONNX exporter has become the default. Learn more about the new export logic: https://docs.pytorch.org/docs/stable/onnx_export.html. For exporting control flow: https://pytorch.org/tutorials/beginner/onnx/export_control_flow_model_to_onnx_tutorial.html
+    torch.onnx.export(
+
+tests/test_gap03_cpu_optimization.py::test_onnx_export_parity_and_checkpoint_loading
+  C:\Users\avira\Desktop\NEXUS-SLM\.venv\lib\site-packages\torch\onnx\_internal\torchscript_exporter\utils.py:218: DeprecationWarning: The feature will be removed. Please remove usage of this function
+    setup_onnx_logging(verbose) as log_ctx,
+
+tests/test_gap03_cpu_optimization.py::test_onnx_export_parity_and_checkpoint_loading
+  C:\Users\avira\Desktop\NEXUS-SLM\.venv\lib\site-packages\torch\nn\modules\rnn.py:328: TracerWarning: Converting a tensor to a Python boolean might cause the trace to be incorrect. We can't record the data flow of Python values, so this value will be treated as a constant in the future. This means that the trace might not generalize to other inputs!
+    if self.input_size != input.size(-1):
+
+tests/test_gap03_cpu_optimization.py::test_onnx_export_parity_and_checkpoint_loading
+  C:\Users\avira\Desktop\NEXUS-SLM\.venv\lib\site-packages\torch\nn\modules\rnn.py:361: TracerWarning: Converting a tensor to a Python boolean might cause the trace to be incorrect. We can't record the data flow of Python values, so this value will be treated as a constant in the future. This means that the trace might not generalize to other inputs!
+    if hx.size() != expected_hidden_size:
+
+tests/test_gap03_cpu_optimization.py::test_onnx_export_parity_and_checkpoint_loading
+  C:\Users\avira\Desktop\NEXUS-SLM\.venv\lib\site-packages\torch\onnx\_internal\torchscript_exporter\symbolic_opset9.py:4604: UserWarning: Exporting a model to ONNX with a batch_size other than 1, with a variable length with GRU can cause an error when running the ONNX model with a different batch size. Make sure to save the model with a batch size of 1, or define the initial states (h0/c0) as inputs of the model. 
+    return _generic_rnn(
+
+tests/test_nexus_governance_cli.py: 28 warnings
+  C:\Users\avira\Desktop\NEXUS-SLM\.venv\lib\site-packages\sklearn\metrics\_classification.py:98: UserWarning: The number of unique classes is greater than 50% of the number of samples. `y` could represent a regression problem, not a classification problem.
+    type_true = type_of_target(y_true, input_name="y_true")
+
+tests/test_nexus_governance_cli.py: 24 warnings
+  C:\Users\avira\Desktop\NEXUS-SLM\.venv\lib\site-packages\sklearn\utils\multiclass.py:79: UserWarning: The number of unique classes is greater than 50% of the number of samples. `y` could represent a regression problem, not a classification problem.
+    ys_types = set(type_of_target(x) for x in ys)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_gap04_deployment_readiness.py::test_gap04_qa_roster_sanitized_queue_hmac_rotation_and_env_isolation
+1 failed, 613 passed, 31 deselected, 810 warnings in 295.83s (0:04:55)

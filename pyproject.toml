@@ -24,7 +24,7 @@ classifiers = [
 # on CPU-only hosts, then `pip install -e .`.
 dependencies = [
     "torch>=2.2.0,<2.16.0; python_version < '3.13'",
-    "torch>=2.5.0,<2.16.0; python_version >= '3.13'",
+    "torch>=2.5.0,<2.17.0; python_version >= '3.13'",
     "scikit-learn>=1.4.0",
     "scipy>=1.12.0",
     "numpy>=1.26.0,<2.4.0",

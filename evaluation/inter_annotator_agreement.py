@@ -39,6 +39,8 @@ DISALLOWED_SYNTHETIC_ANNOTATOR_TOKENS = (
     "model_",
     "claude",
     "gemini",
+    "glm",
+    "ai_judge",
 )
 
 CSV_COLUMNS: List[str] = [

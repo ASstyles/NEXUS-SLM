@@ -10,6 +10,7 @@ MAX_REDACTION_INPUT_CHARS = 100_000
 CREDIT_CARD_REGEX = re.compile(r"\b(?:\d[ -]*?){13,16}\b")
 CVV_REGEX = re.compile(r"\b(cvv|cvc|security code)[:=\s]+(\d{3,4})\b", re.IGNORECASE)
 EMAIL_REGEX = re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b")
+INTL_PHONE_REGEX = re.compile(r"\+\d{1,3}[-.\s]?(?:\d{10}|\d{3}[-.\s]\d{3}[-.\s]\d{4}|\d{5}[-.\s]\d{5})\b")
 PHONE_REGEX = re.compile(r"\b(?:\+?(\d{1,3}))?[-.\s]?(\d{10}|\d{3}[-.\s]\d{3}[-.\s]\d{4})\b")
 API_KEY_REGEX = re.compile(
     r"\b(?:bearer|token|api[_-]?key|secret)[:=\s]+([A-Za-z0-9_\-\.]{16,})\b|"
@@ -281,6 +282,11 @@ class PrivacyRedactor:
             redactions["email"] += 1
             return "[EMAIL_REDACTED]"
         sanitized = EMAIL_REGEX.sub(_email_sub, sanitized)
+
+        def _intl_phone_sub(match):
+            redactions["phone"] += 1
+            return "[PHONE_REDACTED]"
+        sanitized = INTL_PHONE_REGEX.sub(_intl_phone_sub, sanitized)
 
         sanitized, n_aadhaar = AADHAAR_REGEX.subn("[REDACTED_AADHAAR]", sanitized)
         redactions["aadhaar"] = n_aadhaar

@@ -1,0 +1,22 @@
+{
+  "schema_version": "frontend_audit_v1",
+  "generated_at_utc": "2026-12-26T14:10:41.445137+00:00",
+  "dashboard_present": true,
+  "node_modules_installed": true,
+  "next_version": "^16.5.1",
+  "react_version": "^19.3.1",
+  "scripts": [
+    "dev",
+    "build",
+    "start",
+    "lint",
+    "typecheck",
+    "test"
+  ],
+  "page_routes": [],
+  "api_routes": [],
+  "test_files": [
+    "tests/dashboard.test.tsx"
+  ],
+  "hosting_disclaimer": "Kaggle Notebooks is NOT a permanent public web host; deploy dashboard externally behind TLS."
+}

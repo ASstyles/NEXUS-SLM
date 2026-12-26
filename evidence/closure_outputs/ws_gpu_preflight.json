@@ -1,0 +1,53 @@
+{
+  "schema_version": "gpu_preflight_v1",
+  "generated_at_utc": "2026-12-26T14:10:47.487746+00:00",
+  "cuda_available": false,
+  "device": "cpu",
+  "gpu_name": "cpu",
+  "total_vram_gb": 0.0,
+  "free_vram_gb": 0.0,
+  "precision_policy": "fp32",
+  "probe_loss": 2.269091,
+  "probe_loss_finite": true,
+  "probe_step_ms": 258.377,
+  "peak_vram_mb": 0.0,
+  "atomic_checkpoint_sha256": "9de5ab82f3ed5da85f25ff0f10390e2077293edb87b08e36d7e627c75ed869f9",
+  "checkpoint_recovery_verified": true,
+  "model_strategies": {
+    "muril_cls": {
+      "mode": "frozen_encoder_or_linear_head_only",
+      "batch_size": 8,
+      "grad_accum_steps": 4,
+      "gradient_checkpointing": true,
+      "compromise_note": "GPU VRAM (0.00 GB) insufficient for full fine-tuning of muril_cls (requires ~10.0 GB). Do NOT relabel frozen-encoder probes as full fine-tuning."
+    },
+    "indicbert_v2_cls": {
+      "mode": "frozen_encoder_or_linear_head_only",
+      "batch_size": 8,
+      "grad_accum_steps": 4,
+      "gradient_checkpointing": true,
+      "compromise_note": "GPU VRAM (0.00 GB) insufficient for full fine-tuning of indicbert_v2_cls (requires ~12.0 GB). Do NOT relabel frozen-encoder probes as full fine-tuning."
+    },
+    "hing_roberta_cls": {
+      "mode": "frozen_encoder_or_linear_head_only",
+      "batch_size": 8,
+      "grad_accum_steps": 4,
+      "gradient_checkpointing": true,
+      "compromise_note": "GPU VRAM (0.00 GB) insufficient for full fine-tuning of hing_roberta_cls (requires ~8.0 GB). Do NOT relabel frozen-encoder probes as full fine-tuning."
+    },
+    "xlmr_cls": {
+      "mode": "frozen_encoder_or_linear_head_only",
+      "batch_size": 8,
+      "grad_accum_steps": 4,
+      "gradient_checkpointing": true,
+      "compromise_note": "GPU VRAM (0.00 GB) insufficient for full fine-tuning of xlmr_cls (requires ~12.0 GB). Do NOT relabel frozen-encoder probes as full fine-tuning."
+    },
+    "distil_mbert_cls": {
+      "mode": "frozen_encoder_or_linear_head_only",
+      "batch_size": 8,
+      "grad_accum_steps": 4,
+      "gradient_checkpointing": true,
+      "compromise_note": "GPU VRAM (0.00 GB) insufficient for full fine-tuning of distil_mbert_cls (requires ~6.0 GB). Do NOT relabel frozen-encoder probes as full fine-tuning."
+    }
+  }
+}

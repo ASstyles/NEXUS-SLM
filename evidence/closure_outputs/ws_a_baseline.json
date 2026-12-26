@@ -1,0 +1,135 @@
+{
+  "schema_version": "baseline_audit_v1",
+  "generated_at_utc": "2026-12-26T14:17:51.257426+00:00",
+  "git": {
+    "branch": "feat/nexus-slm-ultimate-closure",
+    "commit_sha": "07406a2de3d7341a9ce9e0ee600526abce3c91ab",
+    "status_short": "M SECURITY.md\n M api/reviewer_portal.py\n M api/shadow.py\n M docker-compose.staging.yml\n M evaluation/annotation_dashboard.py\n M evaluation/annotation_schema.json\n M evaluation/canonical_store.py\n M evaluation/human_evaluation/final_collection/HTTPS_ACCESS_AND_SECURITY_RUNBOOK.md\n M evaluation/inter_annotator_agreement.py\n M evidence/security/github_ci_and_codeql_status.json\n M experiments/artifacts/forensic_dataset_audit.json\n M nexus/human_eval_portal.py\n M notebooks/phase2_single_seed_cloud_gpu.ipynb\n M src/pilot/preflight.py\n M src/pilot/privacy_redactor.py\n M src/pilot/shadow_pipeline.py\n M tests/test_gap04_deployment_readiness.py\n?? docs/audit/kaggle_ultimate_closure/\n?? environment/\n?? evidence/checkpoint_manifest.json\n?? evidence/closure_outputs/\n?? evidence/data_quality/\n?? evidence/final_artifact_manifest.json\n?? evidence/master_execution_ledger.json\n?? evidence/security/vulnerability_register.json\n?? notebooks/NEXUS_SLM_ULTIMATE_CLOSURE.ipynb\n?? scripts/kaggle_closure/\n?? tests/test_kaggle_closure_suite.py",
+    "branches": [
+      "dependabot/npm_and_yarn/dashboard/typescript-eslint-8.74.0",
+      "feat/nexus-slm-10-of-10-transformation",
+      "feat/nexus-slm-complete-gpu-research",
+      "feat/nexus-slm-comprehensive-closure",
+      "feat/nexus-slm-evidence-closure-10-of-10",
+      "feat/nexus-slm-final-evidence-closure",
+      "* feat/nexus-slm-ultimate-closure",
+      "fix/dashboard-dependency-alignment",
+      "main",
+      "sprint/10-10-engineering-excellence",
+      "sprint/clean-data-model-improvement",
+      "sprint/data-integrity-recovery",
+      "sprint/final-10-10-hardening",
+      "sprint/final-independent-validation",
+      "sprint/flagship-ml-research-transformation",
+      "sprint/master-engineering-sprint",
+      "remotes/origin/HEAD -> origin/main",
+      "remotes/origin/dependabot/docker/dashboard/node-26-alpine",
+      "remotes/origin/dependabot/npm_and_yarn/dashboard/lucide-react-1.85.0",
+      "remotes/origin/dependabot/npm_and_yarn/dashboard/next-16.5.1",
+      "remotes/origin/dependabot/npm_and_yarn/dashboard/tsx-4.23.16",
+      "remotes/origin/dependabot/npm_and_yarn/dashboard/types/react-19.3.4",
+      "remotes/origin/dependabot/pip/filelock-4.3.1",
+      "remotes/origin/dependabot/pip/hf-xet-1.8.2",
+      "remotes/origin/dependabot/pip/mpmath-1.4.1",
+      "remotes/origin/dependabot/pip/opentelemetry-api-1.46.1",
+      "remotes/origin/dependabot/pip/pyyaml-6.0.5",
+      "remotes/origin/dependabot/pip/tqdm-4.70.2",
+      "remotes/origin/feat/nexus-slm-10-of-10-transformation",
+      "remotes/origin/feat/nexus-slm-complete-gpu-research",
+      "remotes/origin/feat/nexus-slm-comprehensive-closure",
+      "remotes/origin/feat/nexus-slm-evidence-closure-10-of-10",
+      "remotes/origin/feat/nexus-slm-final-evidence-closure",
+      "remotes/origin/feat/nexus-slm-ultimate-closure",
+      "remotes/origin/fix/dashboard-dependency-alignment",
+      "remotes/origin/main",
+      "remotes/origin/sprint/10-10-engineering-excellence",
+      "remotes/origin/sprint/clean-data-model-improvement",
+      "remotes/origin/sprint/final-10-10-hardening",
+      "remotes/origin/sprint/final-independent-validation",
+      "remotes/origin/sprint/flagship-ml-research-transformation",
+      "remotes/origin/sprint/master-engineering-sprint"
+    ],
+    "remote": "origin\thttps://github.com/ASstyles/NEXUS-SLM.git (fetch)\norigin\thttps://github.com/ASstyles/NEXUS-SLM.git (push)"
+  },
+  "verified_baselines": {
+    "g2_target_macro_f1": 0.85,
+    "transformer_5seed_matrix_verified": "FIVE_SEED_TRANSFORMER_MATRIX_COMPLETE (20/20 VERIFIED)",
+    "hing_roberta_cls_natural_f1_5seed": {
+      "n": 5,
+      "mean": 0.8657,
+      "std": 0.0049,
+      "min": 0.8594,
+      "max": 0.8722,
+      "ci95_low": 0.8596,
+      "ci95_high": 0.8717
+    },
+    "hing_roberta_cls_multilingual_f1_5seed": {
+      "n": 5,
+      "mean": 0.7347,
+      "std": 0.016,
+      "min": 0.7187,
+      "max": 0.7521,
+      "ci95_low": 0.7149,
+      "ci95_high": 0.7545
+    },
+    "best_promotion_study_ml_candidate": "v1_arm4_ml5x_full_ft_ep8",
+    "best_promotion_study_ml_f1": 0.7804,
+    "freq_vs_f1_spearman_v1_arm4": {
+      "pearson_r": 0.5879,
+      "pearson_p": 0.027,
+      "log_freq_pearson_r": 0.6859,
+      "log_freq_pearson_p": 0.0068,
+      "spearman_rho": 0.7745,
+      "spearman_p": 0.0011
+    },
+    "human_eval_frozen_samples": 300,
+    "human_eval_individual_submissions": 0,
+    "human_eval_paired_target": 300,
+    "human_eval_individual_target": 600,
+    "commercial_subset_total_rows": 2383,
+    "commercial_real_public_hi_hg_rows": 0,
+    "commercial_readiness_verdict": "RESEARCH_ONLY",
+    "g8_preflight_passed": 4,
+    "g8_preflight_total": 12,
+    "g8_authorized_real_tickets": 0,
+    "g8_target_real_tickets": 5000,
+    "research_char_wb_near_dup_pairs": 87,
+    "commercial_char_wb_near_dup_pairs": 70,
+    "py310_pip_audit_packages": {
+      "diskcache": {
+        "version": "5.6.3",
+        "count": 2
+      },
+      "filelock": {
+        "version": "4.1.0",
+        "count": 44
+      },
+      "pillow": {
+        "version": "12.3.0",
+        "count": 43
+      },
+      "transformers": {
+        "version": "4.57.6",
+        "count": 10
+      }
+    },
+    "py310_pip_audit_entries": 99,
+    "py310_pip_audit_unique_ids": 95,
+    "default_runtime_policy": "HumanEscalationPolicy V3.1"
+  },
+  "config_files_present": {
+    "pyproject.toml": true,
+    "requirements.txt": true,
+    "requirements-runtime.txt": true,
+    "requirements-training.txt": true,
+    "requirements-lock.txt": true,
+    "Dockerfile": true,
+    "docker-compose.staging.yml": true,
+    ".github/workflows/ci.yml": true,
+    ".github/workflows/codeql.yml": true,
+    "data/dataset_manifest.json": true,
+    "data/v5/dataset_v5_manifest.json": true,
+    "models/registry.json": true,
+    "models/artifact_manifest.json": true
+  }
+}
