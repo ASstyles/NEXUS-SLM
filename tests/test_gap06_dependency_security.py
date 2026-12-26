@@ -197,7 +197,21 @@ def test_lockfile_validation_detects_missing_and_incompatible_pins(tmp_path: Pat
     assert stale_res["manifest_sha256"] == stale_sha
     assert stale_res["expected_manifest_sha256"] == hashlib.sha256(pyproject_path.read_bytes()).hexdigest()
 
-    # Committed lockfile must be valid, hash-verified, and synchronized with pyproject.toml
+    # Missing SHA-256 hashes and malformed/invalid SHA-256 hashes MUST fail when require_hashes=True
+    bad_hash_lock = tmp_path / "bad-hash-lock.txt"
+    bad_hash_lock.write_text(
+        "httpx==0.28.1 \\\n    --hash=sha256:not-a-valid-hex-digest\n",
+        encoding="utf-8",
+    )
+    bad_hash_res = validate_lockfile_against_runtime(
+        [d for d in deps if canonicalize_name(Requirement(d).name) == "httpx"],
+        bad_hash_lock,
+        require_hashes=True,
+    )
+    assert bad_hash_res["valid"] is False
+    assert "httpx==0.28.1" in bad_hash_res["missing_hashes"]
+
+    # Committed lockfile must be valid, conflict-free, hash-verified, and synchronized with pyproject.toml
     real_lock = REPO_ROOT / "requirements-lock.txt"
     real_res = validate_lockfile_against_runtime(
         deps,
@@ -213,6 +227,8 @@ def test_lockfile_validation_detects_missing_and_incompatible_pins(tmp_path: Pat
     real_text = real_lock.read_text(encoding="utf-8")
     assert "--hash=sha256:" in real_text
     assert "# WARNING:" not in real_text
+    for marker_line in ("<<<<<<<", "=======", ">>>>>>>"):
+        assert not any(line.startswith(marker_line) for line in real_text.splitlines()), f"Conflict marker {marker_line} in requirements-lock.txt"
 
 
 @pytest.mark.unit
