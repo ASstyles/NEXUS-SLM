@@ -347,6 +347,7 @@ def validate_sbom_json(sbom_path: Path) -> Dict[str, Any]:
 SUPPORTED_PYTHON_VERSIONS: Tuple[str, ...] = ("3.10", "3.11", "3.12", "3.13", "3.14", "3.15")
 LOCKFILE_TARGET_PY_RE = re.compile(r"^#\s*Target-Environment:\s*Python\s+(\d+\.\d+)", re.MULTILINE)
 LOCKFILE_MANIFEST_SHA_RE = re.compile(r"^#\s*Source-Manifest:\s*pyproject\.toml\s*\(sha256:([0-9a-f]{64})\)", re.MULTILINE)
+LOCKFILE_SHA256_RE = re.compile(r"^sha256:[0-9a-f]{64}$")
 
 
 def _extract_lockfile_header(lockfile_path: Path) -> Dict[str, Optional[str]]:
@@ -421,7 +422,7 @@ def validate_lockfile_against_runtime(
     missing_hashes: List[str] = []
     for entry in entries:
         entries_by_pkg.setdefault(entry["package"], []).append(entry)
-        if require_hashes and not any(h.startswith("sha256:") for h in entry["hashes"]):
+        if require_hashes and not any(LOCKFILE_SHA256_RE.match(h) for h in entry["hashes"]):
             missing_hashes.append(f"{entry['package']}=={entry['version']}")
 
     header = _extract_lockfile_header(lockfile_path)
