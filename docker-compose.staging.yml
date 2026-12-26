@@ -15,12 +15,25 @@ services:
       - "100"
       - --maxclients
       - "256"
+      - --port
+      - "0"
+      - --tls-port
+      - "6379"
+      - --tls-cert-file
+      - /tls/redis.crt
+      - --tls-key-file
+      - /tls/redis.key
+      - --tls-ca-cert-file
+      - /tls/ca.crt
+      - --tls-auth-clients
+      - "optional"
       - --requirepass
       - "${NEXUS_STAGING_REDIS_PASSWORD:?Set NEXUS_STAGING_REDIS_PASSWORD from Vault/secret store}"
     volumes:
       - redis-staging-data:/data
+      - ${NEXUS_REDIS_TLS_HOST_DIR:-/etc/nexus-staging/redis-tls}:/tls:ro
     healthcheck:
-      test: ["CMD-SHELL", "REDISCLI_AUTH=\"$NEXUS_STAGING_REDIS_PASSWORD\" redis-cli ping | grep -q PONG"]
+      test: ["CMD-SHELL", "REDISCLI_AUTH=\"$NEXUS_STAGING_REDIS_PASSWORD\" redis-cli --tls --cacert /tls/ca.crt ping | grep -q PONG"]
       interval: 5s
       timeout: 3s
       retries: 10
@@ -51,6 +64,7 @@ services:
       - shadow-staging-data:/var/log/nexus-shadow-staging
       - staging-logs:/app/logs
       - ${NEXUS_VAULT_SECRETS_HOST_DIR:-/run/nexus-staging-secrets}:/run/secrets:ro
+      - ${NEXUS_TLS_CERTS_HOST_DIR:-/etc/nexus-staging/certs}/tls.crt:/etc/nginx/certs/tls.crt:ro
     environment:
       - ENVIRONMENT=production
       - NEXUS_ENV=production
@@ -62,6 +76,7 @@ services:
       - NEXUS_SHADOW_DB_BACKEND=sqlite_wal
       - NEXUS_SHADOW_LOG_DIR=/var/log/nexus-shadow-staging
       - NEXUS_VAULT_SECRETS_DIR=/run/secrets
+      - NEXUS_TLS_CERT_PATH=/etc/nginx/certs/tls.crt
       - NEXUS_KMS_KEY_ID=${NEXUS_KMS_KEY_ID:-}
       - NEXUS_KMS_ROTATION_ENABLED=${NEXUS_KMS_ROTATION_ENABLED:-true}
       - NEXUS_STORAGE_ENCRYPTION_AT_REST=${NEXUS_STORAGE_ENCRYPTION_AT_REST:-true}
@@ -72,7 +87,7 @@ services:
       - NEXUS_PILOT_HMAC_KEY_VERSION=${NEXUS_PILOT_HMAC_KEY_VERSION:-v1}
       - NEXUS_ENFORCE_ADMIN_AUTH=true
       - ALLOWED_ORIGINS=${STAGING_ALLOWED_ORIGINS:-https://nexus-staging.internal}
-      - REDIS_URL=redis://:${NEXUS_STAGING_REDIS_PASSWORD}@nexus-staging-redis:6379/0
+      - REDIS_URL=rediss://:${NEXUS_STAGING_REDIS_PASSWORD}@nexus-staging-redis:6379/0
       - NEXUS_RATE_LIMITING_BACKEND=redis
       - RATE_LIMIT_FAIL_CLOSED=true
       - NEXUS_SHADOW_RETENTION_DAYS=${NEXUS_SHADOW_RETENTION_DAYS:-30}

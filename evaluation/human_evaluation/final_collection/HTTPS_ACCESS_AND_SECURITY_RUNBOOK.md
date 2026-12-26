@@ -19,7 +19,7 @@
 
 ## 2. HTTPS Reverse-Proxy Deployment Checklist (Pre-Onboarding)
 
-1. Terminate TLS 1.3 at a reverse proxy (Caddy/Nginx) forwarding to `127.0.0.1` loopback (`uvicorn api.reviewer_portal:app --host 127.0.0.1 --port 8001`); never bind reviewer auth portals on plaintext HTTP across public networks.
+1. Terminate TLS 1.3 at a reverse proxy (Caddy/Nginx) forwarding to `127.0.0.1` loopback using the dedicated portal stack (`deploy/annotation_portal/docker-compose.annotation.yml`, running `evaluation.annotation_dashboard:build_fastapi_app` with `--require-auth`); never bind reviewer auth portals on plaintext HTTP across public networks. Note that `api/reviewer_portal.py` exports only an `APIRouter` mounted on `api.main:app`, not a standalone ASGI `app`.
 2. Issue unique per-reviewer scoped bearer tokens via cryptographically random entropy (`secrets.token_urlsafe(32)`) mapped to pseudonymous reviewer IDs; never share credentials across reviewers.
 3. Enable HSTS, strict CORS origin allowlisting, and rate limiting (`<= 60 req/min` per reviewer token).
 4. Back up `evaluation/annotation_dataset_template.sqlite3` via SQLite online backup API (`sqlite3 .backup`) daily before batch exports.

@@ -1,0 +1,234 @@
+{
+  "schema_version": "final_artifact_manifest_v1",
+  "generated_at_utc": "2026-12-26T14:17:51.745069+00:00",
+  "commit_sha": "07406a2de3d7341a9ce9e0ee600526abce3c91ab",
+  "execution_environment": "LOCAL_WORKSTATION",
+  "required_reports_count": 25,
+  "present_reports_count": 25,
+  "artifacts": [
+    {
+      "path": "C:\\Users\\avira\\Desktop\\NEXUS-SLM\\environment\\kaggle_runtime_report.json",
+      "bytes": 16,
+      "sha256": "c3a4ad9c0f3106622e2e2075778e36d6a33b8bd1ef979fcd29aeacb6e6d28518",
+      "commit_sha": "07406a2de3d7341a9ce9e0ee600526abce3c91ab",
+      "environment": "LOCAL_WORKSTATION"
+    },
+    {
+      "path": "C:\\Users\\avira\\Desktop\\NEXUS-SLM\\evidence\\master_execution_ledger.json",
+      "bytes": 13629,
+      "sha256": "18a384f36128602327ed534b0194ec85986d852681e2b6c0426b2c091a8cf75c",
+      "commit_sha": "07406a2de3d7341a9ce9e0ee600526abce3c91ab",
+      "environment": "LOCAL_WORKSTATION"
+    },
+    {
+      "path": "C:\\Users\\avira\\Desktop\\NEXUS-SLM\\evidence\\checkpoint_manifest.json",
+      "bytes": 127,
+      "sha256": "f6544483b0fc1ee64cb2f12ccebd64413379511b1cf6d721e34aeaeffdb5da1e",
+      "commit_sha": "07406a2de3d7341a9ce9e0ee600526abce3c91ab",
+      "environment": "LOCAL_WORKSTATION"
+    },
+    {
+      "path": "C:\\Users\\avira\\Desktop\\NEXUS-SLM\\evidence\\data_quality\\research_duplicate_pairs.csv",
+      "bytes": 91960,
+      "sha256": "9edd4c6526ef5b74435cdcfd426a3d3ea65bc4b79411e6cb2e45dcaabeb66f53",
+      "commit_sha": "07406a2de3d7341a9ce9e0ee600526abce3c91ab",
+      "environment": "LOCAL_WORKSTATION"
+    },
+    {
+      "path": "C:\\Users\\avira\\Desktop\\NEXUS-SLM\\evidence\\data_quality\\commercial_duplicate_pairs.csv",
+      "bytes": 80270,
+      "sha256": "5e1aebbd28962e05910cb7100b477b314769366a7db46b61d74e7b85664d7343",
+      "commit_sha": "07406a2de3d7341a9ce9e0ee600526abce3c91ab",
+      "environment": "LOCAL_WORKSTATION"
+    },
+    {
+      "path": "C:\\Users\\avira\\Desktop\\NEXUS-SLM\\evidence\\data_quality\\commercial_rights_ledger.json",
+      "bytes": 8182,
+      "sha256": "586938a05e9b83351213de47bab8e491b2ce15a50d0c17581a6d7c3a369701aa",
+      "commit_sha": "07406a2de3d7341a9ce9e0ee600526abce3c91ab",
+      "environment": "LOCAL_WORKSTATION"
+    },
+    {
+      "path": "C:\\Users\\avira\\Desktop\\NEXUS-SLM\\evidence\\security\\vulnerability_register.json",
+      "bytes": 71569,
+      "sha256": "7a6793dbe392c74cf474424817e329098751597c83f97206e67ad4e98369e8d6",
+      "commit_sha": "07406a2de3d7341a9ce9e0ee600526abce3c91ab",
+      "environment": "LOCAL_WORKSTATION"
+    },
+    {
+      "path": "C:\\Users\\avira\\Desktop\\NEXUS-SLM\\docs\\audit\\kaggle_ultimate_closure\\reports\\ULTIMATE_FINAL_EXECUTION_REPORT.md",
+      "bytes": 2774,
+      "sha256": "1aced36a663f320aebeb969ee0945721094c6ec1146a4e478f786848fd6e9278",
+      "commit_sha": "07406a2de3d7341a9ce9e0ee600526abce3c91ab",
+      "environment": "LOCAL_WORKSTATION"
+    },
+    {
+      "path": "C:\\Users\\avira\\Desktop\\NEXUS-SLM\\docs\\audit\\kaggle_ultimate_closure\\reports\\FINAL_READINESS_SCORECARD.md",
+      "bytes": 2557,
+      "sha256": "f0265f6135584c4a4b63a3495d12ed36c9b97743516b7a0f6949d0facd6f7b68",
+      "commit_sha": "07406a2de3d7341a9ce9e0ee600526abce3c91ab",
+      "environment": "LOCAL_WORKSTATION"
+    },
+    {
+      "path": "C:\\Users\\avira\\Desktop\\NEXUS-SLM\\docs\\audit\\kaggle_ultimate_closure\\reports\\MASTER_GAP_CLOSURE_MATRIX.md",
+      "bytes": 1254,
+      "sha256": "0a6a268898efc04fa328b931b374bc8d9e8311c1588a4f110e61e6077cfb2098",
+      "commit_sha": "07406a2de3d7341a9ce9e0ee600526abce3c91ab",
+      "environment": "LOCAL_WORKSTATION"
+    },
+    {
+      "path": "C:\\Users\\avira\\Desktop\\NEXUS-SLM\\docs\\audit\\kaggle_ultimate_closure\\reports\\KAGGLE_RUNTIME_AND_ENVIRONMENT_REPORT.md",
+      "bytes": 2546,
+      "sha256": "2d73a986fd2b8b0cef425758ea6bbee3e052f98a3479c469f629d884436da283",
+      "commit_sha": "07406a2de3d7341a9ce9e0ee600526abce3c91ab",
+      "environment": "LOCAL_WORKSTATION"
+    },
+    {
+      "path": "C:\\Users\\avira\\Desktop\\NEXUS-SLM\\docs\\audit\\kaggle_ultimate_closure\\reports\\G2_NEURAL_PERFORMANCE_REPORT.md",
+      "bytes": 6276,
+      "sha256": "b1e841493f7096271d9b91e9c07ae42dd4ba1a37d909c00e0f2fbca37e7446e9",
+      "commit_sha": "07406a2de3d7341a9ce9e0ee600526abce3c91ab",
+      "environment": "LOCAL_WORKSTATION"
+    },
+    {
+      "path": "C:\\Users\\avira\\Desktop\\NEXUS-SLM\\docs\\audit\\kaggle_ultimate_closure\\reports\\FIVE_SEED_REPRODUCIBILITY_REPORT.md",
+      "bytes": 6280,
+      "sha256": "d79a34ec86059209be3a4e866be2684b19e0d435a9727bf1d935d7e77c461b37",
+      "commit_sha": "07406a2de3d7341a9ce9e0ee600526abce3c91ab",
+      "environment": "LOCAL_WORKSTATION"
+    },
+    {
+      "path": "C:\\Users\\avira\\Desktop\\NEXUS-SLM\\docs\\audit\\kaggle_ultimate_closure\\reports\\MODEL_COMPARISON_REPORT.md",
+      "bytes": 6271,
+      "sha256": "47acb62b2d9dc9044a6936e2955f86366c4ca1a4cc038fb92a1763793d39f1a7",
+      "commit_sha": "07406a2de3d7341a9ce9e0ee600526abce3c91ab",
+      "environment": "LOCAL_WORKSTATION"
+    },
+    {
+      "path": "C:\\Users\\avira\\Desktop\\NEXUS-SLM\\docs\\audit\\kaggle_ultimate_closure\\reports\\DATASET_LINEAGE_REPORT.md",
+      "bytes": 6270,
+      "sha256": "f02828d443211829e8be4cff37db9dec78d4c82149e5e70c65f3677f5420f164",
+      "commit_sha": "07406a2de3d7341a9ce9e0ee600526abce3c91ab",
+      "environment": "LOCAL_WORKSTATION"
+    },
+    {
+      "path": "C:\\Users\\avira\\Desktop\\NEXUS-SLM\\docs\\audit\\kaggle_ultimate_closure\\reports\\DUPLICATE_AND_LEAKAGE_AUDIT.md",
+      "bytes": 2505,
+      "sha256": "17afca1d01eec9f11f2f5f0529363f748afea4928e75e1ebc94a4ea5df667d14",
+      "commit_sha": "07406a2de3d7341a9ce9e0ee600526abce3c91ab",
+      "environment": "LOCAL_WORKSTATION"
+    },
+    {
+      "path": "C:\\Users\\avira\\Desktop\\NEXUS-SLM\\docs\\audit\\kaggle_ultimate_closure\\reports\\MULTILINGUAL_DATA_READINESS.md",
+      "bytes": 568,
+      "sha256": "36dba9ae5dc8b8b576c923d2e5ddbc71193e05fb9b7acbe0a44ab16acd5e75ee",
+      "commit_sha": "07406a2de3d7341a9ce9e0ee600526abce3c91ab",
+      "environment": "LOCAL_WORKSTATION"
+    },
+    {
+      "path": "C:\\Users\\avira\\Desktop\\NEXUS-SLM\\docs\\audit\\kaggle_ultimate_closure\\reports\\COMMERCIAL_DATA_READINESS.md",
+      "bytes": 6273,
+      "sha256": "9ef62127d3536d51c1d3db1408a24194bf5b3e78b0c463bbb906d9cbefec6fe5",
+      "commit_sha": "07406a2de3d7341a9ce9e0ee600526abce3c91ab",
+      "environment": "LOCAL_WORKSTATION"
+    },
+    {
+      "path": "C:\\Users\\avira\\Desktop\\NEXUS-SLM\\docs\\audit\\kaggle_ultimate_closure\\reports\\GAP02_HUMAN_EVALUATION_STATUS.md",
+      "bytes": 1669,
+      "sha256": "fcc65e38d27e0c9cf875597622ecbcd0a506b884077a644c5204f19b0a63dd88",
+      "commit_sha": "07406a2de3d7341a9ce9e0ee600526abce3c91ab",
+      "environment": "LOCAL_WORKSTATION"
+    },
+    {
+      "path": "C:\\Users\\avira\\Desktop\\NEXUS-SLM\\docs\\audit\\kaggle_ultimate_closure\\reports\\HUMAN_ANNOTATION_OPERATIONS_GUIDE.md",
+      "bytes": 764,
+      "sha256": "bdfc59e2ce7560883decc12028dc97c56a46cd9bb64b04bcf905a1d06952b2c1",
+      "commit_sha": "07406a2de3d7341a9ce9e0ee600526abce3c91ab",
+      "environment": "LOCAL_WORKSTATION"
+    },
+    {
+      "path": "C:\\Users\\avira\\Desktop\\NEXUS-SLM\\docs\\audit\\kaggle_ultimate_closure\\reports\\G8_SHADOW_READINESS_REPORT.md",
+      "bytes": 3578,
+      "sha256": "b913577dd6867b4f196f7d44da7060fda8446241cdb3f6ee3a8532927989c913",
+      "commit_sha": "07406a2de3d7341a9ce9e0ee600526abce3c91ab",
+      "environment": "LOCAL_WORKSTATION"
+    },
+    {
+      "path": "C:\\Users\\avira\\Desktop\\NEXUS-SLM\\docs\\audit\\kaggle_ultimate_closure\\reports\\G8_EXTERNAL_DEPENDENCY_REGISTER.md",
+      "bytes": 3112,
+      "sha256": "4c29fe9ac7f7cff2ef3032ae7454d0bf6128278c4a181d292b3a02de34c0413e",
+      "commit_sha": "07406a2de3d7341a9ce9e0ee600526abce3c91ab",
+      "environment": "LOCAL_WORKSTATION"
+    },
+    {
+      "path": "C:\\Users\\avira\\Desktop\\NEXUS-SLM\\docs\\audit\\kaggle_ultimate_closure\\reports\\FINAL_SECURITY_REPORT.md",
+      "bytes": 640,
+      "sha256": "1b8d539b672186a76873d8ba36f05f8ab599b87e8aa171c7ce53a09d4d5b5632",
+      "commit_sha": "07406a2de3d7341a9ce9e0ee600526abce3c91ab",
+      "environment": "LOCAL_WORKSTATION"
+    },
+    {
+      "path": "C:\\Users\\avira\\Desktop\\NEXUS-SLM\\docs\\audit\\kaggle_ultimate_closure\\reports\\PYTHON_RUNTIME_COMPATIBILITY_REPORT.md",
+      "bytes": 1723,
+      "sha256": "c13c9c812b09535ac5b00669dc26247bb6e73bff88ce7b00787265211d159136",
+      "commit_sha": "07406a2de3d7341a9ce9e0ee600526abce3c91ab",
+      "environment": "LOCAL_WORKSTATION"
+    },
+    {
+      "path": "C:\\Users\\avira\\Desktop\\NEXUS-SLM\\docs\\audit\\kaggle_ultimate_closure\\reports\\DEPENDENCY_VULNERABILITY_REGISTER.md",
+      "bytes": 1087,
+      "sha256": "8c2fd9764ddcfe67a9dfc38eb6b8c55cae0e82465438d2dbdf09492cc52db6f1",
+      "commit_sha": "07406a2de3d7341a9ce9e0ee600526abce3c91ab",
+      "environment": "LOCAL_WORKSTATION"
+    },
+    {
+      "path": "C:\\Users\\avira\\Desktop\\NEXUS-SLM\\docs\\audit\\kaggle_ultimate_closure\\reports\\SBOM_AND_LICENSE_REPORT.md",
+      "bytes": 429,
+      "sha256": "4f97cf1f0bf6b1a03ccb34880c3a89912e01f9786013585809177e858a2e1fac",
+      "commit_sha": "07406a2de3d7341a9ce9e0ee600526abce3c91ab",
+      "environment": "LOCAL_WORKSTATION"
+    },
+    {
+      "path": "C:\\Users\\avira\\Desktop\\NEXUS-SLM\\docs\\audit\\kaggle_ultimate_closure\\reports\\DATABASE_AND_PERFORMANCE_REPORT.md",
+      "bytes": 1201,
+      "sha256": "1a86f0a42073a43519ef1ff9eb39aab48960f1fdd51810a54a13f7b7e83705db",
+      "commit_sha": "07406a2de3d7341a9ce9e0ee600526abce3c91ab",
+      "environment": "LOCAL_WORKSTATION"
+    },
+    {
+      "path": "C:\\Users\\avira\\Desktop\\NEXUS-SLM\\docs\\audit\\kaggle_ultimate_closure\\reports\\ARCHITECTURE_AUDIT.md",
+      "bytes": 1606,
+      "sha256": "34af328d8841d26fa9e96141d19ccc83b8bd08580ef2d2af58039c26892aba13",
+      "commit_sha": "07406a2de3d7341a9ce9e0ee600526abce3c91ab",
+      "environment": "LOCAL_WORKSTATION"
+    },
+    {
+      "path": "C:\\Users\\avira\\Desktop\\NEXUS-SLM\\docs\\audit\\kaggle_ultimate_closure\\reports\\SAFETY_AND_MODEL_PROMOTION_REPORT.md",
+      "bytes": 2487,
+      "sha256": "a5c322c7748ee879481091fb0b1224b6f2511e6fdfdbeeb5ddfc7ff9e9245da3",
+      "commit_sha": "07406a2de3d7341a9ce9e0ee600526abce3c91ab",
+      "environment": "LOCAL_WORKSTATION"
+    },
+    {
+      "path": "C:\\Users\\avira\\Desktop\\NEXUS-SLM\\docs\\audit\\kaggle_ultimate_closure\\reports\\FINAL_TEST_AND_CI_REPORT.md",
+      "bytes": 4942,
+      "sha256": "96de59c77fea5ef17b42eda66708f00e0982c0d7faf17158135a8f7b97e36094",
+      "commit_sha": "07406a2de3d7341a9ce9e0ee600526abce3c91ab",
+      "environment": "LOCAL_WORKSTATION"
+    },
+    {
+      "path": "C:\\Users\\avira\\Desktop\\NEXUS-SLM\\docs\\audit\\kaggle_ultimate_closure\\reports\\DEPLOYMENT_READINESS_REPORT.md",
+      "bytes": 582,
+      "sha256": "2d5523ec30bb6f12c39c8439e2e25aa57884f49bd85fa444ca50d88790354e07",
+      "commit_sha": "07406a2de3d7341a9ce9e0ee600526abce3c91ab",
+      "environment": "LOCAL_WORKSTATION"
+    },
+    {
+      "path": "C:\\Users\\avira\\Desktop\\NEXUS-SLM\\docs\\audit\\kaggle_ultimate_closure\\reports\\EXTERNAL_ACTIONS_REQUIRED.md",
+      "bytes": 966,
+      "sha256": "748fe5d200ac1ded13a14130eef8915a3af60d667f1f465c88a95103b86b3b01",
+      "commit_sha": "07406a2de3d7341a9ce9e0ee600526abce3c91ab",
+      "environment": "LOCAL_WORKSTATION"
+    }
+  ]
+}

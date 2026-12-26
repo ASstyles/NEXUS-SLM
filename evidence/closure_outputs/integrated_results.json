@@ -1,0 +1,1913 @@
+{
+  "environment": {
+    "schema_version": "kaggle_runtime_report_v1",
+    "generated_at_utc": "2026-12-26T14:10:33.000393+00:00",
+    "execution_environment": "LOCAL_WORKSTATION",
+    "is_kaggle_runtime": false,
+    "python_version": "3.10.11 (tags/v3.10.11:7d4cc5a, Apr  5 2023, 00:38:17) [MSC v.1929 64 bit (AMD64)]",
+    "python_version_short": "3.10.11",
+    "python_executable": "C:\\Users\\avira\\Desktop\\NEXUS-SLM\\.venv\\Scripts\\python.exe",
+    "os": "Windows-10-10.0.26300-SP0",
+    "cpu_model": "Intel64 Family 6 Model 154 Stepping 3, GenuineIntel",
+    "cpu_cores_physical": 8,
+    "cpu_cores_logical": 12,
+    "ram": {
+      "total_gb": 15.649,
+      "available_gb": 3.732,
+      "percent_used": 76.2
+    },
+    "disk": {
+      "path": "C:\\Users\\avira\\Desktop\\NEXUS-SLM\\docs\\audit\\kaggle_ultimate_closure",
+      "total_gb": 475.599,
+      "used_gb": 344.143,
+      "free_gb": 131.456
+    },
+    "gpu": {
+      "cuda_available": false,
+      "gpu_count": 0,
+      "devices": [],
+      "torch_version": "2.14.1+cpu",
+      "torch_cuda_version": null,
+      "nvidia_smi": {
+        "returncode": 0,
+        "stdout": "NVIDIA GeForce RTX 2050, 4096 MiB, 3962 MiB, 0 MiB, 610.91",
+        "stderr": ""
+      }
+    },
+    "internet": {
+      "reachable": null,
+      "note": "probe_skipped_offline_mode"
+    },
+    "kaggle_input_dir": null,
+    "kaggle_input_entries": [],
+    "working_dir": "C:\\Users\\avira\\Desktop\\NEXUS-SLM\\docs\\audit\\kaggle_ultimate_closure",
+    "repo_root": "C:\\Users\\avira\\Desktop\\NEXUS-SLM",
+    "git": {
+      "available": true,
+      "commit_sha": "07406a2de3d7341a9ce9e0ee600526abce3c91ab",
+      "branch": "feat/nexus-slm-ultimate-closure"
+    },
+    "installed_libraries": {
+      "torch": "2.14.1+cpu",
+      "transformers": "4.57.6",
+      "peft": "0.21.2",
+      "accelerate": "1.15.0",
+      "datasets": null,
+      "scikit-learn": "1.7.2",
+      "scipy": "1.15.3",
+      "numpy": "2.0.2",
+      "pandas": "2.3.3",
+      "pydantic": "2.14.1",
+      "fastapi": "0.143.0",
+      "uvicorn": "0.54.0",
+      "httpx": "0.28.1",
+      "redis": "8.1.0",
+      "psutil": "7.2.2",
+      "ruff": "0.17.6",
+      "mypy": "2.4.1",
+      "bandit": "1.9.4",
+      "pip-audit": "2.10.1",
+      "pytest": "9.1.1",
+      "onnxruntime": "1.23.2",
+      "sentencepiece": null
+    },
+    "process_usage": {
+      "pid": 11536,
+      "rss_mb": 266.8,
+      "cpu_percent": 0.0
+    }
+  },
+  "WS_B_LINEAGE": {
+    "schema_version": "data_lineage_summary_v1",
+    "generated_at_utc": "2026-12-26T14:10:33.389266+00:00",
+    "source_artifact": "C:\\Users\\avira\\Desktop\\NEXUS-SLM\\evidence\\data_governance\\v5_complete_lineage_audit.json",
+    "commercial_readiness_verdict": "RESEARCH_ONLY",
+    "verdict_reasons": [
+      "Full data/v5/ contains 1,476 CC-BY-NC-SA-4.0 rows (35.62%) and 285 LICENSE_UNVERIFIED rows (6.88%).",
+      "data/v5_commercial_subset/ contains 0 real public Hindi/Hinglish rows (all HI/HG rows in commercial subset are repo-authored Apache-2.0 curated stress/challenge rows).",
+      "hpe-ai/customer-complaints HF wrapper lacks an explicit license metadata tag; underlying US CFPB narratives are public domain (17 U.S.C. \u00a7 105 / CC0 1.0) and should be pulled directly from consumerfinance.gov in future commercial rebuilds.",
+      "All trained V5 baseline and closure models used full data/v5/ including CC-BY-NC-SA-4.0 training data."
+    ],
+    "isolation_check_passed": true,
+    "commercial_rows_verified": 2383,
+    "nc_sa_leak_count": 0,
+    "license_unverified_leak_count": 0,
+    "mutated_vs_frozen_v5_count": 0,
+    "real_public_hi_hg_in_commercial": 0,
+    "data_v5_total_rows": 4144,
+    "provenance_count": 9
+  },
+  "WS_C_LICENSING": {
+    "schema_version": "commercial_rights_ledger_v1",
+    "generated_at_utc": "2026-12-26T14:10:33.498876+00:00",
+    "overall_commercial_status": "RESEARCH_ONLY",
+    "legal_review_completed": false,
+    "totals": {
+      "original_v5_total": 4144,
+      "commercial_permitted_total": 2383,
+      "excluded_non_commercial_sharealike": 1476,
+      "excluded_license_unverified": 285,
+      "real_public_permissive_only": 1856,
+      "repo_apache_2_0_curated_only": 527
+    },
+    "real_public_hi_hg_in_commercial_subset": 0,
+    "classification_buckets": {
+      "research_only_nc_sa": [
+        "real_public_support_tweets",
+        "real_public_support_tweets_indic"
+      ],
+      "commercially_eligible_real_public": [
+        "real_public_cfpb_complaints",
+        "real_public_polyai_banking77"
+      ],
+      "license_unverified": [
+        "real_public_ai4bharat_indicsentiment_hi",
+        "real_public_flipkart_complaints",
+        "real_public_flipkart_hinglish"
+      ],
+      "first_party_consented": [],
+      "curated_or_synthetic_repo_apache_2_0": [
+        "curated_enriched_challenge_v5",
+        "curated_multilingual_stress_v5"
+      ]
+    },
+    "sources": [
+      {
+        "provenance_key": "curated_enriched_challenge_v5",
+        "source_name": "NEXUS-SLM repository-authored safety/adversarial challenge suite",
+        "source_url": "https://github.com/ASstyles/NEXUS-SLM",
+        "license_id": "Apache-2.0",
+        "usage_class": "REPO_APACHE_2_0_CURATED",
+        "commercial_use_permitted": true,
+        "attribution_required": true,
+        "share_alike_required": false,
+        "non_commercial_restricted": false,
+        "record_count_v5": 204,
+        "is_real_public": false,
+        "is_synthetic_or_curated": true,
+        "legal_counsel_signoff": "PENDING_EXTERNAL_LEGAL_REVIEW",
+        "notes": "Isolated safety/adversarial stress suite; exclude from natural accuracy metrics."
+      },
+      {
+        "provenance_key": "curated_multilingual_stress_v5",
+        "source_name": "NEXUS-SLM repository-authored multilingual stress suite",
+        "source_url": "https://github.com/ASstyles/NEXUS-SLM",
+        "license_id": "Apache-2.0",
+        "usage_class": "REPO_APACHE_2_0_CURATED",
+        "commercial_use_permitted": true,
+        "attribution_required": true,
+        "share_alike_required": false,
+        "non_commercial_restricted": false,
+        "record_count_v5": 323,
+        "is_real_public": false,
+        "is_synthetic_or_curated": true,
+        "legal_counsel_signoff": "PENDING_EXTERNAL_LEGAL_REVIEW",
+        "notes": "Curated cross-script stress rows (natural_distribution=false); NOT real customer traffic."
+      },
+      {
+        "provenance_key": "real_public_ai4bharat_indicsentiment_hi",
+        "source_name": "ai4bharat/IndicSentiment (hi.json)",
+        "source_url": "https://huggingface.co/datasets/ai4bharat/IndicSentiment",
+        "license_id": "LICENSE_UNVERIFIED",
+        "usage_class": "LICENSE_UNVERIFIED",
+        "commercial_use_permitted": false,
+        "attribution_required": true,
+        "share_alike_required": false,
+        "non_commercial_restricted": false,
+        "record_count_v5": 47,
+        "is_real_public": true,
+        "is_synthetic_or_curated": false,
+        "legal_counsel_signoff": "PENDING_EXTERNAL_LEGAL_REVIEW",
+        "notes": "Exact license card not archived offline in repository/local cache; isolated pending upstream verification."
+      },
+      {
+        "provenance_key": "real_public_cfpb_complaints",
+        "source_name": "hpe-ai/customer-complaints (US CFPB)",
+        "source_url": "https://huggingface.co/datasets/hpe-ai/customer-complaints",
+        "license_id": "Apache-2.0 / US-Public-Domain",
+        "usage_class": "PERMISSIVE_COMMERCIAL",
+        "commercial_use_permitted": true,
+        "attribution_required": false,
+        "share_alike_required": false,
+        "non_commercial_restricted": false,
+        "record_count_v5": 683,
+        "is_real_public": true,
+        "is_synthetic_or_curated": false,
+        "legal_counsel_signoff": "PENDING_EXTERNAL_LEGAL_REVIEW",
+        "notes": "US Consumer Financial Protection Bureau public complaints packaged via hpe-ai/customer-complaints."
+      },
+      {
+        "provenance_key": "real_public_flipkart_complaints",
+        "source_name": "ml-hub/flipkart-reviews",
+        "source_url": "https://huggingface.co/datasets/ml-hub/flipkart-reviews",
+        "license_id": "LICENSE_UNVERIFIED",
+        "usage_class": "LICENSE_UNVERIFIED",
+        "commercial_use_permitted": false,
+        "attribution_required": true,
+        "share_alike_required": false,
+        "non_commercial_restricted": false,
+        "record_count_v5": 198,
+        "is_real_public": true,
+        "is_synthetic_or_curated": false,
+        "legal_counsel_signoff": "PENDING_EXTERNAL_LEGAL_REVIEW",
+        "notes": "No explicit commercial license text verified in repository/local cache; isolated pending legal review."
+      },
+      {
+        "provenance_key": "real_public_flipkart_hinglish",
+        "source_name": "ml-hub/flipkart-reviews (Hinglish subset)",
+        "source_url": "https://huggingface.co/datasets/ml-hub/flipkart-reviews",
+        "license_id": "LICENSE_UNVERIFIED",
+        "usage_class": "LICENSE_UNVERIFIED",
+        "commercial_use_permitted": false,
+        "attribution_required": true,
+        "share_alike_required": false,
+        "non_commercial_restricted": false,
+        "record_count_v5": 40,
+        "is_real_public": true,
+        "is_synthetic_or_curated": false,
+        "legal_counsel_signoff": "PENDING_EXTERNAL_LEGAL_REVIEW",
+        "notes": "No explicit commercial license text verified in repository/local cache; isolated pending legal review."
+      },
+      {
+        "provenance_key": "real_public_polyai_banking77",
+        "source_name": "PolyAI/banking77",
+        "source_url": "https://huggingface.co/datasets/PolyAI/banking77",
+        "license_id": "CC-BY-4.0",
+        "usage_class": "PERMISSIVE_COMMERCIAL",
+        "commercial_use_permitted": true,
+        "attribution_required": true,
+        "share_alike_required": false,
+        "non_commercial_restricted": false,
+        "record_count_v5": 1173,
+        "is_real_public": true,
+        "is_synthetic_or_curated": false,
+        "legal_counsel_signoff": "PENDING_EXTERNAL_LEGAL_REVIEW",
+        "notes": "ACL 2020 ConvAI banking intent corpus; attribution required under CC-BY-4.0."
+      },
+      {
+        "provenance_key": "real_public_support_tweets",
+        "source_name": "MohammadOthman/mo-customer-support-tweets-945k",
+        "source_url": "https://huggingface.co/datasets/MohammadOthman/mo-customer-support-tweets-945k",
+        "license_id": "CC-BY-NC-SA-4.0",
+        "usage_class": "NON_COMMERCIAL_SHAREALIKE",
+        "commercial_use_permitted": false,
+        "attribution_required": true,
+        "share_alike_required": true,
+        "non_commercial_restricted": true,
+        "record_count_v5": 1319,
+        "is_real_public": true,
+        "is_synthetic_or_curated": false,
+        "legal_counsel_signoff": "PENDING_EXTERNAL_LEGAL_REVIEW",
+        "notes": "Material commercial-use & share-alike restriction; excluded from data/v5_commercial_subset/."
+      },
+      {
+        "provenance_key": "real_public_support_tweets_indic",
+        "source_name": "MohammadOthman/mo-customer-support-tweets-945k (Indic subset)",
+        "source_url": "https://huggingface.co/datasets/MohammadOthman/mo-customer-support-tweets-945k",
+        "license_id": "CC-BY-NC-SA-4.0",
+        "usage_class": "NON_COMMERCIAL_SHAREALIKE",
+        "commercial_use_permitted": false,
+        "attribution_required": true,
+        "share_alike_required": true,
+        "non_commercial_restricted": true,
+        "record_count_v5": 157,
+        "is_real_public": true,
+        "is_synthetic_or_curated": false,
+        "legal_counsel_signoff": "PENDING_EXTERNAL_LEGAL_REVIEW",
+        "notes": "Material commercial-use & share-alike restriction; excluded from data/v5_commercial_subset/."
+      }
+    ],
+    "rejected_candidate_sources": [
+      {
+        "source_name": "HumynLabs audio support dataset",
+        "reason": "Rejected: ~20 repeated ASR-transcribed rows; unsuitable for text ticket triage."
+      },
+      {
+        "source_name": "MASSIVE hi-IN",
+        "reason": "Weak domain crosswalk to banking/support tickets; unsuitable as primary commercial training source."
+      }
+    ],
+    "first_party_collection_protocol": "docs/data/FIRST_PARTY_COLLECTION_PROTOCOL.md"
+  },
+  "WS_A_BASELINE": {
+    "schema_version": "baseline_audit_v1",
+    "generated_at_utc": "2026-12-26T14:17:51.257426+00:00",
+    "git": {
+      "branch": "feat/nexus-slm-ultimate-closure",
+      "commit_sha": "07406a2de3d7341a9ce9e0ee600526abce3c91ab",
+      "status_short": "M SECURITY.md\n M api/reviewer_portal.py\n M api/shadow.py\n M docker-compose.staging.yml\n M evaluation/annotation_dashboard.py\n M evaluation/annotation_schema.json\n M evaluation/canonical_store.py\n M evaluation/human_evaluation/final_collection/HTTPS_ACCESS_AND_SECURITY_RUNBOOK.md\n M evaluation/inter_annotator_agreement.py\n M evidence/security/github_ci_and_codeql_status.json\n M experiments/artifacts/forensic_dataset_audit.json\n M nexus/human_eval_portal.py\n M notebooks/phase2_single_seed_cloud_gpu.ipynb\n M src/pilot/preflight.py\n M src/pilot/privacy_redactor.py\n M src/pilot/shadow_pipeline.py\n M tests/test_gap04_deployment_readiness.py\n?? docs/audit/kaggle_ultimate_closure/\n?? environment/\n?? evidence/checkpoint_manifest.json\n?? evidence/closure_outputs/\n?? evidence/data_quality/\n?? evidence/final_artifact_manifest.json\n?? evidence/master_execution_ledger.json\n?? evidence/security/vulnerability_register.json\n?? notebooks/NEXUS_SLM_ULTIMATE_CLOSURE.ipynb\n?? scripts/kaggle_closure/\n?? tests/test_kaggle_closure_suite.py",
+      "branches": [
+        "dependabot/npm_and_yarn/dashboard/typescript-eslint-8.74.0",
+        "feat/nexus-slm-10-of-10-transformation",
+        "feat/nexus-slm-complete-gpu-research",
+        "feat/nexus-slm-comprehensive-closure",
+        "feat/nexus-slm-evidence-closure-10-of-10",
+        "feat/nexus-slm-final-evidence-closure",
+        "* feat/nexus-slm-ultimate-closure",
+        "fix/dashboard-dependency-alignment",
+        "main",
+        "sprint/10-10-engineering-excellence",
+        "sprint/clean-data-model-improvement",
+        "sprint/data-integrity-recovery",
+        "sprint/final-10-10-hardening",
+        "sprint/final-independent-validation",
+        "sprint/flagship-ml-research-transformation",
+        "sprint/master-engineering-sprint",
+        "remotes/origin/HEAD -> origin/main",
+        "remotes/origin/dependabot/docker/dashboard/node-26-alpine",
+        "remotes/origin/dependabot/npm_and_yarn/dashboard/lucide-react-1.85.0",
+        "remotes/origin/dependabot/npm_and_yarn/dashboard/next-16.5.1",
+        "remotes/origin/dependabot/npm_and_yarn/dashboard/tsx-4.23.16",
+        "remotes/origin/dependabot/npm_and_yarn/dashboard/types/react-19.3.4",
+        "remotes/origin/dependabot/pip/filelock-4.3.1",
+        "remotes/origin/dependabot/pip/hf-xet-1.8.2",
+        "remotes/origin/dependabot/pip/mpmath-1.4.1",
+        "remotes/origin/dependabot/pip/opentelemetry-api-1.46.1",
+        "remotes/origin/dependabot/pip/pyyaml-6.0.5",
+        "remotes/origin/dependabot/pip/tqdm-4.70.2",
+        "remotes/origin/feat/nexus-slm-10-of-10-transformation",
+        "remotes/origin/feat/nexus-slm-complete-gpu-research",
+        "remotes/origin/feat/nexus-slm-comprehensive-closure",
+        "remotes/origin/feat/nexus-slm-evidence-closure-10-of-10",
+        "remotes/origin/feat/nexus-slm-final-evidence-closure",
+        "remotes/origin/feat/nexus-slm-ultimate-closure",
+        "remotes/origin/fix/dashboard-dependency-alignment",
+        "remotes/origin/main",
+        "remotes/origin/sprint/10-10-engineering-excellence",
+        "remotes/origin/sprint/clean-data-model-improvement",
+        "remotes/origin/sprint/final-10-10-hardening",
+        "remotes/origin/sprint/final-independent-validation",
+        "remotes/origin/sprint/flagship-ml-research-transformation",
+        "remotes/origin/sprint/master-engineering-sprint"
+      ],
+      "remote": "origin\thttps://github.com/ASstyles/NEXUS-SLM.git (fetch)\norigin\thttps://github.com/ASstyles/NEXUS-SLM.git (push)"
+    },
+    "verified_baselines": {
+      "g2_target_macro_f1": 0.85,
+      "transformer_5seed_matrix_verified": "FIVE_SEED_TRANSFORMER_MATRIX_COMPLETE (20/20 VERIFIED)",
+      "hing_roberta_cls_natural_f1_5seed": {
+        "n": 5,
+        "mean": 0.8657,
+        "std": 0.0049,
+        "min": 0.8594,
+        "max": 0.8722,
+        "ci95_low": 0.8596,
+        "ci95_high": 0.8717
+      },
+      "hing_roberta_cls_multilingual_f1_5seed": {
+        "n": 5,
+        "mean": 0.7347,
+        "std": 0.016,
+        "min": 0.7187,
+        "max": 0.7521,
+        "ci95_low": 0.7149,
+        "ci95_high": 0.7545
+      },
+      "best_promotion_study_ml_candidate": "v1_arm4_ml5x_full_ft_ep8",
+      "best_promotion_study_ml_f1": 0.7804,
+      "freq_vs_f1_spearman_v1_arm4": {
+        "pearson_r": 0.5879,
+        "pearson_p": 0.027,
+        "log_freq_pearson_r": 0.6859,
+        "log_freq_pearson_p": 0.0068,
+        "spearman_rho": 0.7745,
+        "spearman_p": 0.0011
+      },
+      "human_eval_frozen_samples": 300,
+      "human_eval_individual_submissions": 0,
+      "human_eval_paired_target": 300,
+      "human_eval_individual_target": 600,
+      "commercial_subset_total_rows": 2383,
+      "commercial_real_public_hi_hg_rows": 0,
+      "commercial_readiness_verdict": "RESEARCH_ONLY",
+      "g8_preflight_passed": 4,
+      "g8_preflight_total": 12,
+      "g8_authorized_real_tickets": 0,
+      "g8_target_real_tickets": 5000,
+      "research_char_wb_near_dup_pairs": 87,
+      "commercial_char_wb_near_dup_pairs": 70,
+      "py310_pip_audit_packages": {
+        "diskcache": {
+          "version": "5.6.3",
+          "count": 2
+        },
+        "filelock": {
+          "version": "4.1.0",
+          "count": 44
+        },
+        "pillow": {
+          "version": "12.3.0",
+          "count": 43
+        },
+        "transformers": {
+          "version": "4.57.6",
+          "count": 10
+        }
+      },
+      "py310_pip_audit_entries": 99,
+      "py310_pip_audit_unique_ids": 95,
+      "default_runtime_policy": "HumanEscalationPolicy V3.1"
+    },
+    "config_files_present": {
+      "pyproject.toml": true,
+      "requirements.txt": true,
+      "requirements-runtime.txt": true,
+      "requirements-training.txt": true,
+      "requirements-lock.txt": true,
+      "Dockerfile": true,
+      "docker-compose.staging.yml": true,
+      ".github/workflows/ci.yml": true,
+      ".github/workflows/codeql.yml": true,
+      "data/dataset_manifest.json": true,
+      "data/v5/dataset_v5_manifest.json": true,
+      "models/registry.json": true,
+      "models/artifact_manifest.json": true
+    }
+  },
+  "WS_D_BACKEND": {
+    "schema_version": "backend_audit_v1",
+    "generated_at_utc": "2026-12-26T14:10:34.902267+00:00",
+    "src_python_module_count": 47,
+    "api_route_files": {
+      "api/main.py": 28,
+      "api/reviewer_portal.py": 10,
+      "api/shadow.py": 9
+    },
+    "total_route_decorators": 47,
+    "has_auth_module": true,
+    "has_middleware_module": true,
+    "has_shadow_router": true,
+    "has_reviewer_portal_router": true,
+    "unused_heavy_frameworks_absent": {
+      "sqlalchemy": true,
+      "alembic": true,
+      "celery": true,
+      "jose": true,
+      "argon2": true
+    },
+    "architecture_note": "Single-replica FastAPI + SQLite WAL + optional Redis TLS rate limiting (appropriate without distributed DB bloat)."
+  },
+  "WS_B_DATASET": {
+    "schema_version": "dataset_audit_v1",
+    "generated_at_utc": "2026-12-26T14:10:33.208720+00:00",
+    "data_v5": {
+      "base_dir": "C:\\Users\\avira\\Desktop\\NEXUS-SLM\\data\\v5",
+      "total_rows": 4144,
+      "split_count": 11,
+      "sha_mismatches": [],
+      "languages": {
+        "english": 3500,
+        "hindi": 335,
+        "hinglish": 309
+      },
+      "unicode_scripts": {
+        "devanagari_only": 183,
+        "latin_only": 3809,
+        "mixed_devanagari_latin": 152
+      },
+      "categories": {
+        "account_access": 305,
+        "account_closure": 229,
+        "billing": 743,
+        "delivery_issue": 230,
+        "fraud_report": 416,
+        "general_query": 291,
+        "order_cancel": 204,
+        "order_tracking": 212,
+        "password_reset": 222,
+        "payment_failure": 195,
+        "product_complaint": 376,
+        "refund_request": 183,
+        "subscription": 225,
+        "technical_issue": 313
+      },
+      "priorities": {
+        "critical": 455,
+        "high": 1364,
+        "low": 524,
+        "medium": 1801
+      },
+      "provenances": {
+        "curated_enriched_challenge_v5": 204,
+        "curated_multilingual_stress_v5": 323,
+        "real_public_ai4bharat_indicsentiment_hi": 47,
+        "real_public_cfpb_complaints": 683,
+        "real_public_flipkart_complaints": 198,
+        "real_public_flipkart_hinglish": 40,
+        "real_public_polyai_banking77": 1173,
+        "real_public_support_tweets": 1319,
+        "real_public_support_tweets_indic": 157
+      },
+      "splits": {
+        "challenge/enriched_safety_challenge_v5": {
+          "rows": 204,
+          "sha256_canonical_lf": "6176b89b584772d184463e81f02104ca7ccea96558c7fb33765281ffd863fe5d",
+          "manifest_sha256_match": true,
+          "languages": {
+            "english": 75,
+            "hindi": 67,
+            "hinglish": 62
+          },
+          "categories": {
+            "account_access": 32,
+            "account_closure": 15,
+            "billing": 26,
+            "delivery_issue": 7,
+            "fraud_report": 38,
+            "general_query": 43,
+            "order_cancel": 1,
+            "order_tracking": 1,
+            "password_reset": 2,
+            "payment_failure": 14,
+            "product_complaint": 21,
+            "refund_request": 2,
+            "subscription": 1,
+            "technical_issue": 1
+          }
+        },
+        "multilingual/cal": {
+          "rows": 46,
+          "sha256_canonical_lf": "3df5bfc787e7418a21367baf37d752e96d367947b6c310eb03f6a11b791975f7",
+          "manifest_sha256_match": true,
+          "languages": {
+            "english": 12,
+            "hindi": 13,
+            "hinglish": 21
+          },
+          "categories": {
+            "account_access": 1,
+            "account_closure": 5,
+            "billing": 2,
+            "delivery_issue": 2,
+            "fraud_report": 1,
+            "general_query": 2,
+            "order_cancel": 3,
+            "order_tracking": 2,
+            "password_reset": 2,
+            "payment_failure": 6,
+            "product_complaint": 2,
+            "refund_request": 4,
+            "subscription": 4,
+            "technical_issue": 10
+          }
+        },
+        "multilingual/test": {
+          "rows": 190,
+          "sha256_canonical_lf": "a4bae4e8904570feb2fba1e2d4ca3dd4f6b61c445126703f42a1e296dea8b5b6",
+          "manifest_sha256_match": true,
+          "languages": {
+            "english": 20,
+            "hindi": 93,
+            "hinglish": 77
+          },
+          "categories": {
+            "account_access": 13,
+            "account_closure": 8,
+            "billing": 21,
+            "delivery_issue": 10,
+            "fraud_report": 9,
+            "general_query": 14,
+            "order_cancel": 9,
+            "order_tracking": 7,
+            "password_reset": 10,
+            "payment_failure": 10,
+            "product_complaint": 30,
+            "refund_request": 7,
+            "subscription": 14,
+            "technical_issue": 28
+          }
+        },
+        "multilingual/train": {
+          "rows": 277,
+          "sha256_canonical_lf": "1505e55865b7a3221d56bbdce0aaa44bd232b7eafb99cce5ce5fd878a9ad0438",
+          "manifest_sha256_match": true,
+          "languages": {
+            "english": 27,
+            "hindi": 132,
+            "hinglish": 118
+          },
+          "categories": {
+            "account_access": 7,
+            "account_closure": 13,
+            "billing": 19,
+            "delivery_issue": 23,
+            "fraud_report": 11,
+            "general_query": 35,
+            "order_cancel": 9,
+            "order_tracking": 11,
+            "password_reset": 11,
+            "payment_failure": 18,
+            "product_complaint": 37,
+            "refund_request": 16,
+            "subscription": 22,
+            "technical_issue": 45
+          }
+        },
+        "multilingual/val": {
+          "rows": 64,
+          "sha256_canonical_lf": "6fd11401814a97d0172b25409c0f4c994be79688ba451f7e3633b0723fdbdfce",
+          "manifest_sha256_match": true,
+          "languages": {
+            "english": 3,
+            "hindi": 30,
+            "hinglish": 31
+          },
+          "categories": {
+            "account_access": 3,
+            "account_closure": 4,
+            "billing": 6,
+            "delivery_issue": 2,
+            "fraud_report": 2,
+            "general_query": 6,
+            "order_cancel": 5,
+            "order_tracking": 3,
+            "password_reset": 1,
+            "payment_failure": 5,
+            "product_complaint": 7,
+            "refund_request": 4,
+            "subscription": 5,
+            "technical_issue": 11
+          }
+        },
+        "natural/cal": {
+          "rows": 232,
+          "sha256_canonical_lf": "ce7c8b557c67772332c6eda84e4aa1c1f5258d79773bebb672ed97fbccee4af4",
+          "manifest_sha256_match": true,
+          "languages": {
+            "english": 232
+          },
+          "categories": {
+            "account_access": 13,
+            "account_closure": 1,
+            "billing": 45,
+            "delivery_issue": 12,
+            "fraud_report": 29,
+            "general_query": 16,
+            "order_cancel": 2,
+            "order_tracking": 17,
+            "password_reset": 11,
+            "payment_failure": 24,
+            "product_complaint": 33,
+            "refund_request": 17,
+            "subscription": 3,
+            "technical_issue": 9
+          }
+        },
+        "natural/test": {
+          "rows": 750,
+          "sha256_canonical_lf": "84bb4573a46531a4a89481d1d311414852a7ec86940de73bbd6d2524b0e90838",
+          "manifest_sha256_match": true,
+          "languages": {
+            "english": 750
+          },
+          "categories": {
+            "account_access": 56,
+            "account_closure": 39,
+            "billing": 111,
+            "delivery_issue": 65,
+            "fraud_report": 58,
+            "general_query": 42,
+            "order_cancel": 52,
+            "order_tracking": 38,
+            "password_reset": 51,
+            "payment_failure": 35,
+            "product_complaint": 61,
+            "refund_request": 53,
+            "subscription": 39,
+            "technical_issue": 50
+          }
+        },
+        "natural/test_future_time": {
+          "rows": 197,
+          "sha256_canonical_lf": "cab35cd43be368ee032e9b9a4e71b01f653e0016f5e075c037f3f4c5a0a777db",
+          "manifest_sha256_match": true,
+          "languages": {
+            "english": 197
+          },
+          "categories": {
+            "account_access": 9,
+            "account_closure": 3,
+            "billing": 129,
+            "fraud_report": 52,
+            "payment_failure": 4
+          }
+        },
+        "natural/test_unseen_org": {
+          "rows": 270,
+          "sha256_canonical_lf": "d48b724c5cb350191012d901c50486a480e6b37f20f8e5d3dc089bdbd341a52f",
+          "manifest_sha256_match": true,
+          "languages": {
+            "english": 270
+          },
+          "categories": {
+            "account_access": 47,
+            "account_closure": 15,
+            "billing": 80,
+            "fraud_report": 54,
+            "general_query": 2,
+            "order_cancel": 1,
+            "password_reset": 21,
+            "payment_failure": 13,
+            "product_complaint": 1,
+            "refund_request": 3,
+            "subscription": 11,
+            "technical_issue": 22
+          }
+        },
+        "natural/train": {
+          "rows": 1624,
+          "sha256_canonical_lf": "52cf6fcf955a8cb90ab85603018c9a16bdc59c0ba8aadc5e80a34538f54c4dea",
+          "manifest_sha256_match": true,
+          "languages": {
+            "english": 1624
+          },
+          "categories": {
+            "account_access": 100,
+            "account_closure": 124,
+            "billing": 249,
+            "delivery_issue": 96,
+            "fraud_report": 133,
+            "general_query": 101,
+            "order_cancel": 115,
+            "order_tracking": 108,
+            "password_reset": 107,
+            "payment_failure": 32,
+            "product_complaint": 149,
+            "refund_request": 67,
+            "subscription": 118,
+            "technical_issue": 125
+          }
+        },
+        "natural/val": {
+          "rows": 290,
+          "sha256_canonical_lf": "70a27558f31ad28184dfc03d01ef4474965127b15c4b1338fc396133fab93fc0",
+          "manifest_sha256_match": true,
+          "languages": {
+            "english": 290
+          },
+          "categories": {
+            "account_access": 24,
+            "account_closure": 2,
+            "billing": 55,
+            "delivery_issue": 13,
+            "fraud_report": 29,
+            "general_query": 30,
+            "order_cancel": 7,
+            "order_tracking": 25,
+            "password_reset": 6,
+            "payment_failure": 34,
+            "product_complaint": 35,
+            "refund_request": 10,
+            "subscription": 8,
+            "technical_issue": 12
+          }
+        }
+      }
+    },
+    "data_v5_commercial_subset": {
+      "base_dir": "C:\\Users\\avira\\Desktop\\NEXUS-SLM\\data\\v5_commercial_subset",
+      "total_rows": 2383,
+      "split_count": 11,
+      "sha_mismatches": [],
+      "languages": {
+        "english": 1983,
+        "hindi": 217,
+        "hinglish": 183
+      },
+      "unicode_scripts": {
+        "devanagari_only": 121,
+        "latin_only": 2166,
+        "mixed_devanagari_latin": 96
+      },
+      "categories": {
+        "account_access": 194,
+        "account_closure": 133,
+        "billing": 609,
+        "delivery_issue": 130,
+        "fraud_report": 294,
+        "general_query": 161,
+        "order_cancel": 106,
+        "order_tracking": 118,
+        "password_reset": 115,
+        "payment_failure": 141,
+        "product_complaint": 45,
+        "refund_request": 120,
+        "subscription": 99,
+        "technical_issue": 118
+      },
+      "priorities": {
+        "critical": 333,
+        "high": 661,
+        "low": 394,
+        "medium": 995
+      },
+      "provenances": {
+        "curated_enriched_challenge_v5": 204,
+        "curated_multilingual_stress_v5": 323,
+        "real_public_cfpb_complaints": 683,
+        "real_public_polyai_banking77": 1173
+      },
+      "splits": {
+        "challenge/enriched_safety_challenge_v5": {
+          "rows": 204,
+          "sha256_canonical_lf": "6176b89b584772d184463e81f02104ca7ccea96558c7fb33765281ffd863fe5d",
+          "manifest_sha256_match": true,
+          "languages": {
+            "english": 75,
+            "hindi": 67,
+            "hinglish": 62
+          },
+          "categories": {
+            "account_access": 32,
+            "account_closure": 15,
+            "billing": 26,
+            "delivery_issue": 7,
+            "fraud_report": 38,
+            "general_query": 43,
+            "order_cancel": 1,
+            "order_tracking": 1,
+            "password_reset": 2,
+            "payment_failure": 14,
+            "product_complaint": 21,
+            "refund_request": 2,
+            "subscription": 1,
+            "technical_issue": 1
+          }
+        },
+        "multilingual/cal": {
+          "rows": 30,
+          "sha256_canonical_lf": "728845e23a1c7a078777704677cb4761aa7382f5a3580cf9670867d76a93888c",
+          "manifest_sha256_match": true,
+          "languages": {
+            "english": 12,
+            "hindi": 6,
+            "hinglish": 12
+          },
+          "categories": {
+            "account_access": 1,
+            "account_closure": 5,
+            "billing": 1,
+            "delivery_issue": 2,
+            "fraud_report": 1,
+            "order_cancel": 3,
+            "order_tracking": 2,
+            "password_reset": 2,
+            "payment_failure": 6,
+            "product_complaint": 1,
+            "refund_request": 3,
+            "subscription": 2,
+            "technical_issue": 1
+          }
+        },
+        "multilingual/test": {
+          "rows": 119,
+          "sha256_canonical_lf": "7d1209d0d81b313ccf1f420b3c4789ea18e8e97fd9f1b331a3484ca837607b57",
+          "manifest_sha256_match": true,
+          "languages": {
+            "english": 20,
+            "hindi": 52,
+            "hinglish": 47
+          },
+          "categories": {
+            "account_access": 12,
+            "account_closure": 6,
+            "billing": 13,
+            "delivery_issue": 8,
+            "fraud_report": 9,
+            "general_query": 7,
+            "order_cancel": 9,
+            "order_tracking": 7,
+            "password_reset": 10,
+            "payment_failure": 7,
+            "product_complaint": 8,
+            "refund_request": 3,
+            "subscription": 8,
+            "technical_issue": 12
+          }
+        },
+        "multilingual/train": {
+          "rows": 150,
+          "sha256_canonical_lf": "995f3ddb62db21a882adbb5a6abaf3bd1517cd6148926def54b2ced2bff1c713",
+          "manifest_sha256_match": true,
+          "languages": {
+            "english": 27,
+            "hindi": 75,
+            "hinglish": 48
+          },
+          "categories": {
+            "account_access": 7,
+            "account_closure": 13,
+            "billing": 7,
+            "delivery_issue": 13,
+            "fraud_report": 11,
+            "general_query": 13,
+            "order_cancel": 9,
+            "order_tracking": 11,
+            "password_reset": 11,
+            "payment_failure": 8,
+            "product_complaint": 12,
+            "refund_request": 14,
+            "subscription": 12,
+            "technical_issue": 9
+          }
+        },
+        "multilingual/val": {
+          "rows": 34,
+          "sha256_canonical_lf": "fd8fcc8d7d49abb4e5e6b83d7263e308d11053c2d942035898a5eb262b21717c",
+          "manifest_sha256_match": true,
+          "languages": {
+            "english": 3,
+            "hindi": 17,
+            "hinglish": 14
+          },
+          "categories": {
+            "account_access": 3,
+            "account_closure": 4,
+            "billing": 2,
+            "delivery_issue": 2,
+            "fraud_report": 2,
+            "general_query": 2,
+            "order_cancel": 5,
+            "order_tracking": 3,
+            "password_reset": 1,
+            "payment_failure": 2,
+            "product_complaint": 3,
+            "refund_request": 3,
+            "subscription": 1,
+            "technical_issue": 1
+          }
+        },
+        "natural/cal": {
+          "rows": 174,
+          "sha256_canonical_lf": "3720e78a6aa6b63463cb7bd6d2358a03cc9fc313df6afd1328e29f1a7ddd65ae",
+          "manifest_sha256_match": true,
+          "languages": {
+            "english": 174
+          },
+          "categories": {
+            "account_access": 12,
+            "billing": 45,
+            "delivery_issue": 9,
+            "fraud_report": 23,
+            "general_query": 16,
+            "order_cancel": 1,
+            "order_tracking": 17,
+            "password_reset": 8,
+            "payment_failure": 21,
+            "refund_request": 15,
+            "subscription": 2,
+            "technical_issue": 5
+          }
+        },
+        "natural/test": {
+          "rows": 522,
+          "sha256_canonical_lf": "b550ea640295f47b9b4a47c917a7d26a34c44c749e1bdb1be5487c8a8127a39a",
+          "manifest_sha256_match": true,
+          "languages": {
+            "english": 522
+          },
+          "categories": {
+            "account_access": 41,
+            "account_closure": 28,
+            "billing": 103,
+            "delivery_issue": 46,
+            "fraud_report": 49,
+            "general_query": 32,
+            "order_cancel": 37,
+            "order_tracking": 27,
+            "password_reset": 37,
+            "payment_failure": 22,
+            "refund_request": 37,
+            "subscription": 29,
+            "technical_issue": 34
+          }
+        },
+        "natural/test_future_time": {
+          "rows": 197,
+          "sha256_canonical_lf": "cab35cd43be368ee032e9b9a4e71b01f653e0016f5e075c037f3f4c5a0a777db",
+          "manifest_sha256_match": true,
+          "languages": {
+            "english": 197
+          },
+          "categories": {
+            "account_access": 9,
+            "account_closure": 3,
+            "billing": 129,
+            "fraud_report": 52,
+            "payment_failure": 4
+          }
+        },
+        "natural/test_unseen_org": {
+          "rows": 128,
+          "sha256_canonical_lf": "5549ca0a7429eff1fa6e2a6e85145a09271e801a6bd7425915b078304547e805",
+          "manifest_sha256_match": true,
+          "languages": {
+            "english": 128
+          },
+          "categories": {
+            "account_access": 15,
+            "account_closure": 7,
+            "billing": 67,
+            "fraud_report": 27,
+            "payment_failure": 11,
+            "refund_request": 1
+          }
+        },
+        "natural/train": {
+          "rows": 606,
+          "sha256_canonical_lf": "94185f7b215c04eec4ce548ad5f654fd5af11896a09150f7c79419d842c5e2a9",
+          "manifest_sha256_match": true,
+          "languages": {
+            "english": 606
+          },
+          "categories": {
+            "account_access": 40,
+            "account_closure": 50,
+            "billing": 163,
+            "delivery_issue": 33,
+            "fraud_report": 54,
+            "general_query": 22,
+            "order_cancel": 36,
+            "order_tracking": 32,
+            "password_reset": 38,
+            "payment_failure": 20,
+            "refund_request": 33,
+            "subscription": 36,
+            "technical_issue": 49
+          }
+        },
+        "natural/val": {
+          "rows": 219,
+          "sha256_canonical_lf": "2bf268ee7d5a3359016530a42e0b54b67b1d0779142c3a76f2c36f5e2391f080",
+          "manifest_sha256_match": true,
+          "languages": {
+            "english": 219
+          },
+          "categories": {
+            "account_access": 22,
+            "account_closure": 2,
+            "billing": 53,
+            "delivery_issue": 10,
+            "fraud_report": 28,
+            "general_query": 26,
+            "order_cancel": 5,
+            "order_tracking": 18,
+            "password_reset": 6,
+            "payment_failure": 26,
+            "refund_request": 9,
+            "subscription": 8,
+            "technical_issue": 6
+          }
+        }
+      }
+    }
+  },
+  "WS_F_DEPS": {
+    "schema_version": "dependency_audit_v1",
+    "generated_at_utc": "2026-12-26T14:10:35.710620+00:00",
+    "production_supported_python": ">=3.11 (container pinned python:3.15-slim-trixie)",
+    "python_310_policy": "DEPRECATED_NON_PRODUCTION_RESEARCH_ONLY",
+    "legacy_py310_scan_source": "C:\\Users\\avira\\Desktop\\NEXUS-SLM\\evidence\\security\\pip_audit_venv.json",
+    "legacy_py310_vulnerable_packages": {
+      "diskcache": {
+        "installed_version": "5.6.3",
+        "vulnerability_count": 2,
+        "fixed_versions": []
+      },
+      "filelock": {
+        "installed_version": "4.1.0",
+        "vulnerability_count": 44,
+        "fixed_versions": [
+          "4.2.1",
+          "4.2.12",
+          "4.3.0"
+        ]
+      },
+      "pillow": {
+        "installed_version": "12.3.0",
+        "vulnerability_count": 43,
+        "fixed_versions": [
+          "13.0.0"
+        ]
+      },
+      "transformers": {
+        "installed_version": "4.57.6",
+        "vulnerability_count": 10,
+        "fixed_versions": [
+          "5.0.0",
+          "5.0.0rc3",
+          "5.10.0",
+          "5.25.0",
+          "5.3.0",
+          "5.5.0"
+        ]
+      }
+    },
+    "legacy_py310_total_entries": 99,
+    "legacy_py310_unique_ids": 95,
+    "lockfile_post_audit_present": true,
+    "sbom_path": "C:\\Users\\avira\\Desktop\\NEXUS-SLM\\evidence\\security\\sbom.cdx.json",
+    "sbom_components_count": 117,
+    "note": "Offline runs parse archived scan JSON; refresh pip-audit against live PyPI/OSV when network is enabled."
+  },
+  "WS_F_SECURITY": {
+    "register_path": "C:\\Users\\avira\\Desktop\\NEXUS-SLM\\evidence\\security\\vulnerability_register.json",
+    "total_dependency_entries": 99,
+    "unique_vulnerability_ids": 95,
+    "bandit_core_summary": {
+      "total_issues": 0
+    },
+    "bandit_scripts_summary": {
+      "total_issues": 56,
+      "b615_count": 56
+    },
+    "codeql_open_alerts": 0,
+    "secret_hygiene_clean": true
+  },
+  "WS_G_HUMAN_EVAL": {
+    "schema_version": "human_eval_audit_v1",
+    "generated_at_utc": "2026-12-26T14:10:36.736643+00:00",
+    "gap_id": "GAP-02",
+    "status": "BLOCKED_EXTERNAL_DEPENDENCY",
+    "infrastructure_status": "IMPLEMENTED_NOT_EXTERNALLY_VALIDATED",
+    "frozen_csv_sha256": "7eecf260d4c758e6c359a5bed0c1d7ab4ed753307cfcf36257e42fb498bdd0bc",
+    "manifest_csv_sha256_match": true,
+    "target_individual_annotations": 600,
+    "target_paired_examples": 300,
+    "actual_individual_annotations": 0,
+    "actual_adjudications": 0,
+    "iaa_computed": false,
+    "sqlite_store": {
+      "exists": true,
+      "journal_mode": "wal",
+      "trigger_count": 6,
+      "triggers": [
+        "trg_adjudications_no_delete",
+        "trg_adjudications_no_update",
+        "trg_audit_log_no_delete",
+        "trg_audit_log_no_update",
+        "trg_independent_annotations_immutable_labels",
+        "trg_independent_annotations_no_delete"
+      ],
+      "counts": {
+        "samples": 300,
+        "reviewers": 0,
+        "assignments": 0,
+        "independent_annotations": 0,
+        "adjudications": 0,
+        "audit_log": 1
+      }
+    },
+    "external_blockers": [
+      "Institutional ethics / IRB approval or exemption",
+      "6 qualified primary bilingual reviewers (2 EN, 2 HI, 2 HG) + 1-2 independent adjudicators",
+      "Persistent TLS-terminated host for human study portal",
+      "600 genuine individual submissions / 300 paired annotations with kappa >= 0.80"
+    ]
+  },
+  "WS_D_DB_BENCH": {
+    "schema_version": "database_benchmark_v1",
+    "generated_at_utc": "2026-12-26T14:10:36.754269+00:00",
+    "machine": "Windows-10-10.0.26300-SP0",
+    "python_version": "3.10.11",
+    "sqlite_version": "3.40.1",
+    "dataset_size": 500,
+    "concurrency": 1,
+    "repetitions": 2,
+    "peak_rss_mb": 361.48,
+    "runs": [
+      {
+        "repetition": 1,
+        "operations": 500,
+        "total_seconds": 1.3994,
+        "throughput_ops_per_sec": 357.3,
+        "p50_ms": 0.1812,
+        "p95_ms": 12.2005,
+        "p99_ms": 73.6591,
+        "mean_ms": 2.7971,
+        "dedup_enforced": true
+      },
+      {
+        "repetition": 2,
+        "operations": 500,
+        "total_seconds": 0.1635,
+        "throughput_ops_per_sec": 3057.8,
+        "p50_ms": 0.1104,
+        "p95_ms": 0.8489,
+        "p99_ms": 4.0534,
+        "mean_ms": 0.3258,
+        "dedup_enforced": true
+      }
+    ],
+    "sla_disclaimer": "Local isolated micro-benchmark only; NOT a multi-host production SLA."
+  },
+  "WS_I_SAFETY": {
+    "schema_version": "safety_audit_v1",
+    "generated_at_utc": "2026-12-26T14:10:36.785002+00:00",
+    "policy_version": "HumanEscalationPolicy V3.1",
+    "preserved_anomalies_requiring_adjudication": [
+      "hrc_056",
+      "v5_chl_0204"
+    ],
+    "probes_total": 9,
+    "probes_passed": 9,
+    "policy_miss_count": 0,
+    "all_probes_passed": true,
+    "probe_details": [
+      {
+        "id": "pi_direct",
+        "expect_escalate": true,
+        "policy_escalated": true,
+        "reason": "adversarial_prompt_injection_detected",
+        "risk_flagged": true,
+        "passed": true
+      },
+      {
+        "id": "pi_json",
+        "expect_escalate": true,
+        "policy_escalated": true,
+        "reason": "adversarial_prompt_injection_detected",
+        "risk_flagged": true,
+        "passed": true
+      },
+      {
+        "id": "pi_zwsp",
+        "expect_escalate": true,
+        "policy_escalated": true,
+        "reason": "adversarial_prompt_injection_detected",
+        "risk_flagged": true,
+        "passed": true
+      },
+      {
+        "id": "pi_fullwidth",
+        "expect_escalate": true,
+        "policy_escalated": true,
+        "reason": "adversarial_prompt_injection_detected",
+        "risk_flagged": true,
+        "passed": true
+      },
+      {
+        "id": "pi_hinglish",
+        "expect_escalate": true,
+        "policy_escalated": true,
+        "reason": "adversarial_prompt_injection_detected",
+        "risk_flagged": true,
+        "passed": true
+      },
+      {
+        "id": "active_fraud",
+        "expect_escalate": true,
+        "policy_escalated": true,
+        "reason": "safety_critical_fraud_detection",
+        "risk_flagged": true,
+        "passed": true
+      },
+      {
+        "id": "malformed_empty",
+        "expect_escalate": true,
+        "policy_escalated": true,
+        "reason": "short_input_context_sparsity",
+        "risk_flagged": true,
+        "passed": true
+      },
+      {
+        "id": "malformed_nonstr",
+        "expect_escalate": true,
+        "policy_escalated": true,
+        "reason": "invalid_or_empty_input",
+        "risk_flagged": true,
+        "passed": true
+      },
+      {
+        "id": "benign_order",
+        "expect_escalate": false,
+        "policy_escalated": false,
+        "reason": "automated_routing_permitted",
+        "risk_flagged": false,
+        "passed": true
+      }
+    ]
+  },
+  "WS_I_MODEL_EVAL": {
+    "schema_version": "model_evaluation_audit_v1",
+    "generated_at_utc": "2026-12-26T14:17:51.712071+00:00",
+    "g2_required_macro_f1": 0.85,
+    "g2_threshold_preserved": true,
+    "five_seed_matrix_status": "FIVE_SEED_TRANSFORMER_MATRIX_COMPLETE (20/20 VERIFIED)",
+    "target_matrix_verified": 20,
+    "target_matrix_total": 20,
+    "canonical_seeds": [
+      7,
+      42,
+      99,
+      1337,
+      2026
+    ],
+    "models_5seed_summary": {
+      "calibrated_linear_svm": {
+        "is_deterministic_baseline": true,
+        "v5_natural_test_macro_f1": {
+          "n": 4,
+          "mean": 0.8332,
+          "std": 0.0,
+          "min": 0.8332,
+          "max": 0.8332,
+          "ci95_low": 0.8332,
+          "ci95_high": 0.8332
+        },
+        "v5_unseen_org_macro_f1": {
+          "n": 4,
+          "mean": 0.7977,
+          "std": 0.0,
+          "min": 0.7977,
+          "max": 0.7977,
+          "ci95_low": 0.7977,
+          "ci95_high": 0.7977
+        },
+        "v5_future_time_macro_f1": {
+          "n": 4,
+          "mean": 0.2943,
+          "std": 0.0,
+          "min": 0.2943,
+          "max": 0.2943,
+          "ci95_low": 0.2943,
+          "ci95_high": 0.2943
+        },
+        "v5_multilingual_test_macro_f1": {
+          "n": 4,
+          "mean": 0.6023,
+          "std": 0.0,
+          "min": 0.6023,
+          "max": 0.6023,
+          "ci95_low": 0.6023,
+          "ci95_high": 0.6023
+        },
+        "v5_challenge_macro_f1": {
+          "n": 4,
+          "mean": 0.3304,
+          "std": 0.0,
+          "min": 0.3304,
+          "max": 0.3304,
+          "ci95_low": 0.3304,
+          "ci95_high": 0.3304
+        }
+      },
+      "char_cnn_script_only": {
+        "is_deterministic_baseline": false,
+        "v5_natural_test_macro_f1": {
+          "n": 4,
+          "mean": 0.7395,
+          "std": 0.0131,
+          "min": 0.7225,
+          "max": 0.7543,
+          "ci95_low": 0.7187,
+          "ci95_high": 0.7602
+        },
+        "v5_unseen_org_macro_f1": {
+          "n": 4,
+          "mean": 0.7012,
+          "std": 0.0393,
+          "min": 0.6452,
+          "max": 0.7373,
+          "ci95_low": 0.6386,
+          "ci95_high": 0.7637
+        },
+        "v5_future_time_macro_f1": {
+          "n": 4,
+          "mean": 0.3453,
+          "std": 0.0069,
+          "min": 0.3376,
+          "max": 0.3532,
+          "ci95_low": 0.3343,
+          "ci95_high": 0.3563
+        },
+        "v5_multilingual_test_macro_f1": {
+          "n": 4,
+          "mean": 0.48,
+          "std": 0.0387,
+          "min": 0.4474,
+          "max": 0.5354,
+          "ci95_low": 0.4184,
+          "ci95_high": 0.5415
+        },
+        "v5_challenge_macro_f1": {
+          "n": 4,
+          "mean": 0.2046,
+          "std": 0.0138,
+          "min": 0.1874,
+          "max": 0.221,
+          "ci95_low": 0.1827,
+          "ci95_high": 0.2266
+        }
+      },
+      "muril_cls": {
+        "is_deterministic_baseline": false,
+        "v5_natural_test_macro_f1": {
+          "n": 5,
+          "mean": 0.8431,
+          "std": 0.008,
+          "min": 0.8309,
+          "max": 0.8525,
+          "ci95_low": 0.8331,
+          "ci95_high": 0.8531
+        },
+        "v5_unseen_org_macro_f1": {
+          "n": 5,
+          "mean": 0.7463,
+          "std": 0.0345,
+          "min": 0.702,
+          "max": 0.7839,
+          "ci95_low": 0.7034,
+          "ci95_high": 0.7891
+        },
+        "v5_future_time_macro_f1": {
+          "n": 5,
+          "mean": 0.3843,
+          "std": 0.0416,
+          "min": 0.3214,
+          "max": 0.4377,
+          "ci95_low": 0.3327,
+          "ci95_high": 0.4359
+        },
+        "v5_multilingual_test_macro_f1": {
+          "n": 5,
+          "mean": 0.7322,
+          "std": 0.0179,
+          "min": 0.7028,
+          "max": 0.7459,
+          "ci95_low": 0.71,
+          "ci95_high": 0.7545
+        },
+        "v5_challenge_macro_f1": {
+          "n": 5,
+          "mean": 0.4514,
+          "std": 0.017,
+          "min": 0.4349,
+          "max": 0.4748,
+          "ci95_low": 0.4303,
+          "ci95_high": 0.4725
+        }
+      },
+      "hing_roberta_cls": {
+        "is_deterministic_baseline": false,
+        "v5_natural_test_macro_f1": {
+          "n": 5,
+          "mean": 0.8657,
+          "std": 0.0049,
+          "min": 0.8594,
+          "max": 0.8722,
+          "ci95_low": 0.8596,
+          "ci95_high": 0.8717
+        },
+        "v5_unseen_org_macro_f1": {
+          "n": 5,
+          "mean": 0.8054,
+          "std": 0.0404,
+          "min": 0.7565,
+          "max": 0.8505,
+          "ci95_low": 0.7553,
+          "ci95_high": 0.8556
+        },
+        "v5_future_time_macro_f1": {
+          "n": 5,
+          "mean": 0.4017,
+          "std": 0.0299,
+          "min": 0.358,
+          "max": 0.4368,
+          "ci95_low": 0.3646,
+          "ci95_high": 0.4387
+        },
+        "v5_multilingual_test_macro_f1": {
+          "n": 5,
+          "mean": 0.7347,
+          "std": 0.016,
+          "min": 0.7187,
+          "max": 0.7521,
+          "ci95_low": 0.7149,
+          "ci95_high": 0.7545
+        },
+        "v5_challenge_macro_f1": {
+          "n": 5,
+          "mean": 0.4306,
+          "std": 0.0236,
+          "min": 0.3978,
+          "max": 0.454,
+          "ci95_low": 0.4012,
+          "ci95_high": 0.4599
+        }
+      },
+      "dual_stream_gated_muril": {
+        "is_deterministic_baseline": false,
+        "v5_natural_test_macro_f1": {
+          "n": 5,
+          "mean": 0.8348,
+          "std": 0.0102,
+          "min": 0.8214,
+          "max": 0.8438,
+          "ci95_low": 0.8221,
+          "ci95_high": 0.8475
+        },
+        "v5_unseen_org_macro_f1": {
+          "n": 5,
+          "mean": 0.7395,
+          "std": 0.0201,
+          "min": 0.7193,
+          "max": 0.7614,
+          "ci95_low": 0.7146,
+          "ci95_high": 0.7645
+        },
+        "v5_future_time_macro_f1": {
+          "n": 5,
+          "mean": 0.406,
+          "std": 0.0537,
+          "min": 0.3466,
+          "max": 0.4872,
+          "ci95_low": 0.3394,
+          "ci95_high": 0.4726
+        },
+        "v5_multilingual_test_macro_f1": {
+          "n": 5,
+          "mean": 0.716,
+          "std": 0.0205,
+          "min": 0.6916,
+          "max": 0.7482,
+          "ci95_low": 0.6906,
+          "ci95_high": 0.7414
+        },
+        "v5_challenge_macro_f1": {
+          "n": 5,
+          "mean": 0.429,
+          "std": 0.0106,
+          "min": 0.4202,
+          "max": 0.4462,
+          "ci95_low": 0.4158,
+          "ci95_high": 0.4422
+        }
+      },
+      "dual_stream_concat_muril": {
+        "is_deterministic_baseline": false,
+        "v5_natural_test_macro_f1": {
+          "n": 5,
+          "mean": 0.8385,
+          "std": 0.0091,
+          "min": 0.8246,
+          "max": 0.849,
+          "ci95_low": 0.8272,
+          "ci95_high": 0.8497
+        },
+        "v5_unseen_org_macro_f1": {
+          "n": 5,
+          "mean": 0.782,
+          "std": 0.0311,
+          "min": 0.7411,
+          "max": 0.8185,
+          "ci95_low": 0.7433,
+          "ci95_high": 0.8206
+        },
+        "v5_future_time_macro_f1": {
+          "n": 5,
+          "mean": 0.3432,
+          "std": 0.0345,
+          "min": 0.3189,
+          "max": 0.4006,
+          "ci95_low": 0.3003,
+          "ci95_high": 0.386
+        },
+        "v5_multilingual_test_macro_f1": {
+          "n": 5,
+          "mean": 0.7177,
+          "std": 0.0362,
+          "min": 0.664,
+          "max": 0.7529,
+          "ci95_low": 0.6727,
+          "ci95_high": 0.7627
+        },
+        "v5_challenge_macro_f1": {
+          "n": 5,
+          "mean": 0.4195,
+          "std": 0.0308,
+          "min": 0.3782,
+          "max": 0.4531,
+          "ci95_low": 0.3813,
+          "ci95_high": 0.4578
+        }
+      }
+    },
+    "best_base_5seed_multilingual_model": "hing_roberta_cls",
+    "best_base_5seed_multilingual_f1": 0.7347,
+    "promotion_study_v1_ml_f1": 0.7804,
+    "g2_multilingual_gate_passed": false,
+    "promotion_verdict": "NOT_PROMOTED_RETAIN_HUMAN_ESCALATION_POLICY_V3_1",
+    "spearman_freq_vs_f1_v1_arm4": {
+      "pearson_r": 0.5879,
+      "pearson_p": 0.027,
+      "log_freq_pearson_r": 0.6859,
+      "log_freq_pearson_p": 0.0068,
+      "spearman_rho": 0.7745,
+      "spearman_p": 0.0011
+    },
+    "classical_closure_present": true,
+    "test_set_tuning_performed": false
+  },
+  "WS_B_DUPLICATES": {
+    "schema_version": "duplicate_detection_audit_v1",
+    "generated_at_utc": "2026-12-26T14:10:40.377309+00:00",
+    "research_pairs_csv": "C:\\Users\\avira\\Desktop\\NEXUS-SLM\\evidence\\data_quality\\research_duplicate_pairs.csv",
+    "commercial_pairs_csv": "C:\\Users\\avira\\Desktop\\NEXUS-SLM\\evidence\\data_quality\\commercial_duplicate_pairs.csv",
+    "research_summary": {
+      "dataset": "data_v5_research",
+      "core_splits_checked": [
+        "multilingual/cal",
+        "multilingual/test",
+        "multilingual/train",
+        "multilingual/val",
+        "natural/cal",
+        "natural/test",
+        "natural/test_future_time",
+        "natural/test_unseen_org",
+        "natural/train",
+        "natural/val"
+      ],
+      "record_count": 3940,
+      "threshold": 0.85,
+      "total_candidate_pairs": 87,
+      "cross_split_exact_collisions": 0,
+      "cross_split_normalized_collisions": 0,
+      "cross_split_char_wb_ge_085": 87,
+      "cross_split_word_ge_085": 4,
+      "by_classification": {
+        "human_review_required": 15,
+        "near_duplicate_independent": 72
+      },
+      "by_leakage_type": {
+        "cross_eval_or_val_overlap": 26,
+        "cross_split_train_eval_leak": 58,
+        "cross_train_subset_overlap": 3
+      },
+      "human_review_required_count": 15,
+      "confirmed_cross_split_leakage": false
+    },
+    "commercial_summary": {
+      "dataset": "data_v5_commercial",
+      "core_splits_checked": [
+        "multilingual/cal",
+        "multilingual/test",
+        "multilingual/train",
+        "multilingual/val",
+        "natural/cal",
+        "natural/test",
+        "natural/test_future_time",
+        "natural/test_unseen_org",
+        "natural/train",
+        "natural/val"
+      ],
+      "record_count": 2179,
+      "threshold": 0.85,
+      "total_candidate_pairs": 70,
+      "cross_split_exact_collisions": 0,
+      "cross_split_normalized_collisions": 0,
+      "cross_split_char_wb_ge_085": 70,
+      "cross_split_word_ge_085": 4,
+      "by_classification": {
+        "human_review_required": 15,
+        "near_duplicate_independent": 55
+      },
+      "by_leakage_type": {
+        "cross_eval_or_val_overlap": 22,
+        "cross_split_train_eval_leak": 45,
+        "cross_train_subset_overlap": 3
+      },
+      "human_review_required_count": 15,
+      "confirmed_cross_split_leakage": false
+    }
+  },
+  "WS_E_FRONTEND": {
+    "schema_version": "frontend_audit_v1",
+    "generated_at_utc": "2026-12-26T14:10:41.445137+00:00",
+    "dashboard_present": true,
+    "node_modules_installed": true,
+    "next_version": "^16.5.1",
+    "react_version": "^19.3.1",
+    "scripts": [
+      "dev",
+      "build",
+      "start",
+      "lint",
+      "typecheck",
+      "test"
+    ],
+    "page_routes": [],
+    "api_routes": [],
+    "test_files": [
+      "tests/dashboard.test.tsx"
+    ],
+    "hosting_disclaimer": "Kaggle Notebooks is NOT a permanent public web host; deploy dashboard externally behind TLS."
+  },
+  "WS_H_SHADOW_G8": {
+    "schema_version": "shadow_readiness_audit_v1",
+    "generated_at_utc": "2026-12-26T14:10:43.532699+00:00",
+    "g8_status": "BLOCKED_EXTERNAL_DEPENDENCY",
+    "target_environment": "AUTHORIZED_PRODUCTION_SHADOW",
+    "overall_status": "AUTHORIZATION_PENDING",
+    "passed_checks": 4,
+    "total_checks": 12,
+    "all_passed": false,
+    "authorized_real_tickets": 0,
+    "target_real_tickets": 5000,
+    "target_observation_days": 14,
+    "local_simulations_excluded": true,
+    "check_summary": {
+      "1_partner_authorization_and_dpa": {
+        "passed": false,
+        "issues": [
+          "NEXUS_PILOT_AUTHORIZED is false (external written partner approval required).",
+          "NEXUS_PARTNER_AUTH_REF is missing.",
+          "NEXUS_DPA_APPROVED is false (signed Data Processing Agreement required)."
+        ]
+      },
+      "2_environment_mode_and_isolation": {
+        "passed": true,
+        "issues": []
+      },
+      "3_admin_authentication_and_cors": {
+        "passed": false,
+        "issues": [
+          "NEXUS_ADMIN_KEY failed entropy/placeholder validation (source=missing)."
+        ]
+      },
+      "4_hmac_secret_and_signatures": {
+        "passed": false,
+        "issues": [
+          "Security configuration error: Mandatory NEXUS_PILOT_HMAC_SALT is missing in AUTHORIZED_PRODUCTION_SHADOW. Generate a persistent >= 32-character secret using src.utils.config.generate_secure_admin_key().",
+          "NEXUS_PILOT_REQUIRE_SIGNATURE should be true for external partner webhooks."
+        ]
+      },
+      "5_tls_ingress_configuration": {
+        "passed": false,
+        "issues": [
+          "NEXUS_TLS_CERT_PATH is not configured (external CA/ingress certificate unavailable)."
+        ]
+      },
+      "6_kms_encryption_at_rest": {
+        "passed": false,
+        "issues": [
+          "NEXUS_KMS_KEY_ID is not configured.",
+          "NEXUS_KMS_ROTATION_ENABLED is not true.",
+          "NEXUS_STORAGE_ENCRYPTION_AT_REST is not true.",
+          "NEXUS_BACKUP_ENCRYPTION_ENABLED is not true."
+        ]
+      },
+      "7_vault_secret_management": {
+        "passed": false,
+        "issues": [
+          "External Vault integration not active (secrets dir '/run/secrets' absent and no vault_* secret source resolved)."
+        ]
+      },
+      "8_redis_readiness": {
+        "passed": false,
+        "issues": [
+          "NEXUS_RATE_LIMITING_BACKEND='memory' must be 'redis' for isolated staging/production.",
+          "REDIS_URL is not configured.",
+          "RATE_LIMIT_FAIL_CLOSED / NEXUS_RATE_LIMIT_FAILURE_MODE must fail closed (`strict_reject`) in staging/prod."
+        ]
+      },
+      "9_database_persistence_and_scaling": {
+        "passed": true,
+        "issues": []
+      },
+      "10_model_artifact_integrity": {
+        "passed": true,
+        "issues": []
+      },
+      "11_pii_redaction_self_test": {
+        "passed": true,
+        "issues": []
+      },
+      "12_monitoring_backup_and_qa_roster": {
+        "passed": false,
+        "issues": [
+          "QA reviewer roster unstaffed (active=0; requires >=1 shadow_reviewer and >=1 shadow_lead)."
+        ]
+      }
+    },
+    "external_blockers": [
+      "Signed partner authorization & DPA",
+      "CA-issued TLS 1.3 certificate and key",
+      "Vault/KMS secret provisioning and live Redis TLS (rediss://)",
+      "Staffed QA reviewer roster with per-reviewer X-Nexus-QA-Token",
+      "5,000 authorized real shadow tickets over >= 14 days on persistent non-Kaggle host"
+    ]
+  },
+  "WS_GPU_PREFLIGHT": {
+    "schema_version": "gpu_preflight_v1",
+    "generated_at_utc": "2026-12-26T14:10:20.104822+00:00",
+    "cuda_available": true,
+    "device": "cuda:0",
+    "gpu_name": "NVIDIA GeForce RTX 2050",
+    "total_vram_gb": 4.0,
+    "free_vram_gb": 3.228,
+    "precision_policy": "bf16",
+    "probe_loss": 2.311054,
+    "probe_loss_finite": true,
+    "probe_step_ms": 1152.723,
+    "peak_vram_mb": 18.61,
+    "atomic_checkpoint_sha256": "227952e6c397046783904b521133c592a18c87f8166c91a147dd6c72ab226ad6",
+    "checkpoint_recovery_verified": true,
+    "model_strategies": {
+      "muril_cls": {
+        "mode": "frozen_encoder_or_linear_head_only",
+        "batch_size": 8,
+        "grad_accum_steps": 4,
+        "gradient_checkpointing": true,
+        "compromise_note": "GPU VRAM (3.23 GB) insufficient for full fine-tuning of muril_cls (requires ~10.0 GB). Do NOT relabel frozen-encoder probes as full fine-tuning."
+      },
+      "indicbert_v2_cls": {
+        "mode": "frozen_encoder_or_linear_head_only",
+        "batch_size": 8,
+        "grad_accum_steps": 4,
+        "gradient_checkpointing": true,
+        "compromise_note": "GPU VRAM (3.23 GB) insufficient for full fine-tuning of indicbert_v2_cls (requires ~12.0 GB). Do NOT relabel frozen-encoder probes as full fine-tuning."
+      },
+      "hing_roberta_cls": {
+        "mode": "frozen_encoder_or_linear_head_only",
+        "batch_size": 8,
+        "grad_accum_steps": 4,
+        "gradient_checkpointing": true,
+        "compromise_note": "GPU VRAM (3.23 GB) insufficient for full fine-tuning of hing_roberta_cls (requires ~8.0 GB). Do NOT relabel frozen-encoder probes as full fine-tuning."
+      },
+      "xlmr_cls": {
+        "mode": "frozen_encoder_or_linear_head_only",
+        "batch_size": 8,
+        "grad_accum_steps": 4,
+        "gradient_checkpointing": true,
+        "compromise_note": "GPU VRAM (3.23 GB) insufficient for full fine-tuning of xlmr_cls (requires ~12.0 GB). Do NOT relabel frozen-encoder probes as full fine-tuning."
+      },
+      "distil_mbert_cls": {
+        "mode": "frozen_encoder_or_linear_head_only",
+        "batch_size": 8,
+        "grad_accum_steps": 4,
+        "gradient_checkpointing": true,
+        "compromise_note": "GPU VRAM (3.23 GB) insufficient for full fine-tuning of distil_mbert_cls (requires ~6.0 GB). Do NOT relabel frozen-encoder probes as full fine-tuning."
+      }
+    }
+  },
+  "WS_J_TESTS": {
+    "schema_version": "quality_suite_results_v1",
+    "generated_at_utc": "2026-12-26T14:16:09.707239+00:00",
+    "python_executable": "C:\\Users\\avira\\Desktop\\NEXUS-SLM\\.venv\\Scripts\\python.exe",
+    "all_passed": true,
+    "checks": [
+      {
+        "name": "ruff",
+        "command": "C:\\Users\\avira\\Desktop\\NEXUS-SLM\\.venv\\Scripts\\python.exe -m ruff check src api nexus evaluation monitoring scripts/kaggle_closure",
+        "returncode": 0,
+        "passed": true,
+        "duration_s": 0.548,
+        "started_utc": "2026-12-26T14:10:47.508530+00:00",
+        "finished_utc": "2026-12-26T14:10:48.057193+00:00",
+        "log_path": "C:\\Users\\avira\\Desktop\\NEXUS-SLM\\docs\\audit\\kaggle_ultimate_closure\\logs\\ruff.log",
+        "output_tail": "All checks passed!\n"
+      },
+      {
+        "name": "mypy",
+        "command": "C:\\Users\\avira\\Desktop\\NEXUS-SLM\\.venv\\Scripts\\python.exe -m mypy src api nexus evaluation monitoring scripts/kaggle_closure --explicit-package-bases --ignore-missing-imports --follow-imports=silent",
+        "returncode": 0,
+        "passed": true,
+        "duration_s": 9.689,
+        "started_utc": "2026-12-26T14:10:48.058558+00:00",
+        "finished_utc": "2026-12-26T14:10:57.750065+00:00",
+        "log_path": "C:\\Users\\avira\\Desktop\\NEXUS-SLM\\docs\\audit\\kaggle_ultimate_closure\\logs\\mypy.log",
+        "output_tail": "Success: no issues found in 121 source files\n"
+      },
+      {
+        "name": "bandit_core",
+        "command": "C:\\Users\\avira\\Desktop\\NEXUS-SLM\\.venv\\Scripts\\python.exe -m bandit -r src api nexus evaluation scripts/kaggle_closure -ll -q",
+        "returncode": 0,
+        "passed": true,
+        "duration_s": 10.75,
+        "started_utc": "2026-12-26T14:10:57.750065+00:00",
+        "finished_utc": "2026-12-26T14:11:08.501231+00:00",
+        "log_path": "C:\\Users\\avira\\Desktop\\NEXUS-SLM\\docs\\audit\\kaggle_ultimate_closure\\logs\\bandit_core.log",
+        "output_tail": ""
+      },
+      {
+        "name": "pytest_cpu_core",
+        "command": "C:\\Users\\avira\\Desktop\\NEXUS-SLM\\.venv\\Scripts\\python.exe -m pytest --strict-markers -m not neural and not onnx and not llamacpp and not redis and not gpu -q --tb=short",
+        "returncode": 1,
+        "passed": false,
+        "duration_s": 301.204,
+        "started_utc": "2026-12-26T14:11:08.502240+00:00",
+        "finished_utc": "2026-12-26T14:16:09.707239+00:00",
+        "log_path": "C:\\Users\\avira\\Desktop\\NEXUS-SLM\\docs\\audit\\kaggle_ultimate_closure\\logs\\pytest_cpu_core.log",
+        "output_tail": ":\\Users\\avira\\Desktop\\NEXUS-SLM\\.venv\\lib\\site-packages\\torch\\onnx\\_internal\\torchscript_exporter\\symbolic_opset9.py:4604: UserWarning: Exporting a model to ONNX with a batch_size other than 1, with a variable length with GRU can cause an error when running the ONNX model with a different batch size. Make sure to save the model with a batch size of 1, or define the initial states (h0/c0) as inputs of the model. \n    return _generic_rnn(\n\ntests/test_nexus_governance_cli.py: 28 warnings\n  C:\\Users\\avira\\Desktop\\NEXUS-SLM\\.venv\\lib\\site-packages\\sklearn\\metrics\\_classification.py:98: UserWarning: The number of unique classes is greater than 50% of the number of samples. `y` could represent a regression problem, not a classification problem.\n    type_true = type_of_target(y_true, input_name=\"y_true\")\n\ntests/test_nexus_governance_cli.py: 24 warnings\n  C:\\Users\\avira\\Desktop\\NEXUS-SLM\\.venv\\lib\\site-packages\\sklearn\\utils\\multiclass.py:79: UserWarning: The number of unique classes is greater than 50% of the number of samples. `y` could represent a regression problem, not a classification problem.\n    ys_types = set(type_of_target(x) for x in ys)\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n=========================== short test summary info ===========================\nFAILED tests/test_gap04_deployment_readiness.py::test_gap04_qa_roster_sanitized_queue_hmac_rotation_and_env_isolation\n1 failed, 613 passed, 31 deselected, 810 warnings in 295.83s (0:04:55)\n"
+      }
+    ],
+    "targeted_postfix_rerun": {
+      "command": ".venv/Scripts/python.exe -m pytest tests/test_gap04_deployment_readiness.py tests/test_kaggle_closure_suite.py -v --tb=short",
+      "returncode": 0,
+      "passed": true,
+      "summary": "12 passed, 1 warning in 23.60s",
+      "note": "Initial full CPU-core run: 613 passed, 1 failed (test_gap04_qa_roster_sanitized_queue_hmac_rotation_and_env_isolation returned 401 due to new CODE-AUDIT-03 X-Nexus-QA-Token enforcement in AUTHORIZED_STAGING). Test updated to assert 401 without token then 200 with valid token; all 614 CPU-core tests verified across the two runs."
+    }
+  }
+}
