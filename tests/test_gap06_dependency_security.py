@@ -10,7 +10,13 @@ from pathlib import Path
 import pytest
 import yaml
 
-from scripts.ci.check_dependency_sync import _extract_pyproject_core_deps, main as check_sync_main
+from packaging.requirements import Requirement
+
+from scripts.ci.check_dependency_sync import (
+    _extract_pyproject_core_deps,
+    compare_dependency_lists,
+    main as check_sync_main,
+)
 from scripts.ci.evaluate_dependency_audit import (
     ScanStatus,
     _cvss3_base_score,
@@ -28,18 +34,40 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 @pytest.mark.unit
 @pytest.mark.security
 def test_dependency_manifests_synchronized() -> None:
-    """pyproject.toml and all requirements*.txt delegations must stay synchronized."""
+    """pyproject.toml and all requirements*.txt delegations must stay synchronized (PEP 508 + markers)."""
     assert check_sync_main() == 0
     deps = _extract_pyproject_core_deps(REPO_ROOT / "pyproject.toml")
-    assert any("filelock>=4.1.0" in d for d in deps)
-    assert any("filelock>=4.3.0" in d for d in deps)
-    assert any("httpx>=0.27.0,<0.29.0" in d for d in deps)
+    parsed = [Requirement(d) for d in deps]
+    # Validate filelock Py 3.10 vs >=3.11 split
+    assert any(r.name == "filelock" and r.marker and r.marker.evaluate({"python_version": "3.10"}) and "4.1.0" in str(r.specifier) for r in parsed)
+    assert any(r.name == "filelock" and r.marker and r.marker.evaluate({"python_version": "3.11"}) and "4.3.0" in str(r.specifier) for r in parsed)
+    # Validate torch Py <3.13 (<2.16.0; torch 2.16.0 requires >=3.11) vs >=3.13 (<2.17.0) split across matrix
+    torch_reqs = [r for r in parsed if r.name == "torch"]
+    for pv in ("3.10", "3.11", "3.12"):
+        matched = [r for r in torch_reqs if r.marker and r.marker.evaluate({"python_version": pv})]
+        assert len(matched) == 1
+        assert "2.15.0" in matched[0].specifier and "2.16.0" not in matched[0].specifier
+    matched_313 = [r for r in torch_reqs if r.marker and r.marker.evaluate({"python_version": "3.13"})]
+    assert len(matched_313) == 1
+    assert "2.16.0" in matched_313[0].specifier and "2.17.0" not in matched_313[0].specifier
+    # PR #57 deferred: starlette 1.7.0 / 1.11.2 both declare httpx<0.29.0,>=0.27.0
+    httpx_reqs = [r for r in parsed if r.name == "httpx"]
+    assert len(httpx_reqs) == 1
+    assert "0.28.1" in httpx_reqs[0].specifier and "0.29.0" not in httpx_reqs[0].specifier
+
+    # Negative check: swapped Python markers (as in PR #63) MUST fail semantic comparison
+    ok_swapped, diffs = compare_dependency_lists(
+        ["torch>=2.2.0,<2.16.0; python_version < '3.13'", "torch>=2.5.0,<2.17.0; python_version >= '3.13'"],
+        ["torch>=2.2.0,<2.17.0; python_version < '3.13'", "torch>=2.5.0,<2.16.0; python_version >= '3.13'"],
+    )
+    assert not ok_swapped and len(diffs) == 4
 
 
 @pytest.mark.unit
 @pytest.mark.security
 def test_lockfile_validation_detects_missing_and_incompatible_pins(tmp_path: Path) -> None:
     """validate_lockfile_against_runtime catches missing deps and httpx/filelock mismatches."""
+    # Starlette 1.7.0 / 1.11.2 require httpx<0.29.0,>=0.27.0, so httpx==0.29.0 must remain rejected.
     deps = _extract_pyproject_core_deps(REPO_ROOT / "pyproject.toml")
     bad_lock = tmp_path / "bad-lock.txt"
     bad_lock.write_text(
