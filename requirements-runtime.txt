@@ -4,7 +4,7 @@
 # Install PyTorch CPU wheel explicitly first on CPU containers:
 #   pip install --index-url https://download.pytorch.org/whl/cpu "torch>=2.5.0,<2.16.0"
 
-torch>=2.2.0,<2.16.0; python_version < '3.13'
+torch>=2.2.0,<2.17.0; python_version < '3.13'
 torch>=2.5.0,<2.16.0; python_version >= '3.13'
 scikit-learn>=1.4.0
 scipy>=1.12.0
