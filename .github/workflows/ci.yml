@@ -62,12 +62,12 @@ jobs:
 
       - name: Lint & Static Type Checking
         run: |
-          ruff check src api nexus tests evaluation monitoring scripts/ci scripts/training/run_remote_research_v5.py scripts/deployment/run_shadow_local_simulation.py
-          mypy src api nexus evaluation monitoring --explicit-package-bases --ignore-missing-imports --follow-imports=silent
+          ruff check src api nexus tests evaluation monitoring scripts/ci scripts/kaggle_closure scripts/training/run_remote_research_v5.py scripts/deployment/run_shadow_local_simulation.py
+          mypy src api nexus evaluation monitoring scripts/kaggle_closure --explicit-package-bases --ignore-missing-imports --follow-imports=silent
 
       - name: Security Static Scan (Bandit), Dependency Audit, & Secret Hygiene Check
         run: |
-          bandit -r src api nexus evaluation -ll -f json -o bandit-medium-report.json
+          bandit -r src api nexus evaluation scripts/kaggle_closure -ll -f json -o bandit-medium-report.json
           python scripts/ci/run_security_and_typing_checks.py --secret-only
           pip-audit --local --skip-editable --progress-spinner off -f json -o pip-audit-local-report.json 2> pip-audit-local.stderr || LOCAL_RC=$?
           if python -c "import sys; raise SystemExit(0 if sys.version_info >= (3, 11) else 1)"; then
