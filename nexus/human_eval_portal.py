@@ -314,6 +314,11 @@ class HumanEvalPortalStore:
             raise ValueError(f"Unsupported role '{role}'. Allowed: {sorted(ALLOWED_ROLES)}")
         if not consent_acknowledged:
             raise ValueError("Signed consent acknowledgement is mandatory before onboarding.")
+        from evaluation.inter_annotator_agreement import validate_annotator_provenance
+
+        ok, msg = validate_annotator_provenance(reviewer_id)
+        if not ok:
+            raise ValueError(msg)
         existing = _load_jsonl(self.reviewers_path)
         if any(r["reviewer_id"] == reviewer_id for r in existing):
             raise ValueError(f"Reviewer '{reviewer_id}' already registered.")

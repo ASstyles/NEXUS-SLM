@@ -1,0 +1,14 @@
+{
+  "register_path": "C:\\Users\\avira\\Desktop\\NEXUS-SLM\\evidence\\security\\vulnerability_register.json",
+  "total_dependency_entries": 99,
+  "unique_vulnerability_ids": 95,
+  "bandit_core_summary": {
+    "total_issues": 0
+  },
+  "bandit_scripts_summary": {
+    "total_issues": 56,
+    "b615_count": 56
+  },
+  "codeql_open_alerts": 0,
+  "secret_hygiene_clean": true
+}

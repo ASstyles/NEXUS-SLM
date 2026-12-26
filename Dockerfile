@@ -29,7 +29,7 @@ ARG INSTALL_NEURAL=false
 ARG INSTALL_ONNX=false
 ARG INSTALL_GGUF=false
 COPY requirements-runtime.txt pyproject.toml ./
-RUN /usr/local/bin/python -m pip --python /opt/venv install --no-cache-dir --index-url https://download.pytorch.org/whl/cpu "torch>=2.5.0,<2.16.0" \
+RUN /usr/local/bin/python -m pip --python /opt/venv install --no-cache-dir --index-url https://download.pytorch.org/whl/cpu "torch>=2.5.0,<2.17.0" \
     && /usr/local/bin/python -m pip --python /opt/venv install --no-cache-dir -r requirements-runtime.txt \
     && if [ "$INSTALL_NEURAL" = "true" ]; then /usr/local/bin/python -m pip --python /opt/venv install --no-cache-dir ".[neural]"; fi \
     && if [ "$INSTALL_ONNX" = "true" ]; then /usr/local/bin/python -m pip --python /opt/venv install --no-cache-dir ".[onnx]"; fi \

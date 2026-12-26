@@ -196,21 +196,27 @@ def run_deployment_preflight(
     kms_check = validate_kms_configuration()
     kms_check["passed"] = kms_check["status"] == "VERIFIED"
 
-    # 7. Vault Secret Resolution Summary
+    # 7. Vault Secret Resolution Summary (never treat bare VAULT_ADDR without active file/client resolution as verified)
     vault_dir = (os.getenv("NEXUS_VAULT_SECRETS_DIR") or "/run/secrets").strip()
     vault_dir_exists = Path(vault_dir).exists()
+    vault_addr_set = bool(os.getenv("VAULT_ADDR"))
+    vault_source_active = admin_key_meta.source.startswith("vault_") or hmac_meta.source.startswith("vault_")
     vault_issues: List[str] = []
-    if require_strict_external and not (
-        vault_dir_exists or admin_key_meta.source.startswith("vault_") or bool(os.getenv("VAULT_ADDR"))
-    ):
-        vault_issues.append(
-            f"External Vault integration not active (VAULT_ADDR unset and secrets dir '{vault_dir}' absent)."
-        )
+    if require_strict_external and not (vault_dir_exists or vault_source_active):
+        if vault_addr_set:
+            vault_issues.append(
+                f"VAULT_ADDR is set, but resolve_secret_value() does not perform live Vault HTTP calls and secrets dir '{vault_dir}' is absent."
+            )
+        else:
+            vault_issues.append(
+                f"External Vault integration not active (secrets dir '{vault_dir}' absent and no vault_* secret source resolved)."
+            )
     vault_check = {
         "passed": len(vault_issues) == 0,
         "vault_secrets_dir": vault_dir,
         "vault_dir_present": vault_dir_exists,
-        "vault_addr_set": bool(os.getenv("VAULT_ADDR")),
+        "vault_addr_set": vault_addr_set,
+        "vault_source_active": vault_source_active,
         "resolved_secrets": {
             "admin_key": admin_key_meta.to_safe_dict(),
             "hmac_salt": hmac_meta.to_safe_dict(),
@@ -258,7 +264,7 @@ def run_deployment_preflight(
 
     # 12. Monitoring, SQLite WAL Backup Roundtrip & QA Roster
     telemetry_path = Path(os.getenv("TELEMETRY_LOG_FILE", "monitoring/telemetry.jsonl"))
-    telemetry_dir_writable = telemetry_path.parent.exists()
+    telemetry_dir_writable = telemetry_path.parent.exists() and os.access(telemetry_path.parent, os.W_OK)
     qa_db_path = log_dir / "qa_roster.sqlite3"
     if qa_db_path.exists():
         roster_summary = ShadowQARoster(qa_db_path).get_roster_summary()
@@ -293,6 +299,8 @@ def run_deployment_preflight(
         backup_err = str(exc)
 
     ops_issues: List[str] = []
+    if not telemetry_dir_writable:
+        ops_issues.append(f"Telemetry directory is missing or not writable: '{telemetry_path.parent}'.")
     if not backup_verified:
         ops_issues.append(f"SQLite backup/audit-chain probe failed: {backup_err}")
     if not roster_summary["staffing_ready"]:

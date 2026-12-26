@@ -228,12 +228,46 @@ async def shadow_ingest(
     summary="Log human reviewer decision on a shadow ticket",
     dependencies=[Depends(verify_admin_access)],
 )
-async def shadow_review(req: ShadowReviewRequest):
+async def shadow_review(
+    req: ShadowReviewRequest,
+    response: Response,
+    x_nexus_qa_token: Optional[str] = Header(default=None, alias="X-Nexus-QA-Token"),
+):
     pipeline = get_shadow_pipeline()
+    non_mut_headers = {"X-Nexus-Shadow-Mode": "true", "X-Nexus-Ticket-Mutated": "false"}
+    response.headers.update(non_mut_headers)
+    reviewer_id = req.reviewer_id
+    if pipeline.environment_mode in {"AUTHORIZED_STAGING", "AUTHORIZED_PRODUCTION_SHADOW"}:
+        if not x_nexus_qa_token:
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Missing X-Nexus-QA-Token header required for authorized shadow reviews.",
+                headers=non_mut_headers,
+            )
+        qa_db_path = Path(pipeline.db_path).parent / "qa_roster.sqlite3"
+        try:
+            actor = ShadowQARoster(qa_db_path).authenticate_reviewer(
+                x_nexus_qa_token,
+                required_scope=pipeline.environment_mode,
+                allowed_roles=["shadow_reviewer", "shadow_lead"],
+            )
+        except PermissionError as exc:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail=str(exc),
+                headers=non_mut_headers,
+            ) from exc
+        if actor["reviewer_id"] != req.reviewer_id:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Authenticated X-Nexus-QA-Token does not match supplied reviewer_id.",
+                headers=non_mut_headers,
+            )
+        reviewer_id = actor["reviewer_id"]
     try:
         record = pipeline.record_human_review(
             ticket_id=req.ticket_id,
-            reviewer_id=req.reviewer_id,
+            reviewer_id=reviewer_id,
             agreed_with_prediction=req.agreed_with_prediction,
             corrected_category=req.corrected_category,
             corrected_priority=req.corrected_priority,
@@ -245,7 +279,7 @@ async def shadow_review(req: ShadowReviewRequest):
         )
         return {"status": "RECORDED", "review": record}
     except ValueError as exc:
-        raise HTTPException(status_code=400, detail=str(exc)) from exc
+        raise HTTPException(status_code=400, detail=str(exc), headers=non_mut_headers) from exc
 
 
 @router.get(

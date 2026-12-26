@@ -1,0 +1,615 @@
+{
+  "schema_version": "dataset_audit_v1",
+  "generated_at_utc": "2026-12-26T14:10:33.208720+00:00",
+  "data_v5": {
+    "base_dir": "C:\\Users\\avira\\Desktop\\NEXUS-SLM\\data\\v5",
+    "total_rows": 4144,
+    "split_count": 11,
+    "sha_mismatches": [],
+    "languages": {
+      "english": 3500,
+      "hindi": 335,
+      "hinglish": 309
+    },
+    "unicode_scripts": {
+      "devanagari_only": 183,
+      "latin_only": 3809,
+      "mixed_devanagari_latin": 152
+    },
+    "categories": {
+      "account_access": 305,
+      "account_closure": 229,
+      "billing": 743,
+      "delivery_issue": 230,
+      "fraud_report": 416,
+      "general_query": 291,
+      "order_cancel": 204,
+      "order_tracking": 212,
+      "password_reset": 222,
+      "payment_failure": 195,
+      "product_complaint": 376,
+      "refund_request": 183,
+      "subscription": 225,
+      "technical_issue": 313
+    },
+    "priorities": {
+      "critical": 455,
+      "high": 1364,
+      "low": 524,
+      "medium": 1801
+    },
+    "provenances": {
+      "curated_enriched_challenge_v5": 204,
+      "curated_multilingual_stress_v5": 323,
+      "real_public_ai4bharat_indicsentiment_hi": 47,
+      "real_public_cfpb_complaints": 683,
+      "real_public_flipkart_complaints": 198,
+      "real_public_flipkart_hinglish": 40,
+      "real_public_polyai_banking77": 1173,
+      "real_public_support_tweets": 1319,
+      "real_public_support_tweets_indic": 157
+    },
+    "splits": {
+      "challenge/enriched_safety_challenge_v5": {
+        "rows": 204,
+        "sha256_canonical_lf": "6176b89b584772d184463e81f02104ca7ccea96558c7fb33765281ffd863fe5d",
+        "manifest_sha256_match": true,
+        "languages": {
+          "english": 75,
+          "hindi": 67,
+          "hinglish": 62
+        },
+        "categories": {
+          "account_access": 32,
+          "account_closure": 15,
+          "billing": 26,
+          "delivery_issue": 7,
+          "fraud_report": 38,
+          "general_query": 43,
+          "order_cancel": 1,
+          "order_tracking": 1,
+          "password_reset": 2,
+          "payment_failure": 14,
+          "product_complaint": 21,
+          "refund_request": 2,
+          "subscription": 1,
+          "technical_issue": 1
+        }
+      },
+      "multilingual/cal": {
+        "rows": 46,
+        "sha256_canonical_lf": "3df5bfc787e7418a21367baf37d752e96d367947b6c310eb03f6a11b791975f7",
+        "manifest_sha256_match": true,
+        "languages": {
+          "english": 12,
+          "hindi": 13,
+          "hinglish": 21
+        },
+        "categories": {
+          "account_access": 1,
+          "account_closure": 5,
+          "billing": 2,
+          "delivery_issue": 2,
+          "fraud_report": 1,
+          "general_query": 2,
+          "order_cancel": 3,
+          "order_tracking": 2,
+          "password_reset": 2,
+          "payment_failure": 6,
+          "product_complaint": 2,
+          "refund_request": 4,
+          "subscription": 4,
+          "technical_issue": 10
+        }
+      },
+      "multilingual/test": {
+        "rows": 190,
+        "sha256_canonical_lf": "a4bae4e8904570feb2fba1e2d4ca3dd4f6b61c445126703f42a1e296dea8b5b6",
+        "manifest_sha256_match": true,
+        "languages": {
+          "english": 20,
+          "hindi": 93,
+          "hinglish": 77
+        },
+        "categories": {
+          "account_access": 13,
+          "account_closure": 8,
+          "billing": 21,
+          "delivery_issue": 10,
+          "fraud_report": 9,
+          "general_query": 14,
+          "order_cancel": 9,
+          "order_tracking": 7,
+          "password_reset": 10,
+          "payment_failure": 10,
+          "product_complaint": 30,
+          "refund_request": 7,
+          "subscription": 14,
+          "technical_issue": 28
+        }
+      },
+      "multilingual/train": {
+        "rows": 277,
+        "sha256_canonical_lf": "1505e55865b7a3221d56bbdce0aaa44bd232b7eafb99cce5ce5fd878a9ad0438",
+        "manifest_sha256_match": true,
+        "languages": {
+          "english": 27,
+          "hindi": 132,
+          "hinglish": 118
+        },
+        "categories": {
+          "account_access": 7,
+          "account_closure": 13,
+          "billing": 19,
+          "delivery_issue": 23,
+          "fraud_report": 11,
+          "general_query": 35,
+          "order_cancel": 9,
+          "order_tracking": 11,
+          "password_reset": 11,
+          "payment_failure": 18,
+          "product_complaint": 37,
+          "refund_request": 16,
+          "subscription": 22,
+          "technical_issue": 45
+        }
+      },
+      "multilingual/val": {
+        "rows": 64,
+        "sha256_canonical_lf": "6fd11401814a97d0172b25409c0f4c994be79688ba451f7e3633b0723fdbdfce",
+        "manifest_sha256_match": true,
+        "languages": {
+          "english": 3,
+          "hindi": 30,
+          "hinglish": 31
+        },
+        "categories": {
+          "account_access": 3,
+          "account_closure": 4,
+          "billing": 6,
+          "delivery_issue": 2,
+          "fraud_report": 2,
+          "general_query": 6,
+          "order_cancel": 5,
+          "order_tracking": 3,
+          "password_reset": 1,
+          "payment_failure": 5,
+          "product_complaint": 7,
+          "refund_request": 4,
+          "subscription": 5,
+          "technical_issue": 11
+        }
+      },
+      "natural/cal": {
+        "rows": 232,
+        "sha256_canonical_lf": "ce7c8b557c67772332c6eda84e4aa1c1f5258d79773bebb672ed97fbccee4af4",
+        "manifest_sha256_match": true,
+        "languages": {
+          "english": 232
+        },
+        "categories": {
+          "account_access": 13,
+          "account_closure": 1,
+          "billing": 45,
+          "delivery_issue": 12,
+          "fraud_report": 29,
+          "general_query": 16,
+          "order_cancel": 2,
+          "order_tracking": 17,
+          "password_reset": 11,
+          "payment_failure": 24,
+          "product_complaint": 33,
+          "refund_request": 17,
+          "subscription": 3,
+          "technical_issue": 9
+        }
+      },
+      "natural/test": {
+        "rows": 750,
+        "sha256_canonical_lf": "84bb4573a46531a4a89481d1d311414852a7ec86940de73bbd6d2524b0e90838",
+        "manifest_sha256_match": true,
+        "languages": {
+          "english": 750
+        },
+        "categories": {
+          "account_access": 56,
+          "account_closure": 39,
+          "billing": 111,
+          "delivery_issue": 65,
+          "fraud_report": 58,
+          "general_query": 42,
+          "order_cancel": 52,
+          "order_tracking": 38,
+          "password_reset": 51,
+          "payment_failure": 35,
+          "product_complaint": 61,
+          "refund_request": 53,
+          "subscription": 39,
+          "technical_issue": 50
+        }
+      },
+      "natural/test_future_time": {
+        "rows": 197,
+        "sha256_canonical_lf": "cab35cd43be368ee032e9b9a4e71b01f653e0016f5e075c037f3f4c5a0a777db",
+        "manifest_sha256_match": true,
+        "languages": {
+          "english": 197
+        },
+        "categories": {
+          "account_access": 9,
+          "account_closure": 3,
+          "billing": 129,
+          "fraud_report": 52,
+          "payment_failure": 4
+        }
+      },
+      "natural/test_unseen_org": {
+        "rows": 270,
+        "sha256_canonical_lf": "d48b724c5cb350191012d901c50486a480e6b37f20f8e5d3dc089bdbd341a52f",
+        "manifest_sha256_match": true,
+        "languages": {
+          "english": 270
+        },
+        "categories": {
+          "account_access": 47,
+          "account_closure": 15,
+          "billing": 80,
+          "fraud_report": 54,
+          "general_query": 2,
+          "order_cancel": 1,
+          "password_reset": 21,
+          "payment_failure": 13,
+          "product_complaint": 1,
+          "refund_request": 3,
+          "subscription": 11,
+          "technical_issue": 22
+        }
+      },
+      "natural/train": {
+        "rows": 1624,
+        "sha256_canonical_lf": "52cf6fcf955a8cb90ab85603018c9a16bdc59c0ba8aadc5e80a34538f54c4dea",
+        "manifest_sha256_match": true,
+        "languages": {
+          "english": 1624
+        },
+        "categories": {
+          "account_access": 100,
+          "account_closure": 124,
+          "billing": 249,
+          "delivery_issue": 96,
+          "fraud_report": 133,
+          "general_query": 101,
+          "order_cancel": 115,
+          "order_tracking": 108,
+          "password_reset": 107,
+          "payment_failure": 32,
+          "product_complaint": 149,
+          "refund_request": 67,
+          "subscription": 118,
+          "technical_issue": 125
+        }
+      },
+      "natural/val": {
+        "rows": 290,
+        "sha256_canonical_lf": "70a27558f31ad28184dfc03d01ef4474965127b15c4b1338fc396133fab93fc0",
+        "manifest_sha256_match": true,
+        "languages": {
+          "english": 290
+        },
+        "categories": {
+          "account_access": 24,
+          "account_closure": 2,
+          "billing": 55,
+          "delivery_issue": 13,
+          "fraud_report": 29,
+          "general_query": 30,
+          "order_cancel": 7,
+          "order_tracking": 25,
+          "password_reset": 6,
+          "payment_failure": 34,
+          "product_complaint": 35,
+          "refund_request": 10,
+          "subscription": 8,
+          "technical_issue": 12
+        }
+      }
+    }
+  },
+  "data_v5_commercial_subset": {
+    "base_dir": "C:\\Users\\avira\\Desktop\\NEXUS-SLM\\data\\v5_commercial_subset",
+    "total_rows": 2383,
+    "split_count": 11,
+    "sha_mismatches": [],
+    "languages": {
+      "english": 1983,
+      "hindi": 217,
+      "hinglish": 183
+    },
+    "unicode_scripts": {
+      "devanagari_only": 121,
+      "latin_only": 2166,
+      "mixed_devanagari_latin": 96
+    },
+    "categories": {
+      "account_access": 194,
+      "account_closure": 133,
+      "billing": 609,
+      "delivery_issue": 130,
+      "fraud_report": 294,
+      "general_query": 161,
+      "order_cancel": 106,
+      "order_tracking": 118,
+      "password_reset": 115,
+      "payment_failure": 141,
+      "product_complaint": 45,
+      "refund_request": 120,
+      "subscription": 99,
+      "technical_issue": 118
+    },
+    "priorities": {
+      "critical": 333,
+      "high": 661,
+      "low": 394,
+      "medium": 995
+    },
+    "provenances": {
+      "curated_enriched_challenge_v5": 204,
+      "curated_multilingual_stress_v5": 323,
+      "real_public_cfpb_complaints": 683,
+      "real_public_polyai_banking77": 1173
+    },
+    "splits": {
+      "challenge/enriched_safety_challenge_v5": {
+        "rows": 204,
+        "sha256_canonical_lf": "6176b89b584772d184463e81f02104ca7ccea96558c7fb33765281ffd863fe5d",
+        "manifest_sha256_match": true,
+        "languages": {
+          "english": 75,
+          "hindi": 67,
+          "hinglish": 62
+        },
+        "categories": {
+          "account_access": 32,
+          "account_closure": 15,
+          "billing": 26,
+          "delivery_issue": 7,
+          "fraud_report": 38,
+          "general_query": 43,
+          "order_cancel": 1,
+          "order_tracking": 1,
+          "password_reset": 2,
+          "payment_failure": 14,
+          "product_complaint": 21,
+          "refund_request": 2,
+          "subscription": 1,
+          "technical_issue": 1
+        }
+      },
+      "multilingual/cal": {
+        "rows": 30,
+        "sha256_canonical_lf": "728845e23a1c7a078777704677cb4761aa7382f5a3580cf9670867d76a93888c",
+        "manifest_sha256_match": true,
+        "languages": {
+          "english": 12,
+          "hindi": 6,
+          "hinglish": 12
+        },
+        "categories": {
+          "account_access": 1,
+          "account_closure": 5,
+          "billing": 1,
+          "delivery_issue": 2,
+          "fraud_report": 1,
+          "order_cancel": 3,
+          "order_tracking": 2,
+          "password_reset": 2,
+          "payment_failure": 6,
+          "product_complaint": 1,
+          "refund_request": 3,
+          "subscription": 2,
+          "technical_issue": 1
+        }
+      },
+      "multilingual/test": {
+        "rows": 119,
+        "sha256_canonical_lf": "7d1209d0d81b313ccf1f420b3c4789ea18e8e97fd9f1b331a3484ca837607b57",
+        "manifest_sha256_match": true,
+        "languages": {
+          "english": 20,
+          "hindi": 52,
+          "hinglish": 47
+        },
+        "categories": {
+          "account_access": 12,
+          "account_closure": 6,
+          "billing": 13,
+          "delivery_issue": 8,
+          "fraud_report": 9,
+          "general_query": 7,
+          "order_cancel": 9,
+          "order_tracking": 7,
+          "password_reset": 10,
+          "payment_failure": 7,
+          "product_complaint": 8,
+          "refund_request": 3,
+          "subscription": 8,
+          "technical_issue": 12
+        }
+      },
+      "multilingual/train": {
+        "rows": 150,
+        "sha256_canonical_lf": "995f3ddb62db21a882adbb5a6abaf3bd1517cd6148926def54b2ced2bff1c713",
+        "manifest_sha256_match": true,
+        "languages": {
+          "english": 27,
+          "hindi": 75,
+          "hinglish": 48
+        },
+        "categories": {
+          "account_access": 7,
+          "account_closure": 13,
+          "billing": 7,
+          "delivery_issue": 13,
+          "fraud_report": 11,
+          "general_query": 13,
+          "order_cancel": 9,
+          "order_tracking": 11,
+          "password_reset": 11,
+          "payment_failure": 8,
+          "product_complaint": 12,
+          "refund_request": 14,
+          "subscription": 12,
+          "technical_issue": 9
+        }
+      },
+      "multilingual/val": {
+        "rows": 34,
+        "sha256_canonical_lf": "fd8fcc8d7d49abb4e5e6b83d7263e308d11053c2d942035898a5eb262b21717c",
+        "manifest_sha256_match": true,
+        "languages": {
+          "english": 3,
+          "hindi": 17,
+          "hinglish": 14
+        },
+        "categories": {
+          "account_access": 3,
+          "account_closure": 4,
+          "billing": 2,
+          "delivery_issue": 2,
+          "fraud_report": 2,
+          "general_query": 2,
+          "order_cancel": 5,
+          "order_tracking": 3,
+          "password_reset": 1,
+          "payment_failure": 2,
+          "product_complaint": 3,
+          "refund_request": 3,
+          "subscription": 1,
+          "technical_issue": 1
+        }
+      },
+      "natural/cal": {
+        "rows": 174,
+        "sha256_canonical_lf": "3720e78a6aa6b63463cb7bd6d2358a03cc9fc313df6afd1328e29f1a7ddd65ae",
+        "manifest_sha256_match": true,
+        "languages": {
+          "english": 174
+        },
+        "categories": {
+          "account_access": 12,
+          "billing": 45,
+          "delivery_issue": 9,
+          "fraud_report": 23,
+          "general_query": 16,
+          "order_cancel": 1,
+          "order_tracking": 17,
+          "password_reset": 8,
+          "payment_failure": 21,
+          "refund_request": 15,
+          "subscription": 2,
+          "technical_issue": 5
+        }
+      },
+      "natural/test": {
+        "rows": 522,
+        "sha256_canonical_lf": "b550ea640295f47b9b4a47c917a7d26a34c44c749e1bdb1be5487c8a8127a39a",
+        "manifest_sha256_match": true,
+        "languages": {
+          "english": 522
+        },
+        "categories": {
+          "account_access": 41,
+          "account_closure": 28,
+          "billing": 103,
+          "delivery_issue": 46,
+          "fraud_report": 49,
+          "general_query": 32,
+          "order_cancel": 37,
+          "order_tracking": 27,
+          "password_reset": 37,
+          "payment_failure": 22,
+          "refund_request": 37,
+          "subscription": 29,
+          "technical_issue": 34
+        }
+      },
+      "natural/test_future_time": {
+        "rows": 197,
+        "sha256_canonical_lf": "cab35cd43be368ee032e9b9a4e71b01f653e0016f5e075c037f3f4c5a0a777db",
+        "manifest_sha256_match": true,
+        "languages": {
+          "english": 197
+        },
+        "categories": {
+          "account_access": 9,
+          "account_closure": 3,
+          "billing": 129,
+          "fraud_report": 52,
+          "payment_failure": 4
+        }
+      },
+      "natural/test_unseen_org": {
+        "rows": 128,
+        "sha256_canonical_lf": "5549ca0a7429eff1fa6e2a6e85145a09271e801a6bd7425915b078304547e805",
+        "manifest_sha256_match": true,
+        "languages": {
+          "english": 128
+        },
+        "categories": {
+          "account_access": 15,
+          "account_closure": 7,
+          "billing": 67,
+          "fraud_report": 27,
+          "payment_failure": 11,
+          "refund_request": 1
+        }
+      },
+      "natural/train": {
+        "rows": 606,
+        "sha256_canonical_lf": "94185f7b215c04eec4ce548ad5f654fd5af11896a09150f7c79419d842c5e2a9",
+        "manifest_sha256_match": true,
+        "languages": {
+          "english": 606
+        },
+        "categories": {
+          "account_access": 40,
+          "account_closure": 50,
+          "billing": 163,
+          "delivery_issue": 33,
+          "fraud_report": 54,
+          "general_query": 22,
+          "order_cancel": 36,
+          "order_tracking": 32,
+          "password_reset": 38,
+          "payment_failure": 20,
+          "refund_request": 33,
+          "subscription": 36,
+          "technical_issue": 49
+        }
+      },
+      "natural/val": {
+        "rows": 219,
+        "sha256_canonical_lf": "2bf268ee7d5a3359016530a42e0b54b67b1d0779142c3a76f2c36f5e2391f080",
+        "manifest_sha256_match": true,
+        "languages": {
+          "english": 219
+        },
+        "categories": {
+          "account_access": 22,
+          "account_closure": 2,
+          "billing": 53,
+          "delivery_issue": 10,
+          "fraud_report": 28,
+          "general_query": 26,
+          "order_cancel": 5,
+          "order_tracking": 18,
+          "password_reset": 6,
+          "payment_failure": 26,
+          "refund_request": 9,
+          "subscription": 8,
+          "technical_issue": 6
+        }
+      }
+    }
+  }
+}

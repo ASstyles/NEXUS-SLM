@@ -516,6 +516,7 @@ class CanonicalAnnotationStore:
         qualification_safety_passed: Optional[bool] = None,
         token_ttl_hours: Optional[float] = None,
         expires_at: Optional[str] = None,
+        enforce_qualification: bool = False,
     ) -> Dict[str, Any]:
         ok, msg = validate_annotator_provenance(annotator_id)
         if not ok:
@@ -526,6 +527,23 @@ class CanonicalAnnotationStore:
             raise ValueError("Explicit consent acknowledgement is required to onboard an annotator.")
         if qualification_score is not None and not (0 <= int(qualification_score) <= 10):
             raise ValueError("qualification_score must be between 0 and 10.")
+        if enforce_qualification and role in {"annotator_a", "annotator_b", "adjudicator"}:
+            qual_errors: List[str] = []
+            if not coi_declared:
+                qual_errors.append("coi_declared=True is required")
+            if not no_ai_agreed:
+                qual_errors.append("no_ai_agreed=True is required")
+            if not eligibility_verified:
+                qual_errors.append("eligibility_verified=True is required")
+            if qualification_score is None or int(qualification_score) < 8:
+                qual_errors.append("qualification_score>=8 is required")
+            if qualification_safety_passed is not True:
+                qual_errors.append("qualification_safety_passed=True is required")
+            if qual_errors:
+                raise ValueError(
+                    f"Reviewer '{annotator_id}' failed strict onboarding qualification gates: "
+                    + "; ".join(qual_errors)
+                )
 
         clean_langs = [str(x).strip().lower() for x in (languages or ["english"]) if str(x).strip()]
         if not clean_langs:
@@ -748,7 +766,14 @@ class CanonicalAnnotationStore:
             "preserved_submissions": submitted,
         }
 
-    def assign_sample(self, *, sample_id: str, annotator_id: str, slot: str) -> Dict[str, Any]:
+    def assign_sample(
+        self,
+        *,
+        sample_id: str,
+        annotator_id: str,
+        slot: str,
+        enforce_cohort_match: bool = False,
+    ) -> Dict[str, Any]:
         ok, msg = validate_annotator_provenance(annotator_id)
         if not ok:
             raise PermissionError(msg)
@@ -769,6 +794,15 @@ class CanonicalAnnotationStore:
                     raise PermissionError(f"Reviewer '{annotator_id}' is {rev['status']} and cannot be assigned samples.")
                 if rev["role"] not in {"annotator_a", "annotator_b"}:
                     raise PermissionError(f"Role '{rev['role']}' cannot be assigned primary annotation slots.")
+                if enforce_cohort_match:
+                    langs = {str(x).strip().lower() for x in json.loads(rev["languages_json"] or "[]")}
+                    cohort = str(sample["cohort"] or "").strip().lower()
+                    if cohort and langs and cohort not in langs and "all" not in langs:
+                        raise PermissionError(
+                            f"Reviewer '{annotator_id}' languages {sorted(langs)} do not match sample cohort '{cohort}'."
+                        )
+            elif enforce_cohort_match:
+                raise KeyError(f"Unknown reviewer '{annotator_id}'. Onboard before assigning samples.")
             try:
                 conn.execute(
                     """
@@ -1689,6 +1723,23 @@ class CanonicalAnnotationStore:
             }
             for r in revs
         ]
+
+    def log_export_event(
+        self,
+        *,
+        fmt: str,
+        include_model_predictions: bool,
+        actor_id: str = "study_admin",
+    ) -> str:
+        """Append an immutable EXPORT_RECORDS entry to the SHA-256 hash-chained audit log."""
+        with self._connect() as conn:
+            return self._append_audit(
+                conn,
+                actor_id,
+                "EXPORT_RECORDS",
+                None,
+                {"format": fmt, "include_model_predictions": bool(include_model_predictions)},
+            )
 
     def backup_store(self, backup_db_path: Path | str) -> Dict[str, Any]:
         """Create a consistent SQLite online backup with SHA-256 verification."""

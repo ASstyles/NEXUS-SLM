@@ -288,10 +288,25 @@ def test_gap04_qa_roster_sanitized_queue_hmac_rotation_and_env_isolation(tmp_pat
             assert "Priya" not in str(q_items[0])
             assert "9876543210" not in str(q_items[0])
 
-            # Record operational disagreement override
-            r_rev = client.post(
+            # Record operational disagreement override (fail-closed without per-reviewer X-Nexus-QA-Token)
+            r_rev_unauth = client.post(
                 "/shadow/review",
                 headers=hdr,
+                json={
+                    "ticket_id": "SYN-STG-01",
+                    "reviewer_id": "qa_staging_01",
+                    "agreed_with_prediction": False,
+                    "corrected_category": "payment_failure",
+                    "disagreement_reason": "missed_double_debit_signal",
+                    "escalated_to_lead": True,
+                },
+            )
+            assert r_rev_unauth.status_code == 401
+            assert r_rev_unauth.headers.get("X-Nexus-Ticket-Mutated") == "false"
+
+            r_rev = client.post(
+                "/shadow/review",
+                headers={**hdr, "X-Nexus-QA-Token": r_reg.json()["api_token"]},
                 json={
                     "ticket_id": "SYN-STG-01",
                     "reviewer_id": "qa_staging_01",

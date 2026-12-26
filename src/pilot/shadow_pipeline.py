@@ -1235,11 +1235,26 @@ class ShadowPipeline:
         """Enforce log & SQLite retention by pruning records older than retention_days atomically."""
         cutoff_dt = datetime.now(timezone.utc) - timedelta(days=max(1, int(retention_days)))
         cutoff_iso = cutoff_dt.isoformat()
-        removed: Dict[str, int] = {"predictions_removed": 0, "escalations_removed": 0, "db_rows_removed": 0}
+        removed: Dict[str, int] = {
+            "predictions_removed": 0,
+            "escalations_removed": 0,
+            "db_rows_removed": 0,
+            "reviews_removed": 0,
+            "rotated_backups_removed": 0,
+        }
         for key, log_path in (
             ("predictions_removed", self.predictions_log_path),
             ("escalations_removed", self.audit_log_path),
         ):
+            rotated_backup = log_path.with_name(f"{log_path.name}.1")
+            if rotated_backup.exists():
+                try:
+                    mtime_dt = datetime.fromtimestamp(rotated_backup.stat().st_mtime, tz=timezone.utc)
+                    if mtime_dt < cutoff_dt:
+                        rotated_backup.unlink()
+                        removed["rotated_backups_removed"] += 1
+                except OSError:
+                    pass
             if not log_path.exists():
                 continue
             kept_lines = []
@@ -1273,7 +1288,12 @@ class ShadowPipeline:
                     "DELETE FROM shadow_escalations WHERE environment_mode = ? AND created_at < ?",
                     (self.environment_mode, cutoff_iso),
                 )
-                removed["db_rows_removed"] = int(cur_p.rowcount or 0) + int(cur_e.rowcount or 0)
+                cur_r = conn.execute(
+                    "DELETE FROM shadow_reviews WHERE environment_mode = ? AND created_at < ?",
+                    (self.environment_mode, cutoff_iso),
+                )
+                removed["reviews_removed"] = int(cur_r.rowcount or 0)
+                removed["db_rows_removed"] = int(cur_p.rowcount or 0) + int(cur_e.rowcount or 0) + removed["reviews_removed"]
                 self._append_audit_event(
                     conn,
                     event_type="RETENTION_PURGE",

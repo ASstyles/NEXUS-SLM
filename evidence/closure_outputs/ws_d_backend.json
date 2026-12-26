@@ -1,0 +1,23 @@
+{
+  "schema_version": "backend_audit_v1",
+  "generated_at_utc": "2026-12-26T14:10:34.902267+00:00",
+  "src_python_module_count": 47,
+  "api_route_files": {
+    "api/main.py": 28,
+    "api/reviewer_portal.py": 10,
+    "api/shadow.py": 9
+  },
+  "total_route_decorators": 47,
+  "has_auth_module": true,
+  "has_middleware_module": true,
+  "has_shadow_router": true,
+  "has_reviewer_portal_router": true,
+  "unused_heavy_frameworks_absent": {
+    "sqlalchemy": true,
+    "alembic": true,
+    "celery": true,
+    "jose": true,
+    "argon2": true
+  },
+  "architecture_note": "Single-replica FastAPI + SQLite WAL + optional Redis TLS rate limiting (appropriate without distributed DB bloat)."
+}

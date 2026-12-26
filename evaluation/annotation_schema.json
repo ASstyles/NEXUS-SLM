@@ -183,7 +183,7 @@
     },
     "annotator_id": {
       "type": ["string", "null"],
-      "pattern": "^(?![^\\s]*(?:qwen|smollm|gpt|llm|synthetic|heuristic|model_))[A-Za-z0-9_.-]{3,64}$",
+      "pattern": "^(?![^\\s]*(?:[qQ][wW][eE][nN]|[sS][mM][oO][lL][lL][mM]|[gG][pP][tT]|[lL][lL][mM]|[sS][yY][nN][tT][hH][eE][tT][iI][cC]|[hH][eE][uU][rR][iI][sS][tT][iI][cC]|[mM][oO][dD][eE][lL]_|[cC][lL][aA][uU][dD][eE]|[gG][eE][mM][iI][nN][iI]|[gG][lL][mM]|[aA][iI]_[jJ][uU][dD][gG][eE]))[A-Za-z0-9_.-]{3,64}$",
       "description": "Pseudonymous human annotator or adjudicator identifier (null while PENDING)."
     },
     "annotation_timestamp": {
@@ -261,7 +261,7 @@
       "properties": {
         "annotator_id": {
           "type": "string",
-          "pattern": "^(?![^\\s]*(?:qwen|smollm|gpt|llm|synthetic|heuristic|model_))[A-Za-z0-9_.-]{3,64}$"
+          "pattern": "^(?![^\\s]*(?:[qQ][wW][eE][nN]|[sS][mM][oO][lL][lL][mM]|[gG][pP][tT]|[lL][lL][mM]|[sS][yY][nN][tT][hH][eE][tT][iI][cC]|[hH][eE][uU][rR][iI][sS][tT][iI][cC]|[mM][oO][dD][eE][lL]_|[cC][lL][aA][uU][dD][eE]|[gG][eE][mM][iI][nN][iI]|[gG][lL][mM]|[aA][iI]_[jJ][uU][dD][gG][eE]))[A-Za-z0-9_.-]{3,64}$"
         },
         "annotation_timestamp": {
           "type": "string",

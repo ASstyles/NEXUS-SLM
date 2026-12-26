@@ -21,7 +21,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
 from api.auth import verify_admin_access
-from api.middleware import SlidingWindowRateLimiter, resolve_client_ip
+from api.middleware import MaxRequestBodySizeMiddleware, SlidingWindowRateLimiter, resolve_client_ip
 from evaluation.canonical_store import CanonicalAnnotationStore
 from evaluation.inter_annotator_agreement import SENTIMENTS, VALID_EVAL_LANGUAGES
 from src.utils.constants import CATEGORIES, PRIORITIES
@@ -416,6 +416,8 @@ def build_fastapi_app(
 
     store = BlindAnnotationStore(csv_path, db_path=db_path)
     app = FastAPI(title="NEXUS-SLM Canonical Blind Human Annotation Portal", version="2.2.1")
+    max_body_bytes = int(os.environ.get("NEXUS_PORTAL_MAX_BODY_BYTES", "65536"))
+    app.add_middleware(MaxRequestBodySizeMiddleware, max_body_bytes=max(1024, max_body_bytes))
 
     cors_raw = os.environ.get("NEXUS_CORS_ORIGINS", "").strip()
     if cors_raw:
@@ -548,7 +550,7 @@ def build_fastapi_app(
         annotator_id: str = Query(..., min_length=3),
         x_reviewer_token: Optional[str] = Header(default=None, alias="X-Reviewer-Token"),
     ):
-        _authorize_reviewer(x_reviewer_token, annotator_id, ["annotator_a", "annotator_b", "study_admin"])
+        _authorize_reviewer(x_reviewer_token, annotator_id, ["annotator_a", "annotator_b"])
         try:
             return {"queue": store.get_assigned_queue(annotator_id)}
         except PermissionError as exc:
@@ -560,7 +562,7 @@ def build_fastapi_app(
         slot: str = Query("auto"),
         x_reviewer_token: Optional[str] = Header(default=None, alias="X-Reviewer-Token"),
     ):
-        _authorize_reviewer(x_reviewer_token, annotator_id, ["annotator_a", "annotator_b", "study_admin"])
+        _authorize_reviewer(x_reviewer_token, annotator_id, ["annotator_a", "annotator_b"])
         try:
             sample = store.get_next_blind_sample(annotator_id=annotator_id, slot=slot)
             return {"sample": sample}
@@ -648,8 +650,12 @@ def build_fastapi_app(
 
     @app.post("/api/admin/reviewers/onboard", dependencies=[Depends(verify_admin_access)])
     async def api_admin_onboard(payload: AdminOnboardPayload):
+        strict_qual = (
+            os.environ.get("NEXUS_ENFORCE_REVIEWER_QUALIFICATION", "").strip().lower() in {"1", "true", "yes"}
+            or (env_name == "production" and require_auth)
+        )
         try:
-            return store.onboard_reviewer(**payload.model_dump())
+            return store.onboard_reviewer(**payload.model_dump(), enforce_qualification=strict_qual)
         except PermissionError as exc:
             raise HTTPException(status_code=403, detail=html.escape(str(exc))) from exc
         except ValueError as exc:
@@ -738,6 +744,11 @@ def build_fastapi_app(
             content = store.export_records(fmt=chosen_fmt, include_model_predictions=include_model_predictions)
         except ValueError as exc:
             raise HTTPException(status_code=400, detail=html.escape(str(exc))) from exc
+        store.log_export_event(
+            fmt=chosen_fmt,
+            include_model_predictions=include_model_predictions,
+            actor_id="study_admin",
+        )
         media = "text/csv" if chosen_fmt == "csv" else ("application/x-ndjson" if chosen_fmt == "jsonl" else "application/json")
         return Response(content=content, media_type=media)
 
