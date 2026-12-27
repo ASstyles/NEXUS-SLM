@@ -135,8 +135,11 @@ jobs:
             experiments/experiment_index.json
           if-no-files-found: ignore
 
-      - name: Run Governance & Security Policy Audits
+      - name: Run Governance, External Readiness, License & Security Policy Audits
         run: |
+          python scripts/audit/validate_external_readiness.py --strict
+          python scripts/data/multilingual_source_registry.py --verify-only
+          python scripts/deployment/artifact_publisher.py --verify-only
           python scripts/deployment/run_security_audit.py
           python scripts/evaluation/run_multilingual_and_safety_audit.py
           python -m nexus audit-data

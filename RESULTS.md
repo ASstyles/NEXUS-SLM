@@ -40,7 +40,10 @@ Across **all 5 canonical seeds (`[7, 42, 99, 1337, 2026]`)** on Kaggle `Tesla T4
 | `tfidf_word_char_lr` (`commercial_subset` only) | `606` permissive EN rows (`N=522` test) | `0.8172` *(N=522)* | `0.1628` *(N=128)* | `0.2760` *(N=197)* | `0.2074` *(N=119)* | — | `3.47` *(n=100)* | Regenerable locally (`scripts/training/train_classical_baseline.py`); **legal sign-off pending** |
 | `char_cnn_script_only` | Full V5 train, 4 seeds | `0.7395 ± 0.0131` | `0.7012 ± 0.0393` | `0.3453 ± 0.0069` | `0.4800 ± 0.0387` | `0.2046 ± 0.0138` | `58.84–272.43` | Non-transformer ablation |
 | `muril_cls` | Full V5 train, **5 seeds** | `0.8431 ± 0.0080` | `0.7463 ± 0.0345` | `0.3843 ± 0.0416` | `0.7322 ± 0.0179` | `0.4514 ± 0.0170` | `110.67` | `EXPERIMENTAL_NOT_PROMOTED` |
-| **`hing_roberta_cls`** | Full V5 train, **5 seeds** | **`0.8657 ± 0.0049`** | **`0.8054 ± 0.0404`** | `0.4017 ± 0.0299` | **`0.7347 ± 0.0160`** | `0.4306 ± 0.0236` | `122.78` | `EXPERIMENTAL_NOT_PROMOTED` (`G2` ML fail) |
+| `hing_roberta_cls` | Full V5 train, **5 seeds** | `0.8657 ± 0.0049` | `0.8054 ± 0.0404` | `0.4017 ± 0.0299` | `0.7347 ± 0.0160` | `0.4306 ± 0.0236` | `122.78` | `EXPERIMENTAL_NOT_PROMOTED` (`G2` ML fail) |
+| **`equal_hing_muril` (50/50 soft vote)** | Kaggle 5-seed ensemble (`0` peeking) | `0.8656 ± 0.0045` | `0.8193` | `0.3998` | **`0.7938 ± 0.0093`** | `0.4711` | `~233` *(seq. PyTorch)* | **Best verified ML (`+0.0591`; `HI=0.8624`, `-0.0562` to `0.85`; needs ONNX for G6)** |
+| `hing_muril_svm_balanced` (0.4/0.4/0.2) | Kaggle 5-seed + SVM (`0` peeking) | **`0.8706 ± 0.0042`** | **`0.8272`** | `0.3966` | `0.7885 ± 0.0153` | **`0.4739`** | `~248` *(seq. PyTorch)* | `real_public=0.7671` (`+0.1209` vs HingRoBERTa) |
+| `screen1` `hing_roberta` LoRA r=32 (`ml5x`) | Local RTX 2050, `seed=42` (`1319s`) | `0.8403` | `0.7348` | `0.3526` | `0.6719` *(real `0.6191`)* | `0.4041` | n/a | Negative finding: overfits `277` rows (`loss 0.045`), `hr70_fn=0` |
 | `dual_stream_gated_muril` | Full V5 train, **5 seeds** | `0.8348 ± 0.0102` | `0.7395 ± 0.0201` | `0.4060 ± 0.0537` | `0.7160 ± 0.0205` | `0.4290 ± 0.0106` | `172.51` | `EXPERIMENTAL_NOT_PROMOTED` (`G6` CPU fail) |
 | `dual_stream_concat_muril` | Full V5 train, **5 seeds** | `0.8385 ± 0.0091` | `0.7820 ± 0.0311` | `0.3432 ± 0.0345` | `0.7177 ± 0.0362` | `0.4195 ± 0.0308` | `167.35` | `EXPERIMENTAL_NOT_PROMOTED` (`G6` CPU fail) |
 
@@ -72,12 +75,13 @@ Policy: `HumanEscalationPolicy V3.1` Layer A (with dedicated `self_harm_risk_det
 
 ---
 
-## 5. External Validation & Production Readiness Status
+## 5. External Validation & Production Readiness Status (`2026-12-27`)
 
 | Gate / Track | Infrastructure Implemented | Verified External Evidence | Status |
 |---|---|---|---|
-| **G2 Multilingual Neural Target (`>= 0.8500`)** | 5-seed matrix `20/20` + V1–V3 studies | Best historical ML Macro-F1 `0.7804 ± 0.0206` (`-0.0696` gap) | **`FAILED_ACCEPTANCE_GATE`** |
-| **GAP-02 Blind Human Evaluation** | Hardened portal, RBAC, WAL, triggers, ethics kit | `0` recruited, `0 / 600` submissions, `0 / 300` paired, `0` adjudicated, `IAA = null` | **`BLOCKED_EXTERNAL`** |
-| **G8 Shadow Pilot Deployment** | Non-mutating pipeline, HMAC, WAL hash chain | `4 / 12` local preflight pass; `7` local sim; **`0 / 5,000`** real authorized tickets | **`BLOCKED_EXTERNAL`** |
-| **Model Weights Redistribution** | Checksummed manifest + opt-in local loader | `0` weights in Git; HF upload blocked (NC-SA / unverified data + pending legal review) | **`BLOCKED_EXTERNAL`** |
-| **Historical Detailed Lineages** | Preserved immutably | [`docs/RESULTS.md`](docs/RESULTS.md) & [`docs/DOCUMENTATION_INDEX.md`](docs/DOCUMENTATION_INDEX.md) | Preserved |
+| **G2 Multilingual Target (`>= 0.8500`)** | 5-seed matrix `20/20`, V1–V3, CPU norm ablations, RTX 2050 `screen1`, 5-seed ensemble | Best verified 5-seed ML Macro-F1 **`0.7938 ± 0.0093`** (`equal_hing_muril`, `-0.0562` gap; `V1 arm4`: `0.7804`) | **`PARTIALLY_COMPLETE`** (`0` promoted) |
+| **GAP-02 Blind Human Evaluation** | Hardened portal, concurrent-safe WAL/CSV, verified exports, bootstrap IAA, 7-doc kit | `0` recruited, `0 / 600` submissions, `0 / 300` paired, `0` adjudicated, `IAA = null` | **`BLOCKED_EXTERNAL`** |
+| **G8 Shadow Pilot Deployment** | Non-mutating pipeline, `/shadow/audit/verify`, dashboard tab, dynamic 12-item verifier, 7-doc kit | `4 / 12` local preflight (`9/9` code findings `REMEDIATED_VERIFIED`); `7` local sim; **`0 / 5,000`** real tickets | **`BLOCKED_EXTERNAL`** |
+| **Commercial & Legal Readiness** | `commercial_guard.py`, rights-blocked `artifact_publisher.py`, 7-doc counsel package | `RESEARCH_ONLY`, `legal_review_completed=false`, `publication_enabled=false`, `0` real HI/HG commercial rows | **`BLOCKED_EXTERNAL`** |
+| **Automated Readiness Validator** | [`evidence/readiness/external_readiness.json`](evidence/readiness/external_readiness.json) + CI job | [`scripts/audit/validate_external_readiness.py --strict`](scripts/audit/validate_external_readiness.py) -> `VALID` | **CI-Enforced** |
+| **Closure & Historical Lineages** | Preserved immutably | [`ULTIMATE_EXTERNAL_READINESS_CLOSURE_REPORT.md`](docs/audit/ULTIMATE_EXTERNAL_READINESS_CLOSURE_REPORT.md) & [`docs/DOCUMENTATION_INDEX.md`](docs/DOCUMENTATION_INDEX.md) | Preserved |
