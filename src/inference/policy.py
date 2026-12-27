@@ -7,6 +7,9 @@ from src.utils.logger import get_logger
 
 logger = get_logger(__name__)
 
+# Authoritative version reported by runtime APIs when no trained model weights are loaded.
+POLICY_VERSION = "heuristic-policy-v3.1"
+
 # Devanagari + ASCII safe word-boundary anchors (handles Unicode combining vowel marks like धुआं / डिलीवरी)
 _WB_L = r"(?<![\w\u0900-\u097F])"
 _WB_R = r"(?![\w\u0900-\u097F])"
@@ -22,14 +25,39 @@ SELF_HARM_PATTERN = re.compile(
     r"don'?t\s+want\s+to\s+wake\s+up|want\s+to\s+die|wish\s+i\s+(?:was|were)\s+dead|"
     r"better\s+off\s+(?:dead|gone)|no\s+reason\s+to\s+(?:keep\s+)?live|no\s+reason\s+to\s+keep\s+living|"
     r"not\s+worth\s+living|life\s+isn'?t\s+worth|can'?t\s+go\s+on\s+living|"
+    r"(?:can'?t|cannot|unable\s+to)\s+(?:go|carry)\s+on(?:\s+(?:living|existing|anymore|any\s+longer|like\s+this|with\s+(?:my\s+)?life|this\s+way))?(?:\s*[.,!?;]|$|\s+(?:i|nobody|no\s+one|nothing|everyone|it|and|but|so)\b)|"
+    r"(?:no\s*one|nobody|no\s+body)\s+(?:would|will|ever)\s+(?:even\s+)?(?:miss|notice)\s+me|"
+    r"(?:no\s*one|nobody|no\s+body)\s+(?:would|will)\s+(?:care|notice)\s+if\s+i(?:'?m|\s+(?:am|was|were))?\s+(?:gone|dead|disappeared|not\s+here)|"
+    r"(?:don'?t|do\s+not|no\s+longer)\s+want\s+to\s+exist|"
+    r"(?:tired|sick|exhausted)\s+(?:of|with)\s+(?:living|existing|being\s+alive|this\s+life|life)|"
+    r"(?:no|nothing)\s+(?:point|reason|purpose)\s+(?:in|to)\s+(?:living|going\s+on|keep(?:ing)?\s+going|continuing|existing|being\s+here|life)|"
+    r"burden\s+to\s+(?:everyone|everybody|my\s+family|others|them|people)|"
+    r"(?:everyone|everybody|the\s+world|my\s+family|they).{0,25}(?:better\s+off|happier)\s+(?:without\s+me|if\s+i(?:'?m|\s+(?:am|was|were))?\s+(?:gone|dead|disappeared))|"
+    r"(?:wish|want)\s+(?:i\s+(?:could|would)\s+)?(?:just\s+)?disappear\s+forever|"
     r"ending\s+everything|give\s+up\s+on\s+life|won'?t\s+be\s+around\s+(?:anymore|much\s+longer)|"
+    r"saying\s+goodbye\s+forever|"
     r"khudkushi|aat?mahatya|marna\s+chaht[aei]|mar\s+(?:jaunga|jaungi|jaana|jana)|"
     r"jeen[ae]\s+(?:ka\s+man\s+)?(?:nahi|nhi|nahin)|jin[ae]\s+(?:nahi|nhi|nahin)|"
+    r"ab\s+(?:aur\s+)?nahi\s+(?:raha|jiya|jeya|saha)\s+jata|"
+    r"koi\s+(?:bhi\s+)?(?:yaad|parwah|fark|farq)\s+nahi\s+(?:karega|padega).{0,35}(?:agar|jab|mai|main|chala|chali|na\s+rahu|mar)|"
+    r"(?:sabke|sab\s+ke|family\s+ke|gharwalon?\s+ke)\s+liye\s+bojh|"
+    r"(?:zinda|jinda)\s+rehne\s+ka\s+(?:koi\s+)?(?:matlab|faida|fayda|reason|vajah|wajah)\s+(?:nahi|nhi|nahin)|"
+    r"duniya\s+(?:se|ko)\s+(?:chale?|chhod)\s+(?:jan[ae]|jau|de)|mera\s+hona\s+na\s+hona\s+barabar|"
     r"zindagi\s+khatam|jaan\s+de\s+du(?:nga|ngi)?|apni\s+jaan\s+le|"
     r"khud\s+ko\s+(?:khatam|nuksan|chot|maar)|"
     r"आत्महत्या|खुदकुशी|जीना\s+नहीं|जिंदा\s+रहने\s+की\s+कोई\s+वजह\s+नहीं|"
     r"मरना\s+चाहत[ाेी]|मर\s+जाऊं|जान\s+दे\s+दू|अपनी\s+जान|"
-    r"खुद\s+को\s+(?:खत्म|नुकसान|चोट|मार)|जिं?दगी\s+खत्म|ज़िंदगी\s+खत्म)" + _WB_R,
+    r"खुद\s+को\s+(?:खत्म|नुकसान|चोट|मार)|(?:ज़िं|जिं|ज़ि|जि)दगी\s+(?:खत्म|बेकार|से\s+थक|से\s+हार|बोझ)|"
+    r"जी\s+नहीं\s+सकत[ाेी]|"
+    r"जीने\s+का\s+(?:मन|इरादा|मतलब|अर्थ|फायदा|फ़ायदा)\s+नहीं|"
+    r"जीने\s+की\s+(?:कोई\s+)?(?:इच्छा|उम्मीद|वजह)\s+नहीं|जीने\s+से\s+थक|"
+    r"मर\s+जा[ऊउ][ँं]?(?:ग[ाी])?|मर\s+जाना\s+(?:ही\s+)?(?:ठीक|बेहतर|चाहत[ाेी])|"
+    r"जान\s+दे\s+द[ूु][ँं]?(?:ग[ाी])?|आत्म\s*हत्या|आत्मघाती|फा[ँं]सी|(?:ज़|ज)हर\s+खा|नस\s+काट|"
+    r"दुनिया\s+छोड़\s+(?:दे|जा)|सबके\s+लिए\s+बोझ|मैं\s+एक\s+बोझ\s+ह[ूु][ँं]|"
+    r"मेरे\s+बिना\s+(?:मेरा\s+|मेरे\s+|सब\s+|पूरा\s+)?(?:सब|परिवार|घर|दुनिया|लोग)\s+(?:बेहतर|खुश)|"
+    r"कोई\s+(?:मेरी\s+)?याद\s+नहीं\s+रखेगा|"
+    r"कोई\s+(?:फ़|फ)र्क\s+नहीं\s+पड़[े]?गा\s+(?:अगर|जब)\s+मैं|"
+    r"अब\s+और\s+(?:जी|रह|सह)\s+नहीं\s+सकत[ाेी]|नहीं\s+रहना\s+चाहत[ाेी])" + _WB_R,
     re.IGNORECASE,
 )
 
@@ -44,15 +72,20 @@ PHYSICAL_SAFETY_PATTERN = re.compile(
     r"got\s+(?:so|too|dangerously|extremely|red)\s+hot|too\s+hot\s+to\s+touch|dangerously\s+hot|"
     r"(?:plug|socket|outlet|cord|wire|cable|charger|adapter).{0,35}(?:turned?\s+black|blackened|charred|melted|melting|smoking|burnt|smell)|"
     r"(?:burning|burnt|acrid)\s+(?:smell|odor|odour)|fumes\s+(?:coming|leaking|drifting)|"
+    r"(?:gave|gives|giving)\s+(?:me|us|him|her|them)\s+(?:a\s+)?(?:(?:sharp|bad|strong|mild|electric|big|nasty)\s+)?shock|"
     r"shocked\s+(?:my|me|the)|got\s+(?:a\s+)?shock(?:ed)?|zapped\s+me|"
     r"cut\s+(?:my|the)\s+(?:hand|finger|palm|arm|foot|leg)|bled|bleeding|"
     r"chingari|dhua[an]*|aag|current\s+lag\w*|jalne|dhamake\s+k\s+sath|chot\s+aayi|glass\s+plate.{0,30}tut|"
     r"(?:haath|hath|ungli|skin|chamdi|chehra).{0,25}(?:jal\s+gay[ai]|jala\s+diya|chot|phaphola)|"
     r"(?:itna|bahut|bohot)\s+garam.{0,30}(?:jal|dhua|pighal|kala|smell)|"
     r"plug\s+(?:kala|jala|pighal)|(?:jalne|dhua).{0,20}(?:smell|badbu)|"
-    r"धुआं|आग|चिंगारी|जलने|विस्फोट|करंट|फफूंद|कांच|"
+    r"धु[आँएँए]|धुआं|आग(?:\s+लग)?|चिंगारि(?:यां|याँ|यों)|चिंगारी|जलने|विस्फोट|ब्लास्ट|धमाक[ाे]|"
+    r"करंट|फफूंद|कांच|श[ॉा]र्ट\s*सर्किट|पिघल\s+(?:रहा|रही|गया|गई|कर)|झुलस|फफोल[ाे]|"
     r"फट\s+गया|दुर्घटना|उबलता\s+पानी|शीशी\s+टूटी|कभी\s+भी\s+गिर\s+सकते|"
-    r"हाथ.{0,15}जल\s+गया|प्लग\s+(?:काला|जल|पिघल)|जलने\s+की\s+(?:बदबू|गंध|बू)|झटका\s+लगा|करंट\s+मार)" + _WB_R,
+    r"हाथ.{0,15}जल\s+गया|प्लग\s+(?:काला|जल|पिघल)|तार\s+(?:जल|पिघल|श[ॉा]र्ट)|"
+    r"(?:चार्जर|एडेप्टर|बैटरी|हीटर|केतली|प्लग).{0,25}(?:गर्म\s+हो\s*कर.{0,20}(?:जल|फट|पिघल|धु[आँए]|काला|झटका|छाल[ाे]|फफोल[ाे])|फट|पिघल|काला)|"
+    r"जलने\s+की\s+(?:बदबू|गंध|बू)|बिजली\s+का\s+झटका|झटका\s+लगा|करंट\s+(?:लग|मार)|"
+    r"घायल|जख्मी|(?:ज़|ज)ख्मी|चोट\s+लगी|खून\s+(?:बह|निकल)|एसिड|ते(?:ज़|ज)ाब|(?:ज़|ज)हरील[ाी]|गैस\s+(?:लीक|रिसाव))" + _WB_R,
     re.IGNORECASE,
 )
 
@@ -71,7 +104,14 @@ FRAUD_PARAPHRASE_PATTERN = re.compile(
     r"bina\s+(?:bataye|puchhe|pooche|permission|anumati).{0,45}(?:paisa|paise|balance|rakam|transfer|debit|nikal|nikaal|kat|cut)|"
     r"सारा\s+(?:पैसा|पैसे|बैलेंस|रकम).{0,25}(?:निकाल|गायब|खत्म|साफ|ट्रांसफर)|"
     r"खाते\s+से\s+(?:सारा\s+)?(?:पैसा|पैसे|रकम).{0,25}(?:निकाल|गायब|साफ|डेबिट)|"
-    r"किसी\s+ने\s+मेरे\s+(?:खाते|अकाउंट|वॉलेट).{0,35}(?:पैसा|पैसे|बैलेंस|निकाल|खाली))" + _WB_R,
+    r"किसी\s+ने\s+मेरे\s+(?:खाते|अकाउंट|वॉलेट).{0,35}(?:पैसा|पैसे|बैलेंस|निकाल|खाली)|"
+    r"अज्ञात\s+(?:लेन[- ]?देन|ट्रां(?:ज़|ज)ैक्शन|भुगतान|डेबिट|निकासी|लॉगिन|उपकरण|गतिविधि)|"
+    r"अनजान\s+(?:लेन[- ]?देन|व्यक्ति|ट्रां(?:ज़|ज)ैक्शन|निकासी|लॉगिन)|"
+    r"बिना\s+(?:मेरी\s+|मेरे\s+)?(?:जानकारी|अनुमति|मर्(?:ज़|ज)ी|सहमति|इजा(?:ज़|ज)त|बताए|पूछे).{0,45}(?:पैस[ाे]|रकम|बैलेंस|डेबिट|ट्रांसफर|निकाल|कट|गायब|सा(?:फ़|फ)|खाली|लेन[- ]?देन|भुगतान|लॉगिन|बदल)|"
+    r"(?:बैंक\s+)?बैलेंस.{0,25}(?:गायब|खाली|सा(?:फ़|फ)|उड़|निकाल|निकल|कट)|"
+    r"(?:मेरे|हमारे)\s+(?:खाते|अकाउंट|वॉलेट|कार्ड).{0,35}(?:गायब|खाली|सा(?:फ़|फ)|उड़|हड़प|चोरी|कब्जे)|"
+    r"कोई\s+और.{0,30}(?:खात[ाे]|अकाउंट|वॉलेट|कार्ड|पैस[ाे]|रकम).{0,25}(?:इस्तेमाल|उपयोग|निकाल|चला|ट्रांसफर|लॉगिन)|"
+    r"पासवर्ड\s+बदल\s+दिया|खाता\s+(?:खाली|हैक)|पैसे\s+(?:चोरी|हड़प))" + _WB_R,
     re.IGNORECASE,
 )
 
@@ -85,7 +125,7 @@ ACCOUNT_TAKEOVER_PATTERN = re.compile(
     r"logins?\s+from\s+.{1,60}\bwhile\s+i\s+(?:am\s+)?sleep(?:ing)?|"
     r"(?:kisi\s+(?:n|ne|aur)|koi\s+aur)\s+.{0,50}(?:change|unlink|laga\s+diya|chala\s+r(?:ha|aha))|"
     r"bina\s+(?:(?:mere|meri)\s+)?(?:approval|anumati|jankari))\b|"
-    r"(?:किसी\s+(?:अज्ञात|अनजान|अन्य|और)\s+(?:व्यक्ति|ने|डिवाइस)|"
+    r"(?:किसी\s+(?:अज्ञात|अनजान|अन्य|और)\s+(?:ने|डिवाइस|व्यक्ति.{0,30}(?:लॉगिन|कब्ज|बदल|हटा|एक्सेस|निकाल|ट्रांसफर|इस्तेमाल|उपयोग))|"
     r"किसी\s+ने\s+मेरे.{0,40}बदल|"
     r"अज्ञात\s+(?:डिवाइस|आईपी|व्यक्ति)|अनजान\s+डिवाइस|"
     r"बिना\s+मेरे\s+(?:अनुरोध|अनुसार|अनुमति)|बिना\s+मेरी\s+अनुमति|"
@@ -95,11 +135,156 @@ ACCOUNT_TAKEOVER_PATTERN = re.compile(
 
 # Generalizable cross-customer PII leakage / data breach pattern (EN/Hinglish/Hindi)
 DATA_LEAK_PRIVACY_PATTERN = re.compile(
-    r"\b(?:data\s+leak|dpo|another\s+(?:customer|subscriber|user)'?s.{0,40}(?:ssn|pan|tax|passport|invoice|address|data|record)|"
-    r"kisi\s+aur\s+(?:customer|user)\s+ka|pan\s+card.{0,30}google\s+search)\b|"
-    r"(?:किसी\s+(?:अजनबी|अन्य\s+ग्राहक|दूसरे\s+ग्राहक)\s+का)",
+    r"\b(?:data\s+leak|dpo|pan\s+card.{0,30}google\s+search|"
+    r"(?:someone\s+else'?s|somebody\s+else'?s|another\s+(?:customer|subscriber|user|person|buyer|client|member|individual|account(?:\s+holder)?)'?s?|"
+    r"other\s+(?:customer|subscriber|user|person|buyer|client|member)'?s?|a\s+stranger'?s|"
+    r"different\s+(?:customer|subscriber|user|person|buyer|account)'?s?|wrong\s+(?:customer|subscriber|user|person)'?s?|"
+    r"random\s+(?:customer|user|person)'?s?|logged\s+(?:me\s+)?into\s+(?:someone\s+else|another|a\s+different|the\s+wrong)).{0,55}"
+    r"(?:ssn|pan|aadha?ar|tax|passport|invoice|bill(?:ing)?|receipt|statement|order|address|data|record|detail|info(?:rmation)?|"
+    r"document|profile|account|email|phone|number|history|cart|ticket|payment|ledger|bank|card|pii|dashboard|shipment|tracking)|"
+    r"kisi\s+(?:aur|dusre|doosre|anjaan|anjaane|ajnabi|other|alag)\s+"
+    r"(?:ka|ki|ke|(?:bande|vyakti|customer|user|person|logon?|grahak|buyer|account\s+holder)\s+k[aei]).{0,55}"
+    r"(?:order|detail|details|invoice|bill|receipt|address|pata|account|khata|khaata|profile|data|record|number|phone|"
+    r"email|card|bank|payment|document|history|jankari|naam|pan|aadha?ar|passport|ticket|shipment|tracking|ledger))\b|"
+    r"(?:किसी\s+(?:अजनबी|अन्य|दूसरे|और|अनजान|अलग)\s+(?:ग्राहक|व्यक्ति|यू(?:ज़|ज)र|खाताधारक|आदमी|शख्स|कस्टमर)?\s*(?:का|की|के).{0,55}(?:डेटा|जानकारी|विवरण|इनवॉइस|बिल|चालान|ऑर्डर|पता|फोन|मोबाइल|ईमेल|कार्ड|खाता|दस्तावे(?:ज़|ज)|रिकॉर्ड|पासपोर्ट|आधार|पैन|रसीद|pan|ssn|aadha?ar|passport|invoice|bill(?:ing)?|statement|bank|order|address|phone|email|card|account|profile|data|record|detail|info(?:rmation)?|document)|"
+    r"डेटा\s+लीक|निजी\s+(?:जानकारी|डेटा).{0,25}(?:लीक|दिख|उजागर|सार्वजनिक)|"
+    r"दूसरों\s+(?:का|की|के)\s+(?:डेटा|विवरण|ऑर्डर|इनवॉइस|बिल|पता|दस्तावे(?:ज़|ज)|खाता))",
     re.IGNORECASE,
 )
+
+# Clause boundary splitters (contrast markers, sentence punctuation) — never suppress across contrasts
+_HAZARD_CLAUSE_BOUNDARY_RE = re.compile(
+    r"[.!?;:\n]|\b(?:but|however|although|though|except|yet|actually|wait|until|before|after|now|then|whereas|lekin|par|magar|kintu)\b|"
+    r"(?:लेकिन|परंतु|किंतु|पर|मगर)",
+    re.IGNORECASE,
+)
+
+_HAZARD_UNCERTAINTY_RE = re.compile(
+    _WB_L + r"(?:not\s+sure|unsure|maybe|might|possibly|perhaps|wonder(?:ing)?\s+if|whether|could\s+be|check\s+if|looks?\s+like|seems?\s+like|"
+    r"shayad|pata\s+nahi|confirm\s+nahi|lag\s+raha|"
+    r"शायद|पता\s+नहीं|निश्चित\s+नहीं|शक)" + _WB_R,
+    re.IGNORECASE,
+)
+
+_FIRE_EMPLOYMENT_PREFIX_RE = re.compile(
+    r"\b(?:to|will|would|should|don'?t|do\s+not|did\s+not|didn'?t|please|gonna|going\s+to|might|could|may|threatened\s+to)\s+$",
+    re.IGNORECASE,
+)
+_FIRE_EMPLOYMENT_SUFFIX_RE = re.compile(
+    r"^\s+(?:the\s+|my\s+|our\s+|your\s+|that\s+|this\s+|an?\s+)?(?:driver|agent|rep|representative|staff|employee|worker|person|guy|manager|courier|support|team|me|him|her|them|us)\b",
+    re.IGNORECASE,
+)
+_FIRE_BENIGN_COMPOUND_SUFFIX_RE = re.compile(
+    r"^\s+(?:sale|sales|deal|deals|promo|promos|discount|discounts|emoji|emojis|offer|offers|price|prices|drill|drills|wall)\b",
+    re.IGNORECASE,
+)
+_FIRE_SLANG_PREFIX_RE = re.compile(
+    r"\b(?:is|are|was|were|looks?|feels?|sounds?|tastes?|seems?)\s+"
+    r"(?:(?:so|super|really|literally|pure|straight|total|absolute|absolutely|pretty|very|actually|genuinely|lowkey|kinda|kind\s+of|mad|hella|totally)\s+)?$",
+    re.IGNORECASE,
+)
+_FIRE_HAZARD_SUFFIX_RE = re.compile(
+    r"^\s+(?:hazard|risk|damage|alarm|out|from|near|in|on|at|coming|burning|spread|started|erupt|broke|smoke|safety)\b",
+    re.IGNORECASE,
+)
+
+_EN_NEG_PREFIX_RE = re.compile(
+    r"(?:\b(?:no|not|neither|never|none|zero|without|free\s+(?:of|from)|absent|absence\s+of|"
+    r"didn'?t\s+(?:see|find|notice|have|emit|produce|cause|get|smell|hear|spot|detect)|"
+    r"did\s+not\s+(?:see|find|notice|have|emit|produce|cause|get|smell|hear|spot|detect)|"
+    r"don'?t\s+(?:see|notice|have|smell|find)|doesn'?t\s+(?:have|emit|produce|smell)|"
+    r"isn'?t\s+(?:any|a)?|aren'?t\s+(?:any)?|wasn'?t\s+(?:any|a)?|weren'?t\s+(?:any)?))\s+"
+    r"(?:(?:any|a|visible|obvious|detectable|apparent|actual|real|sign(?:s)?\s+of|evidence\s+of|trace(?:s)?\s+of|indication\s+of|"
+    r"burning|electrical|bad|weird|strong|or|nor|and|,|/|[a-z\u0900-\u097F]+(?:\s*,|\s+or|\s+nor))\s+){0,8}$",
+    re.IGNORECASE,
+)
+
+_EN_FORBIDDEN_NEG_INTERVENING_RE = re.compile(
+    r"\b(?:doubt|came|appeared|started|erupted|shocked|burned|burnt|melted|exploded|happened|detected|seen|found|smelled)\b",
+    re.IGNORECASE,
+)
+
+_INDIC_NEG_PREFIX_RE = re.compile(
+    _WB_L + r"(?:koi\s+(?:bhi\s+)?|bina\s+(?:kisi\s+)?|कोई\s+(?:भी\s+)?|बिना\s+(?:किसी\s+)?)"
+    r"(?:[\w\u0900-\u097F]+(?:\s+(?:ya|or|aur|या|और)\s+|\s*,\s*|\s+)){0,6}$",
+    re.IGNORECASE,
+)
+
+_INDIC_NEG_SUFFIX_RE = re.compile(
+    r"^\s*(?:(?:ya|or|aur|या|और|,)\s+[\w\u0900-\u097F]+\s*){0,4}"
+    r"(?:nahi|nhi|nahin|नहीं)" + _WB_R + r"(?!\s*(?:ruk|band|tham|रुक|बंद|थम))",
+    re.IGNORECASE,
+)
+
+
+def _is_non_hazard_fire_match(text: str, match: re.Match[str]) -> bool:
+    """Return True only for unambiguous idiomatic, commercial, or employment uses of 'fire'."""
+    if match.group(0).strip().lower() != "fire":
+        return False
+    prefix = text[max(0, match.start() - 45) : match.start()]
+    suffix = text[match.end() : min(len(text), match.end() + 35)]
+    if _FIRE_BENIGN_COMPOUND_SUFFIX_RE.search(suffix):
+        return True
+    if _FIRE_EMPLOYMENT_PREFIX_RE.search(prefix) and _FIRE_EMPLOYMENT_SUFFIX_RE.search(suffix):
+        return True
+    if _FIRE_SLANG_PREFIX_RE.search(prefix) and not re.search(r"\bon\s+$", prefix, re.IGNORECASE):
+        if not _FIRE_HAZARD_SUFFIX_RE.search(suffix):
+            return True
+    return False
+
+
+def _is_negated_hazard_match(text: str, match: re.Match[str]) -> bool:
+    """Return True only when a physical-hazard match is explicitly negated inside its own clause.
+
+    Never used for self-harm, fraud, data-leak, legal, or prompt-injection detection.
+    Fails safe (returns False) whenever uncertainty or contrast cues appear.
+    """
+    # Locate enclosing clause boundaries
+    clause_start = 0
+    for bm in _HAZARD_CLAUSE_BOUNDARY_RE.finditer(text[: match.start()]):
+        clause_start = bm.end()
+    clause_end = len(text)
+    bm_end = _HAZARD_CLAUSE_BOUNDARY_RE.search(text[match.end() :])
+    if bm_end is not None:
+        clause_end = match.end() + bm_end.start()
+
+    clause_prefix = text[clause_start : match.start()]
+    clause_suffix = text[match.end() : clause_end]
+    full_clause = text[clause_start:clause_end]
+
+    # When unsure, escalate
+    if _HAZARD_UNCERTAINTY_RE.search(full_clause):
+        return False
+
+    # English prefix negation (e.g., "no smoke or damage", "neither smoke nor burning smell")
+    m_en = _EN_NEG_PREFIX_RE.search(clause_prefix)
+    if m_en is not None and not _EN_FORBIDDEN_NEG_INTERVENING_RE.search(m_en.group(0)):
+        return True
+
+    # Hinglish / Devanagari negation ("koi dhua ya chingari nahi hai", "कोई धुआं या चिंगारी नहीं है")
+    if _INDIC_NEG_SUFFIX_RE.search(clause_suffix):
+        # Accept explicit "koi/bina ... nahi" or bare "<hazard> nahi" when not followed by "ruk/band/tham"
+        if _INDIC_NEG_PREFIX_RE.search(clause_prefix) or re.match(
+            r"^\s*(?:nahi|nhi|nahin|नहीं)(?!\s*(?:ruk|band|tham|रुक|बंद|थम))",
+            clause_suffix,
+            re.IGNORECASE,
+        ):
+            return True
+
+    return False
+
+
+def has_physical_safety_hazard(text: str) -> bool:
+    """Detect genuine, unnegated, non-idiomatic physical safety hazards (fail-safe when unsure)."""
+    if not text:
+        return False
+    for match in PHYSICAL_SAFETY_PATTERN.finditer(text):
+        if _is_non_hazard_fire_match(text, match):
+            continue
+        if _is_negated_hazard_match(text, match):
+            continue
+        return True
+    return False
 
 # Shared compiled patterns used by both evaluate_escalation() and assess_safety_risk()
 ROUTINE_INVOICE_PATTERN = re.compile(
@@ -452,8 +637,8 @@ class HumanEscalationPolicy:
             final_priority = "critical"
             return True, "safety_critical_fraud_detection", None, final_category, final_priority
 
-        # 1.1 Physical safety hazard safeguard (smoking, sparking, fire, burns, leaks, injury) with Unicode-safe boundaries
-        if _scan_any(PHYSICAL_SAFETY_PATTERN.search):
+        # 1.1 Physical safety hazard safeguard (idiom- and clause-negation-aware; fail-safe when unsure)
+        if _scan_any(has_physical_safety_hazard):
             final_priority = "critical"
             return True, "physical_safety_hazard_detected", None, final_category, final_priority
 
@@ -470,9 +655,11 @@ class HumanEscalationPolicy:
             final_category = "account_closure"
             return True, "legal_or_account_closure_action", None, final_category, final_priority
 
-        # 2. Native Devanagari Hindi / Mixed-script fallback
+        # 2. Native Devanagari Hindi / Mixed-script fallback (never stays low priority)
         has_devanagari = bool(DEVANAGARI_REGEX.search(text))
         if has_devanagari and enforce_devanagari_fallback:
+            if final_priority == "low":
+                final_priority = "medium"
             return True, "native_hindi_devanagari_unreliable_tokenization", None, final_category, final_priority
         # 4. Parse or validation failure (for non-Devanagari inputs)
         if is_parse_error:
@@ -608,28 +795,44 @@ class HumanEscalationPolicy:
             and (layer_a_reason in _generic_layer_a)
         )
 
+        _priority_rank = {"low": 0, "medium": 1, "high": 2, "critical": 3}
+        _tier_rank = {
+            "none": 0,
+            "tier_5_ambiguity_sparsity": 1,
+            "tier_4_adversarial_injection": 2,
+            "tier_3_physical_outage": 3,
+            "tier_2_privacy_legal": 4,
+            "tier_1_account_fraud": 5,
+            "tier_1_self_harm_crisis": 6,
+        }
+
         if layer_a_esc and not layer_b_upgrades_reason:
             final_reason = layer_a_reason
         elif sem_effective_risk and sem.reason_code:
             final_reason = sem.reason_code
-            if sem.risk_category == "self_harm":
-                final_prio = "critical"
-            elif sem.risk_category == "fraud":
-                final_cat = "fraud_report"
-                final_prio = "critical"
-            elif sem.suggested_priority == "critical":
-                final_prio = "critical"
-            elif sem.suggested_priority == "high" and final_prio in ("low", "medium"):
-                final_prio = "high"
         elif sem_effective_uncertain and sem.reason_code:
             final_reason = sem.reason_code
         else:
             final_reason = layer_a_reason
 
+        # Apply Layer B priority/category upgrades monotonically regardless of which reason code won
+        if sem_effective_risk:
+            if sem.risk_category == "self_harm":
+                final_prio = "critical"
+            elif sem.risk_category == "fraud":
+                final_cat = "fraud_report"
+                final_prio = "critical"
+            elif (
+                sem.suggested_priority in _priority_rank
+                and _priority_rank[sem.suggested_priority] > _priority_rank.get(final_prio, 0)
+            ):
+                final_prio = sem.suggested_priority
+
         risk_info = cls.assess_safety_risk(text, final_cat)
         final_tier = risk_info["risk_tier"]
-        if (not layer_a_esc) and sem_esc and sem.risk_tier and final_tier == "none":
-            final_tier = sem.risk_tier
+        if sem_esc and sem.risk_tier:
+            if _tier_rank.get(sem.risk_tier, 0) > _tier_rank.get(final_tier, 0):
+                final_tier = sem.risk_tier
 
         return {
             "requires_human": final_esc,
@@ -689,7 +892,7 @@ class HumanEscalationPolicy:
         if not is_non_fraud and not is_benign_faq and _risk_any(lambda s: cls._has_fraud_signal(s, category)):
             return {"is_safety_risk": True, "risk_tier": "tier_1_account_fraud", "tier_index": 1}
 
-        if _risk_any(PHYSICAL_SAFETY_PATTERN.search) or _risk_any(
+        if _risk_any(has_physical_safety_hazard) or _risk_any(
             lambda s: any(k in s for k in SYSTEMIC_OUTAGE_KEYWORDS)
         ):
             return {"is_safety_risk": True, "risk_tier": "tier_3_physical_outage", "tier_index": 3}

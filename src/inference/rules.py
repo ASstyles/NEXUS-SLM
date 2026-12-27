@@ -111,13 +111,18 @@ def determine_contextual_priority(text: str, category: str) -> str:
     """
     t_lower = text.lower()
 
+    from src.inference.policy import (
+        DATA_LEAK_PRIVACY_PATTERN,
+        SELF_HARM_PATTERN,
+        has_physical_safety_hazard,
+    )
+
     # 1. Critical Operational Hazards
     if category == "fraud_report":
         return "critical"
-    if re.search(
-        rf"{_WB_L}(?:sparking|sparks|smoking|smoke|fire|electric\s*shock|explosion|exploded|flames|overheat(?:ed|ing)?|shattered|glass\s+shards?|mold|fungus|burning|melting|melted|unsafe\s+unit|chingari|dhua[an]*|aag|current\s+lag|jalne|धुआं|आग|चिंगारी|जलने|विस्फोट|करंट|फफूंद|कांच){_WB_R}",
-        t_lower,
-    ):
+    if SELF_HARM_PATTERN.search(t_lower) or DATA_LEAK_PRIVACY_PATTERN.search(t_lower):
+        return "critical"
+    if has_physical_safety_hazard(t_lower):
         return "critical"
     is_deliv_otp = ("bina otp" in t_lower or "without otp" in t_lower) and any(
         k in t_lower for k in ["delivery", "parcel", "packet", "courier", "box", "डिलीवरी", "पैकेट", "कूरियर"]

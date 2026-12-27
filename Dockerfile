@@ -1,9 +1,9 @@
 # Production Multi-Stage Image for NEXUS-SLM FastAPI Service
-# Base image pinned to maintained python:3.15-slim-trixie (Debian 13) digest
+# Base image pinned to maintained python:3.13-slim-trixie (Debian 13) digest
 # containing patched sqlite3 (CVE-2025-7458) and zlib (CVE-2023-45853).
-# Refresh digest via `docker buildx imagetools inspect python:3.15-slim-trixie` / Dependabot.
+# Refresh digest via `docker buildx imagetools inspect python:3.13-slim-trixie` / Dependabot.
 
-FROM python:3.15-slim-trixie@sha256:0f67aa500f18586fe4e9bb124c4431661e28e5254fddab76027fc8b8fc751b8a AS builder
+FROM python:3.13-slim-trixie@sha256:8ecf205d1da0963036b80808e1d91b2a92c6eb305ecf9e663b5b4934e33d0f1f AS builder
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
@@ -42,14 +42,14 @@ RUN /opt/venv/bin/python /tmp/verify_docker_image.py --builder-venv /opt/venv \
     && rm -f /tmp/verify_docker_image.py
 
 
-FROM python:3.15-slim-trixie@sha256:0f67aa500f18586fe4e9bb124c4431661e28e5254fddab76027fc8b8fc751b8a AS runtime
+FROM python:3.13-slim-trixie@sha256:8ecf205d1da0963036b80808e1d91b2a92c6eb305ecf9e663b5b4934e33d0f1f AS runtime
 
 LABEL org.opencontainers.image.title="NEXUS-SLM API" \
       org.opencontainers.image.description="Multilingual Support Ticket Triage SLM Production Inference API" \
       org.opencontainers.image.source="https://github.com/ASstyles/NEXUS-SLM" \
       org.opencontainers.image.licenses="Apache-2.0" \
-      org.opencontainers.image.base.name="python:3.15-slim-trixie" \
-      org.opencontainers.image.base.digest="sha256:0f67aa500f18586fe4e9bb124c4431661e28e5254fddab76027fc8b8fc751b8a"
+      org.opencontainers.image.base.name="python:3.13-slim-trixie" \
+      org.opencontainers.image.base.digest="sha256:8ecf205d1da0963036b80808e1d91b2a92c6eb305ecf9e663b5b4934e33d0f1f"
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \

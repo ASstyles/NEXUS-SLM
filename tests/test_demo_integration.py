@@ -111,17 +111,20 @@ def test_zero_downtime_rollback_e2e_cycle():
     data_base = resp_base.json()
     assert data_base["active_version"] == "baseline-smollm-135m"
 
-    # Verify predict responds with updated model version
+    # Verify predict reports honest policy version when no model weights are loaded
+    from src.inference.policy import POLICY_VERSION
     pred_base = client.post("/predict", json={"ticket": "Mera payment kat gaya par confirmation nahi aayi."})
     assert pred_base.status_code == 200
-    assert pred_base.json()["model_version"] == "baseline-smollm-135m"
+    assert pred_base.json()["model_version"] == POLICY_VERSION
+    assert pred_base.json()["is_trained_model"] is False
 
     # 2. Switch back to production nexus-qlora-v1
     resp_v1 = client.post("/model/rollback?target_version=nexus-qlora-v1", headers=auth_headers)
     assert resp_v1.status_code == 200
     assert resp_v1.json()["active_version"] == "nexus-qlora-v1"
 
-    # Verify predict restored
+    # Verify predict still reports honest policy version while no weights are loaded
     pred_v1 = client.post("/predict", json={"ticket": "Mera payment kat gaya par confirmation nahi aayi."})
     assert pred_v1.status_code == 200
-    assert pred_v1.json()["model_version"] == "nexus-qlora-v1"
+    assert pred_v1.json()["model_version"] == POLICY_VERSION
+    assert pred_v1.json()["is_trained_model"] is False

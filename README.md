@@ -28,8 +28,9 @@
 - **What is complete vs. not complete (canonical tracker):** See [`docs/audit/ULTIMATE_EXTERNAL_READINESS_CLOSURE_REPORT.md`](docs/audit/ULTIMATE_EXTERNAL_READINESS_CLOSURE_REPORT.md) and CI-enforced [`evidence/readiness/external_readiness.json`](evidence/readiness/external_readiness.json).
   - **Complete (engineering & research):** Safety-gated fallback + Layer B backstop OR-gate, hardened blind annotation portal + 7-doc recruitment kit ([`docs/human_evaluation/`](docs/human_evaluation/)), non-mutating shadow pipeline + dashboard UI tab + 7-doc partner kit ([`docs/shadow/`](docs/shadow/)), commercial subset guard + rights-blocked artifact publisher + 7-doc legal package ([`docs/legal/`](docs/legal/)), forensic multilingual audit V2, and **new 5-seed `equal_hing_muril` ensemble (`0.7938 ± 0.0093` ML, `0.8624` Hindi)**.
   - **Not complete (external / promotion gates):** Independent human study (`0/600`), authorized partner shadow pilot (`0/5,000`, `0/14` days), legal counsel sign-off, commercial weight redistribution, `0.8500` aggregate multilingual target (`-0.0562` gap), and neural model promotion (`0` promoted).
-- **How to read this repo:** Start with [`RESULTS.md`](RESULTS.md), [`docs/audit/ULTIMATE_EXTERNAL_READINESS_CLOSURE_REPORT.md`](docs/audit/ULTIMATE_EXTERNAL_READINESS_CLOSURE_REPORT.md), [`docs/audit/SPREADSHEET_FINDINGS_REMEDIATION_REPORT.md`](docs/audit/SPREADSHEET_FINDINGS_REMEDIATION_REPORT.md), and [`docs/DOCUMENTATION_INDEX.md`](docs/DOCUMENTATION_INDEX.md).
-- **Quick run:** `python -m venv .venv && pip install -e ".[dev]" && uvicorn api.main:app --host 127.0.0.1 --port 8000` (see Section 12–14 below).
+- **How to read this repo:** Start with [`RESULTS.md`](RESULTS.md), [`docs/audit/ULTIMATE_EXTERNAL_READINESS_CLOSURE_REPORT.md`](docs/audit/ULTIMATE_EXTERNAL_READINESS_CLOSURE_REPORT.md), [`docs/audit/SPREADSHEET_FINDINGS_REMEDIATION_REPORT.md`](docs/audit/SPREADSHEET_FINDINGS_REMEDIATION_REPORT.md), [`docs/audit/ultimate_completion/ULTIMATE_COMPLETION_REPORT.md`](docs/audit/ultimate_completion/ULTIMATE_COMPLETION_REPORT.md), and [`docs/DOCUMENTATION_INDEX.md`](docs/DOCUMENTATION_INDEX.md) (index of preserved Markdown files).
+- **Licensing:** Top-level **`Apache-2.0` ([`LICENSE`](LICENSE)) covers source code only** — third-party datasets carry separate licenses (including **`CC-BY-NC-SA-4.0`** and unverified sources); see [`data/NOTICE.md`](data/NOTICE.md) and [`docs/data/DATASET_LICENSE_REGISTER.md`](docs/data/DATASET_LICENSE_REGISTER.md).
+- **Quick run:** Bash: `python -m venv .venv && pip install -e ".[dev]" && NEXUS_ENV=development uvicorn api.main:app --host 127.0.0.1 --port 8000` | PowerShell: `python -m venv .venv; pip install -e ".[dev]"; $env:NEXUS_ENV="development"; uvicorn api.main:app --host 127.0.0.1 --port 8000` (see Sections 12–16 below; Docker Compose requires `ADMIN_API_KEY`).
 
 ---
 
@@ -326,8 +327,12 @@ Do **not** reuse local development secrets or test fixtures. Configure KMS/Vault
 ## 14. Running Inference, Benchmarks & Tests
 
 ```bash
-# 1. Start local FastAPI service (deterministic fallback by default)
-uvicorn api.main:app --host 127.0.0.1 --port 8000
+# 1. Start local FastAPI service (deterministic fallback by default; production default requires NEXUS_ADMIN_KEY)
+# Bash / Linux / macOS:
+NEXUS_ENV=development uvicorn api.main:app --host 127.0.0.1 --port 8000
+
+# Windows PowerShell:
+$env:NEXUS_ENV="development"; uvicorn api.main:app --host 127.0.0.1 --port 8000
 
 # 2. Verify Dataset V5 SHA-256 hashes, zero leakage & model registry
 python -m nexus.mlops verify-all
@@ -356,8 +361,17 @@ Detailed cloud reproduction procedures and checkpoint SHA-256 locks live in [`ex
 
 ## 16. Deployment Instructions (Docker & Shadow Ops)
 
+`docker compose up` runs in `production` mode by default and fails closed without a strong `ADMIN_API_KEY` (at least 32 characters; no default key is provided). Generate one locally and pass it via your shell environment:
+
 ```bash
-# Container image (digest-pinned python:3.15-slim-trixie, non-root nexususer, fallback mode)
+# Bash / Linux / macOS (container image: non-root nexususer, fallback mode)
+export ADMIN_API_KEY="$(python -c 'from src.utils.config import generate_secure_admin_key; print(generate_secure_admin_key())')"
+docker compose up --build
+```
+
+```powershell
+# Windows PowerShell:
+$env:ADMIN_API_KEY = python -c "from src.utils.config import generate_secure_admin_key; print(generate_secure_admin_key())"
 docker compose up --build
 ```
 Operational DR, SQLite WAL backup (`ShadowPipeline.backup_database`), and failure isolation procedures are documented in [`pilot/OPERATIONAL_RUNBOOK.md`](pilot/OPERATIONAL_RUNBOOK.md) and [`reliability/DISASTER_RECOVERY_REPORT.md`](reliability/DISASTER_RECOVERY_REPORT.md).
