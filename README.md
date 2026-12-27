@@ -26,7 +26,7 @@
 - **Why isn't a trained model served or published by default?** (1) No neural candidate clears all promotion gates (best ML Macro-F1 `0.7804 < 0.8500`, legacy dual-stream MuRIL misses CPU P95 `150 ms`). (2) V5 research weights were trained on `CC-BY-NC-SA-4.0` (`1,476` rows) and `LICENSE_UNVERIFIED` (`285` rows) data, and even `data/v5_commercial_subset/` awaits external legal review (`legal_counsel_signoff = PENDING_EXTERNAL_LEGAL_REVIEW`), so public Hugging Face upload is blocked. You can opt into a checksum-verified local TF-IDF baseline via `scripts/training/train_classical_baseline.py` + `NEXUS_CLASSICAL_MODEL_DIR`.
 - **Known limitations & what remains:** Only **`73`** real public rows exist in V5 multilingual test (`0` real public Hindi/Hinglish rows in the commercial subset); independent human evaluation has **`0 / 600`** submissions (`0 / 300` paired); shadow deployment has **`0 / 5,000`** authorized real tickets (`4 / 12` local preflight pass); blind external safety evaluation is not yet collected.
 - **How to read this repo:** Start with [`RESULTS.md`](RESULTS.md) (one concise results file), [`docs/audit/SPREADSHEET_FINDINGS_REMEDIATION_REPORT.md`](docs/audit/SPREADSHEET_FINDINGS_REMEDIATION_REPORT.md), [`docs/audit/ultimate_completion/ULTIMATE_COMPLETION_REPORT.md`](docs/audit/ultimate_completion/ULTIMATE_COMPLETION_REPORT.md), and [`docs/DOCUMENTATION_INDEX.md`](docs/DOCUMENTATION_INDEX.md) (index of preserved Markdown files).
-- **Quick run:** `python -m venv .venv && pip install -e ".[dev]" && uvicorn api.main:app --host 127.0.0.1 --port 8000` (see Section 12–14 below).
+- **Quick run:** Bash: `python -m venv .venv && pip install -e ".[dev]" && NEXUS_ENV=development uvicorn api.main:app --host 127.0.0.1 --port 8000` | PowerShell: `python -m venv .venv; pip install -e ".[dev]"; $env:NEXUS_ENV="development"; uvicorn api.main:app --host 127.0.0.1 --port 8000` (see Sections 12–16 below; Docker Compose requires `ADMIN_API_KEY`).
 
 ---
 
@@ -323,8 +323,12 @@ Do **not** reuse local development secrets or test fixtures. Configure KMS/Vault
 ## 14. Running Inference, Benchmarks & Tests
 
 ```bash
-# 1. Start local FastAPI service (deterministic fallback by default)
-uvicorn api.main:app --host 127.0.0.1 --port 8000
+# 1. Start local FastAPI service (deterministic fallback by default; production default requires NEXUS_ADMIN_KEY)
+# Bash / Linux / macOS:
+NEXUS_ENV=development uvicorn api.main:app --host 127.0.0.1 --port 8000
+
+# Windows PowerShell:
+$env:NEXUS_ENV="development"; uvicorn api.main:app --host 127.0.0.1 --port 8000
 
 # 2. Verify Dataset V5 SHA-256 hashes, zero leakage & model registry
 python -m nexus.mlops verify-all
@@ -353,8 +357,17 @@ Detailed cloud reproduction procedures and checkpoint SHA-256 locks live in [`ex
 
 ## 16. Deployment Instructions (Docker & Shadow Ops)
 
+`docker compose up` runs in `production` mode by default and fails closed without a strong `ADMIN_API_KEY` (at least 32 characters; no default key is provided). Generate one locally and pass it via your shell environment:
+
 ```bash
-# Container image (digest-pinned python:3.15-slim-trixie, non-root nexususer, fallback mode)
+# Bash / Linux / macOS (container image: non-root nexususer, fallback mode)
+export ADMIN_API_KEY="$(python -c 'from src.utils.config import generate_secure_admin_key; print(generate_secure_admin_key())')"
+docker compose up --build
+```
+
+```powershell
+# Windows PowerShell:
+$env:ADMIN_API_KEY = python -c "from src.utils.config import generate_secure_admin_key; print(generate_secure_admin_key())"
 docker compose up --build
 ```
 Operational DR, SQLite WAL backup (`ShadowPipeline.backup_database`), and failure isolation procedures are documented in [`pilot/OPERATIONAL_RUNBOOK.md`](pilot/OPERATIONAL_RUNBOOK.md) and [`reliability/DISASTER_RECOVERY_REPORT.md`](reliability/DISASTER_RECOVERY_REPORT.md).
