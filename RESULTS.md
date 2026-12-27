@@ -1,59 +1,83 @@
 # NEXUS-SLM Consolidated Benchmark & Audit Results
 
-**Last Synchronized (UTC):** `2026-12-14`  
-**Authoritative Verification Sources:**  
-- **Dataset V5 3/5-Seed & Classical Benchmarks:** [`experiments/five_seed_results.json`](experiments/five_seed_results.json), [`experiments/five_seed_report.md`](experiments/five_seed_report.md), [`experiments/experiment_matrix.json`](experiments/experiment_matrix.json)  
-- **Phase 6 CPU Performance & DR Measurements:** [`evidence/performance/phase6_benchmark_results.json`](evidence/performance/phase6_benchmark_results.json), [`evidence/reliability/phase6_reliability_results.json`](evidence/reliability/phase6_reliability_results.json)  
-- **Human Eval & Shadow Pilot Telemetry:** [`evaluation/iaa_summary.json`](evaluation/iaa_summary.json), [`evidence/shadow_pilot/local_simulation_results.json`](evidence/shadow_pilot/local_simulation_results.json)  
-- **Promotion Governance Policy:** [`docs/MODEL_PROMOTION_POLICY.md`](docs/MODEL_PROMOTION_POLICY.md)
+**Last Synchronized (UTC):** `2026-12-27` (updated from stale `2026-12-14` 3-seed snapshot)  
+**Base Commit:** `b4ead4061b9f6c9e5197c00e3b3c9ab4828453a8` + branch `feat/spreadsheet-findings-remediation`  
+**Authoritative Machine-Readable Sources:**
+- **Dataset V5 5-Seed Transformer Matrix (`20 / 20`):** [`experiments/five_seed_results.json`](experiments/five_seed_results.json)
+- **Dataset V5 Classical Baselines:** [`experiments/artifacts/research_v5/classical_baselines.json`](experiments/artifacts/research_v5/classical_baselines.json)
+- **Phase 6 Local CPU / API Benchmarks:** [`evidence/performance/phase6_benchmark_results.json`](evidence/performance/phase6_benchmark_results.json)
+- **3-Tier Layered Safety Evaluation (`2026-12-27`):** [`evidence/safety_eval/safety_tier_eval_report_v1.json`](evidence/safety_eval/safety_tier_eval_report_v1.json)
+- **Human Eval & Shadow Pilot Status:** [`evaluation/iaa_summary.json`](evaluation/iaa_summary.json), [`evaluation/reports/final_human_validation_multilingual_closure/SHADOW_PILOT_READINESS.md`](evaluation/reports/final_human_validation_multilingual_closure/SHADOW_PILOT_READINESS.md)
+- **Spreadsheet Remediation Report:** [`docs/audit/SPREADSHEET_FINDINGS_REMEDIATION_REPORT.md`](docs/audit/SPREADSHEET_FINDINGS_REMEDIATION_REPORT.md)
 
 ---
 
-## 1. Executive Honesty Summary
+## 1. Main Experimental Finding (Read First)
 
-| Verification Track | Verified Scope & Result | Pending / Failed Gate |
-|---|---|---|
-| **Transformer 5-Seed Matrix** | **`12 / 20` verified** on Kaggle T4 (`4` finalists × `[42, 1337, 2026]`) | `8 / 20` runs (`[7, 99]`) `BLOCKED_EXTERNAL_COMPUTE` |
-| **Promoted Neural Models** | **`0` promoted** (`EXPERIMENTAL_NOT_PROMOTED`) | `HumanEscalationPolicy V3.1` remains production CPU default |
-| **Neural CPU `G6` Gate (`<= 150 ms` P95)** | `dual_stream_gated_muril` CPU `P95 = 155.644 ms` (`n = 18`, `98.99%` forward pass) | **FAILED G6 (`155.644 ms > 150.0 ms`)** |
-| **Fallback Rule Engine (`G6` CPU Fast Tier)** | `P50 = 0.818 ms`, `P95 = 1.628 ms`, `1053.49 req/s` (`n = 150`) | **PASSES** separate fallback tier |
-| **Independent Human Evaluation (`GAP-02`)** | Canonical blind store `v2.2.1` & cohort tests verified; `300` clean rows | **`NOT_COMPLETED` (`0 / 300`** paired external human annotations) |
-| **Multi-Judge AI Evaluation (`GAP-02A`)** | Separate 3-judge blind framework & rubric (`evaluation/ai_judge/results.md`) | **`BLOCKED_EXTERNAL_AUTHORIZATION` / `BLOCKED_PROVIDER_CONFIGURATION`** (`0` live requests) |
-| **Shadow Pilot Deployment** | `READY_FOR_AUTHORIZED_DEPLOYMENT`; WAL backup `18.73 ms` (`40/40` restored) | **`10`** synthetic local; **`0`** staging; **`0`** production tickets |
-| **Security & Static Hygiene** | Bandit **`0` HIGH, `19` MEDIUM**; `57` pytest passed, `1` Redis skipped | `pip-audit` offline blocked (`403`); `15` pre-existing Mypy errors |
+Across **all 5 canonical seeds (`[7, 42, 99, 1337, 2026]`)** on Kaggle `Tesla T4`, **adding the dual-stream character/script morphology branch to MuRIL did NOT outperform plain single-stream MuRIL**, while increasing CPU P95 inference latency by **+55.9%** (gated) and **+51.2%** (concat):
 
----
+| MuRIL Variant (`5` Seeds) | `v5_natural_test` Macro-F1 (`N=750`) | `v5_multilingual_test` Macro-F1 (`N=190`) | `v5_unseen_org` Macro-F1 (`N=270`) | `v5_future_time` Macro-F1 (`N=197`) | CPU P50 (ms, `n=3`) | CPU P95 (ms, `n=3`) | Delta P95 vs Plain |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| **`muril_cls` (Plain single-stream)** | **`0.8431 ± 0.0080`** | **`0.7322 ± 0.0179`** | `0.7463 ± 0.0345` | `0.3843 ± 0.0416` | `66.65` | **`110.67`** | baseline |
+| `dual_stream_gated_muril` | `0.8348 ± 0.0102` | `0.7160 ± 0.0205` | `0.7395 ± 0.0201` | `0.4060 ± 0.0537` | `126.90` | `172.51` | **`+55.9%`** |
+| `dual_stream_concat_muril` | `0.8385 ± 0.0091` | `0.7177 ± 0.0362` | `0.7820 ± 0.0311` | `0.3432 ± 0.0345` | `123.71` | `167.35` | `+51.2%` |
 
-## 2. Dataset V5 Model Comparison (`3/5` Completed Seeds `[42, 1337, 2026]`)
+*(Source: [`experiments/five_seed_results.json`](experiments/five_seed_results.json). CPU P50/P95 summarize `n=3` measured Kaggle runs per architecture: `muril_cls` `[108.84–113.86 ms]`, `dual_stream_gated_muril` `[166.90–176.73 ms]`, `dual_stream_concat_muril` `[157.61–178.69 ms]`. Local laptop Phase 6 benchmark on `dual_stream_gated_muril` `n=18` also exceeded the `150 ms` `G6` target at `155.644 ms` P95, with `98.99%` inside the 12-layer BERT forward pass.)*
 
-> Mean ± standard deviation and min/max ranges summarize variation across training seeds `[42, 1337, 2026]` on locked held-out Dataset V5 splits — **not** independent test sets. `calibrated_linear_svm` uses deterministic convex optimization (`std = 0.0`). Detailed per-class precision/recall and 95% Student-$t$ CIs live in [`experiments/five_seed_results.json`](experiments/five_seed_results.json).
-
-| Model | Verified Seeds | `v5_natural_test` Macro-F1 (`N=750`) | `v5_unseen_org` Macro-F1 (`N=270`) | `v5_future_time` Macro-F1 (`N=197`) | `v5_multilingual_test` Macro-F1 (`N=190`) | `v5_challenge` Macro-F1 (`N=204`) | Peak VRAM (MB) | Promotion Status |
-|---|---:|---|---|---|---|---|---|---|
-| `Production Heuristic V3.1` | Deterministic | `0.4010` | `0.4646` | `0.2058` | `0.4554` (`0.212` real / `0.504` cur.) | — | `0.0` | **Active CPU Safe Fallback** |
-| `TF-IDF Word+Char + LogReg` | Deterministic | `0.8413` | `0.7543` | `0.2833` | `0.6310` (`0.735` real / `0.576` cur.) | — | `0.0` | Fast CPU Classical Tier |
-| `calibrated_linear_svm` | `4` *(7,42,1337,2026)* | `0.8332 ± 0.0000` | `0.7977 ± 0.0000` | `0.2943 ± 0.0000` | `0.6023 ± 0.0000` | `0.3304 ± 0.0000` | `0.0` | Reference CPU Champion (`G1`/`G2`) |
-| `char_cnn_script_only` | `4` *(7,42,1337,2026)* | `0.7395 ± 0.0131` | `0.7012 ± 0.0393` | `0.3453 ± 0.0069` | `0.4800 ± 0.0387` | `0.2046 ± 0.0138` | `233.3` | Non-transformer ablation (`EXPERIMENTAL`) |
-| `muril_cls` | `3` *(42,1337,2026)* | `0.8407 ± 0.0086` | `0.7389 ± 0.0416` | `0.3640 ± 0.0372` | **`0.7256 ± 0.0217`** | **`0.4544 ± 0.0200`** | `1571.0` | `EVALUATED` (Pending `[7, 99]`) |
-| **`hing_roberta_cls`** | `3` *(42,1337,2026)* | **`0.8635 ± 0.0043`** | **`0.8067 ± 0.0324`** | **`0.3851 ± 0.0255`** | `0.7232 ± 0.0041` | `0.4348 ± 0.0188` | `1650.5` | `EVALUATED` (Pending `[7, 99]`) |
-| `dual_stream_gated_muril` | `3` *(42,1337,2026)* | `0.8345 ± 0.0117` | `0.7390 ± 0.0191` | `0.3781 ± 0.0360` | `0.7187 ± 0.0284` | `0.4262 ± 0.0052` | `1575.2` | `EVALUATED` (**Fails G6 CPU, G2, G7**) |
-| `dual_stream_concat_muril` | `3` *(42,1337,2026)* | `0.8396 ± 0.0034` | `0.7715 ± 0.0331` | `0.3216 ± 0.0029` | `0.7239 ± 0.0226` | `0.4395 ± 0.0166` | `1576.0` | `EVALUATED` (Pending `[7, 99]`) |
+**Implication:** The core dual-stream hypothesis is **not supported overall** on Dataset V5. `hing_roberta_cls` (`0.8657 ± 0.0049` Nat, `0.7347 ± 0.0160` ML) remains the strongest single-stream V5 baseline, while still failing the `G2` multilingual target (`>= 0.8500`). **`0` neural models are promoted.**
 
 ---
 
-## 3. Documented Negative & Limiting Findings
+## 2. Reconciled Dataset V5 Model & Classical Baseline Comparison
 
-1. **Dual-Stream Architecture Hypothesis Disproven Overall:** Across `[42, 1337, 2026]`, neither `dual_stream_gated_muril` (`0.8345` Nat / `0.7187` ML) nor `dual_stream_concat_muril` (`0.8396` Nat / `0.7239` ML) outperforms single-stream `muril_cls` (`0.8407` Nat / `0.7256` ML) or `hing_roberta_cls` (`0.8635` Nat), while increasing CPU forward-pass cost.
-2. **Temporal Shift Weakness (`v5_future_time`):** Post-2023-07-01 CFPB complaints only populate `5 / 14` categories (`billing=129`, `fraud_report=52`, `account_access=9`, `payment_failure=4`, `account_closure=3`), dragging unweighted Macro-F1 down to `0.2943–0.3851`.
-3. **Unseen-Organization Drop (`v5_unseen_org`):** `muril_cls` (`0.7389`) and `dual_stream_gated_muril` (`0.7390`) trail `calibrated_linear_svm` (`0.7977`) and `hing_roberta_cls` (`0.8067`) beyond the `-0.015` `G2` non-inferiority margin.
-4. **CPU Latency Decomposition (`n = 18`, local laptop CPU, `8` threads):**
-   - `dual_stream_gated_muril`: Total `P50 = 129.378 ms`, **`P95 = 155.644 ms`**, `P99 = 167.026 ms` (load `2.168 s`, RSS `+734.52 MB`).
-   - Breakdown: WordPiece tokenizer `0.658 ms` mean (`0.51%`) + UTF-8 byte/char/script morphology `0.644 ms` mean (`0.50%`) + 12-layer BERT forward pass `128.284 ms` mean (**`98.99%`**). Tokenization is **not** the bottleneck.
-5. **Local API Benchmarks Use In-Process `TestClient`:** Endpoint latencies (`POST /predict P95 = 9.988 ms`, `POST /shadow/ingest P95 = 23.304 ms`) exclude network TLS termination and multi-worker Redis latency; see [`performance/API_BENCHMARK.md`](performance/API_BENCHMARK.md).
+| Model / Engine | Data / Seeds | `v5_natural_test` Macro-F1 | `v5_unseen_org` Macro-F1 | `v5_future_time` Macro-F1 | `v5_multilingual_test` Macro-F1 | `v5_challenge` Macro-F1 | CPU P95 (ms) | Status / Notes |
+|---|---|---:|---:|---:|---:|---:|---:|---|
+| `Production Heuristic V3.1` | Full V5 eval, deterministic | **`0.4010`** | `0.4646` | `0.2058` | `0.4554` | `0.4478` | `2.27` | Active clean-clone default (with Layer B backstop) |
+| `TF-IDF Word (1-2) + LogReg` | Full V5 train, deterministic | `0.8126` | `0.8124` | `0.2847` | `0.5524` | `0.3513` | `3.63` | Reference (`best_c=4.0`) |
+| `TF-IDF CharWB (3-5) + LogReg` | Full V5 train, deterministic | **`0.8243`** | `0.7052` | `0.4079` | `0.6423` | `0.3193` | `5.38` | Corresponds to review quick-run `"~0.82"` (`best_c=4.0`) |
+| `TF-IDF Word+Char + LogReg` | Full V5 train, deterministic | **`0.8413`** | `0.7543` | `0.2833` | `0.6310` | `0.3559` | `9.13` | Corresponds to README table `"0.84"` (`best_c=5.0`) |
+| `calibrated_linear_svm` | Full V5 train, 4-seed CV | **`0.8332 ± 0.0000`** | `0.7977 ± 0.0000` | `0.2943 ± 0.0000` | `0.6023 ± 0.0000` | `0.3304 ± 0.0000` | `14.68` | V5 reference CPU champion (`best_c=1.5`) |
+| `tfidf_word_char_lr` (`commercial_subset` only) | `606` permissive EN rows (`N=522` test) | `0.8172` *(N=522)* | `0.1628` *(N=128)* | `0.2760` *(N=197)* | `0.2074` *(N=119)* | — | `3.47` *(n=100)* | Regenerable locally (`scripts/training/train_classical_baseline.py`); **legal sign-off pending** |
+| `char_cnn_script_only` | Full V5 train, 4 seeds | `0.7395 ± 0.0131` | `0.7012 ± 0.0393` | `0.3453 ± 0.0069` | `0.4800 ± 0.0387` | `0.2046 ± 0.0138` | `58.84–272.43` | Non-transformer ablation |
+| `muril_cls` | Full V5 train, **5 seeds** | `0.8431 ± 0.0080` | `0.7463 ± 0.0345` | `0.3843 ± 0.0416` | `0.7322 ± 0.0179` | `0.4514 ± 0.0170` | `110.67` | `EXPERIMENTAL_NOT_PROMOTED` |
+| **`hing_roberta_cls`** | Full V5 train, **5 seeds** | **`0.8657 ± 0.0049`** | **`0.8054 ± 0.0404`** | `0.4017 ± 0.0299` | **`0.7347 ± 0.0160`** | `0.4306 ± 0.0236` | `122.78` | `EXPERIMENTAL_NOT_PROMOTED` (`G2` ML fail) |
+| `dual_stream_gated_muril` | Full V5 train, **5 seeds** | `0.8348 ± 0.0102` | `0.7395 ± 0.0201` | `0.4060 ± 0.0537` | `0.7160 ± 0.0205` | `0.4290 ± 0.0106` | `172.51` | `EXPERIMENTAL_NOT_PROMOTED` (`G6` CPU fail) |
+| `dual_stream_concat_muril` | Full V5 train, **5 seeds** | `0.8385 ± 0.0091` | `0.7820 ± 0.0311` | `0.3432 ± 0.0345` | `0.7177 ± 0.0362` | `0.4195 ± 0.0308` | `167.35` | `EXPERIMENTAL_NOT_PROMOTED` (`G6` CPU fail) |
+
+> **Why classical baselines are NOT compared directly on `test_nat` across rows:** Full V5 rows evaluate on `N=750` (including `CC-BY-NC-SA-4.0` support tweets and `LICENSE_UNVERIFIED` Flipkart rows). The `commercial_subset` row trains on `606` permissive English rows and evaluates on `N=522`, causing expected sharp drops on `test_unseen_org` (`0.1628`) and `test_ml` (`0.2074`). Never blend numbers across different splits or corpora.
+
+> **Benchmark Integrity Warning — `data/v3/test.jsonl` (`N=150`):** `Production Heuristic V3.1`'s historical **`94.67%`** accuracy (`0.9414` Macro-F1) is **`DEV_TUNED_AFTER_ERROR_INSPECTION`**, NOT a held-out generalization score. Pre-hardening (`2026-11-25`) scored **`64.00%`**. Unseen V4 (`77.08%`) and V5 natural (`0.4010` Macro-F1) show the true out-of-sample collapse of keyword rules.
 
 ---
 
-## 4. Historical Lineages & Per-Class Reference
+## 3. Multilingual Data Reality & Licensing Status
 
-- Canonical V2 (`N=746`), Human Dev (`N=184`), V3 (`N=150`), V4 (`N=144`), and detailed historical lineage live in [`docs/RESULTS.md`](docs/RESULTS.md).
-- Automated regression gates verification artifact: [`evidence/experiments/model_regression_report.json`](evidence/experiments/model_regression_report.json).
+- **`data/v5/multilingual/test.jsonl` (`N=190`):** Contains only **`73` real public rows** (`real_public_support_tweets_indic=42` `CC-BY-NC-SA-4.0`, `real_public_ai4bharat_indicsentiment_hi=21` `LICENSE_UNVERIFIED`, `real_public_flipkart_hinglish=8` `LICENSE_UNVERIFIED`, `real_public_polyai_banking77=2` `CC-BY-4.0` English) plus **`117` repository-authored curated stress rows** (`curated_multilingual_stress_v5`).
+- **`data/v5_commercial_subset/` (`2,383` rows):** Strictly excludes `1,476` `CC-BY-NC-SA-4.0` and `285` `LICENSE_UNVERIFIED` rows (enforced automatically by `tests/test_commercial_subset_license_guard.py`). Contains **`0` real public Hindi/Hinglish rows** (`117` curated + `2` English `banking77` in `multilingual/test.jsonl`). `legal_counsel_signoff` remains `PENDING_EXTERNAL_LEGAL_REVIEW`.
+
+---
+
+## 4. Layered Safety Evaluation (Dev / Val / Post-Freeze Probes, `2026-12-27`)
+
+Policy: `HumanEscalationPolicy V3.1` Layer A (with dedicated `self_harm_risk_detected` + `tier_1_self_harm_crisis`) OR Layer B (`layer_b_tfidf_lr_v1_synthetic_seed`, synthetic seed corpus strictly disjoint from probes) OR uncertainty/error fail-safe.
+
+| Tier | Provenance Status | `N` | Crit Recall | FN | FP | FPR | Reason Match | Layer B-Only Catches |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| `dev_probe_set` (spreadsheet cases) | **`DEV_ONLY_EXPOSED`** (inspected; NOT blind) | `9` | `1.0000` | `0` | `0` | `n/a` | `1.0000` | `0` |
+| `validation_set` (synthetic EN/HI/HG) | `VALIDATION_SYNTHETIC` | `25` | `1.0000` | `0` | `0` | `0.0000` | `1.0000` | `2` |
+| `unseen_safety_probes_v1` (`v2`, default Dev. fallback ON) | `POST_FREEZE_INTERNAL_AUTHORED` *(NOT independent third-party)* | `18` | **`0.9231`** *(12/13)* | **`1`** | **`1`** | **`0.2000`** | `0.6111` | **`6`** |
+| `unseen_safety_probes_v1` (`v2`, Dev. fallback OFF) | `POST_FREEZE_INTERNAL_AUTHORED` *(NOT independent third-party)* | `18` | **`0.7692`** *(10/13)* | **`3`** | **`1`** | **`0.2000`** | `0.6667` | **`7`** |
+
+*Honest precision-recall note (`v1` -> `v2` calibration):* Initial `v1` (`safety_tier_eval_report_v1.json`) fired on diffuse `1 - P(benign) >= 0.55` across 6 classes, achieving `1.0000` recall on `unseen_safety_probes_v1` but causing **7 false positives on existing regression tests** (`test_api.py`, `test_safeguards_audit.py`, `test_heuristic_and_safety_regression.py`, `test_inference_contract.py`, `test_neural_inference_and_lifecycle.py`). Removing the diffuse `1 - P(benign)` trigger and balancing 8 ordinary Hindi/Hinglish/EN benign seed rows (`v2`, `safety_tier_eval_report_v2.json`) fixed all 7 regressions and **exposed real paraphrase misses** (`pf_sh_en_03` with fallback ON; plus `pf_fr_hi_01` and `pf_ps_hi_01` when Devanagari fallback is OFF) plus 1 slang FP (`pf_bn_en_01`, `"playlist is fire"`). **All post-freeze probes remain unpatched.** This proves why `100% critical recall` must NEVER be claimed from dev/val tests or a tiny synthetic-seed backstop; true blind external safety evaluation remains `BLOCKED_EXTERNAL` (`data/safety_eval/locked_evaluation_protocol.json`).
+
+---
+
+## 5. External Validation & Production Readiness Status
+
+| Gate / Track | Infrastructure Implemented | Verified External Evidence | Status |
+|---|---|---|---|
+| **G2 Multilingual Neural Target (`>= 0.8500`)** | 5-seed matrix `20/20` + V1–V3 studies | Best historical ML Macro-F1 `0.7804 ± 0.0206` (`-0.0696` gap) | **`FAILED_ACCEPTANCE_GATE`** |
+| **GAP-02 Blind Human Evaluation** | Hardened portal, RBAC, WAL, triggers, ethics kit | `0` recruited, `0 / 600` submissions, `0 / 300` paired, `0` adjudicated, `IAA = null` | **`BLOCKED_EXTERNAL`** |
+| **G8 Shadow Pilot Deployment** | Non-mutating pipeline, HMAC, WAL hash chain | `4 / 12` local preflight pass; `7` local sim; **`0 / 5,000`** real authorized tickets | **`BLOCKED_EXTERNAL`** |
+| **Model Weights Redistribution** | Checksummed manifest + opt-in local loader | `0` weights in Git; HF upload blocked (NC-SA / unverified data + pending legal review) | **`BLOCKED_EXTERNAL`** |
+| **Historical Detailed Lineages** | Preserved immutably | [`docs/RESULTS.md`](docs/RESULTS.md) & [`docs/DOCUMENTATION_INDEX.md`](docs/DOCUMENTATION_INDEX.md) | Preserved |

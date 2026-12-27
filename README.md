@@ -1,9 +1,39 @@
-# NEXUS-SLM: Multilingual Customer Support Triage & Safety-Gated Inference System
+# NEXUS-SLM: Multilingual Customer Support Triage & Safety-Gated Inference
 
-**NEXUS-SLM** is a multilingual (English, Devanagari Hindi, and Romanized Hinglish) customer support ticket triage platform combining **deterministic safety/policy guardrails**, **calibrated classical NLP baselines**, and **experimental Small Language Model (SLM) / dual-stream encoder architectures** under an independently reproducible CLI (`python -m nexus`).
+**Start here — plain-English summary (`2026-12-27`):**
 
-> **Current Verified Status (`2026-12-22` — Canonical Assessment):**  
-> - **Default Runtime Tier:** `HumanEscalationPolicy V3.1` deterministic fallback (`1.628 ms` CPU P95 local benchmark; `2.27 ms` V5 batch; `confidence = null`, `confidence_status = "unavailable"`).  
+### Main Experimental Finding (MuRIL, 5 Seeds)
+**Adding our custom dual-stream character/script branch to MuRIL did *not* beat plain MuRIL, and slowed CPU inference by ~56%:**
+
+| Model (`5` seeds: `[7, 42, 99, 1337, 2026]`) | English Natural Macro-F1 (`N=750`) | Multilingual Macro-F1 (`N=190`) | CPU P95 Latency (`n=3`) |
+|---|---:|---:|---:|
+| **Plain `muril_cls`** | **`0.8431 ± 0.0080`** | **`0.7322 ± 0.0179`** | **`110.67 ms`** |
+| `dual_stream_gated_muril` | `0.8348 ± 0.0102` | `0.7160 ± 0.0205` | `172.51 ms` (**`+55.9%`**) |
+| `dual_stream_concat_muril` | `0.8385 ± 0.0091` | `0.7177 ± 0.0362` | `167.35 ms` (`+51.2%`) |
+
+*(Source: [`experiments/five_seed_results.json`](experiments/five_seed_results.json). Single-stream `hing_roberta_cls` leads V5 baselines at `0.8657 ± 0.0049` natural / `0.7347 ± 0.0160` multilingual, still short of the `0.8500` multilingual promotion gate.)*
+
+### Quick Answers Before You Dive In
+- **What is NEXUS-SLM?** A FastAPI + Next.js customer-support ticket triage and safety-escalation platform for **English**, **Devanagari Hindi**, and **Romanized Hinglish** (`14` categories, `4` priorities, `3` languages, binary human escalation).
+- **What problem does it solve?** It catches high-risk support tickets (self-harm, financial fraud, physical/fire hazards, data leaks, prompt injection) and routes them to humans while keeping neural models strictly gated behind explicit promotion rules instead of shipping unvalidated predictions.
+- **What is the core research question?** Whether adding a UTF-8 byte/character morphology stream to multilingual transformers improves multilingual classification and calibration beyond classical TF-IDF baselines and plain encoders. **Current answer: No** for MuRIL dual-stream on Dataset V5.
+- **Strongest verified results (Dataset V5, `N=4,144`):**
+  - Rules fallback (`Production Heuristic V3.1`): **`0.4010`** natural Macro-F1 *(the historical `94.67%` score on `v3/test` is **dev-tuned after error inspection**, pre-hardening was `64.00%`)*
+  - Classical baselines (full V5): TF-IDF Word LR `0.8126`, CharWB LR `0.8243`, Calibrated Linear SVM `0.8332`, Word+Char LR `0.8413`
+  - Commercial-subset classical LR (`606` permissive EN rows, regenerable locally): `0.8172` natural (`N=522`), drops to `0.1628` unseen-org / `0.2074` multilingual
+  - Plain 5-seed transformers: `muril_cls` `0.8431` nat / `0.7322` ML; `hing_roberta_cls` **`0.8657`** nat / **`0.7347`** ML (best historical V1 multilingual study: `0.7804 ± 0.0206`)
+- **What runs in a fresh clone?** **`0` model weights are committed to Git.** A fresh clone runs **`deterministic_heuristic_fallback`** explicitly (`is_trained_model=false`, `confidence=null`) plus a lightweight clean-clone **Layer B semantic risk backstop** (`layer_b_tfidf_lr_v1_synthetic_seed`) combined via a strict **OR-gate** so model uncertainty or risk adds escalation and never suppresses mandatory Layer A safety rules (including dedicated `self_harm_risk_detected`).
+- **Why isn't a trained model served or published by default?** (1) No neural candidate clears all promotion gates (best ML Macro-F1 `0.7804 < 0.8500`, dual-stream MuRIL misses CPU P95 `150 ms`). (2) V5 research weights were trained on `CC-BY-NC-SA-4.0` (`1,476` rows) and `LICENSE_UNVERIFIED` (`285` rows) data, and even `data/v5_commercial_subset/` awaits external legal review (`legal_counsel_signoff = PENDING_EXTERNAL_LEGAL_REVIEW`), so public Hugging Face upload is blocked. You can opt into a checksum-verified local TF-IDF baseline via `scripts/training/train_classical_baseline.py` + `NEXUS_CLASSICAL_MODEL_DIR`.
+- **Known limitations & what remains:** Only **`73`** real public rows exist in V5 multilingual test (`0` real public Hindi/Hinglish rows in the commercial subset); independent human evaluation has **`0 / 600`** submissions (`0 / 300` paired); shadow deployment has **`0 / 5,000`** authorized real tickets (`4 / 12` local preflight pass); blind external safety evaluation is not yet collected.
+- **How to read this repo:** Start with [`RESULTS.md`](RESULTS.md) (one concise results file), [`docs/audit/SPREADSHEET_FINDINGS_REMEDIATION_REPORT.md`](docs/audit/SPREADSHEET_FINDINGS_REMEDIATION_REPORT.md), and [`docs/DOCUMENTATION_INDEX.md`](docs/DOCUMENTATION_INDEX.md) (index of all 438+ preserved Markdown files).
+- **Quick run:** `python -m venv .venv && pip install -e ".[dev]" && uvicorn api.main:app --host 127.0.0.1 --port 8000` (see Section 12–14 below).
+
+---
+
+## Detailed Reference & Verification Summary
+
+> **Governance Snapshot (`2026-12-27` — preserved from canonical reports, updated with spreadsheet remediation):**  
+> - **Default Runtime Tier:** `deterministic_heuristic_fallback` (`HumanEscalationPolicy V3.1` Layer A + `layer_b_tfidf_lr_v1_synthetic_seed` Layer B OR-gate; `1.628 ms` local CPU P95 fallback benchmark; `confidence = null`, `confidence_status = "unavailable"`). Dedicated **`self_harm_risk_detected`** (`tier_1_self_harm_crisis`) separated from `physical_safety_hazard_detected`.  
 > - **Five-Seed Transformer Matrix (V5 Baseline):** **`20 / 20`** five-seed runs verified on Kaggle `Tesla T4` (`[7, 42, 99, 1337, 2026]`). **`0` neural models promoted** (`hing_roberta_cls = EXPERIMENTAL_NOT_PROMOTED`).  
 > - **Multilingual G2 Closure Studies (`V1` / `V2` / `V3`, Kaggle T4, 5 seeds each):** Best multilingual Macro-F1 is **`0.7804 ± 0.0206`** (`v1_arm4`, gap **`-0.0696`** to `0.85` `G2` target). Baseline passes `G5` (`[0,0,0,0,0]` `hr70` FNs) and `G6` (`122.78 ms`), whereas `V1`/`V2`/`V3` fail `G5` (sole FN in V1/V3: Devanagari sample `hrc_056`). See [`PROMOTION_GATE_ASSESSMENT.json`](evaluation/reports/final_human_validation_multilingual_closure/PROMOTION_GATE_ASSESSMENT.json).  
 > - **Independent Blind Human Evaluation (`GAP-02`):** `BLOCKED_EXTERNAL_DEPENDENCY` (`INFRASTRUCTURE_READY`) — protocol frozen (`v2.2.1`), `300`-row PII-clean cohort, hardened RBAC/WAL/trigger-protected portal, TLS 1.3 deployment stack ([`deploy/annotation_portal/`](deploy/annotation_portal/)), ethics/consent kit, and recruitment toolkit complete; **`0 / 600`** individual submissions, **`0 / 300`** paired annotations collected.  
@@ -135,7 +165,7 @@ All numbers between the `SYNC:RESULTS_SUMMARY` markers below are generated direc
 | **High-Risk Recall / FN** | 100.00% (0 FN) | 85.71% (9 FN) | 92.06% (5 FN) |
 | **Critical Safety Recall** | 100.00% (0 FN) | 100.00% (0 FN) | **100.00% (0 FN)** |
 
-### Dataset V3 Baseline Ladder (`data/v3/test.jsonl`, $N=150$, Zero Duplicates & Zero Label Conflicts, 3 Seeds)
+### Dataset V3 Baseline Ladder (`data/v3/test.jsonl`, $N=150$, Zero Duplicates & Zero Label Conflicts, 3 Seeds — Heuristic Row Is Dev-Tuned)
 
 | Model / Engine | Cat Acc (Mean±Std) | Cat Macro-F1 | Prio Acc (Mean±Std) | Prio Macro-F1 | Lang Acc | P95 Latency (ms) |
 |---|---:|---:|---:|---:|---:|---:|
@@ -147,7 +177,7 @@ All numbers between the `SYNC:RESULTS_SUMMARY` markers below are generated direc
 | **Production Heuristic V3.1** | 94.67% | 0.9414 | 73.33% | 0.7699 | 98.00% | 0.269 |
 | **Hybrid Qwen2.5-0.5B + Lexical V2** | 88.89% ± 1.13% | 0.8847 ± 0.0105 | 72.89% ± 0.31% | 0.8033 ± 0.0017 | 97.33% | 288.78 |
 
-*Note on `Production Heuristic V3.1` on `v3/test`:* `94.67%` reflects `2026-11-28` regex hardening after V3 error inspection (pre-hardening `2026-11-25` scored `64.00%`); on unseen V4 (`77.08%`) and V5 natural (`40.10%` Macro-F1), regex generalization degrades sharply.
+*`DEV_TUNED_AFTER_ERROR_INSPECTION` notice (`Production Heuristic V3.1` on `v3/test`):* The `94.67%` figure is **NOT** a held-out generalization score. It reflects `2026-11-28` regex hardening performed after inspecting V3 errors (pre-hardening `2026-11-25` scored `64.00%`). On unseen V4 (`77.08%`) and V5 natural (`0.4010` Macro-F1), regex generalization collapses.
 
 ### Dataset V4 Baseline Ladder (`data/v4/test.jsonl`, $N=144$ Conflict-Free Rubric V4.0.0 Test)
 
