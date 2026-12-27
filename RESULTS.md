@@ -41,7 +41,11 @@ Across **all 5 canonical seeds (`[7, 42, 99, 1337, 2026]`)** on Kaggle `Tesla T4
 | `char_cnn_script_only` | Full V5 train, 4 seeds | `0.7395 ± 0.0131` | `0.7012 ± 0.0393` | `0.3453 ± 0.0069` | `0.4800 ± 0.0387` | `0.2046 ± 0.0138` | `58.84–272.43` | Non-transformer ablation |
 | `muril_cls` | Full V5 train, **5 seeds** | `0.8431 ± 0.0080` | `0.7463 ± 0.0345` | `0.3843 ± 0.0416` | `0.7322 ± 0.0179` | `0.4514 ± 0.0170` | `110.67` | `EXPERIMENTAL_NOT_PROMOTED` |
 | `hing_roberta_cls` | Full V5 train, **5 seeds** | `0.8657 ± 0.0049` | `0.8054 ± 0.0404` | `0.4017 ± 0.0299` | `0.7347 ± 0.0160` | `0.4306 ± 0.0236` | `122.78` | `EXPERIMENTAL_NOT_PROMOTED` (`G2` ML fail) |
-| **`equal_hing_muril` (50/50 soft vote)** | Kaggle 5-seed ensemble (`0` peeking) | `0.8656 ± 0.0045` | `0.8193` | `0.3998` | **`0.7938 ± 0.0093`** | `0.4711` | `~233` *(seq. PyTorch)* | **Best verified ML (`+0.0591`; `HI=0.8624`, `-0.0562` to `0.85`; needs ONNX for G6)** |
+| **`equal_hing_muril` (50/50 soft vote)** | Kaggle 5-seed ensemble (`0` peeking) | `0.8656 ± 0.0045` | `0.8193` | `0.3998` | **`0.7938 ± 0.0093`** | `0.4711` | `~233` *(seq. PyTorch)* | Prior soft-vote ref (`HI=0.8624`, `-0.0562` to `0.85`) |
+| **`ens_v3_muril_hing_equal`** *(ValBal #1: `0.8107`)* | 5-seed cal. prob. (`v3+muril+hing`) | `0.8773 ± 0.0039` | `0.8316` | `0.4041` | **`0.7999 ± 0.0135`** | `0.4686` | `n/a` *(3-model)* | `EN=0.8133, HI=0.8246, HG=0.7519`, `AURC=0.048`, `hr70 FN=[0]*5` (on & off) |
+| **`ens_equal_v3_muril`** | 5-seed cal. prob. (`v3+muril`) | `0.8768 ± 0.0059` | `0.8181` | `0.3903` | **`0.8037 ± 0.0189`** | `0.4704` | **`146.01`** *(ONNX FP32 seq.)* | `G6 PASS` end-to-end w/ policy (`s42` `1.000` parity, `hr70_fn=0`) |
+| **`ens_v3_40_muril_40_tfidf_20`** *(ValBal #2: `0.8057`)* | 5-seed cal. prob. (`v3+muril+TF-IDF`) | **`0.8765 ± 0.0038`** | **`0.8324`** | `0.3794` | **`0.8118 ± 0.0241`** | `0.4663` | **`~151` est.** *(+~5ms TF-IDF)* | **Best verified 5-seed ML (`+0.0771` vs baseline, `-0.0382` to `0.85`; `EN=0.7913, HI=0.8527, HG=0.7507, Real=0.7397, Cur=0.8263, AURC=0.049`, `hr70 FN=[0]*5` on)** |
+| **`ens_v3_45_muril_40_tfidf_15`** | 5-seed cal. prob. (`v3+muril+TF-IDF`) | `0.8772 ± 0.0058` | `0.8323` | `0.3884` | **`0.8118 ± 0.0246`** | `0.4705` | `n/a` | `HG=0.7572, Real=0.7433, Cur=0.8256, AURC=0.049`, `hr70 FN=[0]*5` on |
 | `hing_muril_svm_balanced` (0.4/0.4/0.2) | Kaggle 5-seed + SVM (`0` peeking) | **`0.8706 ± 0.0042`** | **`0.8272`** | `0.3966` | `0.7885 ± 0.0153` | **`0.4739`** | `~248` *(seq. PyTorch)* | `real_public=0.7671` (`+0.1209` vs HingRoBERTa) |
 | `screen1` `hing_roberta` LoRA r=32 (`ml5x`) | Local RTX 2050, `seed=42` (`1319s`) | `0.8403` | `0.7348` | `0.3526` | `0.6719` *(real `0.6191`)* | `0.4041` | n/a | Negative finding: overfits `277` rows (`loss 0.045`), `hr70_fn=0` |
 | `dual_stream_gated_muril` | Full V5 train, **5 seeds** | `0.8348 ± 0.0102` | `0.7395 ± 0.0201` | `0.4060 ± 0.0537` | `0.7160 ± 0.0205` | `0.4290 ± 0.0106` | `172.51` | `EXPERIMENTAL_NOT_PROMOTED` (`G6` CPU fail) |
@@ -79,9 +83,30 @@ Policy: `HumanEscalationPolicy V3.1` Layer A (with dedicated `self_harm_risk_det
 
 | Gate / Track | Infrastructure Implemented | Verified External Evidence | Status |
 |---|---|---|---|
-| **G2 Multilingual Target (`>= 0.8500`)** | 5-seed matrix `20/20`, V1–V3, CPU norm ablations, RTX 2050 `screen1`, 5-seed ensemble | Best verified 5-seed ML Macro-F1 **`0.7938 ± 0.0093`** (`equal_hing_muril`, `-0.0562` gap; `V1 arm4`: `0.7804`) | **`PARTIALLY_COMPLETE`** (`0` promoted) |
+| **G2 Multilingual Target (`>= 0.8500`)** | 5-seed matrix `20/20`, V1–V3, CPU norm ablations, 5-seed calibrated ensembles, ONNX FP32/INT8 | Best verified 5-seed ML Macro-F1 **`0.8118 ± 0.0241`** (`ens_v3_40_muril_40_tfidf_20`, `-0.0382` gap; `ValBal #1`: `0.7999 ± 0.0135`; `V1 arm4`: `0.7804`) | **`PARTIALLY_COMPLETE`** (`0` promoted) |
 | **GAP-02 Blind Human Evaluation** | Hardened portal, concurrent-safe WAL/CSV, verified exports, bootstrap IAA, 7-doc kit | `0` recruited, `0 / 600` submissions, `0 / 300` paired, `0` adjudicated, `IAA = null` | **`BLOCKED_EXTERNAL`** |
 | **G8 Shadow Pilot Deployment** | Non-mutating pipeline, `/shadow/audit/verify`, dashboard tab, dynamic 12-item verifier, 7-doc kit | `4 / 12` local preflight (`9/9` code findings `REMEDIATED_VERIFIED`); `7` local sim; **`0 / 5,000`** real tickets | **`BLOCKED_EXTERNAL`** |
 | **Commercial & Legal Readiness** | `commercial_guard.py`, rights-blocked `artifact_publisher.py`, 7-doc counsel package | `RESEARCH_ONLY`, `legal_review_completed=false`, `publication_enabled=false`, `0` real HI/HG commercial rows | **`BLOCKED_EXTERNAL`** |
 | **Automated Readiness Validator** | [`evidence/readiness/external_readiness.json`](evidence/readiness/external_readiness.json) + CI job | [`scripts/audit/validate_external_readiness.py --strict`](scripts/audit/validate_external_readiness.py) -> `VALID` | **CI-Enforced** |
 | **Closure & Historical Lineages** | Preserved immutably | [`ULTIMATE_EXTERNAL_READINESS_CLOSURE_REPORT.md`](docs/audit/ULTIMATE_EXTERNAL_READINESS_CLOSURE_REPORT.md) & [`docs/DOCUMENTATION_INDEX.md`](docs/DOCUMENTATION_INDEX.md) | Preserved |
+
+---
+
+## 6. End-to-End ONNX FP32 vs. Dynamic INT8 CPU Latency (`2026-12-27`, `n=120`)
+
+Measured end-to-end on Windows CPU (`Intel64 Family 6 Model 154 Stepping 3`, `12` logical cores, `onnxruntime 1.23.2`, `threads_per_session=4`), **including tokenization + ONNX forward + softmax + Layer A/B `HumanEscalationPolicy V3.1`** (`evidence/performance/onnx_ensemble_latency_v3.json`, `s42` merged real weights, exported to temporary storage):
+
+| Model / Ensemble | Precision / Mode | Size (MB) | `ml_test` F1 (`s42`) | Parity vs PT | P50 (ms) | P95 (ms) | P99 (ms) | `hr70` FN | `G6 <= 150ms` |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---|
+| `muril_cls_s42` | FP32 | `904.95` | `0.7028` | `1.000` | `28.85` | **`59.63`** | `85.39` | `0` | **PASS** |
+| `muril_cls_s42` | Dynamic INT8 (`QInt8`) | `661.56` | **`0.0852`** | `0.250` | `13.77` | `24.13` | `31.24` | `0` | *Quality collapse* |
+| `hing_roberta_cls_s42` | FP32 | `1059.39` | `0.7242` | `1.000` | `37.18` | **`82.75`** | `92.59` | `0` | **PASS** |
+| `hing_roberta_cls_s42` | Dynamic INT8 (`QInt8`) | `816.00` | `0.6953` | `0.925` | `16.60` | `39.18` | `54.83` | `0` | *`-0.0289` F1* |
+| `v3_arm3_dapt_s42` | FP32 | `1059.39` | `0.7432` | `1.000` | `36.99` | **`70.61`** | `92.80` | `0` | **PASS** |
+| `v3_arm3_dapt_s42` | Dynamic INT8 (`QInt8`) | `816.00` | `0.7346` | `0.875` | `14.95` | `26.68` | `34.30` | `0` | *`-0.0086` F1* |
+| `hing_roberta + muril` | FP32 / `parallel_2t` | `1964.34` | `0.7779` | — | `54.77` | **`118.35`** | `161.79` | `0` | **PASS** (`~2×` faster) |
+| `hing_roberta + muril` | FP32 / `sequential` | `1964.34` | `0.7779` | — | `76.60` | **`146.44`** | `220.67` | `0` | **PASS** |
+| `v3_arm3 + muril` | FP32 / `sequential` | `1964.34` | **`0.7916`** | — | `74.08` | **`146.01`** | `207.25` | `0` | **PASS** |
+| `v3_arm3 + muril` | FP32 / `parallel_2t` | `1964.34` | `0.7916` | — | `70.96` | **`149.99`** | `214.71` | `0` | **PASS** |
+
+> **Negative findings (important):** (1) Naive dynamic `QInt8` quantization collapses `muril_cls_s42` (`0.7028 -> 0.0852`), so FP32 ONNX is strictly required for `MuRIL`. (2) Local RTX 2050 hit **`94°C`** during FP32 inference extraction and was halted by the thermal guard; all subsequent 5-seed logit extractions ran safely on CPU. (3) `v5_multilingual_test` (`N=190`) is explicitly labeled **`BENCHMARK_REPORTED_NOT_BLIND`**; Hinglish `ml_train` contains **`0` `account_access` rows** (vs `5` test rows), and `real_public_support_tweets_indic` includes pure-English tweets mis-tagged as `hinglish`. See [`docs/research/INDEPENDENT_EVALUATION_PROTOCOL_V6.md`](docs/research/INDEPENDENT_EVALUATION_PROTOCOL_V6.md) and [`evidence/research/calibrated_probability_ensemble_v3.json`](evidence/research/calibrated_probability_ensemble_v3.json).
