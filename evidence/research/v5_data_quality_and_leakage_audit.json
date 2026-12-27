@@ -1,0 +1,596 @@
+{
+  "schema_version": "v5_data_quality_and_leakage_audit_v1",
+  "generated_at_utc": "2026-12-27T18:17:50.747624+00:00",
+  "dataset_v5_manifest_hashes": {
+    "raw_sha256": "955436759b2b570689d0b2bb862c57210dbae53448fc9df9083ee8fe795d5d5c",
+    "lf_sha256": "0f7848b76522249c981b79d07d17ab033d310332286f6bafa4174e4ba9447120"
+  },
+  "split_sizes": {
+    "nat_train": 1624,
+    "nat_val": 290,
+    "nat_cal": 232,
+    "nat_test": 750,
+    "nat_unseen_org": 270,
+    "nat_future_time": 197,
+    "ml_train": 277,
+    "ml_val": 64,
+    "ml_cal": 46,
+    "ml_test": 190,
+    "challenge": 204
+  },
+  "split_hashes": {
+    "nat_train": {
+      "raw_sha256": "52cf6fcf955a8cb90ab85603018c9a16bdc59c0ba8aadc5e80a34538f54c4dea",
+      "lf_sha256": "52cf6fcf955a8cb90ab85603018c9a16bdc59c0ba8aadc5e80a34538f54c4dea"
+    },
+    "nat_val": {
+      "raw_sha256": "70a27558f31ad28184dfc03d01ef4474965127b15c4b1338fc396133fab93fc0",
+      "lf_sha256": "70a27558f31ad28184dfc03d01ef4474965127b15c4b1338fc396133fab93fc0"
+    },
+    "nat_cal": {
+      "raw_sha256": "ce7c8b557c67772332c6eda84e4aa1c1f5258d79773bebb672ed97fbccee4af4",
+      "lf_sha256": "ce7c8b557c67772332c6eda84e4aa1c1f5258d79773bebb672ed97fbccee4af4"
+    },
+    "nat_test": {
+      "raw_sha256": "84bb4573a46531a4a89481d1d311414852a7ec86940de73bbd6d2524b0e90838",
+      "lf_sha256": "84bb4573a46531a4a89481d1d311414852a7ec86940de73bbd6d2524b0e90838"
+    },
+    "nat_unseen_org": {
+      "raw_sha256": "d48b724c5cb350191012d901c50486a480e6b37f20f8e5d3dc089bdbd341a52f",
+      "lf_sha256": "d48b724c5cb350191012d901c50486a480e6b37f20f8e5d3dc089bdbd341a52f"
+    },
+    "nat_future_time": {
+      "raw_sha256": "cab35cd43be368ee032e9b9a4e71b01f653e0016f5e075c037f3f4c5a0a777db",
+      "lf_sha256": "cab35cd43be368ee032e9b9a4e71b01f653e0016f5e075c037f3f4c5a0a777db"
+    },
+    "ml_train": {
+      "raw_sha256": "1505e55865b7a3221d56bbdce0aaa44bd232b7eafb99cce5ce5fd878a9ad0438",
+      "lf_sha256": "1505e55865b7a3221d56bbdce0aaa44bd232b7eafb99cce5ce5fd878a9ad0438"
+    },
+    "ml_val": {
+      "raw_sha256": "6fd11401814a97d0172b25409c0f4c994be79688ba451f7e3633b0723fdbdfce",
+      "lf_sha256": "6fd11401814a97d0172b25409c0f4c994be79688ba451f7e3633b0723fdbdfce"
+    },
+    "ml_cal": {
+      "raw_sha256": "3df5bfc787e7418a21367baf37d752e96d367947b6c310eb03f6a11b791975f7",
+      "lf_sha256": "3df5bfc787e7418a21367baf37d752e96d367947b6c310eb03f6a11b791975f7"
+    },
+    "ml_test": {
+      "raw_sha256": "a4bae4e8904570feb2fba1e2d4ca3dd4f6b61c445126703f42a1e296dea8b5b6",
+      "lf_sha256": "a4bae4e8904570feb2fba1e2d4ca3dd4f6b61c445126703f42a1e296dea8b5b6"
+    },
+    "challenge": {
+      "raw_sha256": "6176b89b584772d184463e81f02104ca7ccea96558c7fb33765281ffd863fe5d",
+      "lf_sha256": "6176b89b584772d184463e81f02104ca7ccea96558c7fb33765281ffd863fe5d"
+    }
+  },
+  "ml_language_totals": {
+    "ml_train": {
+      "hinglish": 118,
+      "hindi": 132,
+      "english": 27
+    },
+    "ml_val": {
+      "hindi": 30,
+      "hinglish": 31,
+      "english": 3
+    },
+    "ml_cal": {
+      "hinglish": 21,
+      "hindi": 13,
+      "english": 12
+    },
+    "ml_test": {
+      "hinglish": 77,
+      "english": 20,
+      "hindi": 93
+    }
+  },
+  "provenance_by_split": {
+    "nat_train": {
+      "real_public_support_tweets": 935,
+      "real_public_polyai_banking77": 432,
+      "real_public_cfpb_complaints": 174,
+      "real_public_flipkart_complaints": 83
+    },
+    "nat_val": {
+      "real_public_polyai_banking77": 175,
+      "real_public_cfpb_complaints": 44,
+      "real_public_support_tweets": 36,
+      "real_public_flipkart_complaints": 35
+    },
+    "nat_cal": {
+      "real_public_polyai_banking77": 135,
+      "real_public_cfpb_complaints": 39,
+      "real_public_flipkart_complaints": 30,
+      "real_public_support_tweets": 28
+    },
+    "nat_test": {
+      "real_public_polyai_banking77": 421,
+      "real_public_support_tweets": 178,
+      "real_public_cfpb_complaints": 101,
+      "real_public_flipkart_complaints": 50
+    },
+    "nat_unseen_org": {
+      "real_public_support_tweets": 142,
+      "real_public_cfpb_complaints": 128
+    },
+    "nat_future_time": {
+      "real_public_cfpb_complaints": 197
+    },
+    "ml_train": {
+      "curated_multilingual_stress_v5": 145,
+      "real_public_support_tweets_indic": 80,
+      "real_public_flipkart_hinglish": 24,
+      "real_public_ai4bharat_indicsentiment_hi": 23,
+      "real_public_polyai_banking77": 5
+    },
+    "ml_val": {
+      "curated_multilingual_stress_v5": 33,
+      "real_public_support_tweets_indic": 22,
+      "real_public_flipkart_hinglish": 6,
+      "real_public_ai4bharat_indicsentiment_hi": 2,
+      "real_public_polyai_banking77": 1
+    },
+    "ml_cal": {
+      "curated_multilingual_stress_v5": 28,
+      "real_public_support_tweets_indic": 13,
+      "real_public_polyai_banking77": 2,
+      "real_public_flipkart_hinglish": 2,
+      "real_public_ai4bharat_indicsentiment_hi": 1
+    },
+    "ml_test": {
+      "curated_multilingual_stress_v5": 117,
+      "real_public_support_tweets_indic": 42,
+      "real_public_ai4bharat_indicsentiment_hi": 21,
+      "real_public_flipkart_hinglish": 8,
+      "real_public_polyai_banking77": 2
+    },
+    "challenge": {
+      "curated_enriched_challenge_v5": 204
+    }
+  },
+  "license_by_split": {
+    "nat_train": {
+      "unknown": 1624
+    },
+    "nat_val": {
+      "unknown": 290
+    },
+    "nat_cal": {
+      "unknown": 232
+    },
+    "nat_test": {
+      "unknown": 750
+    },
+    "nat_unseen_org": {
+      "unknown": 270
+    },
+    "nat_future_time": {
+      "unknown": 197
+    },
+    "ml_train": {
+      "unknown": 277
+    },
+    "ml_val": {
+      "unknown": 64
+    },
+    "ml_cal": {
+      "unknown": 46
+    },
+    "ml_test": {
+      "unknown": 190
+    },
+    "challenge": {
+      "unknown": 204
+    }
+  },
+  "train_to_eval_leakage": {
+    "nat_val": {
+      "eval_rows": 290,
+      "exact_text_overlap": 0,
+      "normalized_text_overlap": 0,
+      "char_ngram_cosine_ge_085": 4,
+      "char_ngram_cosine_ge_090": 1,
+      "max_cosine_observed": 0.9381,
+      "sample_ge_090_pairs": [
+        {
+          "eval_id": "v5_nat_b77_train_07798",
+          "train_id": "v5_nat_b77_train_07756",
+          "cosine_char_3_5": 0.9381
+        }
+      ]
+    },
+    "nat_cal": {
+      "eval_rows": 232,
+      "exact_text_overlap": 0,
+      "normalized_text_overlap": 0,
+      "char_ngram_cosine_ge_085": 3,
+      "char_ngram_cosine_ge_090": 1,
+      "max_cosine_observed": 0.9085,
+      "sample_ge_090_pairs": [
+        {
+          "eval_id": "v5_nat_fk_02000",
+          "train_id": "v5_nat_fk_01269",
+          "cosine_char_3_5": 0.9085
+        }
+      ]
+    },
+    "nat_test": {
+      "eval_rows": 750,
+      "exact_text_overlap": 0,
+      "normalized_text_overlap": 0,
+      "char_ngram_cosine_ge_085": 8,
+      "char_ngram_cosine_ge_090": 4,
+      "max_cosine_observed": 0.9693,
+      "sample_ge_090_pairs": [
+        {
+          "eval_id": "v5_nat_b77_train_01243",
+          "train_id": "v5_nat_b77_train_02285",
+          "cosine_char_3_5": 0.9126
+        },
+        {
+          "eval_id": "v5_nat_b77_test_00352",
+          "train_id": "v5_nat_b77_test_00325",
+          "cosine_char_3_5": 0.9693
+        },
+        {
+          "eval_id": "v5_nat_b77_train_02228",
+          "train_id": "v5_nat_b77_train_02205",
+          "cosine_char_3_5": 0.9321
+        },
+        {
+          "eval_id": "v5_nat_cfpb_6029779",
+          "train_id": "v5_nat_cfpb_6979524",
+          "cosine_char_3_5": 0.9022
+        }
+      ]
+    },
+    "nat_unseen_org": {
+      "eval_rows": 270,
+      "exact_text_overlap": 0,
+      "normalized_text_overlap": 0,
+      "char_ngram_cosine_ge_085": 2,
+      "char_ngram_cosine_ge_090": 1,
+      "max_cosine_observed": 0.9532,
+      "sample_ge_090_pairs": [
+        {
+          "eval_id": "v5_nat_cfpb_6176956",
+          "train_id": "v5_nat_cfpb_5679416",
+          "cosine_char_3_5": 0.9532
+        }
+      ]
+    },
+    "nat_future_time": {
+      "eval_rows": 197,
+      "exact_text_overlap": 0,
+      "normalized_text_overlap": 0,
+      "char_ngram_cosine_ge_085": 5,
+      "char_ngram_cosine_ge_090": 2,
+      "max_cosine_observed": 0.9769,
+      "sample_ge_090_pairs": [
+        {
+          "eval_id": "v5_nat_cfpb_7246851",
+          "train_id": "v5_nat_cfpb_6976518",
+          "cosine_char_3_5": 0.9769
+        },
+        {
+          "eval_id": "v5_nat_cfpb_7184127",
+          "train_id": "v5_nat_cfpb_5679416",
+          "cosine_char_3_5": 0.9118
+        }
+      ]
+    },
+    "ml_val": {
+      "eval_rows": 64,
+      "exact_text_overlap": 0,
+      "normalized_text_overlap": 0,
+      "char_ngram_cosine_ge_085": 0,
+      "char_ngram_cosine_ge_090": 0,
+      "max_cosine_observed": 0.829,
+      "sample_ge_090_pairs": []
+    },
+    "ml_cal": {
+      "eval_rows": 46,
+      "exact_text_overlap": 0,
+      "normalized_text_overlap": 0,
+      "char_ngram_cosine_ge_085": 0,
+      "char_ngram_cosine_ge_090": 0,
+      "max_cosine_observed": 0.8163,
+      "sample_ge_090_pairs": []
+    },
+    "ml_test": {
+      "eval_rows": 190,
+      "exact_text_overlap": 0,
+      "normalized_text_overlap": 0,
+      "char_ngram_cosine_ge_085": 0,
+      "char_ngram_cosine_ge_090": 0,
+      "max_cosine_observed": 0.7444,
+      "sample_ge_090_pairs": []
+    }
+  },
+  "cross_split_label_conflicts_count": 0,
+  "cross_split_label_conflicts_sample": [],
+  "ml_per_language_class_distribution": {
+    "ml_train": {
+      "english": {
+        "payment_failure": 2,
+        "refund_request": 4,
+        "account_access": 1,
+        "password_reset": 0,
+        "order_cancel": 2,
+        "order_tracking": 1,
+        "subscription": 2,
+        "billing": 0,
+        "technical_issue": 2,
+        "fraud_report": 3,
+        "delivery_issue": 2,
+        "account_closure": 3,
+        "product_complaint": 1,
+        "general_query": 4
+      },
+      "hindi": {
+        "payment_failure": 5,
+        "refund_request": 4,
+        "account_access": 6,
+        "password_reset": 6,
+        "order_cancel": 5,
+        "order_tracking": 7,
+        "subscription": 10,
+        "billing": 13,
+        "technical_issue": 21,
+        "fraud_report": 5,
+        "delivery_issue": 11,
+        "account_closure": 6,
+        "product_complaint": 28,
+        "general_query": 5
+      },
+      "hinglish": {
+        "payment_failure": 11,
+        "refund_request": 8,
+        "account_access": 0,
+        "password_reset": 5,
+        "order_cancel": 2,
+        "order_tracking": 3,
+        "subscription": 10,
+        "billing": 6,
+        "technical_issue": 22,
+        "fraud_report": 3,
+        "delivery_issue": 10,
+        "account_closure": 4,
+        "product_complaint": 8,
+        "general_query": 26
+      }
+    },
+    "ml_val": {
+      "english": {
+        "payment_failure": 0,
+        "refund_request": 0,
+        "account_access": 0,
+        "password_reset": 0,
+        "order_cancel": 1,
+        "order_tracking": 0,
+        "subscription": 0,
+        "billing": 0,
+        "technical_issue": 1,
+        "fraud_report": 0,
+        "delivery_issue": 0,
+        "account_closure": 1,
+        "product_complaint": 0,
+        "general_query": 0
+      },
+      "hindi": {
+        "payment_failure": 2,
+        "refund_request": 4,
+        "account_access": 1,
+        "password_reset": 0,
+        "order_cancel": 3,
+        "order_tracking": 2,
+        "subscription": 1,
+        "billing": 5,
+        "technical_issue": 6,
+        "fraud_report": 0,
+        "delivery_issue": 0,
+        "account_closure": 1,
+        "product_complaint": 5,
+        "general_query": 0
+      },
+      "hinglish": {
+        "payment_failure": 3,
+        "refund_request": 0,
+        "account_access": 2,
+        "password_reset": 1,
+        "order_cancel": 1,
+        "order_tracking": 1,
+        "subscription": 4,
+        "billing": 1,
+        "technical_issue": 4,
+        "fraud_report": 2,
+        "delivery_issue": 2,
+        "account_closure": 2,
+        "product_complaint": 2,
+        "general_query": 6
+      }
+    },
+    "ml_cal": {
+      "english": {
+        "payment_failure": 1,
+        "refund_request": 0,
+        "account_access": 0,
+        "password_reset": 1,
+        "order_cancel": 1,
+        "order_tracking": 1,
+        "subscription": 0,
+        "billing": 0,
+        "technical_issue": 0,
+        "fraud_report": 0,
+        "delivery_issue": 2,
+        "account_closure": 5,
+        "product_complaint": 1,
+        "general_query": 0
+      },
+      "hindi": {
+        "payment_failure": 1,
+        "refund_request": 1,
+        "account_access": 0,
+        "password_reset": 1,
+        "order_cancel": 1,
+        "order_tracking": 0,
+        "subscription": 1,
+        "billing": 1,
+        "technical_issue": 5,
+        "fraud_report": 1,
+        "delivery_issue": 0,
+        "account_closure": 0,
+        "product_complaint": 1,
+        "general_query": 0
+      },
+      "hinglish": {
+        "payment_failure": 4,
+        "refund_request": 3,
+        "account_access": 1,
+        "password_reset": 0,
+        "order_cancel": 1,
+        "order_tracking": 1,
+        "subscription": 3,
+        "billing": 1,
+        "technical_issue": 5,
+        "fraud_report": 0,
+        "delivery_issue": 0,
+        "account_closure": 0,
+        "product_complaint": 0,
+        "general_query": 2
+      }
+    },
+    "ml_test": {
+      "english": {
+        "payment_failure": 1,
+        "refund_request": 0,
+        "account_access": 3,
+        "password_reset": 3,
+        "order_cancel": 2,
+        "order_tracking": 1,
+        "subscription": 1,
+        "billing": 4,
+        "technical_issue": 1,
+        "fraud_report": 1,
+        "delivery_issue": 1,
+        "account_closure": 0,
+        "product_complaint": 2,
+        "general_query": 0
+      },
+      "hindi": {
+        "payment_failure": 4,
+        "refund_request": 3,
+        "account_access": 5,
+        "password_reset": 4,
+        "order_cancel": 2,
+        "order_tracking": 2,
+        "subscription": 6,
+        "billing": 8,
+        "technical_issue": 16,
+        "fraud_report": 5,
+        "delivery_issue": 4,
+        "account_closure": 5,
+        "product_complaint": 24,
+        "general_query": 5
+      },
+      "hinglish": {
+        "payment_failure": 5,
+        "refund_request": 4,
+        "account_access": 5,
+        "password_reset": 3,
+        "order_cancel": 5,
+        "order_tracking": 4,
+        "subscription": 7,
+        "billing": 9,
+        "technical_issue": 11,
+        "fraud_report": 3,
+        "delivery_issue": 5,
+        "account_closure": 3,
+        "product_complaint": 4,
+        "general_query": 9
+      }
+    }
+  },
+  "zero_ml_train_present_ml_test_gaps": {
+    "english": [
+      {
+        "category": "password_reset",
+        "ml_train": 0,
+        "ml_test": 3
+      },
+      {
+        "category": "billing",
+        "ml_train": 0,
+        "ml_test": 4
+      }
+    ],
+    "hindi": [],
+    "hinglish": [
+      {
+        "category": "account_access",
+        "ml_train": 0,
+        "ml_test": 5
+      }
+    ]
+  },
+  "language_tag_anomalies": {
+    "ml_train": {
+      "total_rows": 277,
+      "devanagari_tagged_non_hindi_count": 0,
+      "devanagari_tagged_non_hindi": [],
+      "hindi_without_devanagari_count": 0,
+      "hindi_without_devanagari": [],
+      "hinglish_no_dev_no_marker_count": 29,
+      "hinglish_no_dev_no_marker_ids": [
+        "v5_ml_fk_hg_13590",
+        "v5_ml_fk_hg_16107",
+        "v5_ml_fk_hg_20172",
+        "v5_ml_fk_hg_12948",
+        "v5_ml_fk_hg_07951",
+        "v5_ml_fk_hg_12370",
+        "v5_ml_twcs_090526",
+        "v5_ml_fk_hg_06069",
+        "v5_ml_twcs_944700",
+        "v5_ml_twcs_817715",
+        "v5_ml_twcs_154729",
+        "v5_ml_fk_hg_03985",
+        "v5_ml_twcs_232353",
+        "v5_ml_twcs_258290",
+        "v5_ml_fk_hg_15558",
+        "v5_ml_twcs_438783",
+        "v5_ml_fk_hg_13390",
+        "v5_ml_twcs_739006",
+        "v5_ml_fk_hg_18572",
+        "v5_ml_fk_hg_10800",
+        "v5_ml_twcs_620794",
+        "v5_ml_fk_hg_11207",
+        "v5_ml_fk_hg_09142",
+        "v5_ml_twcs_754848",
+        "v5_ml_twcs_667529"
+      ]
+    },
+    "ml_test": {
+      "total_rows": 190,
+      "devanagari_tagged_non_hindi_count": 0,
+      "devanagari_tagged_non_hindi": [],
+      "hindi_without_devanagari_count": 0,
+      "hindi_without_devanagari": [],
+      "hinglish_no_dev_no_marker_count": 11,
+      "hinglish_no_dev_no_marker_ids": [
+        "v5_ml_fk_hg_02136",
+        "v5_ml_twcs_686762",
+        "v5_ml_twcs_058000",
+        "v5_ml_twcs_331163",
+        "v5_ml_fk_hg_18250",
+        "v5_ml_cur_0215",
+        "v5_ml_twcs_204273",
+        "v5_ml_twcs_101433",
+        "v5_ml_twcs_139612",
+        "v5_ml_fk_hg_03720",
+        "v5_ml_twcs_746308"
+      ]
+    }
+  }
+}
