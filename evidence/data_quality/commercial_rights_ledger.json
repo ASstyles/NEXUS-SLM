@@ -1,6 +1,7 @@
 {
   "schema_version": "commercial_rights_ledger_v1",
-  "generated_at_utc": "2026-12-26T14:10:33.498876+00:00",
+  "generated_at_utc": "2026-12-26T18:45:00+00:00",
+  "live_hf_verification_date_utc": "2026-12-26T18:35:00+00:00",
   "overall_commercial_status": "RESEARCH_ONLY",
   "legal_review_completed": false,
   "totals": {
@@ -79,7 +80,8 @@
       "is_real_public": true,
       "is_synthetic_or_curated": false,
       "legal_counsel_signoff": "PENDING_EXTERNAL_LEGAL_REVIEW",
-      "notes": "Exact license card not archived offline in repository/local cache; isolated pending upstream verification."
+      "hf_commit_sha_verified_live": "dc8f3f66886531c6897fedffca1e938a68fc5013",
+      "notes": "Live HF API/README inspection (2026-12-26) shows no license declared in cardData or README.md; GitHub AI4Bharat/IndicSentiment returned 404. Remains isolated as LICENSE_UNVERIFIED."
     },
     {
       "provenance_key": "real_public_cfpb_complaints",
@@ -95,7 +97,8 @@
       "is_real_public": true,
       "is_synthetic_or_curated": false,
       "legal_counsel_signoff": "PENDING_EXTERNAL_LEGAL_REVIEW",
-      "notes": "US Consumer Financial Protection Bureau public complaints packaged via hpe-ai/customer-complaints."
+      "hf_commit_sha_verified_live": "e5fec64e1f0688e47699b9cf8c26fe4ed350123a",
+      "notes": "Live HF README.md (2026-12-26) explicitly declares 'apache-2.0' sourced from catalog.data.gov US Consumer Financial Protection Bureau public complaints."
     },
     {
       "provenance_key": "real_public_flipkart_complaints",
@@ -111,7 +114,8 @@
       "is_real_public": true,
       "is_synthetic_or_curated": false,
       "legal_counsel_signoff": "PENDING_EXTERNAL_LEGAL_REVIEW",
-      "notes": "No explicit commercial license text verified in repository/local cache; isolated pending legal review."
+      "hf_commit_sha_verified_live": "2b7bf77a94b39334fc2fffab7491a3c18ebbf903",
+      "notes": "Live HF API/README inspection (2026-12-26) confirms no license declared in cardData or README.md; remains isolated pending upstream verification/legal review."
     },
     {
       "provenance_key": "real_public_flipkart_hinglish",
@@ -127,7 +131,8 @@
       "is_real_public": true,
       "is_synthetic_or_curated": false,
       "legal_counsel_signoff": "PENDING_EXTERNAL_LEGAL_REVIEW",
-      "notes": "No explicit commercial license text verified in repository/local cache; isolated pending legal review."
+      "hf_commit_sha_verified_live": "2b7bf77a94b39334fc2fffab7491a3c18ebbf903",
+      "notes": "Live HF API/README inspection (2026-12-26) confirms no license declared; remains isolated pending legal review."
     },
     {
       "provenance_key": "real_public_polyai_banking77",
@@ -143,7 +148,8 @@
       "is_real_public": true,
       "is_synthetic_or_curated": false,
       "legal_counsel_signoff": "PENDING_EXTERNAL_LEGAL_REVIEW",
-      "notes": "ACL 2020 ConvAI banking intent corpus; attribution required under CC-BY-4.0."
+      "hf_commit_sha_verified_live": "1846984189f2bc0ac51c6fc3a600fa9e1714e0c6",
+      "notes": "Live HF API metadata (2026-12-26) confirms 'cc-by-4.0'; attribution required."
     },
     {
       "provenance_key": "real_public_support_tweets",
@@ -159,7 +165,8 @@
       "is_real_public": true,
       "is_synthetic_or_curated": false,
       "legal_counsel_signoff": "PENDING_EXTERNAL_LEGAL_REVIEW",
-      "notes": "Material commercial-use & share-alike restriction; excluded from data/v5_commercial_subset/."
+      "hf_commit_sha_verified_live": "edd299bba12cb076030822ea97b4329d6041f218",
+      "notes": "Live HF API metadata (2026-12-26) confirms 'cc-by-nc-sa-4.0'; excluded from data/v5_commercial_subset/."
     },
     {
       "provenance_key": "real_public_support_tweets_indic",
@@ -175,7 +182,8 @@
       "is_real_public": true,
       "is_synthetic_or_curated": false,
       "legal_counsel_signoff": "PENDING_EXTERNAL_LEGAL_REVIEW",
-      "notes": "Material commercial-use & share-alike restriction; excluded from data/v5_commercial_subset/."
+      "hf_commit_sha_verified_live": "edd299bba12cb076030822ea97b4329d6041f218",
+      "notes": "Live HF API metadata (2026-12-26) confirms 'cc-by-nc-sa-4.0'; excluded from data/v5_commercial_subset/."
     }
   ],
   "rejected_candidate_sources": [
@@ -186,6 +194,36 @@
     {
       "source_name": "MASSIVE hi-IN",
       "reason": "Weak domain crosswalk to banking/support tickets; unsuitable as primary commercial training source."
+    },
+    {
+      "source_name": "Sachin-099/hinglish-support-intents-india",
+      "license_id": "CC-BY-4.0",
+      "reason": "Explicitly synthetic (3,000 generated messages, zero real customer messages); must NOT count as genuine public Hindi/Hinglish data."
+    },
+    {
+      "source_name": "Hari5115/hinglish-retail-intent-dataset",
+      "license_id": "MIT",
+      "reason": "Explicitly LLM-synthetic (Claude-converted from English seeds, 10% spot-checked); must NOT count as genuine public data."
+    },
+    {
+      "source_name": "Ghanashyaam/CallAgentAI-Hinglish-Customer-Service",
+      "license_id": "MIT",
+      "reason": "Explicitly synthetic conversational voice-AI data; unsuitable as real-world customer-support ground truth."
+    },
+    {
+      "source_name": "mohddanish305/voice-command-intents-hindi-hinglish-english",
+      "license_id": "MIT",
+      "reason": "Device voice-command intents (not customer-support tickets); domain mismatch."
+    },
+    {
+      "source_name": "ashish-soni08/hinglish-banking-safety-eval",
+      "license_id": "CC-BY-4.0",
+      "reason": "270 hand-written EN/HI/Hinglish banking safety/over-refusal red-team prompts (harmful/benign), NOT customer-support intent classification training data. Suitable only as supplementary external safety eval."
+    },
+    {
+      "source_name": "facebook/nllb-200-distilled-600M (V4 MT arm)",
+      "license_id": "CC-BY-NC-4.0",
+      "reason": "Research-only neural MT expansion model used strictly on nat_train in V4 study; outputs are synthetic non-commercial and excluded from commercial subset."
     }
   ],
   "first_party_collection_protocol": "docs/data/FIRST_PARTY_COLLECTION_PROTOCOL.md"

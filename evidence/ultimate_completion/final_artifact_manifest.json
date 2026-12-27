@@ -1,0 +1,188 @@
+{
+  "schema_version": "final_artifact_manifest_v1",
+  "generated_at_utc": "2026-12-27T06:23:24.035105+00:00",
+  "head_sha": "b4ead4061b9f6c9e5197c00e3b3c9ab4828453a8",
+  "report_count": 25,
+  "artifacts": [
+    {
+      "path": "docs/audit/ultimate_completion/ANNOTATOR_OPERATIONS_GUIDE.md",
+      "bytes": 1265,
+      "sha256": "dbba9cdc2c1bd306852afd0151d15b058ed8009fb50851894a929a524deab0ef"
+    },
+    {
+      "path": "docs/audit/ultimate_completion/BACKEND_AND_DATABASE_AUDIT.md",
+      "bytes": 1344,
+      "sha256": "afb23ba681d26e63a6d01e4742718358e824ee17a456202c68cb54c53bcb32ea"
+    },
+    {
+      "path": "docs/audit/ultimate_completion/BASELINE_STATE.md",
+      "bytes": 1553,
+      "sha256": "36df181cbf4dede4895a928204067b8937ed622d626881e5915f895c2d0c9d40"
+    },
+    {
+      "path": "docs/audit/ultimate_completion/COMMERCIAL_DATA_AND_LICENSES.md",
+      "bytes": 1780,
+      "sha256": "e0820ec9becea783f77d9d49bc7f74d682eca025f4e94494447e463a526597f3"
+    },
+    {
+      "path": "docs/audit/ultimate_completion/DATASET_LINEAGE.md",
+      "bytes": 884,
+      "sha256": "2b8b2609ac0ec96e15dffb3096956424202b4da6fdd238f14411291f90f3aded"
+    },
+    {
+      "path": "docs/audit/ultimate_completion/DEPENDENCY_VULNERABILITY_REGISTER.md",
+      "bytes": 1300,
+      "sha256": "cf370005a4bb0785ddf9b5ee0514ad601829f7a6387b7397e4d38ec590684f7b"
+    },
+    {
+      "path": "docs/audit/ultimate_completion/DUPLICATE_AND_LEAKAGE_AUDIT.md",
+      "bytes": 1359,
+      "sha256": "0a00b290d921fe2562ddbfcfdece2109bb061833e4fa4df83002a556f3ea749e"
+    },
+    {
+      "path": "docs/audit/ultimate_completion/EXTERNAL_ACTIONS_REQUIRED.md",
+      "bytes": 1580,
+      "sha256": "642012cdf860ab006f2e7c0223ec481f2d95709d0a90501485e496f3069f877a"
+    },
+    {
+      "path": "docs/audit/ultimate_completion/FINAL_CI_CD_VERIFICATION.md",
+      "bytes": 2383,
+      "sha256": "e46eb9f0f1e3291659986ac03a6dbf6d3e321f70801576e193c745f67dd3a4a8"
+    },
+    {
+      "path": "docs/audit/ultimate_completion/FINAL_READINESS_SCORECARD.md",
+      "bytes": 3272,
+      "sha256": "2ea5458b851b7faa8f1a8d281c13955492584a5871fbd4f0938ca9617f666683"
+    },
+    {
+      "path": "docs/audit/ultimate_completion/FINAL_SECURITY_REPORT.md",
+      "bytes": 1294,
+      "sha256": "e1f8ef06e1f578306df3467d48bc0dcf01d95a221a091426be8807ca9a1c1a4e"
+    },
+    {
+      "path": "docs/audit/ultimate_completion/FIVE_SEED_REPRODUCIBILITY.md",
+      "bytes": 1140,
+      "sha256": "504c3e7a95a48d3e54d710fd548de6e5d06e5eaf63a588c12c79db4a13456b8f"
+    },
+    {
+      "path": "docs/audit/ultimate_completion/FRONTEND_AND_OPERATIONAL_AUDIT.md",
+      "bytes": 1082,
+      "sha256": "7bba1988bdb13c6cb9d2e457cc12e9289be2ebb3abde0386f3aad93f24a65b21"
+    },
+    {
+      "path": "docs/audit/ultimate_completion/G2_NEURAL_PERFORMANCE.md",
+      "bytes": 1602,
+      "sha256": "62b644c5180f6639ba829c7bcbe088b51c4412b6da8210cd607d5a3bd93f8c72"
+    },
+    {
+      "path": "docs/audit/ultimate_completion/G8_EXTERNAL_DEPENDENCIES.md",
+      "bytes": 1293,
+      "sha256": "c5d396925d6c8d59548b394efb7440321202b8985554ce1d51f4d49942240d27"
+    },
+    {
+      "path": "docs/audit/ultimate_completion/G8_SHADOW_DEPLOYMENT.md",
+      "bytes": 1257,
+      "sha256": "c0e060105cadb044cb268392fb69edebee57f3814009c1d8aa259ebdf724b727"
+    },
+    {
+      "path": "docs/audit/ultimate_completion/GAP02_HUMAN_EVALUATION.md",
+      "bytes": 1195,
+      "sha256": "c8eea393f05b130cfe3e127a25a5793372ba9f2d856278ac046a468a3d2a5925"
+    },
+    {
+      "path": "docs/audit/ultimate_completion/INFERENCE_PERFORMANCE.md",
+      "bytes": 1026,
+      "sha256": "6ac1a9def86ab036db070e72ee07cf434439ee54b1b5ff4af40d8091c3b22c77"
+    },
+    {
+      "path": "docs/audit/ultimate_completion/MASTER_GAP_CLOSURE_MATRIX.md",
+      "bytes": 4344,
+      "sha256": "53112fdf84b0995134d99e9eab60139d981d9ffc53269cbb52ba466a1879845b"
+    },
+    {
+      "path": "docs/audit/ultimate_completion/MODEL_COMPARISON.md",
+      "bytes": 1947,
+      "sha256": "9f38cf936be50717921e5fdc4d4b349e289ebe3e7c35161f3828b6af017f38e6"
+    },
+    {
+      "path": "docs/audit/ultimate_completion/MULTILINGUAL_GENERALIZATION.md",
+      "bytes": 1887,
+      "sha256": "89660964928e3bb6b83826190d48c7f2d4f75a73f40b75c3e9c7efeccf9bd791"
+    },
+    {
+      "path": "docs/audit/ultimate_completion/PRODUCTION_READINESS.md",
+      "bytes": 931,
+      "sha256": "5d6c3c0665940dc63652d2d18c19a283b11b5565c5ad4fce69b3f9fba8ca3f57"
+    },
+    {
+      "path": "docs/audit/ultimate_completion/REPOSITORY_BASELINE.md",
+      "bytes": 1553,
+      "sha256": "36df181cbf4dede4895a928204067b8937ed622d626881e5915f895c2d0c9d40"
+    },
+    {
+      "path": "docs/audit/ultimate_completion/SAFETY_AND_PROMOTION_ASSESSMENT.md",
+      "bytes": 1052,
+      "sha256": "367103d147dc73194c3f935d6c332757ede021b1a461ef79673e5eaec1536a66"
+    },
+    {
+      "path": "docs/audit/ultimate_completion/SBOM_AND_LICENSE_AUDIT.md",
+      "bytes": 870,
+      "sha256": "923570a8eecc32ba36e98ac3fa58ff45cd224815da0196263e258f4ea9519aa1"
+    },
+    {
+      "path": "docs/audit/ultimate_completion/ULTIMATE_COMPLETION_REPORT.md",
+      "bytes": 1962,
+      "sha256": "0473930cbc51ed4c078af56ff21ce01a6b9fafbe6ba7ea2f24d0a6e08a23d651"
+    },
+    {
+      "path": "evidence/data_quality/commercial_pair_decisions.csv",
+      "bytes": 101952,
+      "sha256": "1ea1eea43a2ad1b194a927db656f00b293d898f955117ffee950b73ff328292e"
+    },
+    {
+      "path": "evidence/data_quality/commercial_rights_ledger.json",
+      "bytes": 10612,
+      "sha256": "316e4a87653965396069cb6b42c10fc4dfe0f2e29f5e550e401f22d9174d228c"
+    },
+    {
+      "path": "evidence/data_quality/pair_decisions_summary.json",
+      "bytes": 2842,
+      "sha256": "1e848512d42c50eefdc62b5888c198c55638d655b16a656936f085c20f3e8244"
+    },
+    {
+      "path": "evidence/data_quality/research_pair_decisions.csv",
+      "bytes": 118627,
+      "sha256": "fb62048ef586de695f77eaadb41a9beb4b9a5d175a71c96b1ce54b7e845e7ec0"
+    },
+    {
+      "path": "evidence/security/final_vulnerability_register.json",
+      "bytes": 118553,
+      "sha256": "9bf9defe4df2fb9dc1aa63b4b261b911800c662d85bdd79fe1b1fb2901ac0321"
+    },
+    {
+      "path": "evidence/ultimate_completion/baseline_manifest.json",
+      "bytes": 1160,
+      "sha256": "a25d5abb80ff1a75f143af1ae47a55b53f0072efa49efc678052035de3178fea"
+    },
+    {
+      "path": "evidence/ultimate_completion/execution_ledger.json",
+      "bytes": 6990,
+      "sha256": "e669537583574aa494fdbb74455edaff3f7f51fd2899cbffe7d8b30b7c453a09"
+    },
+    {
+      "path": "models/registry.json",
+      "bytes": 24800,
+      "sha256": "b8293fa54be437ca1dd412ceb9e1344389a3965be92e7cd323fd338a06f85e60"
+    },
+    {
+      "path": "evidence/ultimate_completion/inference_benchmark_n200.json",
+      "bytes": 3535,
+      "sha256": "1b4fa40510f606b63d41da0a943c4f952b951dd539e32c043c662e76f38c8be8"
+    },
+    {
+      "path": "experiments/artifacts/research_v5/final_promotion_study_v4/mt_train_only_hi.jsonl",
+      "bytes": 1169699,
+      "sha256": "728e59cfa576be77c2ff75241c7e723272446f4b95afc29a6505b100ce28b57d"
+    }
+  ]
+}

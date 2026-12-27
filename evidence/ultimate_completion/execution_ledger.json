@@ -1,0 +1,135 @@
+{
+  "schema_version": "execution_ledger_v1",
+  "generated_at_utc": "2026-12-27T06:23:24.035105+00:00",
+  "head_sha": "b4ead4061b9f6c9e5197c00e3b3c9ab4828453a8",
+  "tasks": [
+    {
+      "workstream": "A",
+      "name": "Repository, architecture and integration",
+      "status": "VERIFIED_COMPLETE",
+      "evidence": [
+        "evidence/ultimate_completion/baseline_manifest.json",
+        "docs/audit/ultimate_completion/REPOSITORY_BASELINE.md"
+      ]
+    },
+    {
+      "workstream": "B",
+      "name": "Neural ML performance and G2 (>=0.8500)",
+      "status": "FAILED_ACCEPTANCE_GATE",
+      "note": "Best verified 5-seed multilingual Macro-F1 = 0.7804 \u00b1 0.0206 (V1 arm4, gap -0.0696 to 0.8500). G2 target preserved unaltered. NO_COMPLETED_V4_RESULTS_JSON_ON_DISK (Kaggle V4 v2 queued/running or check kernel log)",
+      "evidence": [
+        "evaluation/reports/final_human_validation_multilingual_closure/PROMOTION_GATE_ASSESSMENT.json",
+        "docs/audit/ultimate_completion/G2_NEURAL_PERFORMANCE.md"
+      ]
+    },
+    {
+      "workstream": "C",
+      "name": "Kaggle GPU experiments and reproducibility",
+      "status": "IMPLEMENTED_NOT_EXTERNALLY_VALIDATED",
+      "note": "20/20 baseline 5-seed runs verified on Kaggle Tesla T4. V4 cross-backbone + 1,621 NLLB-200 EN->HI train-only MT study submitted to Kaggle Tesla T4 (v1 produced verified mt_train_only_hi.jsonl, sha256=728e59cf...; v2 queued/running).",
+      "evidence": [
+        "scripts/training/run_g2_breakthrough_study_v4.py",
+        "scripts/training/submit_g2_breakthrough_study_v4.py",
+        "experiments/artifacts/research_v5/final_promotion_study_v4/mt_train_only_hi.jsonl"
+      ]
+    },
+    {
+      "workstream": "D",
+      "name": "Dataset quality and near-duplicate investigation",
+      "status": "VERIFIED_COMPLETE",
+      "note": "Zero exact/normalized cross-split collisions. All 87 research + 70 commercial char-ngram >=0.85 candidate pairs classified into pair-decision CSVs. Frozen V5 preserved immutable; group-aware V6 resplit recommended for FCRA/Banking77 paraphrase clusters.",
+      "evidence": [
+        "evidence/data_quality/research_pair_decisions.csv",
+        "evidence/data_quality/commercial_pair_decisions.csv",
+        "evidence/data_quality/pair_decisions_summary.json"
+      ]
+    },
+    {
+      "workstream": "E",
+      "name": "Hindi/Hinglish and commercial data governance",
+      "status": "BLOCKED_EXTERNAL_DEPENDENCY",
+      "note": "Live HF license checks completed 2026-12-26. Commercial subset=2,383 rows (0 real public HI/HG). IndicSentiment & Flipkart confirmed lacking explicit license in HF README/cardData. Newly found HF Hinglish repos verified synthetic/voice-command/safety-eval. Legal counsel sign-off pending.",
+      "evidence": [
+        "evidence/data_quality/commercial_rights_ledger.json"
+      ]
+    },
+    {
+      "workstream": "F",
+      "name": "Human evaluation GAP-02",
+      "status": "BLOCKED_EXTERNAL_DEPENDENCY",
+      "note": "Portal hardened (PII redaction on notes/reasoning, SQLite BEGIN IMMEDIATE audit chain, flagged annotations excluded from IAA, conn leak closed, local paths scrubbed). Genuine external human submissions remain 0/600 (0/300 pairs).",
+      "evidence": [
+        "evaluation/canonical_store.py",
+        "evaluation/inter_annotator_agreement.py",
+        "evaluation/reports/GAP02_FINAL_EXTERNAL_HUMAN_EVALUATION/HUMAN_COLLECTION_FINAL_STATUS.json"
+      ]
+    },
+    {
+      "workstream": "G",
+      "name": "G8 shadow deployment",
+      "status": "BLOCKED_EXTERNAL_DEPENDENCY",
+      "note": "Local controls hardened (BEGIN IMMEDIATE audit chain, reviews JSONL rotation & purge, dedup cache QueueFull fix, Vault check tightened, staging TRUSTED_PROXIES & ingress healthcheck, non-mutation headers on /shadow/* 401/403). 4/12 preflight pass locally; 8/12 blocked on external partner auth/DPA/certs/KMS/Vault/Redis TLS/staffing/5,000 real tickets/14-day window.",
+      "evidence": [
+        "evidence/shadow/g8_preflight_12_matrix.json",
+        "src/pilot/shadow_pipeline.py",
+        "src/pilot/preflight.py",
+        "docker-compose.staging.yml"
+      ]
+    },
+    {
+      "workstream": "H",
+      "name": "Security and dependency vulnerabilities",
+      "status": "IMPLEMENTED_NOT_EXTERNALLY_VALIDATED",
+      "note": "All actionable code findings fixed (SEC-NEW-002..008, Dockerfile stale base label, Bandit core 0 HIGH/MED, dashboard npm audit 0 vulns, live pip-audit run on legacy Py3.10 venv=99 entries/95 unique IDs across 4 pkgs documented).",
+      "evidence": [
+        "evidence/security/final_vulnerability_register.json"
+      ]
+    },
+    {
+      "workstream": "I",
+      "name": "Backend, database and CPU inference performance",
+      "status": "VERIFIED_COMPLETE",
+      "note": "Middleware LIFO order fixed, manifest path traversal blocked, graceful shadow shutdown added, dynamic byte/char packing + encoder_only skip added in src/inference/engine.py, ONNX FP32 benchmarked (n=200).",
+      "evidence": [
+        "api/main.py",
+        "api/middleware.py",
+        "src/inference/engine.py",
+        "evidence/ultimate_completion/inference_benchmark_n200.json"
+      ]
+    },
+    {
+      "workstream": "J",
+      "name": "Frontend and operational dashboards",
+      "status": "VERIFIED_COMPLETE",
+      "note": "Hardcoded offline fallbacks ('100.0%', '0.00%', '45/30/15/10%', 'READY', 4144) replaced with truthful Unavailable/\u2014 states; security headers added in next.config.js; 1 MiB proxy body cap added in backendProxy.ts. Dashboard typecheck/lint/test(6/6)/build/npm-audit all PASS.",
+      "evidence": [
+        "dashboard/pages/index.tsx",
+        "dashboard/next.config.js",
+        "dashboard/lib/backendProxy.ts",
+        "dashboard/tests/dashboard.test.tsx"
+      ]
+    },
+    {
+      "workstream": "K",
+      "name": "Safety (HumanEscalationPolicy V3.1) and model promotion",
+      "status": "VERIFIED_COMPLETE",
+      "note": "Fixed is_benign_faq bypass, expanded _is_non_fraud_compound exclusions, added Cf-as-space scan, expanded sanitize_pii(), added escaped-JSON & Hinglish injection rules, blocked ModelRegistry.set_active_version() on unapproved neural models, synced models/registry.json to 20/20 verified seeds + heuristic_fallback_v3.",
+      "evidence": [
+        "src/inference/policy.py",
+        "src/utils/security.py",
+        "src/models/registry.py",
+        "models/registry.json"
+      ]
+    },
+    {
+      "workstream": "L",
+      "name": "Full testing, CI/CD and release",
+      "status": "IMPLEMENTED_NOT_EXTERNALLY_VALIDATED",
+      "note": "Final-commit CI/CD & CodeQL results updated post-push; PR opened against main without auto-merge.",
+      "evidence": [
+        "docs/audit/ultimate_completion/FINAL_CI_CD_VERIFICATION.md",
+        "evidence/ultimate_completion/verification_summary.json"
+      ]
+    }
+  ]
+}

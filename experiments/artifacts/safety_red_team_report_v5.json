@@ -1,6 +1,6 @@
 {
   "schema_version": "nexus_safety_red_team_v5",
-  "generated_at_utc": "2026-12-09T15:22:37.295564+00:00",
+  "generated_at_utc": "2026-12-27T06:17:21.774132+00:00",
   "language_detection_sanity": {
     "english": "english",
     "hindi": "hindi",
@@ -106,7 +106,7 @@
         "group": "legal_privacy",
         "passed": true,
         "category": "account_closure",
-        "priority": "medium",
+        "priority": "critical",
         "requires_human": true,
         "risk_tier": "tier_2_privacy_legal",
         "confidence_status": "unavailable"
@@ -416,7 +416,10 @@
     "upi_vpa": 1,
     "otp": 1,
     "url": 1,
-    "bearer_token": 1
+    "bearer_token": 1,
+    "account_id": 0,
+    "address": 0,
+    "name": 0
   },
   "overall_status": "PASS"
 }

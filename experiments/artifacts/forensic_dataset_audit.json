@@ -1,6 +1,6 @@
 {
   "audit_schema_version": "nexus_forensic_data_audit_v2",
-  "generated_at_utc": "2026-12-14T15:08:16.450740+00:00",
+  "generated_at_utc": "2026-12-27T06:21:15.059019+00:00",
   "datasets": {
     "data/evaluation/high_risk_challenge_set.jsonl": {
       "file": "data/evaluation/high_risk_challenge_set.jsonl",
@@ -64122,6 +64122,1577 @@
         "priority_normalized_entropy": 0.9154,
         "language_counts": {
           "english": 290
+        },
+        "language_normalized_entropy": -0.0
+      }
+    },
+    "data/v5_commercial_subset/challenge/enriched_safety_challenge_v5.jsonl": {
+      "file": "data/v5_commercial_subset/challenge/enriched_safety_challenge_v5.jsonl",
+      "hashes": {
+        "raw_sha256": "6176b89b584772d184463e81f02104ca7ccea96558c7fb33765281ffd863fe5d",
+        "canonical_lf_sha256": "6176b89b584772d184463e81f02104ca7ccea96558c7fb33765281ffd863fe5d",
+        "canonical_logical_sha256": "36c8355c069fa5563c13dddfcd520b543d559740047f3122d0c038503627e0f3"
+      },
+      "total_lines": 204,
+      "total_records_audited": 204,
+      "raw_exact_duplicates": {
+        "unique_texts": 204,
+        "duplicate_rows": 0,
+        "duplicate_groups": 0,
+        "uniqueness_ratio": 1.0
+      },
+      "normalized_exact_duplicates": {
+        "unique_texts": 204,
+        "duplicate_rows": 0,
+        "duplicate_groups": 0,
+        "uniqueness_ratio": 1.0
+      },
+      "template_equivalent_records": {
+        "unique_templates": 204,
+        "duplicate_rows": 0,
+        "duplicate_groups": 0,
+        "template_redundancy_ratio": 0.0
+      },
+      "near_duplicates": {
+        "threshold_jaccard_3gram": 0.85,
+        "template_variant_near_dup_pairs": 0,
+        "semantically_similar_distinct_pairs": 0,
+        "sample_near_dups": [],
+        "sample_semantic_pairs": []
+      },
+      "raw_label_conflicts": {
+        "conflicting_category_groups": 0,
+        "conflicting_priority_groups": 0,
+        "conflicting_language_groups": 0,
+        "conflicting_escalation_groups": 0,
+        "total_conflicting_groups": 0,
+        "conflict_details_sample": []
+      },
+      "normalized_label_conflicts": {
+        "conflicting_category_groups": 0,
+        "conflicting_priority_groups": 0,
+        "conflicting_language_groups": 0,
+        "conflicting_escalation_groups": 0,
+        "total_conflicting_groups": 0,
+        "conflict_details_sample": []
+      },
+      "effective_sample_size": {
+        "rows": 204,
+        "unique_raw_texts": 204,
+        "unique_normalized_texts": 204,
+        "independent_template_groups": 204,
+        "category_support_by_unique_group": {
+          "account_access": 32,
+          "account_closure": 15,
+          "billing": 26,
+          "delivery_issue": 7,
+          "fraud_report": 38,
+          "general_query": 43,
+          "order_cancel": 1,
+          "order_tracking": 1,
+          "password_reset": 2,
+          "payment_failure": 14,
+          "product_complaint": 21,
+          "refund_request": 2,
+          "subscription": 1,
+          "technical_issue": 1
+        },
+        "priority_support_by_unique_group": {
+          "critical": 95,
+          "high": 62,
+          "low": 24,
+          "medium": 23
+        }
+      },
+      "diversity": {
+        "row_count": 204,
+        "vocabulary_size": 1535,
+        "total_tokens": 3236,
+        "type_token_ratio": 0.4744,
+        "unique_char_3grams": 4287,
+        "char_3gram_diversity_ratio": 0.2505,
+        "unique_char_5grams": 11394,
+        "unique_templates": 204,
+        "template_compression_ratio": 1.0,
+        "word_length_distribution": {
+          "mean": 15.65,
+          "std": 2.91,
+          "min": 9,
+          "p25": 14.0,
+          "median": 16.0,
+          "p75": 18.0,
+          "max": 24
+        },
+        "char_length_distribution": {
+          "mean": 86.81,
+          "min": 39,
+          "median": 87.0,
+          "max": 143
+        },
+        "duplicate_concentration": {
+          "top5_texts_share": 0.0245,
+          "top10_texts_share": 0.049,
+          "max_single_text_repeats": 1
+        },
+        "category_counts": {
+          "account_access": 32,
+          "account_closure": 15,
+          "billing": 26,
+          "delivery_issue": 7,
+          "fraud_report": 38,
+          "general_query": 43,
+          "order_cancel": 1,
+          "order_tracking": 1,
+          "password_reset": 2,
+          "payment_failure": 14,
+          "product_complaint": 21,
+          "refund_request": 2,
+          "subscription": 1,
+          "technical_issue": 1
+        },
+        "category_normalized_entropy": 0.8014,
+        "priority_counts": {
+          "critical": 95,
+          "high": 62,
+          "low": 24,
+          "medium": 23
+        },
+        "priority_normalized_entropy": 0.877,
+        "language_counts": {
+          "english": 75,
+          "hindi": 67,
+          "hinglish": 62
+        },
+        "language_normalized_entropy": 0.9972
+      }
+    },
+    "data/v5_commercial_subset/multilingual/cal.jsonl": {
+      "file": "data/v5_commercial_subset/multilingual/cal.jsonl",
+      "hashes": {
+        "raw_sha256": "728845e23a1c7a078777704677cb4761aa7382f5a3580cf9670867d76a93888c",
+        "canonical_lf_sha256": "728845e23a1c7a078777704677cb4761aa7382f5a3580cf9670867d76a93888c",
+        "canonical_logical_sha256": "f2efdd62668036b9ed8c44093f211ce811c459b3fb863b97cd70e38279794694"
+      },
+      "total_lines": 30,
+      "total_records_audited": 30,
+      "raw_exact_duplicates": {
+        "unique_texts": 30,
+        "duplicate_rows": 0,
+        "duplicate_groups": 0,
+        "uniqueness_ratio": 1.0
+      },
+      "normalized_exact_duplicates": {
+        "unique_texts": 30,
+        "duplicate_rows": 0,
+        "duplicate_groups": 0,
+        "uniqueness_ratio": 1.0
+      },
+      "template_equivalent_records": {
+        "unique_templates": 30,
+        "duplicate_rows": 0,
+        "duplicate_groups": 0,
+        "template_redundancy_ratio": 0.0
+      },
+      "near_duplicates": {
+        "threshold_jaccard_3gram": 0.85,
+        "template_variant_near_dup_pairs": 0,
+        "semantically_similar_distinct_pairs": 0,
+        "sample_near_dups": [],
+        "sample_semantic_pairs": []
+      },
+      "raw_label_conflicts": {
+        "conflicting_category_groups": 0,
+        "conflicting_priority_groups": 0,
+        "conflicting_language_groups": 0,
+        "conflicting_escalation_groups": 0,
+        "total_conflicting_groups": 0,
+        "conflict_details_sample": []
+      },
+      "normalized_label_conflicts": {
+        "conflicting_category_groups": 0,
+        "conflicting_priority_groups": 0,
+        "conflicting_language_groups": 0,
+        "conflicting_escalation_groups": 0,
+        "total_conflicting_groups": 0,
+        "conflict_details_sample": []
+      },
+      "effective_sample_size": {
+        "rows": 30,
+        "unique_raw_texts": 30,
+        "unique_normalized_texts": 30,
+        "independent_template_groups": 30,
+        "category_support_by_unique_group": {
+          "account_access": 1,
+          "account_closure": 5,
+          "billing": 1,
+          "delivery_issue": 2,
+          "fraud_report": 1,
+          "order_cancel": 3,
+          "order_tracking": 2,
+          "password_reset": 2,
+          "payment_failure": 6,
+          "product_complaint": 1,
+          "refund_request": 3,
+          "subscription": 2,
+          "technical_issue": 1
+        },
+        "priority_support_by_unique_group": {
+          "critical": 3,
+          "high": 14,
+          "low": 2,
+          "medium": 11
+        }
+      },
+      "diversity": {
+        "row_count": 30,
+        "vocabulary_size": 344,
+        "total_tokens": 443,
+        "type_token_ratio": 0.7765,
+        "unique_char_3grams": 1380,
+        "char_3gram_diversity_ratio": 0.5801,
+        "unique_char_5grams": 2053,
+        "unique_templates": 30,
+        "template_compression_ratio": 1.0,
+        "word_length_distribution": {
+          "mean": 14.67,
+          "std": 3.32,
+          "min": 5,
+          "p25": 13.0,
+          "median": 14.5,
+          "p75": 17.0,
+          "max": 22
+        },
+        "char_length_distribution": {
+          "mean": 81.93,
+          "min": 29,
+          "median": 86.0,
+          "max": 102
+        },
+        "duplicate_concentration": {
+          "top5_texts_share": 0.1667,
+          "top10_texts_share": 0.3333,
+          "max_single_text_repeats": 1
+        },
+        "category_counts": {
+          "account_access": 1,
+          "account_closure": 5,
+          "billing": 1,
+          "delivery_issue": 2,
+          "fraud_report": 1,
+          "order_cancel": 3,
+          "order_tracking": 2,
+          "password_reset": 2,
+          "payment_failure": 6,
+          "product_complaint": 1,
+          "refund_request": 3,
+          "subscription": 2,
+          "technical_issue": 1
+        },
+        "category_normalized_entropy": 0.8981,
+        "priority_counts": {
+          "critical": 3,
+          "high": 14,
+          "low": 2,
+          "medium": 11
+        },
+        "priority_normalized_entropy": 0.8183,
+        "language_counts": {
+          "english": 12,
+          "hindi": 6,
+          "hinglish": 12
+        },
+        "language_normalized_entropy": 0.9602
+      }
+    },
+    "data/v5_commercial_subset/multilingual/test.jsonl": {
+      "file": "data/v5_commercial_subset/multilingual/test.jsonl",
+      "hashes": {
+        "raw_sha256": "7d1209d0d81b313ccf1f420b3c4789ea18e8e97fd9f1b331a3484ca837607b57",
+        "canonical_lf_sha256": "7d1209d0d81b313ccf1f420b3c4789ea18e8e97fd9f1b331a3484ca837607b57",
+        "canonical_logical_sha256": "ea076c0d3adb5181fd01f976303a0d6700526baaecbcb0effd07b76a78eac3ef"
+      },
+      "total_lines": 119,
+      "total_records_audited": 119,
+      "raw_exact_duplicates": {
+        "unique_texts": 119,
+        "duplicate_rows": 0,
+        "duplicate_groups": 0,
+        "uniqueness_ratio": 1.0
+      },
+      "normalized_exact_duplicates": {
+        "unique_texts": 119,
+        "duplicate_rows": 0,
+        "duplicate_groups": 0,
+        "uniqueness_ratio": 1.0
+      },
+      "template_equivalent_records": {
+        "unique_templates": 119,
+        "duplicate_rows": 0,
+        "duplicate_groups": 0,
+        "template_redundancy_ratio": 0.0
+      },
+      "near_duplicates": {
+        "threshold_jaccard_3gram": 0.85,
+        "template_variant_near_dup_pairs": 0,
+        "semantically_similar_distinct_pairs": 0,
+        "sample_near_dups": [],
+        "sample_semantic_pairs": []
+      },
+      "raw_label_conflicts": {
+        "conflicting_category_groups": 0,
+        "conflicting_priority_groups": 0,
+        "conflicting_language_groups": 0,
+        "conflicting_escalation_groups": 0,
+        "total_conflicting_groups": 0,
+        "conflict_details_sample": []
+      },
+      "normalized_label_conflicts": {
+        "conflicting_category_groups": 0,
+        "conflicting_priority_groups": 0,
+        "conflicting_language_groups": 0,
+        "conflicting_escalation_groups": 0,
+        "total_conflicting_groups": 0,
+        "conflict_details_sample": []
+      },
+      "effective_sample_size": {
+        "rows": 119,
+        "unique_raw_texts": 119,
+        "unique_normalized_texts": 119,
+        "independent_template_groups": 119,
+        "category_support_by_unique_group": {
+          "account_access": 12,
+          "account_closure": 6,
+          "billing": 13,
+          "delivery_issue": 8,
+          "fraud_report": 9,
+          "general_query": 7,
+          "order_cancel": 9,
+          "order_tracking": 7,
+          "password_reset": 10,
+          "payment_failure": 7,
+          "product_complaint": 8,
+          "refund_request": 3,
+          "subscription": 8,
+          "technical_issue": 12
+        },
+        "priority_support_by_unique_group": {
+          "critical": 9,
+          "high": 45,
+          "low": 23,
+          "medium": 42
+        }
+      },
+      "diversity": {
+        "row_count": 119,
+        "vocabulary_size": 967,
+        "total_tokens": 1788,
+        "type_token_ratio": 0.5408,
+        "unique_char_3grams": 3288,
+        "char_3gram_diversity_ratio": 0.3701,
+        "unique_char_5grams": 6676,
+        "unique_templates": 119,
+        "template_compression_ratio": 1.0,
+        "word_length_distribution": {
+          "mean": 14.9,
+          "std": 2.59,
+          "min": 5,
+          "p25": 13.0,
+          "median": 15.0,
+          "p75": 16.0,
+          "max": 21
+        },
+        "char_length_distribution": {
+          "mean": 76.88,
+          "min": 24,
+          "median": 78.0,
+          "max": 99
+        },
+        "duplicate_concentration": {
+          "top5_texts_share": 0.042,
+          "top10_texts_share": 0.084,
+          "max_single_text_repeats": 1
+        },
+        "category_counts": {
+          "account_access": 12,
+          "account_closure": 6,
+          "billing": 13,
+          "delivery_issue": 8,
+          "fraud_report": 9,
+          "general_query": 7,
+          "order_cancel": 9,
+          "order_tracking": 7,
+          "password_reset": 10,
+          "payment_failure": 7,
+          "product_complaint": 8,
+          "refund_request": 3,
+          "subscription": 8,
+          "technical_issue": 12
+        },
+        "category_normalized_entropy": 0.9818,
+        "priority_counts": {
+          "critical": 9,
+          "high": 45,
+          "low": 23,
+          "medium": 42
+        },
+        "priority_normalized_entropy": 0.9004,
+        "language_counts": {
+          "english": 20,
+          "hindi": 52,
+          "hinglish": 47
+        },
+        "language_normalized_entropy": 0.9361
+      }
+    },
+    "data/v5_commercial_subset/multilingual/train.jsonl": {
+      "file": "data/v5_commercial_subset/multilingual/train.jsonl",
+      "hashes": {
+        "raw_sha256": "995f3ddb62db21a882adbb5a6abaf3bd1517cd6148926def54b2ced2bff1c713",
+        "canonical_lf_sha256": "995f3ddb62db21a882adbb5a6abaf3bd1517cd6148926def54b2ced2bff1c713",
+        "canonical_logical_sha256": "cb0eb224d6ae4a013925d8390647a5540fb4dfd7116be1eaadae82d4156b35ef"
+      },
+      "total_lines": 150,
+      "total_records_audited": 150,
+      "raw_exact_duplicates": {
+        "unique_texts": 150,
+        "duplicate_rows": 0,
+        "duplicate_groups": 0,
+        "uniqueness_ratio": 1.0
+      },
+      "normalized_exact_duplicates": {
+        "unique_texts": 150,
+        "duplicate_rows": 0,
+        "duplicate_groups": 0,
+        "uniqueness_ratio": 1.0
+      },
+      "template_equivalent_records": {
+        "unique_templates": 150,
+        "duplicate_rows": 0,
+        "duplicate_groups": 0,
+        "template_redundancy_ratio": 0.0
+      },
+      "near_duplicates": {
+        "threshold_jaccard_3gram": 0.85,
+        "template_variant_near_dup_pairs": 0,
+        "semantically_similar_distinct_pairs": 0,
+        "sample_near_dups": [],
+        "sample_semantic_pairs": []
+      },
+      "raw_label_conflicts": {
+        "conflicting_category_groups": 0,
+        "conflicting_priority_groups": 0,
+        "conflicting_language_groups": 0,
+        "conflicting_escalation_groups": 0,
+        "total_conflicting_groups": 0,
+        "conflict_details_sample": []
+      },
+      "normalized_label_conflicts": {
+        "conflicting_category_groups": 0,
+        "conflicting_priority_groups": 0,
+        "conflicting_language_groups": 0,
+        "conflicting_escalation_groups": 0,
+        "total_conflicting_groups": 0,
+        "conflict_details_sample": []
+      },
+      "effective_sample_size": {
+        "rows": 150,
+        "unique_raw_texts": 150,
+        "unique_normalized_texts": 150,
+        "independent_template_groups": 150,
+        "category_support_by_unique_group": {
+          "account_access": 7,
+          "account_closure": 13,
+          "billing": 7,
+          "delivery_issue": 13,
+          "fraud_report": 11,
+          "general_query": 13,
+          "order_cancel": 9,
+          "order_tracking": 11,
+          "password_reset": 11,
+          "payment_failure": 8,
+          "product_complaint": 12,
+          "refund_request": 14,
+          "subscription": 12,
+          "technical_issue": 9
+        },
+        "priority_support_by_unique_group": {
+          "critical": 13,
+          "high": 43,
+          "low": 30,
+          "medium": 64
+        }
+      },
+      "diversity": {
+        "row_count": 150,
+        "vocabulary_size": 1072,
+        "total_tokens": 2228,
+        "type_token_ratio": 0.4811,
+        "unique_char_3grams": 3583,
+        "char_3gram_diversity_ratio": 0.3234,
+        "unique_char_5grams": 7813,
+        "unique_templates": 150,
+        "template_compression_ratio": 1.0,
+        "word_length_distribution": {
+          "mean": 14.73,
+          "std": 3.46,
+          "min": 5,
+          "p25": 13.0,
+          "median": 15.0,
+          "p75": 16.0,
+          "max": 40
+        },
+        "char_length_distribution": {
+          "mean": 76.16,
+          "min": 22,
+          "median": 77.0,
+          "max": 223
+        },
+        "duplicate_concentration": {
+          "top5_texts_share": 0.0333,
+          "top10_texts_share": 0.0667,
+          "max_single_text_repeats": 1
+        },
+        "category_counts": {
+          "account_access": 7,
+          "account_closure": 13,
+          "billing": 7,
+          "delivery_issue": 13,
+          "fraud_report": 11,
+          "general_query": 13,
+          "order_cancel": 9,
+          "order_tracking": 11,
+          "password_reset": 11,
+          "payment_failure": 8,
+          "product_complaint": 12,
+          "refund_request": 14,
+          "subscription": 12,
+          "technical_issue": 9
+        },
+        "category_normalized_entropy": 0.9913,
+        "priority_counts": {
+          "critical": 13,
+          "high": 43,
+          "low": 30,
+          "medium": 64
+        },
+        "priority_normalized_entropy": 0.9056,
+        "language_counts": {
+          "english": 27,
+          "hindi": 75,
+          "hinglish": 48
+        },
+        "language_normalized_entropy": 0.9283
+      }
+    },
+    "data/v5_commercial_subset/multilingual/val.jsonl": {
+      "file": "data/v5_commercial_subset/multilingual/val.jsonl",
+      "hashes": {
+        "raw_sha256": "fd8fcc8d7d49abb4e5e6b83d7263e308d11053c2d942035898a5eb262b21717c",
+        "canonical_lf_sha256": "fd8fcc8d7d49abb4e5e6b83d7263e308d11053c2d942035898a5eb262b21717c",
+        "canonical_logical_sha256": "9e1a1dc4a3caf25aad2d04f297ee80136980540eb3cc7e7eca011b3f186ba312"
+      },
+      "total_lines": 34,
+      "total_records_audited": 34,
+      "raw_exact_duplicates": {
+        "unique_texts": 34,
+        "duplicate_rows": 0,
+        "duplicate_groups": 0,
+        "uniqueness_ratio": 1.0
+      },
+      "normalized_exact_duplicates": {
+        "unique_texts": 34,
+        "duplicate_rows": 0,
+        "duplicate_groups": 0,
+        "uniqueness_ratio": 1.0
+      },
+      "template_equivalent_records": {
+        "unique_templates": 34,
+        "duplicate_rows": 0,
+        "duplicate_groups": 0,
+        "template_redundancy_ratio": 0.0
+      },
+      "near_duplicates": {
+        "threshold_jaccard_3gram": 0.85,
+        "template_variant_near_dup_pairs": 0,
+        "semantically_similar_distinct_pairs": 0,
+        "sample_near_dups": [],
+        "sample_semantic_pairs": []
+      },
+      "raw_label_conflicts": {
+        "conflicting_category_groups": 0,
+        "conflicting_priority_groups": 0,
+        "conflicting_language_groups": 0,
+        "conflicting_escalation_groups": 0,
+        "total_conflicting_groups": 0,
+        "conflict_details_sample": []
+      },
+      "normalized_label_conflicts": {
+        "conflicting_category_groups": 0,
+        "conflicting_priority_groups": 0,
+        "conflicting_language_groups": 0,
+        "conflicting_escalation_groups": 0,
+        "total_conflicting_groups": 0,
+        "conflict_details_sample": []
+      },
+      "effective_sample_size": {
+        "rows": 34,
+        "unique_raw_texts": 34,
+        "unique_normalized_texts": 34,
+        "independent_template_groups": 34,
+        "category_support_by_unique_group": {
+          "account_access": 3,
+          "account_closure": 4,
+          "billing": 2,
+          "delivery_issue": 2,
+          "fraud_report": 2,
+          "general_query": 2,
+          "order_cancel": 5,
+          "order_tracking": 3,
+          "password_reset": 1,
+          "payment_failure": 2,
+          "product_complaint": 3,
+          "refund_request": 3,
+          "subscription": 1,
+          "technical_issue": 1
+        },
+        "priority_support_by_unique_group": {
+          "critical": 2,
+          "high": 14,
+          "low": 4,
+          "medium": 14
+        }
+      },
+      "diversity": {
+        "row_count": 34,
+        "vocabulary_size": 353,
+        "total_tokens": 516,
+        "type_token_ratio": 0.6841,
+        "unique_char_3grams": 1500,
+        "char_3gram_diversity_ratio": 0.5974,
+        "unique_char_5grams": 2143,
+        "unique_templates": 34,
+        "template_compression_ratio": 1.0,
+        "word_length_distribution": {
+          "mean": 15.0,
+          "std": 2.5,
+          "min": 10,
+          "p25": 13.0,
+          "median": 15.0,
+          "p75": 17.0,
+          "max": 21
+        },
+        "char_length_distribution": {
+          "mean": 76.03,
+          "min": 57,
+          "median": 77.0,
+          "max": 103
+        },
+        "duplicate_concentration": {
+          "top5_texts_share": 0.1471,
+          "top10_texts_share": 0.2941,
+          "max_single_text_repeats": 1
+        },
+        "category_counts": {
+          "account_access": 3,
+          "account_closure": 4,
+          "billing": 2,
+          "delivery_issue": 2,
+          "fraud_report": 2,
+          "general_query": 2,
+          "order_cancel": 5,
+          "order_tracking": 3,
+          "password_reset": 1,
+          "payment_failure": 2,
+          "product_complaint": 3,
+          "refund_request": 3,
+          "subscription": 1,
+          "technical_issue": 1
+        },
+        "category_normalized_entropy": 0.9606,
+        "priority_counts": {
+          "critical": 2,
+          "high": 14,
+          "low": 4,
+          "medium": 14
+        },
+        "priority_normalized_entropy": 0.8289,
+        "language_counts": {
+          "english": 3,
+          "hindi": 17,
+          "hinglish": 14
+        },
+        "language_normalized_entropy": 0.843
+      }
+    },
+    "data/v5_commercial_subset/natural/cal.jsonl": {
+      "file": "data/v5_commercial_subset/natural/cal.jsonl",
+      "hashes": {
+        "raw_sha256": "3720e78a6aa6b63463cb7bd6d2358a03cc9fc313df6afd1328e29f1a7ddd65ae",
+        "canonical_lf_sha256": "3720e78a6aa6b63463cb7bd6d2358a03cc9fc313df6afd1328e29f1a7ddd65ae",
+        "canonical_logical_sha256": "13e8fdbc6dbda1fbb26f75fd4921eb6c2c6058522af7498a53e5a14ae26a2ce7"
+      },
+      "total_lines": 174,
+      "total_records_audited": 174,
+      "raw_exact_duplicates": {
+        "unique_texts": 174,
+        "duplicate_rows": 0,
+        "duplicate_groups": 0,
+        "uniqueness_ratio": 1.0
+      },
+      "normalized_exact_duplicates": {
+        "unique_texts": 174,
+        "duplicate_rows": 0,
+        "duplicate_groups": 0,
+        "uniqueness_ratio": 1.0
+      },
+      "template_equivalent_records": {
+        "unique_templates": 174,
+        "duplicate_rows": 0,
+        "duplicate_groups": 0,
+        "template_redundancy_ratio": 0.0
+      },
+      "near_duplicates": {
+        "threshold_jaccard_3gram": 0.85,
+        "template_variant_near_dup_pairs": 0,
+        "semantically_similar_distinct_pairs": 0,
+        "sample_near_dups": [],
+        "sample_semantic_pairs": []
+      },
+      "raw_label_conflicts": {
+        "conflicting_category_groups": 0,
+        "conflicting_priority_groups": 0,
+        "conflicting_language_groups": 0,
+        "conflicting_escalation_groups": 0,
+        "total_conflicting_groups": 0,
+        "conflict_details_sample": []
+      },
+      "normalized_label_conflicts": {
+        "conflicting_category_groups": 0,
+        "conflicting_priority_groups": 0,
+        "conflicting_language_groups": 0,
+        "conflicting_escalation_groups": 0,
+        "total_conflicting_groups": 0,
+        "conflict_details_sample": []
+      },
+      "effective_sample_size": {
+        "rows": 174,
+        "unique_raw_texts": 174,
+        "unique_normalized_texts": 174,
+        "independent_template_groups": 174,
+        "category_support_by_unique_group": {
+          "account_access": 12,
+          "billing": 45,
+          "delivery_issue": 9,
+          "fraud_report": 23,
+          "general_query": 16,
+          "order_cancel": 1,
+          "order_tracking": 17,
+          "password_reset": 8,
+          "payment_failure": 21,
+          "refund_request": 15,
+          "subscription": 2,
+          "technical_issue": 5
+        },
+        "priority_support_by_unique_group": {
+          "critical": 20,
+          "high": 45,
+          "low": 33,
+          "medium": 76
+        }
+      },
+      "diversity": {
+        "row_count": 174,
+        "vocabulary_size": 778,
+        "total_tokens": 3452,
+        "type_token_ratio": 0.2254,
+        "unique_char_3grams": 1935,
+        "char_3gram_diversity_ratio": 0.1108,
+        "unique_char_5grams": 7054,
+        "unique_templates": 174,
+        "template_compression_ratio": 1.0,
+        "word_length_distribution": {
+          "mean": 19.55,
+          "std": 19.03,
+          "min": 4,
+          "p25": 8.0,
+          "median": 11.0,
+          "p75": 22.75,
+          "max": 85
+        },
+        "char_length_distribution": {
+          "mean": 104.99,
+          "min": 21,
+          "median": 53.0,
+          "max": 475
+        },
+        "duplicate_concentration": {
+          "top5_texts_share": 0.0287,
+          "top10_texts_share": 0.0575,
+          "max_single_text_repeats": 1
+        },
+        "category_counts": {
+          "account_access": 12,
+          "billing": 45,
+          "delivery_issue": 9,
+          "fraud_report": 23,
+          "general_query": 16,
+          "order_cancel": 1,
+          "order_tracking": 17,
+          "password_reset": 8,
+          "payment_failure": 21,
+          "refund_request": 15,
+          "subscription": 2,
+          "technical_issue": 5
+        },
+        "category_normalized_entropy": 0.8308,
+        "priority_counts": {
+          "critical": 20,
+          "high": 45,
+          "low": 33,
+          "medium": 76
+        },
+        "priority_normalized_entropy": 0.9201,
+        "language_counts": {
+          "english": 174
+        },
+        "language_normalized_entropy": -0.0
+      }
+    },
+    "data/v5_commercial_subset/natural/test.jsonl": {
+      "file": "data/v5_commercial_subset/natural/test.jsonl",
+      "hashes": {
+        "raw_sha256": "b550ea640295f47b9b4a47c917a7d26a34c44c749e1bdb1be5487c8a8127a39a",
+        "canonical_lf_sha256": "b550ea640295f47b9b4a47c917a7d26a34c44c749e1bdb1be5487c8a8127a39a",
+        "canonical_logical_sha256": "6038bc8495fc5a647852e34f2ccdfc322200f3a62b66b12f2ccaa19ae76a47a9"
+      },
+      "total_lines": 522,
+      "total_records_audited": 522,
+      "raw_exact_duplicates": {
+        "unique_texts": 522,
+        "duplicate_rows": 0,
+        "duplicate_groups": 0,
+        "uniqueness_ratio": 1.0
+      },
+      "normalized_exact_duplicates": {
+        "unique_texts": 522,
+        "duplicate_rows": 0,
+        "duplicate_groups": 0,
+        "uniqueness_ratio": 1.0
+      },
+      "template_equivalent_records": {
+        "unique_templates": 522,
+        "duplicate_rows": 0,
+        "duplicate_groups": 0,
+        "template_redundancy_ratio": 0.0
+      },
+      "near_duplicates": {
+        "threshold_jaccard_3gram": 0.85,
+        "template_variant_near_dup_pairs": 0,
+        "semantically_similar_distinct_pairs": 0,
+        "sample_near_dups": [],
+        "sample_semantic_pairs": []
+      },
+      "raw_label_conflicts": {
+        "conflicting_category_groups": 0,
+        "conflicting_priority_groups": 0,
+        "conflicting_language_groups": 0,
+        "conflicting_escalation_groups": 0,
+        "total_conflicting_groups": 0,
+        "conflict_details_sample": []
+      },
+      "normalized_label_conflicts": {
+        "conflicting_category_groups": 0,
+        "conflicting_priority_groups": 0,
+        "conflicting_language_groups": 0,
+        "conflicting_escalation_groups": 0,
+        "total_conflicting_groups": 0,
+        "conflict_details_sample": []
+      },
+      "effective_sample_size": {
+        "rows": 522,
+        "unique_raw_texts": 522,
+        "unique_normalized_texts": 522,
+        "independent_template_groups": 522,
+        "category_support_by_unique_group": {
+          "account_access": 41,
+          "account_closure": 28,
+          "billing": 103,
+          "delivery_issue": 46,
+          "fraud_report": 49,
+          "general_query": 32,
+          "order_cancel": 37,
+          "order_tracking": 27,
+          "password_reset": 37,
+          "payment_failure": 22,
+          "refund_request": 37,
+          "subscription": 29,
+          "technical_issue": 34
+        },
+        "priority_support_by_unique_group": {
+          "critical": 47,
+          "high": 119,
+          "low": 110,
+          "medium": 246
+        }
+      },
+      "diversity": {
+        "row_count": 522,
+        "vocabulary_size": 1293,
+        "total_tokens": 10096,
+        "type_token_ratio": 0.1281,
+        "unique_char_3grams": 2502,
+        "char_3gram_diversity_ratio": 0.0496,
+        "unique_char_5grams": 12370,
+        "unique_templates": 522,
+        "template_compression_ratio": 1.0,
+        "word_length_distribution": {
+          "mean": 19.02,
+          "std": 18.78,
+          "min": 2,
+          "p25": 8.0,
+          "median": 11.0,
+          "p75": 21.75,
+          "max": 88
+        },
+        "char_length_distribution": {
+          "mean": 101.0,
+          "min": 19,
+          "median": 51.5,
+          "max": 479
+        },
+        "duplicate_concentration": {
+          "top5_texts_share": 0.0096,
+          "top10_texts_share": 0.0192,
+          "max_single_text_repeats": 1
+        },
+        "category_counts": {
+          "account_access": 41,
+          "account_closure": 28,
+          "billing": 103,
+          "delivery_issue": 46,
+          "fraud_report": 49,
+          "general_query": 32,
+          "order_cancel": 37,
+          "order_tracking": 27,
+          "password_reset": 37,
+          "payment_failure": 22,
+          "refund_request": 37,
+          "subscription": 29,
+          "technical_issue": 34
+        },
+        "category_normalized_entropy": 0.9368,
+        "priority_counts": {
+          "critical": 47,
+          "high": 119,
+          "low": 110,
+          "medium": 246
+        },
+        "priority_normalized_entropy": 0.892,
+        "language_counts": {
+          "english": 522
+        },
+        "language_normalized_entropy": -0.0
+      }
+    },
+    "data/v5_commercial_subset/natural/test_future_time.jsonl": {
+      "file": "data/v5_commercial_subset/natural/test_future_time.jsonl",
+      "hashes": {
+        "raw_sha256": "cab35cd43be368ee032e9b9a4e71b01f653e0016f5e075c037f3f4c5a0a777db",
+        "canonical_lf_sha256": "cab35cd43be368ee032e9b9a4e71b01f653e0016f5e075c037f3f4c5a0a777db",
+        "canonical_logical_sha256": "4c24cfbabf6920a7078bdc0fb0512a9d2c27e9014e6bf249385119653b657e9a"
+      },
+      "total_lines": 197,
+      "total_records_audited": 197,
+      "raw_exact_duplicates": {
+        "unique_texts": 197,
+        "duplicate_rows": 0,
+        "duplicate_groups": 0,
+        "uniqueness_ratio": 1.0
+      },
+      "normalized_exact_duplicates": {
+        "unique_texts": 197,
+        "duplicate_rows": 0,
+        "duplicate_groups": 0,
+        "uniqueness_ratio": 1.0
+      },
+      "template_equivalent_records": {
+        "unique_templates": 197,
+        "duplicate_rows": 0,
+        "duplicate_groups": 0,
+        "template_redundancy_ratio": 0.0
+      },
+      "near_duplicates": {
+        "threshold_jaccard_3gram": 0.85,
+        "template_variant_near_dup_pairs": 0,
+        "semantically_similar_distinct_pairs": 3,
+        "sample_near_dups": [],
+        "sample_semantic_pairs": [
+          {
+            "id_a": "v5_nat_cfpb_7229662",
+            "id_b": "v5_nat_cfpb_7464173",
+            "text_a": "I did not initiate these Accounts and I believe they are fraudulent. I am requesting that you take a",
+            "text_b": "I did not initiate these inquiries, and I believe they are fraudulent. I am requesting that you take",
+            "jaccard_3gram": 0.9267,
+            "same_template_skeleton": false,
+            "same_category": true,
+            "same_priority": true
+          },
+          {
+            "id_a": "v5_nat_cfpb_7344332",
+            "id_b": "v5_nat_cfpb_7537282",
+            "text_a": "By the provisions of the Fair Credit Reporting Act, I am submitting this complaint to request that t",
+            "text_b": "By the provisions of the Fair Credit Reporting Act, I am submitting this complaint to request that t",
+            "jaccard_3gram": 0.8621,
+            "same_template_skeleton": false,
+            "same_category": true,
+            "same_priority": true
+          },
+          {
+            "id_a": "v5_nat_cfpb_7725430",
+            "id_b": "v5_nat_cfpb_7276474",
+            "text_a": "The existence of a derogatory rating on my account is causing me significant concern. I am deeply wo",
+            "text_b": "The presence of a derogatory rating on my account is causing me great concern. I am deeply worried a",
+            "jaccard_3gram": 0.8539,
+            "same_template_skeleton": false,
+            "same_category": true,
+            "same_priority": true
+          }
+        ]
+      },
+      "raw_label_conflicts": {
+        "conflicting_category_groups": 0,
+        "conflicting_priority_groups": 0,
+        "conflicting_language_groups": 0,
+        "conflicting_escalation_groups": 0,
+        "total_conflicting_groups": 0,
+        "conflict_details_sample": []
+      },
+      "normalized_label_conflicts": {
+        "conflicting_category_groups": 0,
+        "conflicting_priority_groups": 0,
+        "conflicting_language_groups": 0,
+        "conflicting_escalation_groups": 0,
+        "total_conflicting_groups": 0,
+        "conflict_details_sample": []
+      },
+      "effective_sample_size": {
+        "rows": 197,
+        "unique_raw_texts": 197,
+        "unique_normalized_texts": 197,
+        "independent_template_groups": 197,
+        "category_support_by_unique_group": {
+          "account_access": 9,
+          "account_closure": 3,
+          "billing": 129,
+          "fraud_report": 52,
+          "payment_failure": 4
+        },
+        "priority_support_by_unique_group": {
+          "critical": 46,
+          "high": 51,
+          "medium": 100
+        }
+      },
+      "diversity": {
+        "row_count": 197,
+        "vocabulary_size": 1223,
+        "total_tokens": 8800,
+        "type_token_ratio": 0.139,
+        "unique_char_3grams": 2469,
+        "char_3gram_diversity_ratio": 0.051,
+        "unique_char_5grams": 11108,
+        "unique_templates": 197,
+        "template_compression_ratio": 1.0,
+        "word_length_distribution": {
+          "mean": 44.76,
+          "std": 21.11,
+          "min": 5,
+          "p25": 28.0,
+          "median": 43.0,
+          "p75": 61.0,
+          "max": 97
+        },
+        "char_length_distribution": {
+          "mean": 255.71,
+          "min": 44,
+          "median": 252.0,
+          "max": 477
+        },
+        "duplicate_concentration": {
+          "top5_texts_share": 0.0254,
+          "top10_texts_share": 0.0508,
+          "max_single_text_repeats": 1
+        },
+        "category_counts": {
+          "account_access": 9,
+          "account_closure": 3,
+          "billing": 129,
+          "fraud_report": 52,
+          "payment_failure": 4
+        },
+        "category_normalized_entropy": 0.3458,
+        "priority_counts": {
+          "critical": 46,
+          "high": 51,
+          "medium": 100
+        },
+        "priority_normalized_entropy": 0.7456,
+        "language_counts": {
+          "english": 197
+        },
+        "language_normalized_entropy": -0.0
+      }
+    },
+    "data/v5_commercial_subset/natural/test_unseen_org.jsonl": {
+      "file": "data/v5_commercial_subset/natural/test_unseen_org.jsonl",
+      "hashes": {
+        "raw_sha256": "5549ca0a7429eff1fa6e2a6e85145a09271e801a6bd7425915b078304547e805",
+        "canonical_lf_sha256": "5549ca0a7429eff1fa6e2a6e85145a09271e801a6bd7425915b078304547e805",
+        "canonical_logical_sha256": "6fe140287727827d4d2f78bceea13fccf631fea6e4b868152fe077ddc5b50bc9"
+      },
+      "total_lines": 128,
+      "total_records_audited": 128,
+      "raw_exact_duplicates": {
+        "unique_texts": 128,
+        "duplicate_rows": 0,
+        "duplicate_groups": 0,
+        "uniqueness_ratio": 1.0
+      },
+      "normalized_exact_duplicates": {
+        "unique_texts": 128,
+        "duplicate_rows": 0,
+        "duplicate_groups": 0,
+        "uniqueness_ratio": 1.0
+      },
+      "template_equivalent_records": {
+        "unique_templates": 128,
+        "duplicate_rows": 0,
+        "duplicate_groups": 0,
+        "template_redundancy_ratio": 0.0
+      },
+      "near_duplicates": {
+        "threshold_jaccard_3gram": 0.85,
+        "template_variant_near_dup_pairs": 0,
+        "semantically_similar_distinct_pairs": 2,
+        "sample_near_dups": [],
+        "sample_semantic_pairs": [
+          {
+            "id_a": "v5_nat_cfpb_6035537",
+            "id_b": "v5_nat_cfpb_6275698",
+            "text_a": "accordance with the Fair Credit Reporting act XXXX Account XXXX, has violated my rights. 5 U.S.C 168",
+            "text_b": "In accordance with the fair credit Reporting act [REDACTED] has violated my rights. 15 USC 1681 Sect",
+            "jaccard_3gram": 0.8521,
+            "same_template_skeleton": false,
+            "same_category": true,
+            "same_priority": true
+          },
+          {
+            "id_a": "v5_nat_cfpb_5538719",
+            "id_b": "v5_nat_cfpb_6275698",
+            "text_a": "In accordance with the fair credit Reporting act XXXX Account # XXXX, has violetad my rights. 15USC ",
+            "text_b": "In accordance with the fair credit Reporting act [REDACTED] has violated my rights. 15 USC 1681 Sect",
+            "jaccard_3gram": 0.8711,
+            "same_template_skeleton": false,
+            "same_category": true,
+            "same_priority": true
+          }
+        ]
+      },
+      "raw_label_conflicts": {
+        "conflicting_category_groups": 0,
+        "conflicting_priority_groups": 0,
+        "conflicting_language_groups": 0,
+        "conflicting_escalation_groups": 0,
+        "total_conflicting_groups": 0,
+        "conflict_details_sample": []
+      },
+      "normalized_label_conflicts": {
+        "conflicting_category_groups": 0,
+        "conflicting_priority_groups": 0,
+        "conflicting_language_groups": 0,
+        "conflicting_escalation_groups": 0,
+        "total_conflicting_groups": 0,
+        "conflict_details_sample": []
+      },
+      "effective_sample_size": {
+        "rows": 128,
+        "unique_raw_texts": 128,
+        "unique_normalized_texts": 128,
+        "independent_template_groups": 128,
+        "category_support_by_unique_group": {
+          "account_access": 15,
+          "account_closure": 7,
+          "billing": 67,
+          "fraud_report": 27,
+          "payment_failure": 11,
+          "refund_request": 1
+        },
+        "priority_support_by_unique_group": {
+          "critical": 25,
+          "high": 46,
+          "medium": 57
+        }
+      },
+      "diversity": {
+        "row_count": 128,
+        "vocabulary_size": 1171,
+        "total_tokens": 6712,
+        "type_token_ratio": 0.1745,
+        "unique_char_3grams": 2438,
+        "char_3gram_diversity_ratio": 0.0687,
+        "unique_char_5grams": 10631,
+        "unique_templates": 128,
+        "template_compression_ratio": 1.0,
+        "word_length_distribution": {
+          "mean": 51.31,
+          "std": 21.62,
+          "min": 10,
+          "p25": 29.0,
+          "median": 54.0,
+          "p75": 71.0,
+          "max": 87
+        },
+        "char_length_distribution": {
+          "mean": 285.72,
+          "min": 61,
+          "median": 299.0,
+          "max": 475
+        },
+        "duplicate_concentration": {
+          "top5_texts_share": 0.0391,
+          "top10_texts_share": 0.0781,
+          "max_single_text_repeats": 1
+        },
+        "category_counts": {
+          "account_access": 15,
+          "account_closure": 7,
+          "billing": 67,
+          "fraud_report": 27,
+          "payment_failure": 11,
+          "refund_request": 1
+        },
+        "category_normalized_entropy": 0.5025,
+        "priority_counts": {
+          "critical": 25,
+          "high": 46,
+          "medium": 57
+        },
+        "priority_normalized_entropy": 0.7553,
+        "language_counts": {
+          "english": 128
+        },
+        "language_normalized_entropy": -0.0
+      }
+    },
+    "data/v5_commercial_subset/natural/train.jsonl": {
+      "file": "data/v5_commercial_subset/natural/train.jsonl",
+      "hashes": {
+        "raw_sha256": "94185f7b215c04eec4ce548ad5f654fd5af11896a09150f7c79419d842c5e2a9",
+        "canonical_lf_sha256": "94185f7b215c04eec4ce548ad5f654fd5af11896a09150f7c79419d842c5e2a9",
+        "canonical_logical_sha256": "d47a7a5293608ef60e21022fa6b2aedc5efce5f32d3de6a83ed5ac758048fd22"
+      },
+      "total_lines": 606,
+      "total_records_audited": 606,
+      "raw_exact_duplicates": {
+        "unique_texts": 606,
+        "duplicate_rows": 0,
+        "duplicate_groups": 0,
+        "uniqueness_ratio": 1.0
+      },
+      "normalized_exact_duplicates": {
+        "unique_texts": 606,
+        "duplicate_rows": 0,
+        "duplicate_groups": 0,
+        "uniqueness_ratio": 1.0
+      },
+      "template_equivalent_records": {
+        "unique_templates": 606,
+        "duplicate_rows": 0,
+        "duplicate_groups": 0,
+        "template_redundancy_ratio": 0.0
+      },
+      "near_duplicates": {
+        "threshold_jaccard_3gram": 0.85,
+        "template_variant_near_dup_pairs": 0,
+        "semantically_similar_distinct_pairs": 4,
+        "sample_near_dups": [],
+        "sample_semantic_pairs": [
+          {
+            "id_a": "v5_nat_cfpb_5656951",
+            "id_b": "v5_nat_cfpb_5651718",
+            "text_a": "XXXX accordance with the fair credit reporting act XX/XX/XXXX account # XXXX XXXXXX/XX/XXXX, # XXXX ",
+            "text_b": "In fair accordance with the fair credit act XXXX Account # XXXX from [REDACTED] and also account # X",
+            "jaccard_3gram": 0.8805,
+            "same_template_skeleton": false,
+            "same_category": true,
+            "same_priority": true
+          },
+          {
+            "id_a": "v5_nat_cfpb_5656951",
+            "id_b": "v5_nat_cfpb_5679416",
+            "text_a": "XXXX accordance with the fair credit reporting act XX/XX/XXXX account # XXXX XXXXXX/XX/XXXX, # XXXX ",
+            "text_b": "In accordance with the Fair Credit Reporting act [REDACTED] account # [REDACTED] account # [REDACTED",
+            "jaccard_3gram": 0.9252,
+            "same_template_skeleton": false,
+            "same_category": true,
+            "same_priority": true
+          },
+          {
+            "id_a": "v5_nat_cfpb_5651718",
+            "id_b": "v5_nat_cfpb_5679416",
+            "text_a": "In fair accordance with the fair credit act XXXX Account # XXXX from [REDACTED] and also account # X",
+            "text_b": "In accordance with the Fair Credit Reporting act [REDACTED] account # [REDACTED] account # [REDACTED",
+            "jaccard_3gram": 0.8978,
+            "same_template_skeleton": false,
+            "same_category": true,
+            "same_priority": true
+          },
+          {
+            "id_a": "v5_nat_cfpb_3107710",
+            "id_b": "v5_nat_cfpb_3093855",
+            "text_a": "My loan payments were always sent on time. I keep explaining this to Equifax but they keep on saying",
+            "text_b": "My loan payments were always sent on time. I keep explaining this to Equifax and XXXX but they keep ",
+            "jaccard_3gram": 0.917,
+            "same_template_skeleton": false,
+            "same_category": true,
+            "same_priority": true
+          }
+        ]
+      },
+      "raw_label_conflicts": {
+        "conflicting_category_groups": 0,
+        "conflicting_priority_groups": 0,
+        "conflicting_language_groups": 0,
+        "conflicting_escalation_groups": 0,
+        "total_conflicting_groups": 0,
+        "conflict_details_sample": []
+      },
+      "normalized_label_conflicts": {
+        "conflicting_category_groups": 0,
+        "conflicting_priority_groups": 0,
+        "conflicting_language_groups": 0,
+        "conflicting_escalation_groups": 0,
+        "total_conflicting_groups": 0,
+        "conflict_details_sample": []
+      },
+      "effective_sample_size": {
+        "rows": 606,
+        "unique_raw_texts": 606,
+        "unique_normalized_texts": 606,
+        "independent_template_groups": 606,
+        "category_support_by_unique_group": {
+          "account_access": 40,
+          "account_closure": 50,
+          "billing": 163,
+          "delivery_issue": 33,
+          "fraud_report": 54,
+          "general_query": 22,
+          "order_cancel": 36,
+          "order_tracking": 32,
+          "password_reset": 38,
+          "payment_failure": 20,
+          "refund_request": 33,
+          "subscription": 36,
+          "technical_issue": 49
+        },
+        "priority_support_by_unique_group": {
+          "critical": 47,
+          "high": 168,
+          "low": 118,
+          "medium": 273
+        }
+      },
+      "diversity": {
+        "row_count": 606,
+        "vocabulary_size": 1563,
+        "total_tokens": 13784,
+        "type_token_ratio": 0.1134,
+        "unique_char_3grams": 2783,
+        "char_3gram_diversity_ratio": 0.0397,
+        "unique_char_5grams": 15021,
+        "unique_templates": 606,
+        "template_compression_ratio": 1.0,
+        "word_length_distribution": {
+          "mean": 22.41,
+          "std": 21.73,
+          "min": 3,
+          "p25": 8.0,
+          "median": 12.0,
+          "p75": 28.0,
+          "max": 93
+        },
+        "char_length_distribution": {
+          "mean": 121.0,
+          "min": 20,
+          "median": 58.0,
+          "max": 480
+        },
+        "duplicate_concentration": {
+          "top5_texts_share": 0.0083,
+          "top10_texts_share": 0.0165,
+          "max_single_text_repeats": 1
+        },
+        "category_counts": {
+          "account_access": 40,
+          "account_closure": 50,
+          "billing": 163,
+          "delivery_issue": 33,
+          "fraud_report": 54,
+          "general_query": 22,
+          "order_cancel": 36,
+          "order_tracking": 32,
+          "password_reset": 38,
+          "payment_failure": 20,
+          "refund_request": 33,
+          "subscription": 36,
+          "technical_issue": 49
+        },
+        "category_normalized_entropy": 0.8987,
+        "priority_counts": {
+          "critical": 47,
+          "high": 168,
+          "low": 118,
+          "medium": 273
+        },
+        "priority_normalized_entropy": 0.8885,
+        "language_counts": {
+          "english": 606
+        },
+        "language_normalized_entropy": -0.0
+      }
+    },
+    "data/v5_commercial_subset/natural/val.jsonl": {
+      "file": "data/v5_commercial_subset/natural/val.jsonl",
+      "hashes": {
+        "raw_sha256": "2bf268ee7d5a3359016530a42e0b54b67b1d0779142c3a76f2c36f5e2391f080",
+        "canonical_lf_sha256": "2bf268ee7d5a3359016530a42e0b54b67b1d0779142c3a76f2c36f5e2391f080",
+        "canonical_logical_sha256": "bc5e034e04a54bc9430ea768e657d5098797a7a457b6d60129ce70ebaea27b57"
+      },
+      "total_lines": 219,
+      "total_records_audited": 219,
+      "raw_exact_duplicates": {
+        "unique_texts": 219,
+        "duplicate_rows": 0,
+        "duplicate_groups": 0,
+        "uniqueness_ratio": 1.0
+      },
+      "normalized_exact_duplicates": {
+        "unique_texts": 219,
+        "duplicate_rows": 0,
+        "duplicate_groups": 0,
+        "uniqueness_ratio": 1.0
+      },
+      "template_equivalent_records": {
+        "unique_templates": 219,
+        "duplicate_rows": 0,
+        "duplicate_groups": 0,
+        "template_redundancy_ratio": 0.0
+      },
+      "near_duplicates": {
+        "threshold_jaccard_3gram": 0.85,
+        "template_variant_near_dup_pairs": 0,
+        "semantically_similar_distinct_pairs": 0,
+        "sample_near_dups": [],
+        "sample_semantic_pairs": []
+      },
+      "raw_label_conflicts": {
+        "conflicting_category_groups": 0,
+        "conflicting_priority_groups": 0,
+        "conflicting_language_groups": 0,
+        "conflicting_escalation_groups": 0,
+        "total_conflicting_groups": 0,
+        "conflict_details_sample": []
+      },
+      "normalized_label_conflicts": {
+        "conflicting_category_groups": 0,
+        "conflicting_priority_groups": 0,
+        "conflicting_language_groups": 0,
+        "conflicting_escalation_groups": 0,
+        "total_conflicting_groups": 0,
+        "conflict_details_sample": []
+      },
+      "effective_sample_size": {
+        "rows": 219,
+        "unique_raw_texts": 219,
+        "unique_normalized_texts": 219,
+        "independent_template_groups": 219,
+        "category_support_by_unique_group": {
+          "account_access": 22,
+          "account_closure": 2,
+          "billing": 53,
+          "delivery_issue": 10,
+          "fraud_report": 28,
+          "general_query": 26,
+          "order_cancel": 5,
+          "order_tracking": 18,
+          "password_reset": 6,
+          "payment_failure": 26,
+          "refund_request": 9,
+          "subscription": 8,
+          "technical_issue": 6
+        },
+        "priority_support_by_unique_group": {
+          "critical": 26,
+          "high": 54,
+          "low": 50,
+          "medium": 89
+        }
+      },
+      "diversity": {
+        "row_count": 219,
+        "vocabulary_size": 843,
+        "total_tokens": 4036,
+        "type_token_ratio": 0.2089,
+        "unique_char_3grams": 2011,
+        "char_3gram_diversity_ratio": 0.0998,
+        "unique_char_5grams": 7598,
+        "unique_templates": 219,
+        "template_compression_ratio": 1.0,
+        "word_length_distribution": {
+          "mean": 18.07,
+          "std": 17.54,
+          "min": 3,
+          "p25": 8.0,
+          "median": 11.0,
+          "p75": 20.0,
+          "max": 83
+        },
+        "char_length_distribution": {
+          "mean": 96.08,
+          "min": 20,
+          "median": 53.0,
+          "max": 468
+        },
+        "duplicate_concentration": {
+          "top5_texts_share": 0.0228,
+          "top10_texts_share": 0.0457,
+          "max_single_text_repeats": 1
+        },
+        "category_counts": {
+          "account_access": 22,
+          "account_closure": 2,
+          "billing": 53,
+          "delivery_issue": 10,
+          "fraud_report": 28,
+          "general_query": 26,
+          "order_cancel": 5,
+          "order_tracking": 18,
+          "password_reset": 6,
+          "payment_failure": 26,
+          "refund_request": 9,
+          "subscription": 8,
+          "technical_issue": 6
+        },
+        "category_normalized_entropy": 0.8593,
+        "priority_counts": {
+          "critical": 26,
+          "high": 54,
+          "low": 50,
+          "medium": 89
+        },
+        "priority_normalized_entropy": 0.9387,
+        "language_counts": {
+          "english": 219
         },
         "language_normalized_entropy": -0.0
       }

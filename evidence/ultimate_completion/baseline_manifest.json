@@ -1,0 +1,21 @@
+{
+  "schema_version": "ultimate_completion_baseline_manifest_v1",
+  "generated_at_utc": "2026-12-27T06:23:24.035105+00:00",
+  "base_main_sha": "b4ead4061b9f6c9e5197c00e3b3c9ab4828453a8",
+  "base_main_ci_run_id": 51984315881,
+  "base_main_codeql_run_id": 51984315875,
+  "prs_merged_on_baseline": [
+    "#57 (httpx 0.29.0)",
+    "#63 (torch bound)",
+    "#66 (ultimate closure)",
+    "#67 (python docker digest)"
+  ],
+  "open_prs_on_baseline": 0,
+  "feature_branch": "feat/nexus-slm-final-completion",
+  "head_sha": "b4ead4061b9f6c9e5197c00e3b3c9ab4828453a8",
+  "initial_local_working_tree_stash": "stash@{0}: preserve initial uncommitted changes from feat/nexus-slm-ultimate-closure before creating feat/nexus-slm-final-completion",
+  "dataset_v5_manifest_sha256": "955436759b2b570689d0b2bb862c57210dbae53448fc9df9083ee8fe795d5d5c",
+  "dataset_v5_commercial_manifest_sha256": "68eb3a621c3eb5ef41907c1b99915cc82fdcd79d6909253eeccc135a7bb5d68c",
+  "registry_sha256": "b8293fa54be437ca1dd412ceb9e1344389a3965be92e7cd323fd338a06f85e60",
+  "kaggle_access_status": "VERIFIED_LIVE_VIA_KAGGLE_API_TOKEN (KGAT_ Bearer token; 2x Tesla T4 available)"
+}
