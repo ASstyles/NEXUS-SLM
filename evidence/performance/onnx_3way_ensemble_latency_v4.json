@@ -1,0 +1,111 @@
+{
+  "schema_version": "onnx_3way_ensemble_latency_v4",
+  "generated_at_utc": "2026-12-27T18:23:43.377699+00:00",
+  "hardware": {
+    "platform": "Windows-10-10.0.26300-SP0",
+    "processor": "Intel64 Family 6 Model 154 Stepping 3, GenuineIntel",
+    "cpu_count_logical": 12,
+    "torch_version": "2.14.1+cpu",
+    "onnxruntime_version": "1.23.2",
+    "threads_per_session": 4
+  },
+  "calibration_temperatures_ml_cal": {
+    "v3_arm3_dapt_s42": 1.3335,
+    "muril_cls_s42": 1.1069
+  },
+  "tfidf_fit_seconds": 10.596,
+  "ensembles_end_to_end_with_policy_and_json": {
+    "v3_40_muril_40_tfidf_20__fp32__sequential": {
+      "n_measured": 120,
+      "p50_ms": 79.911,
+      "p95_ms": 161.626,
+      "p99_ms": 208.413,
+      "mean_ms": 90.793,
+      "throughput_req_per_sec": 11.01,
+      "rss_before_mb": 4353.03,
+      "rss_after_mb": 4358.11,
+      "passes_g6_cpu_150ms": false,
+      "combined_onnx_disk_mb": 1964.34,
+      "weights": {
+        "v3_arm3": 0.4,
+        "muril": 0.4,
+        "tfidf_norm_lr": 0.2
+      },
+      "mode": "sequential",
+      "includes_json_serialization": true,
+      "includes_layer_a_and_b_policy": true,
+      "ml_test_macro_f1_s42": 0.805,
+      "ml_test_ece_s42": 0.1993,
+      "hr70_fn_policy_on": 0
+    },
+    "v3_40_muril_40_tfidf_20__fp32__parallel_2t": {
+      "n_measured": 120,
+      "p50_ms": 125.965,
+      "p95_ms": 415.643,
+      "p99_ms": 622.024,
+      "mean_ms": 173.242,
+      "throughput_req_per_sec": 5.77,
+      "rss_before_mb": 4369.98,
+      "rss_after_mb": 4372.21,
+      "passes_g6_cpu_150ms": false,
+      "combined_onnx_disk_mb": 1964.34,
+      "weights": {
+        "v3_arm3": 0.4,
+        "muril": 0.4,
+        "tfidf_norm_lr": 0.2
+      },
+      "mode": "parallel_2t",
+      "includes_json_serialization": true,
+      "includes_layer_a_and_b_policy": true,
+      "ml_test_macro_f1_s42": 0.805,
+      "ml_test_ece_s42": 0.1993,
+      "hr70_fn_policy_on": 0
+    },
+    "v3_50_muril_50__fp32__sequential": {
+      "n_measured": 120,
+      "p50_ms": 107.871,
+      "p95_ms": 245.837,
+      "p99_ms": 328.661,
+      "mean_ms": 121.327,
+      "throughput_req_per_sec": 8.24,
+      "rss_before_mb": 4372.04,
+      "rss_after_mb": 4372.05,
+      "passes_g6_cpu_150ms": false,
+      "combined_onnx_disk_mb": 1964.34,
+      "weights": {
+        "v3_arm3": 0.5,
+        "muril": 0.5,
+        "tfidf_norm_lr": 0.0
+      },
+      "mode": "sequential",
+      "includes_json_serialization": true,
+      "includes_layer_a_and_b_policy": true,
+      "ml_test_macro_f1_s42": 0.7932,
+      "ml_test_ece_s42": 0.1245,
+      "hr70_fn_policy_on": 0
+    },
+    "v3_50_muril_50__fp32__parallel_2t": {
+      "n_measured": 120,
+      "p50_ms": 129.874,
+      "p95_ms": 285.965,
+      "p99_ms": 495.413,
+      "mean_ms": 161.794,
+      "throughput_req_per_sec": 6.18,
+      "rss_before_mb": 4372.25,
+      "rss_after_mb": 3038.9,
+      "passes_g6_cpu_150ms": false,
+      "combined_onnx_disk_mb": 1964.34,
+      "weights": {
+        "v3_arm3": 0.5,
+        "muril": 0.5,
+        "tfidf_norm_lr": 0.0
+      },
+      "mode": "parallel_2t",
+      "includes_json_serialization": true,
+      "includes_layer_a_and_b_policy": true,
+      "ml_test_macro_f1_s42": 0.7932,
+      "ml_test_ece_s42": 0.1245,
+      "hr70_fn_policy_on": 0
+    }
+  }
+}
