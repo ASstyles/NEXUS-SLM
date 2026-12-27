@@ -193,3 +193,58 @@ Before promoting any dataset version to `FROZEN`:
   - **PATCH:** Withdrawal deletions, PII re-redaction, or typo/adjudication fixes (with immutable diff log referencing removed IDs only).
 - **Frozen Split Rule:** Historical evaluation sets (`data/v5/` and released `fp_v*.0.0` test splits) are **read-only and immutable**. Never silently overwrite historical splits or SHA-256 manifests.
 - **Required Release Artifacts:** `manifest.json` (with per-file SHA-256, origin_class counts, language/script matrix, license breakdown), `DATASET_CARD.md`, `CHANGELOG.md`, `qa_audit_report.json`, and automated test confirming zero restricted/unverified rows.
+
+---
+
+## 12. Data-Provider Outreach Draft & Commercial Acquisition Checklist (DO NOT SEND WITHOUT AUTHORIZATION)
+
+### 12.1 Dataset Acquisition & Commercial Acceptance Checklist
+Before any external dataset enters `data/v5_commercial_subset/` or a future `fp_v*.0.0` commercial corpus:
+- [ ] Publisher identity, repository URL, and immutable commit SHA / snapshot hash recorded.
+- [ ] Explicit license text verified directly on upstream source (no inferred or missing license tags; `LICENSE_UNVERIFIED`, `CC-BY-NC-*`, and scraped ToS-restricted sources blocked by `src/data/commercial_guard.py`).
+- [ ] Commercial model-training rights AND weight-redistribution terms explicitly confirmed (separate from raw text redistribution).
+- [ ] Attribution/notice wording captured for `data/NOTICE.md` and `docs/legal/THIRD_PARTY_ATTRIBUTION.md`.
+- [ ] Personal-data risk audited (zero unredacted phone, email, UPI, PAN, Aadhaar, card, OTP, password).
+- [ ] Origin class tagged accurately (`authentic_first_party`, `elicited_human`, or `synthetic_generated` — synthetic never mixed into real-public eval!).
+- [ ] Written counsel sign-off recorded on `docs/legal/LEGAL_SIGNOFF_TEMPLATE.md` before flipping `legal_review_completed=true`.
+
+### 12.2 Draft Inquiry to Upstream Dataset Maintainers (License Clarification)
+```text
+Subject: License Clarification Request for Commercial Research Use — [Dataset Name, e.g., ai4bharat/IndicSentiment]
+
+Dear [Maintainer / Organization],
+
+We maintain NEXUS-SLM (https://github.com/ASstyles/NEXUS-SLM), an Apache-2.0 customer-support triage and safety-escalation research project covering English, Devanagari Hindi, and Romanized Hinglish.
+
+Our automated license audit flagged [Dataset Name] at commit [COMMIT_SHA] as having no explicit SPDX/license tag in its Hugging Face card or README. Currently, we have strictly isolated all records derived from it out of our commercial-candidate subset (`LICENSE_UNVERIFIED`).
+
+Could you confirm:
+1. The exact license governing the dataset (e.g., MIT, Apache-2.0, CC-BY-4.0, CC-BY-NC-4.0)?
+2. Whether commercial fine-tuning and redistribution of trained model weights are permitted, and what attribution text is required?
+3. Whether any upstream scraped or third-party restrictions remain?
+
+If no permissive commercial license applies, we will keep the dataset excluded and replace those rows with consented first-party data.
+
+Thank you for your guidance.
+[Data Governance Lead Name, Affiliation, Official Contact Email]
+```
+
+### 12.3 Draft Inquiry to Commercial Data Vendors / Partner Support Teams
+```text
+Subject: Request for Licensed, De-Identified Hindi & Hinglish Customer-Support Corpus (Commercial Rights)
+
+Dear [Organization / Data Partnerships Team],
+
+We are sourcing a small, high-quality, lawfully licensed Hindi (Devanagari) and Romanized Hinglish customer-support ticket corpus (target: >=1,500-5,000 messages) spanning e-commerce, billing, payments, delivery, account access, and fraud/safety escalations.
+
+Mandatory acceptance criteria:
+- Lawful origin (explicit customer opt-in or original contributor IP assignment; zero scraped social/e-commerce reviews)
+- Two-stage de-identification with documented zero-PII audit
+- Explicit written license covering commercial model training, evaluation, and redistribution of trained model weights
+- Compliance alignment with India DPDP Act 2023 (and GDPR where applicable), including withdrawal/erasure token handling
+
+Please share licensing terms, sample schema (no unredacted PII), language distribution, and pricing if available.
+
+Best regards,
+[Data Governance Lead Name, Affiliation, Official Contact Email]
+```

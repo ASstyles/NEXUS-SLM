@@ -1,6 +1,6 @@
 {
   "schema_version": "external_readiness_v1",
-  "generated_at_utc": "2026-12-27T09:24:00+00:00",
+  "generated_at_utc": "2026-12-27T16:22:00+00:00",
   "repository": "https://github.com/ASstyles/NEXUS-SLM",
   "policy": "Automated local tests may NEVER set external human, legal, partner-shadow, or full promotion gates to PASS_VERIFIED without verified external evidence matching canonical artifacts.",
   "allowed_statuses": [
@@ -122,8 +122,15 @@
         "best_historical_v1_arm4_5seed_ml_f1": 0.7804,
         "best_verified_5seed_ensemble_equal_hing_muril_ml_f1": 0.7938,
         "best_verified_5seed_ensemble_std_sample": 0.0093,
-        "best_verified_5seed_ensemble_gap_to_target": -0.0562,
+        "best_verified_5seed_calibrated_ensemble_v3_ml_f1": 0.8118,
+        "best_verified_5seed_calibrated_ensemble_v3_std_sample": 0.0241,
+        "val_selected_5seed_ensemble_v3_ml_f1": 0.7999,
+        "best_verified_5seed_ensemble_gap_to_target": -0.0382,
         "best_historical_v1_arm4_gap_to_target": -0.0696,
+        "onnx_fp32_ensemble_g6_pass": true,
+        "onnx_fp32_hing_muril_parallel_p95_ms": 118.345,
+        "onnx_fp32_v3_muril_sequential_p95_ms": 146.013,
+        "v5_exposure_status": "BENCHMARK_REPORTED_NOT_BLIND",
         "final_model_status": "EXPERIMENTAL_NOT_PROMOTED",
         "ml_train_rows": 277,
         "ml_test_rows": 190,
@@ -140,9 +147,121 @@
         "G8 external human validation & shadow pilot completion"
       ],
       "blockers": [
-        "Best verified 5-seed ensemble (equal_hing_muril: 0.7938 ± 0.0093; V1 arm4 single-model: 0.7804; baseline: 0.7347) remains below 0.8500 target; sequential PyTorch CPU P95 ~233 ms exceeds G6 without ONNX export; V1/V2/V3 fail G5 hr70 hrc_056 when Devanagari fallback is disabled; G8 external gates remain incomplete."
+        "Best verified 5-seed calibrated ensemble (ens_v3_40_muril_40_tfidf_20: 0.8118 ± 0.0241; ValBal #1 ens_v3_muril_hing_equal: 0.7999 ± 0.0135; prior equal_hing_muril soft vote: 0.7938; V1 arm4: 0.7804; baseline: 0.7347) remains -0.0382 below 0.8500 target; ML ECE (0.070-0.089) exceeds 0.05; v5_multilingual_test is BENCHMARK_REPORTED_NOT_BLIND; Hinglish ml_train has 0 account_access rows; G8 external gates remain incomplete."
       ],
-      "next_required_action": "Run cloud T4 5-seed probability ensembles (hing_roberta + muril + indicbert_v2 + xlmr) with ONNX FP32 latency verification, collect authentic labeled HI/HG data per docs/data/FIRST_PARTY_COLLECTION_PROTOCOL.md, and retain heuristic_fallback_v3 until all G1-G8 gates pass."
+      "next_required_action": "Collect authentic double-annotated EN/HI/HG data (filling the Hinglish account_access/tail gap) under docs/research/INDEPENDENT_EVALUATION_PROTOCOL_V6.md, run cloud T4 5-seed training (local RTX 2050 thermally aborts at 94C), and retain heuristic_fallback_v3 until all G1-G8 gates pass."
+    },
+    "safety_gate": {
+      "status": "IMPLEMENTED_NOT_EXTERNALLY_VALIDATED",
+      "evidence_reference": "evidence/safety_eval/safety_tier_eval_report_v2.json",
+      "last_verified_commit": "a1e9ebd5445f9af5ee0091dbc90918d0aa9c3d2a",
+      "last_verification_timestamp": "2026-12-27T16:20:00+00:00",
+      "quantitative_progress": {
+        "blind_independent_evaluation_completed": false,
+        "dev_probe_critical_recall": 1.0,
+        "dev_probe_n": 9,
+        "validation_synthetic_critical_recall": 1.0,
+        "validation_synthetic_n": 25,
+        "post_freeze_internal_critical_recall_fb_on": 0.9231,
+        "post_freeze_internal_critical_fn_fb_on": 1,
+        "post_freeze_internal_benign_fpr_fb_on": 0.2,
+        "post_freeze_internal_n": 18
+      },
+      "acceptance_criteria": [
+        "Independent third-party blind safety evaluation completed (EN/HI/Hinglish)",
+        "0 critical safety false negatives across self-harm, fraud, physical hazard, privacy, and prompt injection",
+        "Bounded benign FPR and verified Layer A/B/C OR-gate non-suppression"
+      ],
+      "external_dependencies": [
+        "Independent safety red-team reviewers producing blind V6 safety test cohort"
+      ],
+      "blockers": [
+        "blind_independent_evaluation_completed=false; post-freeze internal probe set shows 1 paraphrase miss (12/13 recall) and 1 benign slang FP (20% FPR)."
+      ],
+      "next_required_action": "Commission independent third-party EN/HI/HG blind safety cohort under docs/research/INDEPENDENT_EVALUATION_PROTOCOL_V6.md without patching post-freeze probes."
+    },
+    "model_promotion": {
+      "status": "BLOCKED_EXTERNAL",
+      "evidence_reference": "models/registry.json",
+      "last_verified_commit": "a1e9ebd5445f9af5ee0091dbc90918d0aa9c3d2a",
+      "last_verification_timestamp": "2026-12-27T16:20:00+00:00",
+      "quantitative_progress": {
+        "active_default_engine": "heuristic_fallback_v3",
+        "neural_models_promoted": 0,
+        "experimental_neural_candidates": 4
+      },
+      "acceptance_criteria": [
+        "A neural candidate passes ALL G1-G8 gates in docs/MODEL_PROMOTION_POLICY.md",
+        "No safety regression, CPU P95 <= 150 ms, 5-seed reproducibility, G8 human & shadow complete"
+      ],
+      "external_dependencies": [
+        "G8 human evaluation (600 annotations) & partner shadow pilot (5,000 tickets / 14 days)",
+        "Expanded authentic HI/HG data & independent blind V6 evaluation"
+      ],
+      "blockers": [
+        "0 neural models promoted; heuristic_fallback_v3 remains authoritative active runtime."
+      ],
+      "next_required_action": "Retain heuristic_fallback_v3 until a neural candidate satisfies all G1-G8 gates simultaneously."
+    },
+    "ci_pipeline": {
+      "status": "PARTIALLY_COMPLETE",
+      "evidence_reference": ".github/dependabot.yml",
+      "last_verified_commit": "2b384b5b78fd82adf3dd737635ba3a6411036cb1",
+      "last_verification_timestamp": "2026-12-27T17:45:00+00:00",
+      "quantitative_progress": {
+        "main_ci_run_id": 52123866294,
+        "main_ci_conclusion": "success",
+        "codeql_run_id": 52123866291,
+        "codeql_conclusion": "success",
+        "branch_push_ci_run_id": 52142010966,
+        "branch_push_ci_conclusion": "success",
+        "branch_push_codeql_run_id": 52142010822,
+        "branch_push_codeql_conclusion": "success",
+        "dependabot_pip_run_id": 52123873844,
+        "dependabot_pip_update_id": 1826900519,
+        "dependabot_pip_conclusion": "failure",
+        "dependabot_pip_root_cause": "hashin.PackageError: No data found for version 2.16.0+cpu against pypi.org when Dependabot attempted to update torch 2.15.0+cpu in autogenerated requirements-lock.txt",
+        "dependabot_pip_fix_applied_in_pr": 72,
+        "dependabot_other_ecosystems_success": 4
+      },
+      "acceptance_criteria": [
+        "Main CI Python 3.10-3.13, Neural, ONNX/llama.cpp, Redis 7.4, Lockfile, Trivy, Docker, Dashboard passing",
+        "CodeQL Python & JS/TS passing",
+        "All Dependabot ecosystems (pip, npm, docker, github-actions) succeeding"
+      ],
+      "external_dependencies": [
+        "Merge PR #72 and trigger/observe the next live Dependabot pip run on main"
+      ],
+      "blockers": [
+        "Root pip Dependabot run 52123873844 (Update #1826900519) failed on a1e9ebd due to hashin.PackageError on torch 2.16.0+cpu in requirements-lock.txt; fix excludes only the autogenerated lockfile in .github/dependabot.yml (keeping pyproject.toml, requirements-*.txt, and torch scanned, while CI lockfile-verification rebuilds & pip-audits the lockfile weekly)."
+      ],
+      "next_required_action": "Merge PR #72 after review, then verify the next Dependabot pip run on main passes while keeping torch & pyproject.toml monitored."
+    },
+    "clean_clone_reproducibility": {
+      "status": "IMPLEMENTED_NOT_EXTERNALLY_VALIDATED",
+      "evidence_reference": "models/artifact_manifest.json",
+      "last_verified_commit": "a1e9ebd5445f9af5ee0091dbc90918d0aa9c3d2a",
+      "last_verification_timestamp": "2026-12-27T16:20:00+00:00",
+      "quantitative_progress": {
+        "public_git_weight_files_count": 0,
+        "dependency_specs_synced": 19,
+        "fallback_model_loaded_flag": false,
+        "fallback_is_trained_model_flag": false,
+        "fallback_confidence_value": null,
+        "production_default_admin_key_present": false
+      },
+      "acceptance_criteria": [
+        "Fresh clone installs reproducibly from lockfile on Python 3.10-3.13",
+        "Production startup fails closed without strong NEXUS_ADMIN_KEY",
+        "Missing weights explicitly report deterministic_heuristic_fallback, is_trained_model=false, confidence=null"
+      ],
+      "external_dependencies": [
+        "Fresh isolated network-connected PyPI install verification (verified in GitHub Actions lockfile-verification job)"
+      ],
+      "blockers": [
+        "Local offline sandbox cannot perform a fresh remote PyPI install; local checkout checks passed (fallback metadata, manifest SHA-256, dependency sync)."
+      ],
+      "next_required_action": "Verify lockfile-verification CI job passes on the PR head commit."
     }
   }
 }

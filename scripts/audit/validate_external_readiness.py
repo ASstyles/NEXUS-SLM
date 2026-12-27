@@ -159,6 +159,44 @@ def validate_external_readiness(
     if str(ml["quantitative_progress"].get("final_model_status", "")) != final_status:
         errors.append(f"multilingual_generalization: final_model_status mismatch (claim={ml['quantitative_progress'].get('final_model_status')}, actual={final_status})")
 
+    # Optional expanded governance areas (backwards-compatible when absent in minimal fixtures)
+    if "safety_gate" in areas:
+        sg = areas["safety_gate"]
+        if sg.get("status") not in ALLOWED_STATUSES:
+            errors.append(f"safety_gate: invalid status '{sg.get('status')}'")
+        ev_sg = repo_root / str(sg.get("evidence_reference") or "")
+        if not ev_sg.is_file():
+            errors.append(f"safety_gate: evidence_reference does not exist: '{sg.get('evidence_reference')}'")
+        else:
+            srep = json.loads(ev_sg.read_text(encoding="utf-8"))
+            if sg.get("status") == "PASS_VERIFIED" and not bool(srep.get("blind_independent_evaluation_completed", False)):
+                errors.append("safety_gate: CANNOT be PASS_VERIFIED before blind_independent_evaluation_completed=true")
+
+    if "model_promotion" in areas:
+        mp = areas["model_promotion"]
+        if mp.get("status") not in ALLOWED_STATUSES:
+            errors.append(f"model_promotion: invalid status '{mp.get('status')}'")
+        ev_mp = repo_root / str(mp.get("evidence_reference") or "")
+        if not ev_mp.is_file():
+            errors.append(f"model_promotion: evidence_reference does not exist: '{mp.get('evidence_reference')}'")
+        else:
+            reg_rows = json.loads(ev_mp.read_text(encoding="utf-8"))
+            promoted_neural = [
+                r for r in reg_rows
+                if r.get("lifecycle_state") == "APPROVED" and "heuristic" not in str(r.get("version", "")).lower()
+            ]
+            if mp.get("status") == "PASS_VERIFIED" and not promoted_neural:
+                errors.append("model_promotion: CANNOT be PASS_VERIFIED with 0 promoted neural models")
+
+    for opt_key in ("ci_pipeline", "clean_clone_reproducibility"):
+        if opt_key in areas:
+            entry_opt = areas[opt_key]
+            if entry_opt.get("status") not in ALLOWED_STATUSES:
+                errors.append(f"{opt_key}: invalid status '{entry_opt.get('status')}'")
+            ev_opt = repo_root / str(entry_opt.get("evidence_reference") or "")
+            if not ev_opt.is_file():
+                errors.append(f"{opt_key}: evidence_reference does not exist: '{entry_opt.get('evidence_reference')}'")
+
     return errors
 
 
@@ -176,7 +214,7 @@ def main() -> int:
         return 1
     data = json.loads(args.path.read_text(encoding="utf-8"))
     print("External readiness state VALID:")
-    for k in REQUIRED_AREAS:
+    for k in data["areas"]:
         print(f"  - {k}: {data['areas'][k]['status']}")
     return 0
 

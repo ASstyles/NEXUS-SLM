@@ -97,6 +97,7 @@ experiments/reproduced/
 experiments/artifacts/training_runs/
 experiments/artifacts/v2_models/
 experiments/artifacts/shadow_local_sim/
+experiments/artifacts/research_v5/logits_cache/
 notebooks/kaggle_clean_v2_bundle/
 monitoring/telemetry.jsonl
 monitoring/telemetry_eval_archive.jsonl

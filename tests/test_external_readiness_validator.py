@@ -35,6 +35,18 @@ def _seed_fake_repo(tmp_path: Path) -> Path:
         json.dumps({"final_model_status": "EXPERIMENTAL_NOT_PROMOTED", "candidates": {"baseline": {"all_gates_pass": False}}}),
         encoding="utf-8",
     )
+    (tmp_path / "evidence" / "safety_eval").mkdir(parents=True)
+    (tmp_path / "evidence" / "safety_eval" / "safety_tier_eval_report_v2.json").write_text(
+        json.dumps({"blind_independent_evaluation_completed": False}),
+        encoding="utf-8",
+    )
+    (tmp_path / "models" / "registry.json").write_text(
+        json.dumps([{"version": "heuristic_fallback_v3", "lifecycle_state": "APPROVED"}]),
+        encoding="utf-8",
+    )
+    (tmp_path / ".github" / "workflows").mkdir(parents=True)
+    (tmp_path / ".github" / "workflows" / "ci.yml").write_text("name: ci\n", encoding="utf-8")
+    (tmp_path / "models" / "artifact_manifest.json").write_text(json.dumps({}), encoding="utf-8")
     return tmp_path
 
 
@@ -57,7 +69,9 @@ def test_validator_blocks_premature_pass_verified_across_all_4_areas(tmp_path: P
     assert "g8_shadow_deployment: CANNOT be PASS_VERIFIED" in joined
     assert "commercial_legal_clearance: CANNOT be PASS_VERIFIED" in joined
     assert "multilingual_generalization: CANNOT be PASS_VERIFIED" in joined
-    assert len(errs) >= 4
+    assert "safety_gate: CANNOT be PASS_VERIFIED" in joined
+    assert "model_promotion: CANNOT be PASS_VERIFIED" in joined
+    assert len(errs) >= 6
 
 
 def test_validator_blocks_publication_enabled_without_legal_signoff(tmp_path: Path) -> None:
