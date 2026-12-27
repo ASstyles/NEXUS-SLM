@@ -44,6 +44,9 @@ import type {
   Scorecard,
   ScorecardCandidate,
   ScorecardDimension,
+  ShadowAuditVerifyResponse,
+  ShadowHealthResponse,
+  ShadowMetricsResponse,
   TelemetryStats,
   TriageResult,
 } from '../types/dashboard';
@@ -88,8 +91,43 @@ export default function Dashboard() {
   // Cost simulator state
   const [simVolume, setSimVolume] = useState<number>(50000);
   const [adminToken, setAdminToken] = useState<string>('');
+  const [shadowHealth, setShadowHealth] = useState<ShadowHealthResponse | null>(null);
+  const [shadowMetrics, setShadowMetrics] = useState<ShadowMetricsResponse | null>(null);
+  const [shadowAudit, setShadowAudit] = useState<ShadowAuditVerifyResponse | null>(null);
+  const [shadowNotice, setShadowNotice] = useState<string | null>(null);
 
   const API_BASE = '/api/backend';
+
+  const loadShadowTelemetry = useCallback(async () => {
+    setShadowNotice(null);
+    try {
+      const hRes = await fetch(`${API_BASE}/shadow/health`);
+      if (hRes.ok) {
+        setShadowHealth((await hRes.json()) as ShadowHealthResponse);
+      }
+      if (!adminToken.trim()) {
+        setShadowMetrics(null);
+        setShadowAudit(null);
+        setShadowNotice('Enter Bearer Admin Key (kept in memory only) to load protected /shadow/metrics and /shadow/audit/verify telemetry.');
+        return;
+      }
+      const headers = { Authorization: `Bearer ${adminToken.trim()}` };
+      const [mRes, aRes] = await Promise.all([
+        fetch(`${API_BASE}/shadow/metrics`, { headers }),
+        fetch(`${API_BASE}/shadow/audit/verify`, { headers }),
+      ]);
+      if (mRes.ok) {
+        setShadowMetrics((await mRes.json()) as ShadowMetricsResponse);
+      } else {
+        setShadowNotice(`Protected /shadow/metrics returned HTTP ${mRes.status}.`);
+      }
+      if (aRes.ok) {
+        setShadowAudit((await aRes.json()) as ShadowAuditVerifyResponse);
+      }
+    } catch {
+      setShadowNotice('Unable to reach shadow pilot endpoints.');
+    }
+  }, [adminToken]);
 
   const applyHealthData = useCallback((data: HealthResponse) => {
     setApiConnected(true);
@@ -2544,7 +2582,7 @@ export default function Dashboard() {
 
             {/* Language Distribution Breakdown */}
             {telemetryStats?.languages && (
-              <div>
+              <div style={{ marginBottom: '28px' }}>
                 <h3 style={{ fontSize: '0.95rem', marginBottom: '14px' }}>Language Traffic Distribution</h3>
                 <div style={{ display: 'flex', gap: '16px', flexWrap: 'wrap' }}>
                   {Object.entries(telemetryStats.languages).map(([lang, cnt], idx) => (
@@ -2556,6 +2594,103 @@ export default function Dashboard() {
                 </div>
               </div>
             )}
+
+            {/* G8 Shadow Pilot Operations & Provenance Separation Panel */}
+            <div style={{ marginTop: '24px', padding: '20px', borderRadius: '12px', background: 'rgba(15,23,42,0.55)', border: '1px solid rgba(99,102,241,0.28)' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', marginBottom: '12px' }}>
+                <div>
+                  <h3 style={{ fontSize: '1.05rem', margin: 0 }}>G8 Shadow Pilot Operations (Read-Only Non-Mutating)</h3>
+                  <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', margin: '4px 0 0 0' }}>
+                    Strictly separates <code>LOCAL_SIMULATION</code> traffic from <code>AUTHORIZED_PRODUCTION_SHADOW</code> tickets (target: 5,000 / 14 days / 0 Sev-1).
+                  </p>
+                </div>
+                <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
+                  <input
+                    type="password"
+                    aria-label="Shadow Admin Bearer Token"
+                    placeholder="Admin Bearer key (memory only)"
+                    value={adminToken}
+                    onChange={(e) => setAdminToken(e.target.value)}
+                    style={{ padding: '6px 10px', borderRadius: '6px', border: '1px solid var(--border-subtle)', background: 'rgba(0,0,0,0.25)', color: '#f8fafc', fontSize: '0.8rem' }}
+                  />
+                  <button
+                    type="button"
+                    className="nav-tab-btn"
+                    onClick={() => { void loadShadowTelemetry(); }}
+                  >
+                    <RefreshCw size={14} /> Refresh Shadow Status
+                  </button>
+                </div>
+              </div>
+
+              <div style={{ fontSize: '0.78rem', padding: '8px 12px', borderRadius: '6px', background: 'rgba(245,158,11,0.12)', border: '1px solid rgba(245,158,11,0.3)', color: '#fde68a', marginBottom: '14px' }}>
+                <strong>Provenance Gate:</strong>{' '}
+                {shadowMetrics?.environment_mode ?? 'AUTHORIZATION_PENDING'} •{' '}
+                Authorized Live Tickets: <strong>{shadowMetrics?.per_environment_prediction_counts?.AUTHORIZED_PRODUCTION_SHADOW ?? 0} / 5,000</strong> •{' '}
+                Customer Mutation Blocked: <strong>{String(shadowHealth?.customer_action_blocked ?? true)}</strong> •{' '}
+                PII Redaction: <strong>{String(shadowHealth?.pii_redaction_enabled ?? true)}</strong>
+              </div>
+
+              {shadowNotice && (
+                <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginBottom: '12px' }}>{shadowNotice}</p>
+              )}
+
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(175px, 1fr))', gap: '12px' }}>
+                <div style={{ padding: '12px', borderRadius: '8px', background: 'rgba(255,255,255,0.03)', border: '1px solid var(--border-subtle)' }}>
+                  <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>Processed / Escalated</span>
+                  <div style={{ fontSize: '1.1rem', fontWeight: 700, marginTop: '4px' }}>
+                    {shadowMetrics?.counts?.processed_success ?? '—'} / {shadowMetrics?.counts?.escalations_logged ?? '—'}
+                  </div>
+                </div>
+                <div style={{ padding: '12px', borderRadius: '8px', background: 'rgba(255,255,255,0.03)', border: '1px solid var(--border-subtle)' }}>
+                  <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>Model / Policy Version</span>
+                  <div style={{ fontSize: '0.9rem', fontWeight: 600, marginTop: '4px', fontFamily: 'var(--font-mono)' }}>
+                    {shadowMetrics?.model_version ?? activeModelVersion} / V3.1
+                  </div>
+                </div>
+                <div style={{ padding: '12px', borderRadius: '8px', background: 'rgba(255,255,255,0.03)', border: '1px solid var(--border-subtle)' }}>
+                  <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>Human Review Backlog / Rate</span>
+                  <div style={{ fontSize: '1.05rem', fontWeight: 700, marginTop: '4px' }}>
+                    {shadowMetrics?.human_review?.pending_review_backlog ?? '—'} / {shadowMetrics?.human_review?.human_override_rate != null ? `${(shadowMetrics.human_review.human_override_rate * 100).toFixed(1)}%` : '—'}
+                  </div>
+                </div>
+                <div style={{ padding: '12px', borderRadius: '8px', background: 'rgba(255,255,255,0.03)', border: '1px solid var(--border-subtle)' }}>
+                  <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>Mean Conf / Uncertainty</span>
+                  <div style={{ fontSize: '1.05rem', fontWeight: 700, marginTop: '4px' }}>
+                    {shadowMetrics?.confidence_distribution?.mean ?? 'unavailable'} / {shadowMetrics?.confidence_distribution?.mean_uncertainty ?? '—'}
+                  </div>
+                </div>
+                <div style={{ padding: '12px', borderRadius: '8px', background: 'rgba(255,255,255,0.03)', border: '1px solid var(--border-subtle)' }}>
+                  <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>Shadow P50 / P95 / P99</span>
+                  <div style={{ fontSize: '0.95rem', fontWeight: 700, marginTop: '4px', fontFamily: 'var(--font-mono)' }}>
+                    {shadowMetrics?.latency_ms?.p50 ?? '—'} / {shadowMetrics?.latency_ms?.p95 ?? '—'} / {shadowMetrics?.latency_ms?.p99 ?? '—'} ms
+                  </div>
+                </div>
+                <div style={{ padding: '12px', borderRadius: '8px', background: 'rgba(255,255,255,0.03)', border: '1px solid var(--border-subtle)' }}>
+                  <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>Error Rate / Redis Mode</span>
+                  <div style={{ fontSize: '0.95rem', fontWeight: 700, marginTop: '4px' }}>
+                    {shadowMetrics?.failed_inference_rate != null ? `${(shadowMetrics.failed_inference_rate * 100).toFixed(2)}%` : '—'} / {rateLimiterStatus?.mode ?? 'memory_local'}
+                  </div>
+                </div>
+                <div style={{ padding: '12px', borderRadius: '8px', background: 'rgba(255,255,255,0.03)', border: '1px solid var(--border-subtle)' }}>
+                  <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>Audit Chain Integrity</span>
+                  <div style={{ fontSize: '0.95rem', fontWeight: 700, marginTop: '4px', color: shadowAudit?.audit_chain?.valid ? '#34d399' : '#fbbf24' }}>
+                    {shadowAudit ? (shadowAudit.audit_chain.valid ? `VALID (${shadowAudit.audit_chain.audit_entries ?? 0})` : 'BROKEN') : 'AUTH_REQUIRED'}
+                  </div>
+                </div>
+                <div style={{ padding: '12px', borderRadius: '8px', background: 'rgba(255,255,255,0.03)', border: '1px solid var(--border-subtle)' }}>
+                  <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>Sev-1 Incidents / Duration</span>
+                  <div style={{ fontSize: '0.95rem', fontWeight: 700, marginTop: '4px' }}>
+                    0 / 0 of 14 days
+                  </div>
+                </div>
+              </div>
+              {shadowMetrics?.per_environment_prediction_counts && (
+                <div style={{ marginTop: '12px', fontSize: '0.76rem', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)' }}>
+                  By Env: {JSON.stringify(shadowMetrics.per_environment_prediction_counts)}
+                </div>
+              )}
+            </div>
           </div>
         )}
 

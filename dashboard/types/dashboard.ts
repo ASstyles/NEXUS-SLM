@@ -286,6 +286,67 @@ export interface HeuristicCanonicalReport {
   latency_ms?: { p50?: number; p95?: number };
 }
 
+export interface ShadowHealthResponse {
+  status: string;
+  shadow_mode: boolean;
+  customer_action_blocked: boolean;
+  pii_redaction_enabled: boolean;
+}
+
+export interface ShadowAuditVerifyResponse {
+  environment_mode: string;
+  customer_action_blocked: boolean;
+  audit_chain: {
+    valid: boolean;
+    audit_entries?: number;
+    predictions?: number;
+    reviews?: number;
+    broken_at_index?: number;
+  };
+}
+
+export interface ShadowMetricsResponse {
+  environment_mode: string;
+  authorization_granted: boolean;
+  deployment_status: string;
+  model_version: string;
+  dataset_version: string;
+  customer_action_blocked: boolean;
+  last_processed_at?: string | null;
+  hmac_persistence?: {
+    is_persistent: boolean;
+    salt_source: string;
+    key_version: string;
+  };
+  counts?: {
+    total_ingested?: number;
+    authorized_requests?: number;
+    processed_success?: number;
+    escalations_logged?: number;
+    errors?: number;
+    timeouts?: number;
+  };
+  per_environment_prediction_counts?: Record<string, number>;
+  failed_inference_rate?: number | null;
+  latency_ms?: {
+    sample_count?: number;
+    p50?: number | null;
+    p95?: number | null;
+    p99?: number | null;
+  };
+  confidence_distribution?: {
+    scored_count?: number;
+    mean?: number | null;
+    mean_uncertainty?: number | null;
+    buckets?: Record<string, number>;
+  };
+  human_review?: {
+    reviews_logged?: number;
+    pending_review_backlog?: number;
+    human_override_rate?: number | null;
+  };
+}
+
 export interface DatasetV5ManifestSummary {
   schema_version?: string;
   populations?: {
