@@ -39,3 +39,50 @@
 - **COI exclusion:** Anyone who contributed to NEXUS-SLM code, prompts, labels, Dataset V5 construction, or model evaluation is ineligible as a primary blind reviewer or adjudicator.
 - **Privacy:** Only pseudonymous IDs (`rev_*`, `ann_*`, `adj_*`) are stored in the annotation DB. Contact details and consent signatures remain offline in encrypted coordinator storage — **never** committed to Git.
 - **No-AI rule:** Reviewers must not paste tickets into ChatGPT, Gemini, Claude, Google Translate, or browser AI plugins. Violations trigger `flag_annotation()` and exclusion from IAA.
+
+---
+
+## 5. Verified Candidate Organizations & Official Contact Routes (NOT Contacted)
+
+> **Authorization Notice:** None of the organizations below have been contacted, and no endorsement or partnership exists. Only publicly listed official institutional contact channels are recorded (zero scraped personal emails). Obtain explicit authorization and finalized ethics determination before sending outreach.
+
+| Organization / Group | Relevance | Public Official Contact Channel | Target Cohort |
+|---|---|---|---|
+| **IIIT Hyderabad — LTRC (Language Technologies Research Centre)** | Indian NLP, computational linguistics, Hindi/code-switched research | `https://www.iiit.ac.in/contact/` · `ltrc.office1@iiit.ac.in` · `+91-40-6653 1581` | Devanagari HI / Hinglish / Adjudicator |
+| **IIT Bombay — CFILT (Centre for Indian Language Technology)** | Multilinguality, semantics, Indian-language lexical annotation | `https://www.cfilt.iitb.ac.in/` | Devanagari HI / Hinglish / Adjudicator |
+| **AI4Bharat (IIT Madras, Wadhwani School of Data Science & AI)** | Open-source Indic NLP datasets & annotation benchmarks | `https://ai4bharat.com/contact/` · `info@ai4bharat.com` · `office@dsai.iitm.ac.in` | Devanagari HI / Hinglish |
+| **University of Hyderabad — CALTS (School of Humanities)** | Applied linguistics & translation studies graduate researchers | `https://www.uohyd.ac.in` · `deansh@uohyd.ac.in` · `+91-40-23133650` | Devanagari HI / EN / Adjudicator |
+| **JNU — Centre for Linguistics (SLL&CS)** | Syntax, morphology & Hindi-English code-switching linguists | `https://www.jnu.ac.in` · `chair_linguistics@jnu.ac.in` · `+91-11-26704226` | Devanagari HI / Hinglish |
+| **IIIT Delhi — NLP / Computational Linguistics Groups** | Bilingual EN/HI/Hinglish NLP student & research community | `https://iiitd.ac.in` · `+91-11-26907400` | EN / Hinglish |
+
+## 6. Ready-to-Send Outreach Drafts (DO NOT SEND WITHOUT AUTHORIZATION)
+
+### Draft A — University Department / Research Centre Coordinator
+```text
+Subject: Request to Circulate Paid/Voluntary Multilingual Annotation Study Call (NEXUS-SLM, EN/HI/Hinglish)
+
+Dear [Coordinator / Office],
+
+We are conducting an independent human-validation study for NEXUS-SLM, an open-source research system for customer-support ticket triage and safety escalation across English, Devanagari Hindi, and Romanized Hinglish.
+
+We are seeking 6 independent native/fluent reviewers (2 English, 2 Devanagari Hindi, 2 Romanized Hinglish) plus 1-2 senior adjudicators. Each primary reviewer independently annotates 100 PII-redacted support tickets (~2.5-4 hours self-paced + ~45 min calibration quiz) on a blind TLS-secured web portal. No AI tools are permitted, and participants receive [TBD: compensation / honorarium / certificate per approved IRB protocol].
+
+Ethics / IRB Reference: [TBD — attach approval/exemption letter prior to sending]
+Study Details & Protocol: https://github.com/ASstyles/NEXUS-SLM/blob/main/docs/human_evaluation/RECRUITMENT_PROTOCOL.md
+
+If appropriate, could you please share the attached invitation (ANNOTATOR_INVITATION.md) with eligible postgraduate students, linguists, or research assistants? No institutional endorsement is implied.
+
+Thank you for your time.
+[Principal Investigator Name, Institution, Official Contact Email]
+```
+
+### Draft B — Linguistics / NLP Professional Community Board
+```text
+Seeking 6 bilingual annotators (EN / Devanagari HI / Romanized Hinglish) + 1-2 adjudicators for an independent NLP customer-support triage evaluation (NEXUS-SLM GAP-02).
+
+- Scope: 100 PII-redacted tickets per reviewer, blind double-annotation (strict no-AI policy)
+- Time: ~3-4 hrs self-paced after short calibration quiz (>=8/10, 100% safety items)
+- Ethics ref: [TBD before posting] | Compensation: [TBD before posting]
+- Details & COI criteria: https://github.com/ASstyles/NEXUS-SLM/blob/main/docs/human_evaluation/ANNOTATOR_INVITATION.md
+- Apply via: [TBD off-repo encrypted application form URL]
+```
