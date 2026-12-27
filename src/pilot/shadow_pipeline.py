@@ -880,8 +880,8 @@ class ShadowPipeline:
             output_validity = False
             self.metrics["unsupported_inputs"] += 1
 
-        # Evaluate Safety Escalation Policy cleanly (force human escalation if malformed output)
-        req_human, esc_reason, _, final_cat, final_prio = HumanEscalationPolicy.evaluate_escalation(
+        # Layer C OR-gate safety escalation (never downgrades deterministic Layer A; catches self-harm & semantic risk)
+        layered = HumanEscalationPolicy.evaluate_layered_escalation(
             text=text,
             category=pred_cat,
             priority=pred_prio,
@@ -890,7 +890,10 @@ class ShadowPipeline:
             is_parse_error=not output_validity,
             inference_mode=inf_mode,
         )
-        risk_info = HumanEscalationPolicy.assess_safety_risk(text, final_cat)
+        req_human = bool(layered["requires_human"])
+        esc_reason = str(layered["escalation_reason"])
+        final_cat = str(layered["category"])
+        final_prio = str(layered["priority"])
 
         record = {
             "record_id": record_id,
@@ -910,7 +913,7 @@ class ShadowPipeline:
             "output_validity": output_validity,
             "requires_human": req_human,
             "escalation_reason": esc_reason,
-            "safety_risk_tier": risk_info["risk_tier"],
+            "safety_risk_tier": layered["safety_risk_tier"],
             "processing_attempts": attempts,
             "latency_ms": round(float(latency), 2),
             "timestamp": _utc_now_iso(),
