@@ -1,7 +1,8 @@
 {
   "schema_version": "human_evaluation_readiness_v1",
-  "generated_at_utc": "2026-12-27T18:35:00+00:00",
-  "external_send_performed": false,
+  "generated_at_utc": "2026-12-28T00:15:00+05:30",
+  "external_send_performed": true,
+  "external_send_scope": "12 Wave 1 emails sent (3 vendor quotes + 9 preliminary academic feasibility inquiries; ethics/terms explicitly pending prior to enrollment)",
   "reports_intentionally_omitted_until_real_completion": [
     "reports/human_evaluation/BLIND_EVALUATION_V6_FINAL_REPORT.md",
     "reports/human_evaluation/FINAL_HUMAN_EVALUATION_REPORT.md"
@@ -20,13 +21,19 @@
     "admin_operations_automation": {
       "status": "COMPLETE_VERIFIED",
       "evidence_path": "scripts/evaluation/human_eval_ops.py",
-      "notes": "Combined status, reminder draft generator (excludes WITHDRAWN/REVOKED, send_authorized=false), readiness validator."
+      "notes": "Combined status, reminder drafts (excludes WITHDRAWN/REVOKED), batch applicant screening (PII/anti-synthetic/quiz/pairing), org-specific outreach renderer (send_authorized=false), V6 completion auditor, and anti-fabrication readiness validator."
     },
     "reviewer_recruitment": {
       "status": "BLOCKED_EXTERNAL",
       "evidence_path": "reports/human_evaluation/RECRUITMENT_TRACKER.csv",
-      "prospects_verified": 13,
-      "outreach_sent": 0,
+      "prospects_verified": 31,
+      "academic_govt_prospects": 21,
+      "professional_vendor_prospects": 10,
+      "off_repo_application_form_ready": true,
+      "gmail_wave1_academic_drafts_held": 0,
+      "vendor_rfp_sent": 3,
+      "academic_recruitment_sent": 9,
+      "outreach_sent": 12,
       "qualified_primary_reviewers": 0,
       "required_primary_reviewers": 6,
       "qualified_adjudicators": 0,
