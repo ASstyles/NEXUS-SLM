@@ -1,7 +1,7 @@
 {
   "schema_version": "nexus_project_completion_status_v2",
   "source_of_truth": "engineering/PROJECT_STATUS.json",
-  "generated_at_utc": "2026-12-14T15:14:05.717174+00:00",
+  "generated_at_utc": "2026-12-27T06:23:00+00:00",
   "repository": "https://github.com/ASstyles/NEXUS-SLM",
   "allowed_statuses": [
     "BLOCKED",
@@ -53,9 +53,9 @@
       "phase": "Phase 2",
       "task_description": "Five-seed [7, 42, 99, 1337, 2026] experimental reproducibility across 4 V5 transformer finalists (20 target runs).",
       "implementation_status": "VERIFIED",
-      "execution_status": "BLOCKED",
-      "validation_status": "BLOCKED",
-      "specific_status": "BLOCKED_EXTERNAL_COMPUTE",
+      "execution_status": "EXECUTED",
+      "validation_status": "VERIFIED",
+      "specific_status": "COMPLETED_20_OF_20_BASELINE",
       "evidence_file_paths": [
         "evidence/experiments/five_seed_results.json",
         "evidence/experiments/five_seed_report.md",
@@ -65,12 +65,12 @@
         "notebooks/phase2_single_seed_cloud_gpu.ipynb"
       ],
       "external_dependencies": [
-        "Cloud CUDA GPU (>= 15 GB VRAM) for sequential runs of seeds [7, 99]."
+        "Optional additional Kaggle T4 runs for V4 cross-backbone/MT confirmation."
       ],
       "remaining_blockers": [
-        "12/20 transformer runs verified; pending seeds: [7, 99]."
+        "20/20 baseline transformer runs verified; G2 target (>=0.8500 on v5_multilingual_test) remains unmet (best verified V1 arm4 = 0.7804 ± 0.0206)."
       ],
-      "last_verified_timestamp": "2026-12-14T15:14:05.717174+00:00"
+      "last_verified_timestamp": "2026-12-27T06:23:00+00:00"
     },
     {
       "task_id": "PHASE_3_INDEPENDENT_HUMAN_EVALUATION",
@@ -114,9 +114,9 @@
         "TLS 1.3 ingress reverse proxy, KMS/Vault secret injection, Staging replay sign-off, QA reviewers"
       ],
       "remaining_blockers": [
-        "10 synthetic local tickets verified; 0 authorized staging tickets; 0 live production tickets."
+        "7 LOCAL_SIMULATION_UNLABELLED predictions, 6 escalations, 285 telemetry rows; 0/5,000 AUTHORIZED_PRODUCTION_SHADOW tickets."
       ],
-      "last_verified_timestamp": "2026-12-14T15:14:05.717174+00:00"
+      "last_verified_timestamp": "2026-12-27T06:23:00+00:00"
     },
     {
       "task_id": "PHASE_5_MLOPS_AND_CI_QA",
@@ -164,11 +164,11 @@
         "Live Redis daemon for atomic concurrency verification."
       ],
       "remaining_blockers": [
-        "Neural dual_stream_gated_muril CPU P95=155.644ms (n=18) fails <=150ms G6 gate (passes_g6_cpu_gate=False).",
-        "Bandit retains 17 offline-script B615 + 2 B104 MEDIUM findings (0 HIGH).",
-        "pip-audit --local blocked by offline sandbox (403 Forbidden); 15 pre-existing mypy mismatches remain."
+        "muril encoder_only ONNX FP32 P95=69.979ms (n=200, passes G6 <=150ms); legacy unexported PyTorch dual_stream_gated_muril Kaggle CPU P95=172.51ms.",
+        "Bandit core: 0 HIGH/MED; scripts/: 63 triaged MEDIUM B615 findings; mypy: 0 errors across 96 source files.",
+        "Live pip-audit on legacy Python 3.10 .venv: 99 entries / 95 unique IDs across 4 packages (dashboard npm audit: 0 vulnerabilities)."
       ],
-      "last_verified_timestamp": "2026-12-14T15:14:05.717174+00:00"
+      "last_verified_timestamp": "2026-12-27T06:23:00+00:00"
     },
     {
       "task_id": "PHASE_7_EVIDENCE_AND_PORTFOLIO_DOCS",

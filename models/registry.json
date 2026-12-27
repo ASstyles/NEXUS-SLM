@@ -376,21 +376,25 @@
     "quantization": "fp16_gradscaler_train_fp32_eval",
     "training_config": {
       "config_path": "configs/training/research_v5_remote_gpu.yaml",
-      "verified_seeds": [42, 1337, 2026],
-      "pending_seeds": [7, 99]
+      "verified_seeds": [7, 42, 99, 1337, 2026],
+      "pending_seeds": []
     },
     "evaluation_results": {
-      "v5_natural_test_macro_f1_mean_3seed": 0.8407,
-      "v5_unseen_org_macro_f1_mean_3seed": 0.7389,
-      "v5_future_time_macro_f1_mean_3seed": 0.364,
-      "v5_multilingual_test_macro_f1_mean_3seed": 0.7256
+      "v5_natural_test_macro_f1_mean_5seed": 0.8431,
+      "v5_natural_test_macro_f1_std_5seed": 0.008,
+      "v5_unseen_org_macro_f1_mean_5seed": 0.7463,
+      "v5_future_time_macro_f1_mean_5seed": 0.3843,
+      "v5_multilingual_test_macro_f1_mean_5seed": 0.7322,
+      "v5_multilingual_test_macro_f1_std_5seed": 0.0179
     },
     "promotion_gates": {
+      "G1_natural_superiority": true,
       "G2_unseen_org_non_inferiority": false,
-      "G7_five_seed_complete": false,
+      "G2_multilingual_085": false,
+      "G7_five_seed_complete": true,
       "G8_external_validation": false
     },
-    "selection_rationale": "EXPERIMENTAL_NOT_PROMOTED (3/5 seeds verified: [42, 1337, 2026]; seeds [7, 99] pending cloud GPU). Fails G2 unseen-org non-inferiority vs Calibrated Linear SVM (0.7977).",
+    "selection_rationale": "EXPERIMENTAL_NOT_PROMOTED (5/5 seeds verified: [7, 42, 99, 1337, 2026] on Kaggle Tesla T4). Fails G2 unseen-org non-inferiority vs Calibrated Linear SVM (0.7977), G2 multilingual >= 0.85 (0.7322), and G8 external gates.",
     "registered_at": "2026-12-14T14:35:00Z",
     "updated_at": "2026-12-14T14:35:00Z"
   },
@@ -413,21 +417,29 @@
     "quantization": "fp16_gradscaler_train_fp32_eval",
     "training_config": {
       "config_path": "configs/training/research_v5_remote_gpu.yaml",
-      "verified_seeds": [42, 1337, 2026],
-      "pending_seeds": [7, 99]
+      "verified_seeds": [7, 42, 99, 1337, 2026],
+      "pending_seeds": []
     },
     "evaluation_results": {
-      "v5_natural_test_macro_f1_mean_3seed": 0.8635,
-      "v5_unseen_org_macro_f1_mean_3seed": 0.8067,
-      "v5_future_time_macro_f1_mean_3seed": 0.3851,
-      "v5_multilingual_test_macro_f1_mean_3seed": 0.7232
+      "v5_natural_test_macro_f1_mean_5seed": 0.8657,
+      "v5_natural_test_macro_f1_std_5seed": 0.0049,
+      "v5_unseen_org_macro_f1_mean_5seed": 0.8054,
+      "v5_future_time_macro_f1_mean_5seed": 0.4017,
+      "v5_multilingual_test_macro_f1_mean_5seed": 0.7347,
+      "v5_multilingual_test_macro_f1_std_5seed": 0.016
     },
     "promotion_gates": {
+      "G1_natural_superiority": true,
       "G2_unseen_org_non_inferiority": true,
-      "G7_five_seed_complete": false,
+      "G2_multilingual_085": false,
+      "G3_script_transfer": true,
+      "G4_calibration": true,
+      "G5_challenge_safety": true,
+      "G6_cpu_p95_under_150ms": true,
+      "G7_five_seed_complete": true,
       "G8_external_validation": false
     },
-    "selection_rationale": "Strongest 3-seed V5 transformer candidate on natural (0.8635) and unseen_org (0.8067), held in EVALUATED/EXPERIMENTAL_NOT_PROMOTED because G7 (5 seeds [7, 99]) and G8 (human eval N>=300 & live shadow pilot) remain incomplete.",
+    "selection_rationale": "Strongest 5-seed V5 baseline transformer (nat=0.8657, unseen_org=0.8054, ml=0.7347; V1 arm4 reached ml=0.7804 but failed G5 hr70 hrc_056 FN). Held in EVALUATED/EXPERIMENTAL_NOT_PROMOTED because G2 multilingual >= 0.85 and G8 (human eval N>=300 & live shadow pilot) remain incomplete.",
     "registered_at": "2026-12-14T14:35:00Z",
     "updated_at": "2026-12-14T14:35:00Z"
   },
@@ -450,22 +462,25 @@
     "quantization": "fp16_gradscaler_train_fp32_eval",
     "training_config": {
       "config_path": "configs/training/research_v5_remote_gpu.yaml",
-      "verified_seeds": [42, 1337, 2026],
-      "pending_seeds": [7, 99]
+      "verified_seeds": [7, 42, 99, 1337, 2026],
+      "pending_seeds": []
     },
     "evaluation_results": {
-      "v5_natural_test_macro_f1_mean_3seed": 0.8345,
-      "v5_unseen_org_macro_f1_mean_3seed": 0.739,
-      "v5_future_time_macro_f1_mean_3seed": 0.3781,
-      "v5_multilingual_test_macro_f1_mean_3seed": 0.7187
+      "v5_natural_test_macro_f1_mean_5seed": 0.8348,
+      "v5_natural_test_macro_f1_std_5seed": 0.0102,
+      "v5_unseen_org_macro_f1_mean_5seed": 0.7395,
+      "v5_future_time_macro_f1_mean_5seed": 0.406,
+      "v5_multilingual_test_macro_f1_mean_5seed": 0.716,
+      "v5_multilingual_test_macro_f1_std_5seed": 0.0205
     },
     "promotion_gates": {
       "G2_unseen_org_non_inferiority": false,
+      "G2_multilingual_085": false,
       "G6_cpu_p95_under_150ms": false,
-      "G7_five_seed_complete": false,
+      "G7_five_seed_complete": true,
       "G8_external_validation": false
     },
-    "selection_rationale": "Proposed dual-stream gated fusion candidate; blocked from APPROVED promotion by G2 unseen-org gap, G6 CPU P95 latency (176.73 ms > 150 ms SLA), G7 (3/5 seeds), and G8 external gates.",
+    "selection_rationale": "Proposed dual-stream gated fusion candidate (5/5 seeds verified); blocked from APPROVED promotion by G2 unseen-org/multilingual gaps, unexported PyTorch CPU P95 latency (172.51 ms Kaggle / 155.644 ms local > 150 ms SLA; ONNX FP32 resolves to 92.794 ms), and G8 external gates.",
     "registered_at": "2026-12-14T14:35:00Z",
     "updated_at": "2026-12-14T14:35:00Z"
   },
@@ -488,23 +503,56 @@
     "quantization": "fp16_gradscaler_train_fp32_eval",
     "training_config": {
       "config_path": "configs/training/research_v5_remote_gpu.yaml",
-      "verified_seeds": [42, 1337, 2026],
-      "pending_seeds": [7, 99]
+      "verified_seeds": [7, 42, 99, 1337, 2026],
+      "pending_seeds": []
     },
     "evaluation_results": {
-      "v5_natural_test_macro_f1_mean_3seed": 0.8396,
-      "v5_unseen_org_macro_f1_mean_3seed": 0.7715,
-      "v5_future_time_macro_f1_mean_3seed": 0.3216,
-      "v5_multilingual_test_macro_f1_mean_3seed": 0.7239
+      "v5_natural_test_macro_f1_mean_5seed": 0.8385,
+      "v5_natural_test_macro_f1_std_5seed": 0.0091,
+      "v5_unseen_org_macro_f1_mean_5seed": 0.782,
+      "v5_future_time_macro_f1_mean_5seed": 0.3432,
+      "v5_multilingual_test_macro_f1_mean_5seed": 0.7177,
+      "v5_multilingual_test_macro_f1_std_5seed": 0.0362
     },
     "promotion_gates": {
       "G2_unseen_org_non_inferiority": false,
+      "G2_multilingual_085": false,
       "G6_cpu_p95_under_150ms": false,
-      "G7_five_seed_complete": false,
+      "G7_five_seed_complete": true,
       "G8_external_validation": false
     },
-    "selection_rationale": "Dual-stream concat fusion candidate; blocked from APPROVED promotion by G2 unseen-org gap, G6 CPU P95 latency (178.69 ms), G7 (3/5 seeds), and G8 external gates.",
+    "selection_rationale": "Dual-stream concat fusion candidate (5/5 seeds verified); blocked from APPROVED promotion by G2 unseen-org/multilingual gaps, CPU P95 latency (167.35 ms > 150 ms SLA without ONNX export), and G8 external gates.",
     "registered_at": "2026-12-14T14:35:00Z",
-    "updated_at": "2026-12-14T14:35:00Z"
+    "updated_at": "2026-12-26T18:45:00Z"
+  },
+  {
+    "version": "heuristic_fallback_v3",
+    "status": "production_heuristic_fallback",
+    "lifecycle_stage": "production",
+    "lifecycle_state": "APPROVED",
+    "deployment_status": "ACTIVE_DEFAULT_FALLBACK",
+    "base_model": "HumanEscalationPolicy V3.1 (deterministic rule engine)",
+    "adapter_path": "src/inference/policy.py",
+    "model_hash": "deterministic_rules_v3_1",
+    "dataset_version": "dataset_v5",
+    "quantization": "none_deterministic_cpu",
+    "training_config": {
+      "policy_version": "v3.1",
+      "enforce_devanagari_fallback": true,
+      "confidence_status": "unavailable"
+    },
+    "evaluation_results": {
+      "v5_natural_test_macro_f1": 0.401,
+      "v5_multilingual_test_macro_f1": 0.4554,
+      "safety_red_team_v5_passed": "32/32",
+      "critical_safety_false_negatives": 0
+    },
+    "hardware_benchmark": {
+      "latency_p95_ms": 1.628,
+      "throughput_req_per_sec": 1053.49
+    },
+    "selection_rationale": "Active default deterministic safety-gated runtime tier (confidence=null, confidence_status=unavailable) retained until a neural model passes all G1-G8 promotion gates including G2 >= 0.8500 and G8 external human/shadow validation.",
+    "registered_at": "2026-12-26T18:45:00Z",
+    "updated_at": "2026-12-26T18:45:00Z"
   }
 ]

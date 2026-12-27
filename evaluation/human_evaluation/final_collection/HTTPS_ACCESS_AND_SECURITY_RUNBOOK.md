@@ -1,6 +1,6 @@
 # NEXUS-SLM Human Evaluation — HTTPS Access & Security Runbook (`GAP-02`)
 
-**Infrastructure Scope:** [canonical_store.py](file:///C:/Users/avira/Desktop/NEXUS-SLM/evaluation/canonical_store.py), [reviewer_portal.py](file:///C:/Users/avira/Desktop/NEXUS-SLM/api/reviewer_portal.py), [annotation_dashboard.py](file:///C:/Users/avira/Desktop/NEXUS-SLM/evaluation/annotation_dashboard.py), and [ANNOTATION_SECURITY.md](file:///C:/Users/avira/Desktop/NEXUS-SLM/evaluation/ANNOTATION_SECURITY.md).
+**Infrastructure Scope:** [canonical_store.py](evaluation/canonical_store.py), [reviewer_portal.py](api/reviewer_portal.py), [annotation_dashboard.py](evaluation/annotation_dashboard.py), and [ANNOTATION_SECURITY.md](evaluation/ANNOTATION_SECURITY.md).
 
 ---
 

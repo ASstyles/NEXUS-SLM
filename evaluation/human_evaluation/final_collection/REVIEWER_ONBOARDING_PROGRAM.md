@@ -1,7 +1,7 @@
 # NEXUS-SLM Independent Human Evaluation — Reviewer Onboarding Program (`GAP-02`)
 
 **Status:** `NOT_COMPLETED` — Infrastructure & Onboarding Package Ready (`0 / 300` paired external annotations; `0` onboarded real human reviewers).
-**Protocol Authority:** [human_evaluation_protocol.md](file:///C:/Users/avira/Desktop/NEXUS-SLM/evaluation/human_evaluation_protocol.md) (`v2.2.1`) & [annotation_schema.json](file:///C:/Users/avira/Desktop/NEXUS-SLM/evaluation/annotation_schema.json) (`v2.2.0`).
+**Protocol Authority:** [human_evaluation_protocol.md](evaluation/human_evaluation_protocol.md) (`v2.2.1`) & [annotation_schema.json](evaluation/annotation_schema.json) (`v2.2.0`).
 
 ---
 

@@ -1,0 +1,70 @@
+{
+  "schema_version": "pair_duplicate_decisions_summary_v1",
+  "generated_at_utc": "2026-12-27T04:10:35.796397+00:00",
+  "research": {
+    "source_csv": "evidence/data_quality/research_duplicate_pairs.csv",
+    "output_csv": "evidence/data_quality/research_pair_decisions.csv",
+    "total_pairs": 87,
+    "prior_human_review_required_count": 15,
+    "decision_classes": {
+      "confirmed_duplicate": 42,
+      "valid_independent_near_duplicate": 43,
+      "label_conflict": 1,
+      "shared_template_different_intent": 1
+    },
+    "resolution_statuses": {
+      "RECOMMEND_GROUP_AWARE_V6_RESPLIT": 29,
+      "REVIEWED_RETAIN_DOCUMENTED": 43,
+      "DOCUMENTED_EVAL_OVERLAP_NOT_TRAIN_LEAK": 3,
+      "ESCALATED_LABEL_TAXONOMY_REVIEW": 1,
+      "DOCUMENTED_WITHIN_EVAL_BOILERPLATE": 10,
+      "RESOLVED_TEMPLATE_AUDIT_NOTE": 1
+    },
+    "leakage_risk_tiers": {
+      "HIGH_PARAPHRASE_NEAR_DUP": 3,
+      "LOW_LEXICAL_DOMAIN_OVERLAP": 42,
+      "LOW_WITHIN_TRAIN_OR_EVAL": 1,
+      "LOW_NO_TRAIN_EXPOSURE": 3,
+      "MEDIUM_TEMPLATE_CLUSTER": 19,
+      "LOW_DISTINCT_INTENT_BOUNDARY": 1,
+      "MEDIUM_PARAPHRASE_NEAR_DUP": 7,
+      "LOW_EVAL_ONLY_CLUSTER": 10,
+      "LOW_BOILERPLATE_SHARED_STATUTE": 1
+    },
+    "frozen_v5_mutated": false
+  },
+  "commercial": {
+    "source_csv": "evidence/data_quality/commercial_duplicate_pairs.csv",
+    "output_csv": "evidence/data_quality/commercial_pair_decisions.csv",
+    "total_pairs": 70,
+    "prior_human_review_required_count": 15,
+    "decision_classes": {
+      "confirmed_duplicate": 38,
+      "valid_independent_near_duplicate": 30,
+      "label_conflict": 1,
+      "shared_template_different_intent": 1
+    },
+    "resolution_statuses": {
+      "RECOMMEND_GROUP_AWARE_V6_RESPLIT": 25,
+      "REVIEWED_RETAIN_DOCUMENTED": 30,
+      "DOCUMENTED_EVAL_OVERLAP_NOT_TRAIN_LEAK": 3,
+      "ESCALATED_LABEL_TAXONOMY_REVIEW": 1,
+      "DOCUMENTED_WITHIN_EVAL_BOILERPLATE": 10,
+      "RESOLVED_TEMPLATE_AUDIT_NOTE": 1
+    },
+    "leakage_risk_tiers": {
+      "HIGH_PARAPHRASE_NEAR_DUP": 2,
+      "LOW_LEXICAL_DOMAIN_OVERLAP": 29,
+      "LOW_WITHIN_TRAIN_OR_EVAL": 1,
+      "LOW_NO_TRAIN_EXPOSURE": 3,
+      "MEDIUM_TEMPLATE_CLUSTER": 17,
+      "LOW_DISTINCT_INTENT_BOUNDARY": 1,
+      "MEDIUM_PARAPHRASE_NEAR_DUP": 6,
+      "LOW_EVAL_ONLY_CLUSTER": 10,
+      "LOW_BOILERPLATE_SHARED_STATUTE": 1
+    },
+    "frozen_v5_mutated": false
+  },
+  "exact_or_normalized_cross_split_collisions": 0,
+  "note": "Zero exact/normalized collisions exist in frozen V5. Character n-gram >=0.85 audit surfaced paraphrase and FCRA form-letter boilerplate families (notably fam_13edff8e, fam_46e5ec8a, fam_439cddde, fam_e60a8b54). Frozen V5 splits are preserved immutable; V6 group-aware deduplication is recommended for future benchmark editions."
+}

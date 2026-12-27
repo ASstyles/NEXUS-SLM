@@ -15,7 +15,7 @@
   "blocking_external_dependency": "Institutional ethics clearance, onboarding of 6 genuine independent external bilingual human annotators (2 EN / 2 HI / 2 HG) and 1-2 independent adjudicators, HTTPS production deployment, and 600 genuine human submissions.",
   "progress_summary_snapshot": {
     "generated_at_utc": "2026-12-21T15:43:16.657515+00:00",
-    "csv_path": "C:/Users/avira/Desktop/NEXUS-SLM/evaluation/annotation_dataset_template.csv",
+    "csv_path": "evaluation/annotation_dataset_template.csv",
     "status": "PENDING \u2014 INDEPENDENT HUMAN ANNOTATION REQUIRED",
     "lifecycle_status": "INFRASTRUCTURE_READY",
     "pre_registered_primary_model": "hing_roberta_cls",

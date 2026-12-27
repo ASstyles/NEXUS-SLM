@@ -106,21 +106,46 @@ def resolve_cached_hf_snapshot(repo_id: str) -> Optional[str]:
 
 def _resolve_hf_source(repo_id: str, allow_download: bool = False) -> Tuple[Optional[str], bool, Optional[str]]:
     """Return (source_path_or_repo, local_files_only, revision_hint) for HF loading."""
+    from src.models.loader import resolve_hf_revision
+
     snap = resolve_cached_hf_snapshot(repo_id)
     if snap:
         return snap, True, Path(snap).name
     if allow_download:
-        return repo_id, False, None
+        pinned_rev = resolve_hf_revision(repo_id)
+        if not pinned_rev:
+            raise ValueError(
+                f"Refusing unpinned remote HF download for '{repo_id}'. "
+                "Add a verified 40-char commit SHA to src.models.loader.KNOWN_PINNED_HF_REVISIONS."
+            )
+        return repo_id, False, pinned_rev
     return None, True, None
 
 
-def _from_pretrained_safe(factory: Any, source: str, *, local_files_only: bool, torch_dtype: Any = None, **extra: Any) -> Any:
+def _from_pretrained_safe(
+    factory: Any,
+    source: str,
+    *,
+    local_files_only: bool,
+    revision: Optional[str] = None,
+    torch_dtype: Any = None,
+    **extra: Any,
+) -> Any:
     """Load HF config/tokenizer/model cleanly across transformers 4.x/5.x with trust_remote_code=False."""
     kwargs: Dict[str, Any] = {
         "local_files_only": local_files_only,
         "trust_remote_code": False,
         **extra,
     }
+    if not local_files_only:
+        from src.models.loader import resolve_hf_revision
+
+        eff_rev = revision or resolve_hf_revision(source)
+        if not eff_rev:
+            raise ValueError(f"Refusing unpinned remote HF load for '{source}' (no pinned revision).")
+        kwargs["revision"] = eff_rev
+    elif revision:
+        kwargs["revision"] = revision
     if torch_dtype is not None:
         try:
             return factory.from_pretrained(source, dtype=torch_dtype, **kwargs)
@@ -129,11 +154,19 @@ def _from_pretrained_safe(factory: Any, source: str, *, local_files_only: bool, 
     return factory.from_pretrained(source, **kwargs)
 
 
-def _load_validated_tokenizer(factory: Any, source: str, *, local_files_only: bool) -> Any:
+def _load_validated_tokenizer(
+    factory: Any,
+    source: str,
+    *,
+    local_files_only: bool,
+    revision: Optional[str] = None,
+) -> Any:
     """Load tokenizer safely and guard against transformers 5.x degenerate vocab_size=5 bugs."""
-    tok = _from_pretrained_safe(factory, source, local_files_only=local_files_only)
+    tok = _from_pretrained_safe(factory, source, local_files_only=local_files_only, revision=revision)
     if len(tok) < 1000:
-        tok_slow = _from_pretrained_safe(factory, source, local_files_only=local_files_only, use_fast=False)
+        tok_slow = _from_pretrained_safe(
+            factory, source, local_files_only=local_files_only, revision=revision, use_fast=False
+        )
         if len(tok_slow) >= 1000:
             return tok_slow
         raise RuntimeError(

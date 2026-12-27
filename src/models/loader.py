@@ -10,6 +10,7 @@ logger = get_logger(__name__)
 
 KNOWN_PINNED_HF_REVISIONS: Dict[str, str] = {
     "Qwen/Qwen2.5-0.5B-Instruct": "7ae557604adf67be50417f59c2c2f167def9a775",
+    "Qwen/Qwen2.5-1.5B-Instruct": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
     "HuggingFaceTB/SmolLM-135M-Instruct": "fcc320f490e08fdb4b99d935b2c58d40bf35b0d0",
     "google/muril-base-cased": "afd9f36c7923d54e97903922ff1b260d091d202f",
     "l3cube-pune/hing-roberta": "f714c4bdce6b008a2fbb84193eee99e651c59e15",
@@ -17,6 +18,8 @@ KNOWN_PINNED_HF_REVISIONS: Dict[str, str] = {
     "distilbert/distilbert-base-multilingual-cased": "45c032ab32cc946ad88a166f7cb282f58c753c2e",
     "google-bert/bert-base-multilingual-cased": "3f076fdb1ab68d5b2880cb87a0886f315b8146f8",
     "FacebookAI/xlm-roberta-base": "e73636d4f797dec63c3081bb6ed5c7b0bb3f2089",
+    "microsoft/mdeberta-v3-base": "a0484667b22365f84929a935b5e50a51f71f159d",
+    "facebook/nllb-200-distilled-600M": "f8d333a098d19b4fd9a8b18f94170487ad3f821d",
 }
 
 KNOWN_PINNED_HF_DATASET_REVISIONS: Dict[str, str] = {

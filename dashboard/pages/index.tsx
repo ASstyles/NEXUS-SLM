@@ -553,13 +553,13 @@ export default function Dashboard() {
                 <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
                   JSON Validity
                 </span>
-                <div style={{ fontSize: '2rem', fontWeight: 700, marginTop: '8px', color: '#86efac', fontFamily: 'var(--font-heading)' }}>
+                <div style={{ fontSize: '2rem', fontWeight: 700, marginTop: '8px', color: telemetryStats?.json_validity_rate != null ? '#86efac' : 'var(--text-muted)', fontFamily: 'var(--font-heading)' }}>
                   {telemetryStats?.json_validity_rate != null
                     ? `${(telemetryStats.json_validity_rate * 100).toFixed(1)}%`
-                    : '100.0%'}
+                    : '—'}
                 </div>
                 <div style={{ fontSize: '0.75rem', color: 'var(--text-faint)', marginTop: '4px' }}>
-                  Strict Schema Enforcement
+                  {telemetryStats?.json_validity_rate != null ? 'Strict Schema Enforcement' : 'Telemetry Unavailable'}
                 </div>
               </div>
 
@@ -644,10 +644,12 @@ export default function Dashboard() {
                   Verified Dataset Artifact
                 </div>
                 <div style={{ fontSize: '1.35rem', fontWeight: 700, color: '#f8fafc' }}>
-                  {evalSummary?.dataset_v5_manifest?.populations?.grand_total_unique ?? 4144} V5 Records
+                  {evalSummary?.dataset_v5_manifest?.populations?.grand_total_unique != null
+                    ? `${evalSummary.dataset_v5_manifest.populations.grand_total_unique} V5 Records`
+                    : 'Unavailable'}
                 </div>
                 <div style={{ fontSize: '0.76rem', color: 'var(--text-muted)', marginTop: '4px' }}>
-                  Natural {evalSummary?.dataset_v5_manifest?.populations?.natural_total ?? 3363} • ML {evalSummary?.dataset_v5_manifest?.populations?.multilingual_total ?? 577} • Challenge {evalSummary?.dataset_v5_manifest?.populations?.challenge_total ?? 204}
+                  Natural {evalSummary?.dataset_v5_manifest?.populations?.natural_total ?? '—'} • ML {evalSummary?.dataset_v5_manifest?.populations?.multilingual_total ?? '—'} • Challenge {evalSummary?.dataset_v5_manifest?.populations?.challenge_total ?? '—'}
                 </div>
               </div>
 
@@ -656,10 +658,10 @@ export default function Dashboard() {
                   Automated Safety Red-Team V5
                 </div>
                 <div style={{ fontSize: '1.35rem', fontWeight: 700, color: '#f8fafc' }}>
-                  {evalSummary?.safety_red_team_v5?.overall_status ?? 'READY'}
+                  {evalSummary?.safety_red_team_v5?.overall_status ?? 'UNAVAILABLE'}
                 </div>
                 <div style={{ fontSize: '0.76rem', color: 'var(--text-muted)', marginTop: '4px' }}>
-                  Probes {evalSummary?.safety_red_team_v5?.adversarial_probes?.passed ?? 0}/{evalSummary?.safety_red_team_v5?.adversarial_probes?.total ?? 0} • Neg Controls {evalSummary?.safety_red_team_v5?.negative_controls?.passed ?? 0}/{evalSummary?.safety_red_team_v5?.negative_controls?.total ?? 0}
+                  Probes {evalSummary?.safety_red_team_v5?.adversarial_probes?.passed ?? '—'}/{evalSummary?.safety_red_team_v5?.adversarial_probes?.total ?? '—'} • Neg Controls {evalSummary?.safety_red_team_v5?.negative_controls?.passed ?? '—'}/{evalSummary?.safety_red_team_v5?.negative_controls?.total ?? '—'}
                 </div>
               </div>
 
@@ -2370,17 +2372,16 @@ export default function Dashboard() {
                       Static `.png` binary routes were disabled for security; showing verified telemetry &amp; error distributions directly from JSON evaluation artifacts.
                     </div>
                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: '10px' }}>
-                      {(errorReport?.top_causes || [
-                        { cause: 'Boundary Overlap', pct: '45%' },
-                        { cause: 'Hinglish Script', pct: '30%' },
-                        { cause: 'Priority Nuance', pct: '15%' },
-                        { cause: 'Devanagari Rare', pct: '10%' },
-                      ]).map((item, idx) => (
-                        <div key={idx} style={{ padding: '10px', borderRadius: '8px', background: 'rgba(99,102,241,0.08)', border: '1px solid rgba(99,102,241,0.22)' }}>
-                          <div style={{ fontSize: '1.1rem', fontWeight: 700, color: '#a5b4fc', fontFamily: 'var(--font-mono)' }}>{item.pct}</div>
-                          <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)', marginTop: '2px' }}>{item.cause}</div>
-                        </div>
-                      ))}
+                      {errorReport?.top_causes && errorReport.top_causes.length > 0 ? (
+                        errorReport.top_causes.map((item, idx) => (
+                          <div key={idx} style={{ padding: '10px', borderRadius: '8px', background: 'rgba(99,102,241,0.08)', border: '1px solid rgba(99,102,241,0.22)' }}>
+                            <div style={{ fontSize: '1.1rem', fontWeight: 700, color: '#a5b4fc', fontFamily: 'var(--font-mono)' }}>{item.pct ?? item.percentage ?? '—'}</div>
+                            <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)', marginTop: '2px' }}>{item.cause}</div>
+                          </div>
+                        ))
+                      ) : (
+                        <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>No live error-analysis artifact loaded from backend.</div>
+                      )}
                     </div>
                   </div>
                 </div>
@@ -2391,19 +2392,21 @@ export default function Dashboard() {
                     Top Failure Root Causes (Group G)
                   </h3>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', marginBottom: '24px' }}>
-                    {(errorReport?.top_causes || [
-                      { rank: 1, cause: 'Semantic Overlap / Boundary Ambiguity', pct: '45%' },
-                      { rank: 2, cause: 'Hinglish Colloquial Phrasing / Roman Script Ambiguity', pct: '30%' },
-                      { rank: 3, cause: 'Rare Class Underrepresentation in Training Slices', pct: '15%' },
-                    ]).map((tc: ErrorCause, idx: number) => (
-                      <div key={idx} style={{ padding: '12px 16px', borderRadius: '8px', background: 'rgba(255,255,255,0.03)', border: '1px solid var(--border-subtle)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                        <div>
-                          <span style={{ fontSize: '0.75rem', color: 'var(--accent-primary)', fontWeight: 700 }}>#{tc.rank ?? idx + 1} ROOT CAUSE</span>
-                          <div style={{ fontSize: '0.85rem', fontWeight: 600, marginTop: '2px' }}>{tc.cause}</div>
+                    {errorReport?.top_causes && errorReport.top_causes.length > 0 ? (
+                      errorReport.top_causes.map((tc: ErrorCause, idx: number) => (
+                        <div key={idx} style={{ padding: '12px 16px', borderRadius: '8px', background: 'rgba(255,255,255,0.03)', border: '1px solid var(--border-subtle)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                          <div>
+                            <span style={{ fontSize: '0.75rem', color: 'var(--accent-primary)', fontWeight: 700 }}>#{tc.rank ?? idx + 1} ROOT CAUSE</span>
+                            <div style={{ fontSize: '0.85rem', fontWeight: 600, marginTop: '2px' }}>{tc.cause}</div>
+                          </div>
+                          <span className="badge badge-high">{tc.pct ?? tc.percentage ?? '—'}</span>
                         </div>
-                        <span className="badge badge-high">{tc.pct ?? tc.percentage ?? '30%'}</span>
+                      ))
+                    ) : (
+                      <div style={{ padding: '12px 16px', borderRadius: '8px', background: 'rgba(255,255,255,0.02)', border: '1px solid var(--border-subtle)', fontSize: '0.82rem', color: 'var(--text-muted)' }}>
+                        Awaiting verified error-analysis breakdown from backend API.
                       </div>
-                    ))}
+                    )}
                   </div>
 
                   <h3 style={{ fontSize: '0.95rem', marginBottom: '12px', color: '#f8fafc' }}>
@@ -2516,15 +2519,15 @@ export default function Dashboard() {
 
               <div style={{ padding: '18px', borderRadius: '12px', background: 'rgba(255,255,255,0.02)', border: '1px solid var(--border-subtle)' }}>
                 <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Error Rate</span>
-                <div style={{ fontSize: '1.6rem', fontWeight: 700, marginTop: '6px', color: (telemetryStats?.error_rate ?? 0) > 0 ? '#f87171' : '#34d399' }}>
-                  {telemetryStats?.error_rate != null ? `${(telemetryStats.error_rate * 100).toFixed(2)}%` : '0.00%'}
+                <div style={{ fontSize: '1.6rem', fontWeight: 700, marginTop: '6px', color: telemetryStats?.error_rate == null ? 'var(--text-muted)' : telemetryStats.error_rate > 0 ? '#f87171' : '#34d399' }}>
+                  {telemetryStats?.error_rate != null ? `${(telemetryStats.error_rate * 100).toFixed(2)}%` : '—'}
                 </div>
               </div>
 
               <div style={{ padding: '18px', borderRadius: '12px', background: 'rgba(255,255,255,0.02)', border: '1px solid var(--border-subtle)' }}>
                 <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Human Escalation Rate</span>
-                <div style={{ fontSize: '1.6rem', fontWeight: 700, marginTop: '6px', color: '#fde047' }}>
-                  {telemetryStats?.human_escalation_rate != null ? `${(telemetryStats.human_escalation_rate * 100).toFixed(1)}%` : '0.0%'}
+                <div style={{ fontSize: '1.6rem', fontWeight: 700, marginTop: '6px', color: telemetryStats?.human_escalation_rate != null ? '#fde047' : 'var(--text-muted)' }}>
+                  {telemetryStats?.human_escalation_rate != null ? `${(telemetryStats.human_escalation_rate * 100).toFixed(1)}%` : '—'}
                 </div>
               </div>
 

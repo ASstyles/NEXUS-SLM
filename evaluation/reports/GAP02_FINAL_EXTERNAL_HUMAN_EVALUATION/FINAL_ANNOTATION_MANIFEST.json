@@ -4,7 +4,7 @@
   "protocol_version": "v2.2.1",
   "annotation_schema_version": "v2.2.0",
   "lifecycle_status": "BLOCKED_EXTERNAL_DEPENDENCY",
-  "template_csv_path": "C:/Users/avira/Desktop/NEXUS-SLM/evaluation/annotation_dataset_template.csv",
+  "template_csv_path": "evaluation/annotation_dataset_template.csv",
   "template_csv_sha256": "7eecf260d4c758e6c359a5bed0c1d7ab4ed753307cfcf36257e42fb498bdd0bc",
   "expected_frozen_manifest_sha256": "7eecf260d4c758e6c359a5bed0c1d7ab4ed753307cfcf36257e42fb498bdd0bc",
   "manifest_checksum_match": true,

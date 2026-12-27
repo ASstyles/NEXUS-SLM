@@ -666,11 +666,14 @@ def evaluate_human_annotation_csv(
     assignments_created = 0
     samples_assigned = 0
     assignments_accepted = 0
+    flagged_slots: Set[Tuple[str, str]] = set()
     candidate_db = db_path if db_path is not None else csv_path.with_suffix(".sqlite3")
     if candidate_db.exists():
         import sqlite3
+        from contextlib import closing
 
-        with sqlite3.connect(candidate_db) as conn:
+        with closing(sqlite3.connect(candidate_db, timeout=15.0)) as conn:
+            conn.execute("PRAGMA busy_timeout=15000;")
             row_a = conn.execute(
                 """
                 SELECT
@@ -684,6 +687,13 @@ def evaluate_human_annotation_csv(
                 assignments_created = int(row_a[0] or 0)
                 samples_assigned = int(row_a[1] or 0)
                 assignments_accepted = int(row_a[2] or 0)
+            try:
+                for f_sid, f_slot in conn.execute(
+                    "SELECT sample_id, slot FROM independent_annotations WHERE COALESCE(flagged_questionable, 0) = 1"
+                ).fetchall():
+                    flagged_slots.add((str(f_sid), str(f_slot)))
+            except sqlite3.OperationalError:
+                pass
 
     provenance_errors: List[str] = []
     paired_a: List[Dict[str, Any]] = []
@@ -714,8 +724,8 @@ def evaluate_human_annotation_csv(
         aid_final = (row.get("annotator_id") or "").strip()
         status = (row.get("adjudication_status") or "PENDING").strip().upper()
 
-        has_a = bool(aid_a and row.get("annotator_a_category"))
-        has_b = bool(aid_b and row.get("annotator_b_category"))
+        has_a = bool(aid_a and row.get("annotator_a_category")) and (sid, "annotator_a") not in flagged_slots
+        has_b = bool(aid_b and row.get("annotator_b_category")) and (sid, "annotator_b") not in flagged_slots
         has_final = bool(
             row.get("human_annotation_category")
             and row.get("human_annotation_priority")

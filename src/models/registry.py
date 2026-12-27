@@ -259,16 +259,25 @@ class ModelRegistry:
     def set_active_version(self, version: str) -> bool:
         """Switches active rollback runtime pointer without bypassing APPROVED governance rules."""
         models = self.list_models()
-        found = False
+        target = next((m for m in models if m.get("version") == version), None)
+        if target is None:
+            return False
+
+        target_state = self.get_lifecycle_state(target)
+        target_status = str(target.get("status", "")).strip().lower()
+        is_allowed_rollback = target_status in {"legacy_fallback", "production_heuristic_fallback"}
+        if target_state != "APPROVED" and not is_allowed_rollback:
+            raise PermissionError(
+                f"Cannot activate '{version}' (lifecycle_state={target_state}, status={target_status}): "
+                "must pass MODEL_PROMOTION_POLICY.md gates and transition to APPROVED first."
+            )
+
         for m in models:
             if m["version"] == version:
                 m["deployment_status"] = "ACTIVE"
-                found = True
             elif m.get("deployment_status") == "ACTIVE":
                 m["deployment_status"] = "ARCHIVED"
 
-        if found:
-            self._save_models(models)
-            logger.info("Set model version %s to ACTIVE.", version)
-            return True
-        return False
+        self._save_models(models)
+        logger.info("Set model version %s to ACTIVE.", version)
+        return True
