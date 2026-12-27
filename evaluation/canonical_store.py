@@ -274,6 +274,9 @@ class CanonicalAnnotationStore:
         sample_id: Optional[str],
         details: Dict[str, Any],
     ) -> str:
+        # Acquire write lock before reading audit chain head to prevent concurrent prev_hash fork races.
+        if not conn.in_transaction:
+            conn.execute("BEGIN IMMEDIATE")
         row = conn.execute("SELECT entry_hash FROM audit_log ORDER BY seq DESC LIMIT 1").fetchone()
         prev_hash = row["entry_hash"] if row else ("0" * 64)
         ts = _utc_now()
@@ -1148,7 +1151,7 @@ class CanonicalAnnotationStore:
         else:
             now = now_dt.isoformat()
         ann_id = f"ann_{uuid.uuid4().hex[:12]}"
-        clean_notes = (notes or "").strip()[:500]
+        clean_notes = PrivacyRedactor.redact_sensitive_data((notes or "").strip()[:500])[0]
         other_slot = "annotator_b" if slot == "annotator_a" else "annotator_a"
 
         with self._connect() as conn:
@@ -1404,6 +1407,7 @@ class CanonicalAnnotationStore:
                 if rev["role"] != "adjudicator":
                     raise PermissionError(f"Reviewer '{adjudicator_id}' has role '{rev['role']}', not 'adjudicator'.")
 
+            safe_reasoning = PrivacyRedactor.redact_sensitive_data((reasoning or "").strip()[:1000])[0]
             conn.execute(
                 """
                 INSERT INTO adjudications (
@@ -1412,7 +1416,7 @@ class CanonicalAnnotationStore:
                     final_requires_human, reasoning, adjudication_timestamp
                 ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
-                (adj_id, sample_id, adjudicator_id, category, priority, language, sentiment, 1 if requires_human else 0, reasoning, now),
+                (adj_id, sample_id, adjudicator_id, category, priority, language, sentiment, 1 if requires_human else 0, safe_reasoning, now),
             )
             conn.execute(
                 """

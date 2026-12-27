@@ -20,17 +20,29 @@ from src.utils.logger import get_logger
 logger = get_logger(__name__)
 
 
+def _bypass_env_vars_allowed(cfg: AppConfig) -> bool:
+    """Allow test/dev bypass flags strictly in non-staging, non-production local environments."""
+    env = (cfg.env or "").strip().lower()
+    pilot_mode = (os.getenv("NEXUS_PILOT_ENVIRONMENT_MODE", "LOCAL_SIMULATION") or "LOCAL_SIMULATION").strip().upper()
+    return env in {"test", "development", "dev", "local"} and pilot_mode == "LOCAL_SIMULATION"
+
+
 def resolve_client_ip(request: Request, trusted_proxies: List[str]) -> str:
     """
     Securely resolves the client IP address.
-    Only trusts X-Forwarded-For if the direct peer IP is explicitly listed in trusted_proxies.
+    Only trusts X-Forwarded-For if the direct peer IP is explicitly listed in trusted_proxies
+    (or loopback in non-production local environments).
     Prevents IP spoofing attacks designed to bypass rate limits or geofencing.
     """
     peer_ip = request.client.host if request.client else "127.0.0.1"
-    trusted_set = set(trusted_proxies)
-
-    # Local loopbacks are considered trusted for testing and internal reverse proxies
-    is_trusted = (peer_ip in trusted_set) or (peer_ip in ("127.0.0.1", "::1", "localhost"))
+    trusted_set = {p.strip() for p in trusted_proxies if p and p.strip()}
+    allow_implicit_loopback = not get_config().is_production() and (
+        (os.getenv("NEXUS_PILOT_ENVIRONMENT_MODE", "LOCAL_SIMULATION") or "LOCAL_SIMULATION").strip().upper()
+        == "LOCAL_SIMULATION"
+    )
+    is_trusted = (peer_ip in trusted_set) or (
+        allow_implicit_loopback and peer_ip in ("127.0.0.1", "::1", "localhost")
+    )
 
     forwarded = request.headers.get("X-Forwarded-For")
     if is_trusted and forwarded:
@@ -38,10 +50,12 @@ def resolve_client_ip(request: Request, trusted_proxies: List[str]) -> str:
         # cannot spoof the IP when a trusted reverse proxy appends the real peer address.
         hops = [h.strip() for h in forwarded.split(",") if h.strip()]
         for hop in reversed(hops):
-            if hop not in trusted_set and hop not in ("127.0.0.1", "::1", "localhost"):
+            if hop not in trusted_set and not (
+                allow_implicit_loopback and hop in ("127.0.0.1", "::1", "localhost")
+            ):
                 return hop
-        if hops:
-            return hops[0]
+        # If every hop in X-Forwarded-For is trusted/loopback, return the direct peer IP (fail-safe).
+        return peer_ip
 
     return peer_ip
 
@@ -400,6 +414,14 @@ def create_rate_limiter(cfg: Optional[AppConfig] = None) -> BaseRateLimiter:
             _active_rate_limiter_instance = limiter
             return limiter
         except Exception as e:
+            if cfg.rate_limit_failure_mode == "strict_reject":
+                logger.error(
+                    "Failed to initialize Redis rate limiter under strict_reject policy: %s. Refusing fail-open fallback.",
+                    e,
+                )
+                raise RateLimiterUnavailableError(
+                    f"Redis rate limiter initialization failed under strict_reject policy: {e}"
+                ) from e
             logger.warning(f"Failed to initialize Redis rate limiter: {e}. Defaulting to in-memory.")
     limiter = SlidingWindowRateLimiter(limit_per_minute=cfg.rate_limit_per_minute)
     _active_rate_limiter_instance = limiter
@@ -433,14 +455,15 @@ class RateLimitingMiddleware(BaseHTTPMiddleware):
         self.exempt_paths = {"/health", "/ready", "/live", "/metrics", "/docs", "/openapi.json", "/redoc"}
 
     async def dispatch(self, request: Request, call_next: Callable) -> Response:
-        is_prod = self.cfg.is_production()
+        cfg = get_config()
         if request.url.path in self.exempt_paths or (
-            not is_prod and (os.getenv("EVALUATION_RUN") == "1" or os.getenv("DISABLE_RATE_LIMIT") == "1")
+            _bypass_env_vars_allowed(cfg)
+            and (os.getenv("EVALUATION_RUN") == "1" or os.getenv("DISABLE_RATE_LIMIT") == "1")
         ):
             return await call_next(request)
 
         # Secure proxy-aware client IP resolution
-        client_ip = resolve_client_ip(request, self.cfg.trusted_proxies)
+        client_ip = resolve_client_ip(request, cfg.trusted_proxies)
 
         try:
             allowed, remaining, reset_in = await self.limiter.check_rate_limit(client_ip)
@@ -515,11 +538,11 @@ class ConcurrencyAndTimeoutMiddleware(BaseHTTPMiddleware):
         return self._semaphore
 
     async def dispatch(self, request: Request, call_next: Callable) -> Response:
-        is_prod = get_config().is_production()
+        cfg = get_config()
         if (
             request.url.path in {"/health", "/ready", "/live", "/metrics"}
             or (
-                not is_prod
+                _bypass_env_vars_allowed(cfg)
                 and (os.getenv("EVALUATION_RUN") == "1" or os.getenv("DISABLE_CONCURRENCY_LIMIT") == "1")
             )
             or self.max_concurrency <= 0

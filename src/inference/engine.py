@@ -626,11 +626,12 @@ class ClassifierInferenceEngine:
             raise RuntimeError("ClassifierInferenceEngine model is not loaded.")
 
         t0 = time.perf_counter()
-        byte_ids, byte_mask = encode_utf8_bytes_batch([text], max_bytes=self.max_bytes)
-        char_ids, char_mask = encode_unicode_chars_batch([text], max_chars=self.max_chars)
-        script_np = extract_script_linguistic_features([text])
-
+        ablation_mode = str(getattr(model, "ablation_mode", "full")) if model is not None else "full"
         if ort_sess is not None:
+            # Preserve configured static/dynamic widths expected by exported ONNX graphs.
+            byte_ids, byte_mask = encode_utf8_bytes_batch([text], max_bytes=self.max_bytes)
+            char_ids, char_mask = encode_unicode_chars_batch([text], max_chars=self.max_chars)
+            script_np = extract_script_linguistic_features([text])
             if tokenizer is not None:
                 enc = tokenizer(
                     [text],
@@ -668,6 +669,24 @@ class ClassifierInferenceEngine:
             )
 
         assert model is not None
+        # Optimization: skip byte/char/script streams when unused (encoder_only), and tightly bound
+        # dynamic sequence lengths on CPU/GPU instead of unconditionally unrolling BiGRUs to 512+256.
+        use_char = ablation_mode in ("full", "encoder_char", "char_script_only", "char_only")
+        use_script = ablation_mode in ("full", "encoder_script", "char_script_only", "script_only")
+        if use_char:
+            dyn_bytes = min(self.max_bytes, max(16, len(text.encode("utf-8")) + 2))
+            dyn_chars = min(self.max_chars, max(16, len(text) + 2))
+            byte_ids, byte_mask = encode_utf8_bytes_batch([text], max_bytes=dyn_bytes)
+            char_ids, char_mask = encode_unicode_chars_batch([text], max_chars=dyn_chars)
+        else:
+            byte_ids = torch.zeros((1, 1), dtype=torch.long)
+            byte_mask = torch.zeros((1, 1), dtype=torch.float32)
+            char_ids = torch.zeros((1, 1), dtype=torch.long)
+            char_mask = torch.zeros((1, 1), dtype=torch.float32)
+        if use_script:
+            script_np = extract_script_linguistic_features([text])
+        else:
+            script_np = np.zeros((1, 16), dtype=np.float32)
         if tokenizer is not None:
             enc_pt = tokenizer(
                 [text],

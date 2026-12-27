@@ -3,7 +3,7 @@
 import hmac
 from typing import Optional
 
-from fastapi import HTTPException, Security, status
+from fastapi import HTTPException, Request, Security, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
 from src.utils.config import get_config
@@ -14,18 +14,27 @@ logger = get_logger(__name__)
 security_bearer = HTTPBearer(auto_error=False)
 
 
+def _shadow_error_headers(request: Optional[Request], base: Optional[dict[str, str]] = None) -> dict[str, str]:
+    headers = dict(base or {})
+    if request is not None and request.url.path.startswith("/shadow"):
+        headers["X-Nexus-Shadow-Mode"] = "true"
+        headers["X-Nexus-Ticket-Mutated"] = "false"
+    return headers
+
+
 async def verify_admin_access(
+    request: Request,
     credentials: Optional[HTTPAuthorizationCredentials] = Security(security_bearer),
 ) -> bool:
     """
     Verifies that incoming administrative request has valid secret credentials.
-    Production authentication logic remains strict and consistent across all environments.
+    Production and staging authentication logic remains strict and fail-closed.
     No automatic bypasses based on test runner environment variables.
     """
     cfg = get_config()
 
-    # When administrative authentication is explicitly disabled by configuration
-    if not cfg.enforce_admin_auth:
+    # Administrative authentication may only be disabled outside production/staging
+    if not cfg.enforce_admin_auth and (cfg.env or "").strip().lower() not in {"production", "staging"}:
         return True
 
     if not credentials or not credentials.credentials:
@@ -33,7 +42,7 @@ async def verify_admin_access(
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Administrative endpoint requires authorization. Provide 'Authorization: Bearer <ADMIN_KEY>'.",
-            headers={"WWW-Authenticate": "Bearer"},
+            headers=_shadow_error_headers(request, {"WWW-Authenticate": "Bearer"}),
         )
 
     token = credentials.credentials.strip()
@@ -43,6 +52,7 @@ async def verify_admin_access(
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail="Administrative credentials are not configured on the server.",
+            headers=_shadow_error_headers(request),
         )
 
     # Constant-time comparison to prevent timing side-channel attacks
@@ -52,6 +62,7 @@ async def verify_admin_access(
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Forbidden: Invalid administrative credentials.",
+            headers=_shadow_error_headers(request),
         )
 
     return True

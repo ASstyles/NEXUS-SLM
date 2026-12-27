@@ -28,6 +28,14 @@ const HOP_BY_HOP_RESPONSE_HEADERS = new Set([
 
 const API_PROXY_PREFIX = '/api/backend';
 const UPSTREAM_TIMEOUT_MS = 60_000;
+const MAX_PROXY_BODY_BYTES = 1_048_576;
+
+class ProxyPayloadTooLargeError extends Error {
+  constructor() {
+    super('Proxy request body exceeds 1 MiB limit');
+    this.name = 'ProxyPayloadTooLargeError';
+  }
+}
 
 export function getApiBackendBaseUrl(
   env: Record<string, string | undefined> = process.env,
@@ -104,8 +112,14 @@ async function readRawBody(req: NextApiRequest): Promise<ArrayBuffer | undefined
     return undefined;
   }
   const chunks: Buffer[] = [];
+  let totalBytes = 0;
   for await (const chunk of req) {
-    chunks.push(typeof chunk === 'string' ? Buffer.from(chunk) : chunk);
+    const buf = typeof chunk === 'string' ? Buffer.from(chunk) : chunk;
+    totalBytes += buf.length;
+    if (totalBytes > MAX_PROXY_BODY_BYTES) {
+      throw new ProxyPayloadTooLargeError();
+    }
+    chunks.push(buf);
   }
   const combined = Buffer.concat(chunks);
   if (combined.length === 0) {
@@ -128,7 +142,16 @@ export async function proxyBackendRequest(
   }
 
   const headers = buildProxyRequestHeaders(req.headers);
-  const body = await readRawBody(req);
+  let body: ArrayBuffer | undefined;
+  try {
+    body = await readRawBody(req);
+  } catch (err) {
+    if (err instanceof ProxyPayloadTooLargeError) {
+      res.status(413).json({ detail: err.message, error_code: 'PAYLOAD_TOO_LARGE' });
+      return;
+    }
+    throw err;
+  }
 
   try {
     const upstream = await fetch(targetUrl, {

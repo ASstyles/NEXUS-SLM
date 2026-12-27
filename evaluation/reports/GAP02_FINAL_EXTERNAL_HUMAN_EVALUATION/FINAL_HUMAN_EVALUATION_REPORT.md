@@ -29,7 +29,7 @@
 **Evaluation Status:** `PENDING — INDEPENDENT HUMAN ANNOTATION REQUIRED`  
 **Pre-Registered Primary Model:** `hing_roberta_cls` (`seed=42`)  
 **Report Generated (UTC):** `2026-12-21T15:43:16.036439+00:00`  
-**Dataset Template / Source:** `C:/Users/avira/Desktop/NEXUS-SLM/evaluation/annotation_dataset_template.csv`  
+**Dataset Template / Source:** `evaluation/annotation_dataset_template.csv`  
 **Completed Independent Paired Annotations:** `0 / 300`
 
 > **Strict Integrity Policy:** Synthetic or model-generated annotations are never substituted for human judgments. This report automatically stays in `PENDING — INDEPENDENT HUMAN ANNOTATION REQUIRED` until 300 genuine dual-blind human annotations pass provenance and adjudication verification.

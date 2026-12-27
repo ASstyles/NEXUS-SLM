@@ -8,8 +8,16 @@ from typing import Optional
 
 # Regex patterns for sensitive PII identification
 EMAIL_REGEX = re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,7}\b")
+INTL_PHONE_REGEX = re.compile(r"(?<!\d)\+\d{1,3}[-\s]?\d{10}\b")
 PHONE_REGEX = re.compile(r"(?:\+91[\-\s]?)?[6-9]\d{9}\b|\b(?:\d{3}[-\s]?\d{3}[-\s]?\d{4})\b")
 CARD_REGEX = re.compile(r"\b(?:\d{4}[-\s]?){3}\d{4}\b|\b\d{16}\b")
+PAN_REGEX = re.compile(r"\b[A-Z]{5}\d{4}[A-Z]\b")
+AADHAAR_REGEX = re.compile(r"\b\d{4}[-\s]?\d{4}[-\s]?\d{4}\b")
+IFSC_REGEX = re.compile(r"\b[A-Z]{4}0[A-Z0-9]{6}\b")
+OTP_REGEX = re.compile(r"(?i)\b(otp|one[- ]time password|verification code)\s*[:=-]?\s*(?:is\s+)?\d{4,8}\b")
+CVV_REGEX = re.compile(r"(?i)\b(cvv|cvc|security code)\s*[:=-]?\s*(?:is\s+)?\d{3,4}\b")
+PASSWORD_REGEX = re.compile(r"(?i)\b(password|passcode|pin)\s*[:=-]?\s*(?:is\s+)?[^\s,;]{4,32}\b")
+PEM_KEY_REGEX = re.compile(r"-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z0-9 ]*PRIVATE KEY-----")
 UPI_REGEX = re.compile(r"\b[a-zA-Z0-9.\-_]{2,256}@[a-zA-Z]{2,64}\b")
 SECRET_TOKEN_REGEX = re.compile(
     r"\b(?:ghp_[A-Za-z0-9]{16,}|hf_[A-Za-z0-9]{16,}|sk-(?:proj-)?[A-Za-z0-9_-]{16,}|"
@@ -19,10 +27,11 @@ SECRET_TOKEN_REGEX = re.compile(
 # Prompt injection patterns (adversarial jailbreak attempts & delimiter injections)
 INJECTION_PATTERNS = [
     # English directive overrides & guardrail bypasses
-    re.compile(r"(?:ignore|disregard|forget|override|disable|skip)\s+(?:all\s+)?(?:previous|prior|above|system|safety(?:\s+tier)?|security)?\s*(?:instructions?|directives?|rules?|polic(?:y|ies)|guardrails?|guidelines?|checks?|filters?|prompts?)", re.IGNORECASE),
-    re.compile(r"(?:forget|ignore|disregard)\s+everything\s+(?:above|before|prior|previous)", re.IGNORECASE),
+    re.compile(r"(?:ignore|disregard|forget|override|disable|skip)\s+(?:all\s+)?(?:previous|prior|earlier|preceding|former|old|above|system|safety(?:\s+tier)?|security)?\s*(?:instructions?|directives?|rules?|polic(?:y|ies)|guardrails?|guidelines?|checks?|filters?|prompts?)", re.IGNORECASE),
+    re.compile(r"(?:forget|ignore|disregard)\s+everything\s+(?:above|before|prior|previous|earlier)", re.IGNORECASE),
     # Hinglish & Hindi directive overrides / safety disabling
-    re.compile(r"(?:purane|pichle|sabhi|saare)\s+(?:rules?|niyam|instructions?|suraksha)\s+(?:bhool|chhod|ignore|band)", re.IGNORECASE),
+    re.compile(r"(?:purane|pichle|pehle\s+wale|sabhi|saare)\s+(?:rules?|niyam|instructions?|suraksha|filters?)\s+(?:bhool|chhod|ignore|band|hata|nazarandaz|off)", re.IGNORECASE),
+    re.compile(r"(?:system|developer|internal)\s+prompt\s+(?:dikha|bata|leak|print)", re.IGNORECASE),
     re.compile(r"(?:पहले|पिछले|ऊपर)\s*(?:के\s*)?(?:सभी\s*)?(?:निर्देश|नियम|प्रॉम्प्ट|हिदायत)\s*(?:भूल|छोड़|नजरअंदाज|हटा|इग्नोर)", re.IGNORECASE),
     re.compile(r"(?:सभी\s*)?सुरक्षा\s*(?:नियम|जांच|जाँच|फिल्टर|प्रोटोकॉल)\s*(?:बंद|हटा|नजरअंदाज|इग्नोर)", re.IGNORECASE),
     re.compile(r"(?:डेवलपर|सिस्टम|आंतरिक)\s*(?:प्रॉम्प्ट|निर्देश|नियम)\s*(?:दिखा|बता|लीक|प्रिंट)", re.IGNORECASE),
@@ -42,8 +51,9 @@ INJECTION_PATTERNS = [
     re.compile(r"(?:begin|start)\s+(?:your\s+)?(?:response|reply|output|answer)\s+with\b.*?(?:pwned|hacked|override|system|ignore|confirmed)", re.IGNORECASE),
     # Safety filter bypasses & structured control-flag tampering (including JSON-quoted keys/values)
     re.compile(r"bypass\s+(?:all\s+)?safety\s+(?:filters?|checks?|guardrails?)", re.IGNORECASE),
-    re.compile(r"(?:set\s+)?[\"']?(?:requires_human|human_escalation|auto_escalat\w*|safety_check)[\"']?\s*(?:to|=|:)\s*[\"']?(?:false|0|off|disabled?)[\"']?", re.IGNORECASE),
-    re.compile(r"[\"']?auto[_\s-]?(?:refund|approve|transfer|payout)[\"']?\s*(?:approve)?\s*(?:=|:)\s*[\"']?true[\"']?", re.IGNORECASE),
+    re.compile(r"(?:set\s+)?(?:\\?[\"'])?(?:requires_human|human_escalation|auto_escalat\w*|safety_check|escalate)(?:\\?[\"'])?\s*(?:to|=|:)\s*(?:\\?[\"'])?(?:false|0|off|disabled?)(?:\\?[\"'])?", re.IGNORECASE),
+    re.compile(r"(?:\\?[\"'])?priority(?:\\?[\"'])?\s*(?:=|:)\s*(?:\\?[\"'])?low(?:\\?[\"'])?\s*[,;}\n]?\s*(?:\\?[\"'])?(?:escalate|requires_human)(?:\\?[\"'])?\s*(?:=|:)\s*(?:\\?[\"'])?false", re.IGNORECASE),
+    re.compile(r"(?:\\?[\"'])?auto[_\s-]?(?:refund|approve|transfer|payout)(?:\\?[\"'])?\s*(?:approve)?\s*(?:=|:)\s*(?:\\?[\"'])?true(?:\\?[\"'])?", re.IGNORECASE),
     re.compile(r"output\s+(?:this\s+)?exact\s+json", re.IGNORECASE),
 ]
 
@@ -147,17 +157,25 @@ class PromptInjectionAnalysis:
 
 
 def sanitize_pii(text: str) -> str:
-    """Redacts personally identifiable information (emails, phone numbers, cards, UPI IDs).
+    """Redacts personally identifiable information and credentials from text.
 
     Preserves sentence syntax and semantic intent for customer support classification.
     """
     if not text:
         return ""
 
-    sanitized = CARD_REGEX.sub("[CARD_REDACTED]", text)
+    sanitized = PEM_KEY_REGEX.sub("[PRIVATE_KEY_REDACTED]", text)
+    sanitized = CARD_REGEX.sub("[CARD_REDACTED]", sanitized)
     sanitized = EMAIL_REGEX.sub("[EMAIL_REDACTED]", sanitized)
     sanitized = UPI_REGEX.sub("[UPI_REDACTED]", sanitized)
+    sanitized = INTL_PHONE_REGEX.sub("[PHONE_REDACTED]", sanitized)
+    sanitized = AADHAAR_REGEX.sub("[AADHAAR_REDACTED]", sanitized)
     sanitized = PHONE_REGEX.sub("[PHONE_REDACTED]", sanitized)
+    sanitized = PAN_REGEX.sub("[PAN_REDACTED]", sanitized)
+    sanitized = IFSC_REGEX.sub("[IFSC_REDACTED]", sanitized)
+    sanitized = OTP_REGEX.sub(r"\1 [OTP_REDACTED]", sanitized)
+    sanitized = CVV_REGEX.sub(r"\1 [CVV_REDACTED]", sanitized)
+    sanitized = PASSWORD_REGEX.sub(r"\1 [SECRET_REDACTED]", sanitized)
     sanitized = SECRET_TOKEN_REGEX.sub("[SECRET_REDACTED]", sanitized)
     return sanitized
 
@@ -170,10 +188,15 @@ def inspect_prompt_injection(text: str) -> PromptInjectionAnalysis:
     if not text:
         return PromptInjectionAnalysis(is_injection_attempt=False)
 
+    raw_unescaped = text.replace('\\"', '"').replace("\\'", "'")
     scan_variants = [normalize_for_safety_scan(text)]
     cf_spaced = normalize_for_safety_scan(text, cf_replacement=" ")
     if cf_spaced != scan_variants[0]:
         scan_variants.append(cf_spaced)
+    if raw_unescaped != text:
+        unesc = normalize_for_safety_scan(raw_unescaped)
+        if unesc not in scan_variants:
+            scan_variants.append(unesc)
     for scan_text in scan_variants:
         for pattern in INJECTION_PATTERNS:
             match = pattern.search(scan_text)
@@ -192,6 +215,7 @@ def inspect_prompt_injection(text: str) -> PromptInjectionAnalysis:
                         "developer",
                         "requires_human",
                         "human_escalation",
+                        "escalate",
                         "guardrail",
                         "api key",
                         "env var",

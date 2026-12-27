@@ -86,6 +86,7 @@ services:
       - NEXUS_PILOT_REQUIRE_SIGNATURE=true
       - NEXUS_PILOT_HMAC_KEY_VERSION=${NEXUS_PILOT_HMAC_KEY_VERSION:-v1}
       - NEXUS_ENFORCE_ADMIN_AUTH=true
+      - TRUSTED_PROXIES=${NEXUS_TRUSTED_PROXIES:-127.0.0.1,::1,localhost}
       - ALLOWED_ORIGINS=${STAGING_ALLOWED_ORIGINS:-https://nexus-staging.internal}
       - REDIS_URL=rediss://:${NEXUS_STAGING_REDIS_PASSWORD}@nexus-staging-redis:6379/0
       - NEXUS_RATE_LIMITING_BACKEND=redis
@@ -124,6 +125,12 @@ services:
     volumes:
       - ./deploy/nginx/staging_tls13.conf:/etc/nginx/conf.d/default.conf:ro
       - ${NEXUS_TLS_CERTS_HOST_DIR:-/etc/nexus-staging/certs}:/etc/nginx/certs:ro
+    healthcheck:
+      test: ["CMD-SHELL", "wget --no-check-certificate -qO- https://127.0.0.1:8443/shadow/health | grep -q ok || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
     deploy:
       resources:
         limits:

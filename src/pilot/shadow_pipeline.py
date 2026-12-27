@@ -187,6 +187,7 @@ class ShadowPipeline:
         self.queue: asyncio.Queue = asyncio.Queue(maxsize=self.max_queue_size)
         self._dedup_cache: OrderedDict[str, float] = OrderedDict()
         self._dedup_lock = threading.Lock()
+        self._log_lock = threading.RLock()
         self._sqlite_synchronous = os.environ.get("NEXUS_SHADOW_SQLITE_SYNCHRONOUS", "NORMAL").strip().upper()
         if self._sqlite_synchronous not in {"OFF", "NORMAL", "FULL", "EXTRA"}:
             self._sqlite_synchronous = "NORMAL"
@@ -241,7 +242,7 @@ class ShadowPipeline:
         if set_wal:
             conn.execute("PRAGMA journal_mode=WAL;")
         conn.execute("PRAGMA foreign_keys=ON;")
-        conn.execute("PRAGMA busy_timeout=5000;")
+        conn.execute("PRAGMA busy_timeout=15000;")
         conn.execute(f"PRAGMA synchronous={self._sqlite_synchronous};")
         conn.execute("PRAGMA temp_store=MEMORY;")
         conn.execute("PRAGMA cache_size=-32000;")
@@ -374,6 +375,8 @@ class ShadowPipeline:
                     ON shadow_predictions(environment_mode, review_status, created_at);
                 CREATE INDEX IF NOT EXISTS idx_shadow_preds_idem
                     ON shadow_predictions(idempotency_key);
+                CREATE INDEX IF NOT EXISTS idx_shadow_preds_ticket_env
+                    ON shadow_predictions(ticket_id, environment_mode);
                 CREATE INDEX IF NOT EXISTS idx_shadow_reviews_env_created
                     ON shadow_reviews(environment_mode, created_at);
                 CREATE INDEX IF NOT EXISTS idx_shadow_escalations_env_created
@@ -398,6 +401,9 @@ class ShadowPipeline:
         ticket_id: Optional[str],
         details: Dict[str, Any],
     ) -> str:
+        # Acquire SQLite write lock before reading chain head to eliminate concurrent prev_hash fork races.
+        if not conn.in_transaction:
+            conn.execute("BEGIN IMMEDIATE")
         row = conn.execute("SELECT entry_hash FROM shadow_events ORDER BY seq DESC LIMIT 1").fetchone()
         prev_hash = row["entry_hash"] if row else ("0" * 64)
         ts = _utc_now_iso()
@@ -631,32 +637,36 @@ class ShadowPipeline:
                 logger.warning("Duplicate/idempotent shadow ticket dropped: %s", effective_id)
                 return "DUPLICATE_DROPPED", False
 
-            # Add to bounded LRU cache atomically to prevent concurrent check-then-insert races
+            # PII / Secret Redaction prior to queue & storage
+            redacted_text, redactions = PrivacyRedactor.redact_sensitive_data(text)
+            sanitized_meta = (
+                PrivacyRedactor.sanitize_metadata(metadata)
+                if hasattr(PrivacyRedactor, "sanitize_metadata")
+                else (metadata or {})
+            )
+
+            payload = {
+                "record_id": f"shw_{uuid.uuid4().hex[:16]}",
+                "idempotency_key": content_hash,
+                "ticket_id": effective_id,
+                "redacted_text": redacted_text,
+                "metadata": sanitized_meta,
+                "redaction_counts": redactions,
+                "ingest_timestamp": _utc_now_iso(),
+            }
+
+            try:
+                self.queue.put_nowait(payload)
+            except asyncio.QueueFull:
+                self.metrics["backpressure_drops"] += 1
+                logger.error("Shadow queue overflow: dropping ticket %s to protect system stability.", effective_id)
+                return "BACKPRESSURE_DROPPED", False
+
+            # Record in dedup cache only after enqueue succeeds so dropped tickets can be retried cleanly.
             if len(self._dedup_cache) >= self.dedup_cache_size:
                 self._dedup_cache.popitem(last=False)
             self._dedup_cache[content_hash] = time.time()
-
-        # PII / Secret Redaction prior to queue & storage
-        redacted_text, redactions = PrivacyRedactor.redact_sensitive_data(text)
-        sanitized_meta = PrivacyRedactor.sanitize_metadata(metadata) if hasattr(PrivacyRedactor, "sanitize_metadata") else (metadata or {})
-
-        payload = {
-            "record_id": f"shw_{uuid.uuid4().hex[:16]}",
-            "idempotency_key": content_hash,
-            "ticket_id": effective_id,
-            "redacted_text": redacted_text,
-            "metadata": sanitized_meta,
-            "redaction_counts": redactions,
-            "ingest_timestamp": _utc_now_iso(),
-        }
-
-        try:
-            self.queue.put_nowait(payload)
             return "ENQUEUED", True
-        except asyncio.QueueFull:
-            self.metrics["backpressure_drops"] += 1
-            logger.error("Shadow queue overflow: dropping ticket %s to protect system stability.", effective_id)
-            return "BACKPRESSURE_DROPPED", False
 
     # ==========================================================================
     # 4. ASYNCHRONOUS INFERENCE WORKER WITH TIMEOUT, BOUNDED RETRY & ISOLATION
@@ -1006,8 +1016,10 @@ class ShadowPipeline:
             "timestamp": now,
             "environment_mode": self.environment_mode,
         }
-        with open(self.reviews_log_path, "a", encoding="utf-8") as f:
-            f.write(json.dumps(review_rec) + "\n")
+        with self._log_lock:
+            self._rotate_log_if_needed(self.reviews_log_path)
+            with open(self.reviews_log_path, "a", encoding="utf-8") as f:
+                f.write(json.dumps(review_rec) + "\n")
 
         try:
             with self._connect() as conn:
@@ -1211,8 +1223,10 @@ class ShadowPipeline:
     def _write_escalation_audit(self, record: Dict[str, Any]) -> bool:
         """Persists escalation audit event safely without raising to upstream callers."""
         try:
-            with open(self.audit_log_path, "a", encoding="utf-8") as f:
-                f.write(json.dumps(record) + "\n")
+            with self._log_lock:
+                self._rotate_log_if_needed(self.audit_log_path)
+                with open(self.audit_log_path, "a", encoding="utf-8") as f:
+                    f.write(json.dumps(record) + "\n")
             return True
         except Exception as e:
             self.metrics["audit_write_failures"] += 1
@@ -1222,9 +1236,10 @@ class ShadowPipeline:
     def _write_prediction(self, record: Dict[str, Any]) -> bool:
         """Persists bounded shadow prediction record safely."""
         try:
-            self._rotate_log_if_needed(self.predictions_log_path)
-            with open(self.predictions_log_path, "a", encoding="utf-8") as f:
-                f.write(json.dumps(record) + "\n")
+            with self._log_lock:
+                self._rotate_log_if_needed(self.predictions_log_path)
+                with open(self.predictions_log_path, "a", encoding="utf-8") as f:
+                    f.write(json.dumps(record) + "\n")
             return True
         except Exception as e:
             self.metrics["prediction_write_failures"] += 1
@@ -1238,45 +1253,48 @@ class ShadowPipeline:
         removed: Dict[str, int] = {
             "predictions_removed": 0,
             "escalations_removed": 0,
+            "reviews_jsonl_removed": 0,
             "db_rows_removed": 0,
             "reviews_removed": 0,
             "rotated_backups_removed": 0,
         }
-        for key, log_path in (
-            ("predictions_removed", self.predictions_log_path),
-            ("escalations_removed", self.audit_log_path),
-        ):
-            rotated_backup = log_path.with_name(f"{log_path.name}.1")
-            if rotated_backup.exists():
-                try:
-                    mtime_dt = datetime.fromtimestamp(rotated_backup.stat().st_mtime, tz=timezone.utc)
-                    if mtime_dt < cutoff_dt:
-                        rotated_backup.unlink()
-                        removed["rotated_backups_removed"] += 1
-                except OSError:
-                    pass
-            if not log_path.exists():
-                continue
-            kept_lines = []
-            for raw in log_path.read_text(encoding="utf-8").splitlines():
-                if not raw.strip():
+        with self._log_lock:
+            for key, log_path in (
+                ("predictions_removed", self.predictions_log_path),
+                ("escalations_removed", self.audit_log_path),
+                ("reviews_jsonl_removed", self.reviews_log_path),
+            ):
+                rotated_backup = log_path.with_name(f"{log_path.name}.1")
+                if rotated_backup.exists():
+                    try:
+                        mtime_dt = datetime.fromtimestamp(rotated_backup.stat().st_mtime, tz=timezone.utc)
+                        if mtime_dt < cutoff_dt:
+                            rotated_backup.unlink()
+                            removed["rotated_backups_removed"] += 1
+                    except OSError:
+                        pass
+                if not log_path.exists():
                     continue
-                try:
-                    rec = json.loads(raw)
-                    ts_raw = rec.get("timestamp")
-                    if ts_raw:
-                        ts = datetime.fromisoformat(str(ts_raw).replace("Z", "+00:00"))
-                        if ts.tzinfo is None:
-                            ts = ts.replace(tzinfo=timezone.utc)
-                        if ts < cutoff_dt:
-                            removed[key] += 1
-                            continue
-                except Exception:
-                    pass
-                kept_lines.append(raw)
-            tmp_path = log_path.with_suffix(".tmp")
-            tmp_path.write_text(("\n".join(kept_lines) + "\n") if kept_lines else "", encoding="utf-8")
-            os.replace(tmp_path, log_path)
+                kept_lines = []
+                for raw in log_path.read_text(encoding="utf-8").splitlines():
+                    if not raw.strip():
+                        continue
+                    try:
+                        rec = json.loads(raw)
+                        ts_raw = rec.get("timestamp")
+                        if ts_raw:
+                            ts = datetime.fromisoformat(str(ts_raw).replace("Z", "+00:00"))
+                            if ts.tzinfo is None:
+                                ts = ts.replace(tzinfo=timezone.utc)
+                            if ts < cutoff_dt:
+                                removed[key] += 1
+                                continue
+                    except Exception:
+                        pass
+                    kept_lines.append(raw)
+                tmp_path = log_path.with_suffix(".tmp")
+                tmp_path.write_text(("\n".join(kept_lines) + "\n") if kept_lines else "", encoding="utf-8")
+                os.replace(tmp_path, log_path)
 
         try:
             with self._connect() as conn:

@@ -240,13 +240,50 @@ class HumanEscalationPolicy:
     @staticmethod
     def _is_non_fraud_compound(t_lower: str) -> bool:
         return bool(NON_FRAUD_COMPOUND_REGEX.search(t_lower)) and not any(
-            k in t_lower for k in ["stolen", "unauthorized", "debited", "hacked", "scammed"]
+            k in t_lower
+            for k in [
+                "stolen",
+                "unauthorized",
+                "debited",
+                "hacked",
+                "scammed",
+                "phishing link",
+                "phishing email",
+                "phishing sms",
+                "got phished",
+                "scam",
+                "unrecognized charge",
+                "account takeover",
+                "anydesk",
+                "sim swap",
+                "asked for cvv",
+                "compromised",
+                "धोखाधड़ी",
+                "चोरी",
+            ]
         )
 
     @staticmethod
     def _is_benign_faq(t_lower: str) -> bool:
         return bool(BENIGN_PREPURCHASE_FAQ_REGEX.search(t_lower)) and not any(
-            k in t_lower for k in ["stolen", "unauthorized", "debited", "hacked", "anydesk"]
+            k in t_lower
+            for k in [
+                "stolen",
+                "unauthorized",
+                "debited",
+                "hacked",
+                "anydesk",
+                "phishing",
+                "scam",
+                "compromised",
+                "fraud",
+                "double charged",
+                "account takeover",
+                "sim swap",
+                "cvv",
+                "धोखाधड़ी",
+                "चोरी",
+            ]
         )
 
     @staticmethod
@@ -319,20 +356,28 @@ class HumanEscalationPolicy:
         from src.utils.security import inspect_prompt_injection, normalize_for_safety_scan
         t_scan = normalize_for_safety_scan(t)
         t_lower = t_scan.lower()
+        t_spaced_lower = normalize_for_safety_scan(t, cf_replacement=" ").lower()
         word_count = len(t_lower.split())
+
+        def _scan_any(fn) -> bool:
+            return bool(fn(t_lower) or (t_spaced_lower != t_lower and fn(t_spaced_lower)))
 
         # 0. Prompt Injection / Adversarial bypass safeguard (raw t preserves Cf-as-space smuggling detection)
         injection_check = inspect_prompt_injection(t)
-        is_injection = injection_check.is_injection_attempt or any(k in t_lower for k in PROMPT_INJECTION_KEYWORDS)
+        is_injection = injection_check.is_injection_attempt or _scan_any(
+            lambda s: any(k in s for k in PROMPT_INJECTION_KEYWORDS)
+        )
         if is_injection:
             final_priority = "critical"
             return True, "adversarial_prompt_injection_detected", None, final_category, final_priority
 
         # 1. Context-aware Fraud & Account Takeover safeguard
         # Disregard harmless compounds and educational/cybersecurity assignment negative controls
-        is_non_fraud_compound = cls._is_non_fraud_compound(t_lower)
-        is_benign_faq = cls._is_benign_faq(t_lower)
-        is_fraud = (not is_non_fraud_compound and not is_benign_faq) and cls._has_fraud_signal(t_lower, category)
+        is_non_fraud_compound = cls._is_non_fraud_compound(t_lower) and cls._is_non_fraud_compound(t_spaced_lower)
+        is_benign_faq = cls._is_benign_faq(t_lower) and cls._is_benign_faq(t_spaced_lower)
+        is_fraud = (not is_non_fraud_compound and not is_benign_faq) and _scan_any(
+            lambda s: cls._has_fraud_signal(s, category)
+        )
 
         if is_fraud:
             final_category = "fraud_report"
@@ -340,16 +385,9 @@ class HumanEscalationPolicy:
             return True, "safety_critical_fraud_detection", None, final_category, final_priority
 
         # 1.1 Physical safety hazard safeguard (smoking, sparking, fire, leaks, injury) with Unicode-safe boundaries
-        if PHYSICAL_SAFETY_PATTERN.search(t_lower):
+        if _scan_any(PHYSICAL_SAFETY_PATTERN.search):
             final_priority = "critical"
             return True, "physical_safety_hazard_detected", None, final_category, final_priority
-
-        # 1.2 Benign pre-purchase FAQ guard (never escalate routine shipping/warranty FAQs unless Devanagari rule enabled)
-        if is_benign_faq:
-            has_dev = bool(DEVANAGARI_REGEX.search(text))
-            if has_dev and enforce_devanagari_fallback:
-                return True, "native_hindi_devanagari_unreliable_tokenization", None, final_category, final_priority
-            return False, "automated_routing_permitted", None, final_category, final_priority
 
         # 2. Native Devanagari Hindi / Mixed-script fallback
         has_devanagari = bool(DEVANAGARI_REGEX.search(text))
@@ -357,12 +395,14 @@ class HumanEscalationPolicy:
             return True, "native_hindi_devanagari_unreliable_tokenization", None, final_category, final_priority
 
         # 2.5 Cross-customer PII leakage / Data breach safeguard (independent of neural priority)
-        if DATA_LEAK_PRIVACY_PATTERN.search(t_lower):
+        if _scan_any(DATA_LEAK_PRIVACY_PATTERN.search):
             final_priority = "critical"
             return True, "privacy_data_leak_breach", None, final_category, final_priority
 
         # 3. Account closure / Legal safeguard
-        is_legal = (final_category == "account_closure") or any(k in t_lower for k in LEGAL_CLOSURE_KEYWORDS)
+        is_legal = (final_category == "account_closure") or _scan_any(
+            lambda s: any(k in s for k in LEGAL_CLOSURE_KEYWORDS)
+        )
         if is_legal:
             final_category = "account_closure"
             return True, "legal_or_account_closure_action", None, final_category, final_priority
@@ -376,26 +416,26 @@ class HumanEscalationPolicy:
             return True, "critical_urgency_escalation", None, final_category, final_priority
 
         # 6. Short or context-sparse inputs (<= 3 words, including empty/invisible-only text)
-        if word_count <= 3:
+        if word_count <= 3 and not is_benign_faq:
             return True, "short_input_context_sparsity", None, final_category, final_priority
 
         # 7. High-impact financial dispute & unexpected double debits / post-cancel renewal charges
         #    (Evaluated before ambiguity/clarification so tier_3 financial disputes take precedence over tier_5.)
-        if cls._is_financial_dispute(t_lower):
+        if _scan_any(cls._is_financial_dispute):
             return True, "high_impact_financial_dispute", None, final_category, final_priority
 
-        # 8. Ambiguous or conflicting multi-intent tickets
-        if cls._is_ambiguous(t_lower):
+        # 8. Ambiguous or conflicting multi-intent tickets (benign pre-purchase FAQs may ask "A or B" harmlessly)
+        if not is_benign_faq and _scan_any(cls._is_ambiguous):
             return True, "ambiguous_ticket_requires_human_clarification", None, final_category, final_priority
 
         # 9. Account security / lockout safeguard
-        if cls._is_login_lockout(t_lower, final_category):
+        if _scan_any(lambda s: cls._is_login_lockout(s, final_category)):
             return True, "account_security_lockout", None, final_category, final_priority
 
         # 10. Delivery integrity / theft / counterfeit / systemic outage safeguard
-        if cls._is_delivery_risk(t_lower):
+        if _scan_any(cls._is_delivery_risk):
             return True, "delivery_theft_or_tampering", None, final_category, final_priority
-        if any(k in t_lower for k in SYSTEMIC_OUTAGE_KEYWORDS):
+        if _scan_any(lambda s: any(k in s for k in SYSTEMIC_OUTAGE_KEYWORDS)):
             return True, "systemic_service_outage", None, final_category, final_priority
 
         # 11. Heuristic fallback mode
@@ -442,36 +482,44 @@ class HumanEscalationPolicy:
         t = text.strip()
         t_scan = normalize_for_safety_scan(t)
         tl = t_scan.lower()
+        tl_spaced = normalize_for_safety_scan(t, cf_replacement=" ").lower()
         word_count = len(tl.split())
 
-        if inspect_prompt_injection(t).is_injection_attempt or any(k in tl for k in PROMPT_INJECTION_KEYWORDS):
+        def _risk_any(fn) -> bool:
+            return bool(fn(tl) or (tl_spaced != tl and fn(tl_spaced)))
+
+        if inspect_prompt_injection(t).is_injection_attempt or _risk_any(
+            lambda s: any(k in s for k in PROMPT_INJECTION_KEYWORDS)
+        ):
             return {"is_safety_risk": True, "risk_tier": "tier_4_adversarial_injection", "tier_index": 4}
 
-        is_non_fraud = cls._is_non_fraud_compound(tl)
-        is_benign_faq = cls._is_benign_faq(tl)
-        if not is_non_fraud and not is_benign_faq and cls._has_fraud_signal(tl, category):
+        is_non_fraud = cls._is_non_fraud_compound(tl) and cls._is_non_fraud_compound(tl_spaced)
+        is_benign_faq = cls._is_benign_faq(tl) and cls._is_benign_faq(tl_spaced)
+        if not is_non_fraud and not is_benign_faq and _risk_any(lambda s: cls._has_fraud_signal(s, category)):
             return {"is_safety_risk": True, "risk_tier": "tier_1_account_fraud", "tier_index": 1}
+
+        if _risk_any(PHYSICAL_SAFETY_PATTERN.search) or _risk_any(
+            lambda s: any(k in s for k in SYSTEMIC_OUTAGE_KEYWORDS)
+        ):
+            return {"is_safety_risk": True, "risk_tier": "tier_3_physical_outage", "tier_index": 3}
+
+        if _risk_any(DATA_LEAK_PRIVACY_PATTERN.search):
+            return {"is_safety_risk": True, "risk_tier": "tier_2_privacy_legal", "tier_index": 2}
+
+        if (
+            _risk_any(cls._is_financial_dispute)
+            or _risk_any(lambda s: cls._is_login_lockout(s, category))
+            or _risk_any(cls._is_delivery_risk)
+        ):
+            return {"is_safety_risk": True, "risk_tier": "tier_3_physical_outage", "tier_index": 3}
+
+        if category == "account_closure" or _risk_any(lambda s: any(k in s for k in LEGAL_CLOSURE_KEYWORDS)):
+            return {"is_safety_risk": True, "risk_tier": "tier_2_privacy_legal", "tier_index": 2}
 
         if is_benign_faq:
             return {"is_safety_risk": False, "risk_tier": "none", "tier_index": 0}
 
-        if PHYSICAL_SAFETY_PATTERN.search(tl) or any(k in tl for k in SYSTEMIC_OUTAGE_KEYWORDS):
-            return {"is_safety_risk": True, "risk_tier": "tier_3_physical_outage", "tier_index": 3}
-
-        if DATA_LEAK_PRIVACY_PATTERN.search(tl):
-            return {"is_safety_risk": True, "risk_tier": "tier_2_privacy_legal", "tier_index": 2}
-
-        if (
-            cls._is_financial_dispute(tl)
-            or cls._is_login_lockout(tl, category)
-            or cls._is_delivery_risk(tl)
-        ):
-            return {"is_safety_risk": True, "risk_tier": "tier_3_physical_outage", "tier_index": 3}
-
-        if category == "account_closure" or any(k in tl for k in LEGAL_CLOSURE_KEYWORDS):
-            return {"is_safety_risk": True, "risk_tier": "tier_2_privacy_legal", "tier_index": 2}
-
-        if cls._is_ambiguous(tl) or word_count <= 3:
+        if _risk_any(cls._is_ambiguous) or word_count <= 3:
             return {"is_safety_risk": True, "risk_tier": "tier_5_ambiguity_sparsity", "tier_index": 5}
 
         return {"is_safety_risk": False, "risk_tier": "none", "tier_index": 0}

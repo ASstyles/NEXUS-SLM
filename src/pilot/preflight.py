@@ -196,16 +196,21 @@ def run_deployment_preflight(
     kms_check = validate_kms_configuration()
     kms_check["passed"] = kms_check["status"] == "VERIFIED"
 
-    # 7. Vault Secret Resolution Summary (never treat bare VAULT_ADDR without active file/client resolution as verified)
+    # 7. Vault Secret Resolution Summary (never treat bare VAULT_ADDR or an empty secrets dir as verified)
     vault_dir = (os.getenv("NEXUS_VAULT_SECRETS_DIR") or "/run/secrets").strip()
-    vault_dir_exists = Path(vault_dir).exists()
+    vault_dir_path = Path(vault_dir)
+    vault_dir_exists = vault_dir_path.exists()
     vault_addr_set = bool(os.getenv("VAULT_ADDR"))
-    vault_source_active = admin_key_meta.source.startswith("vault_") or hmac_meta.source.startswith("vault_")
+    vault_source_active = admin_key_meta.source.startswith("vault_") and hmac_meta.source.startswith("vault_")
     vault_issues: List[str] = []
-    if require_strict_external and not (vault_dir_exists or vault_source_active):
-        if vault_addr_set:
+    if require_strict_external and not vault_source_active:
+        if vault_addr_set and not vault_dir_exists:
             vault_issues.append(
                 f"VAULT_ADDR is set, but resolve_secret_value() does not perform live Vault HTTP calls and secrets dir '{vault_dir}' is absent."
+            )
+        elif vault_dir_exists:
+            vault_issues.append(
+                f"Vault secrets dir '{vault_dir}' exists, but required secrets did not resolve from vault_* sources (admin={admin_key_meta.source}, hmac={hmac_meta.source})."
             )
         else:
             vault_issues.append(
@@ -264,7 +269,13 @@ def run_deployment_preflight(
 
     # 12. Monitoring, SQLite WAL Backup Roundtrip & QA Roster
     telemetry_path = Path(os.getenv("TELEMETRY_LOG_FILE", "monitoring/telemetry.jsonl"))
-    telemetry_dir_writable = telemetry_path.parent.exists() and os.access(telemetry_path.parent, os.W_OK)
+    telemetry_dir_writable = False
+    if telemetry_path.parent.exists() and os.access(telemetry_path.parent, os.W_OK):
+        try:
+            with tempfile.NamedTemporaryFile(dir=str(telemetry_path.parent), prefix=".write_probe_", delete=True):
+                telemetry_dir_writable = True
+        except OSError:
+            telemetry_dir_writable = False
     qa_db_path = log_dir / "qa_roster.sqlite3"
     if qa_db_path.exists():
         roster_summary = ShadowQARoster(qa_db_path).get_roster_summary()

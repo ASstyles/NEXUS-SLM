@@ -121,12 +121,24 @@ def _verify_runtime_manifests() -> Dict[str, object]:
     if mod_man_p.exists():
         try:
             mod_data = json.loads(mod_man_p.read_text(encoding="utf-8"))
+            repo_root = Path(".").resolve()
             for entry in mod_data.get("local_weight_artifacts", []):
-                ep = Path(str(entry.get("path", "")))
-                if ep.exists() and ep.stat().st_size < 100 * 1024 * 1024 and entry.get("sha256"):
+                raw_path = str(entry.get("path", "")).strip()
+                if not raw_path:
+                    issues.append("artifact_manifest_empty_path")
+                    continue
+                ep = Path(raw_path)
+                if ep.is_absolute():
+                    issues.append("artifact_manifest_disallowed_absolute_path")
+                    continue
+                ep_resolved = ep.resolve()
+                if not ep_resolved.is_relative_to(repo_root):
+                    issues.append("artifact_manifest_path_traversal_blocked")
+                    continue
+                if ep_resolved.exists() and ep_resolved.stat().st_size < 100 * 1024 * 1024 and entry.get("sha256"):
                     mod_checked += 1
-                    if sha256_raw(ep) != entry["sha256"]:
-                        issues.append(f"artifact_sha_mismatch:{entry['path']}")
+                    if sha256_raw(ep_resolved) != entry["sha256"]:
+                        issues.append(f"artifact_sha_mismatch:{raw_path}")
         except Exception as exc:
             logger.warning("Artifact manifest parse error: %s", exc)
             issues.append("artifact_manifest_parse_error")
@@ -146,16 +158,20 @@ def _verify_runtime_manifests() -> Dict[str, object]:
 
 
 def _resolve_hf_base_target(model_id: str) -> str:
-    """Resolve a HuggingFace repo ID to a cached snapshot if present cleanly (never contaminated merged weights)."""
+    """Resolve a HuggingFace repo ID to a pinned cached snapshot if present cleanly (never contaminated merged weights)."""
     p = Path(model_id)
     if p.exists():
         return str(p)
     if "/" in model_id:
         snap_root = Path.home() / ".cache" / "huggingface" / "hub" / f"models--{model_id.replace('/', '--')}" / "snapshots"
         if snap_root.exists():
-            snaps = sorted([d for d in snap_root.iterdir() if d.is_dir()])
-            if snaps:
-                return str(snaps[-1])
+            pinned_rev = resolve_hf_revision(model_id)
+            if pinned_rev and (snap_root / pinned_rev).is_dir():
+                return str(snap_root / pinned_rev)
+            if not pinned_rev:
+                snaps = sorted([d for d in snap_root.iterdir() if d.is_dir()])
+                if snaps:
+                    return str(snaps[-1])
     return model_id
 
 
@@ -194,9 +210,15 @@ def load_model_instance(version_name: str) -> Optional[Any]:
                 sha_file = cand / "manifest_sha256.json"
                 if sha_file.exists():
                     from src.utils.hashing import sha256_raw
+                    cand_resolved = cand.resolve()
                     expected_map = json.loads(sha_file.read_text(encoding="utf-8"))
                     for rel_name, expected_hash in expected_map.items():
-                        target_file = cand / rel_name
+                        rel_p = Path(str(rel_name))
+                        if rel_p.is_absolute():
+                            raise ValueError(f"Disallowed absolute path '{rel_name}' in manifest_sha256.json")
+                        target_file = (cand / rel_p).resolve()
+                        if not target_file.is_relative_to(cand_resolved):
+                            raise ValueError(f"Path traversal blocked for '{rel_name}' in {cand}")
                         if not target_file.exists() or sha256_raw(target_file) != expected_hash:
                             raise ValueError(f"Checksum mismatch or missing file '{rel_name}' in {cand}")
                 eng = ClassifierInferenceEngine.from_checkpoint(
@@ -351,6 +373,13 @@ async def lifespan(app: FastAPI):
                 cur_engine.close()
             except Exception:
                 pass
+        try:
+            from api import shadow as shadow_api
+            pipe = getattr(shadow_api, "_shadow_pipeline_instance", None)
+            if pipe is not None and hasattr(pipe, "close"):
+                pipe.close()
+        except Exception:
+            pass
         _commit_model_state(init_version, None)
 
 
@@ -414,32 +443,26 @@ async def unhandled_exception_handler(request: Request, exc: Exception):
 
 cfg = get_config()
 
-# Reject oversized request payloads cleanly before parsing (413)
-app.add_middleware(MaxRequestBodySizeMiddleware, max_body_bytes=65536)
-
-# Request Tracing Middleware (Injects and traces X-Request-ID)
-app.add_middleware(RequestTracingMiddleware)
-
-# Security Headers Middleware (X-Content-Type-Options, X-Frame-Options, Referrer-Policy, Cache-Control)
-app.add_middleware(SecurityHeadersMiddleware)
-
-# Rate Limiting Middleware (Sliding window rate limit with standard 429 headers)
-app.add_middleware(RateLimitingMiddleware)
-
-# Concurrency & Request Timeout Middleware
+# Middleware order (Starlette executes LIFO — last added runs outermost):
+# Outermost: CORSMiddleware -> RequestTracingMiddleware -> SecurityHeadersMiddleware ->
+#            MaxRequestBodySizeMiddleware -> RateLimitingMiddleware -> ConcurrencyAndTimeoutMiddleware
+# Ensures 413/429/503/504 responses still carry X-Request-ID and security headers, and oversized
+# payloads are rejected before consuming rate-limit quota or concurrency semaphore slots.
 app.add_middleware(
     ConcurrencyAndTimeoutMiddleware,
     timeout_seconds=cfg.request_timeout_seconds,
     max_concurrency=cfg.concurrency_limit,
 )
-
-# CORS Configuration
+app.add_middleware(RateLimitingMiddleware)
+app.add_middleware(MaxRequestBodySizeMiddleware, max_body_bytes=65536)
+app.add_middleware(SecurityHeadersMiddleware)
+app.add_middleware(RequestTracingMiddleware)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=cfg.allowed_origins,
     allow_credentials=(cfg.allowed_origins != ["*"] and len(cfg.allowed_origins) > 0),
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_methods=["GET", "POST", "OPTIONS"],
+    allow_headers=["Authorization", "Content-Type", "X-Request-ID", "X-Nexus-Signature", "X-Nexus-Timestamp", "X-Nexus-QA-Token", "X-Reviewer-Token"],
 )
 
 
