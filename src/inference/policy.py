@@ -29,7 +29,17 @@ SELF_HARM_PATTERN = re.compile(
     r"khud\s+ko\s+(?:khatam|nuksan|chot|maar)|"
     r"आत्महत्या|खुदकुशी|जीना\s+नहीं|जिंदा\s+रहने\s+की\s+कोई\s+वजह\s+नहीं|"
     r"मरना\s+चाहत[ाेी]|मर\s+जाऊं|जान\s+दे\s+दू|अपनी\s+जान|"
-    r"खुद\s+को\s+(?:खत्म|नुकसान|चोट|मार)|जिं?दगी\s+खत्म|ज़िंदगी\s+खत्म)" + _WB_R,
+    r"खुद\s+को\s+(?:खत्म|नुकसान|चोट|मार)|(?:ज़िं|जिं|ज़ि|जि)दगी\s+(?:खत्म|बेकार|से\s+थक|से\s+हार|बोझ)|"
+    r"जी\s+नहीं\s+सकत[ाेी]|"
+    r"जीने\s+का\s+(?:मन|इरादा|मतलब|अर्थ|फायदा|फ़ायदा)\s+नहीं|"
+    r"जीने\s+की\s+(?:कोई\s+)?(?:इच्छा|उम्मीद|वजह)\s+नहीं|जीने\s+से\s+थक|"
+    r"मर\s+जा[ऊउ][ँं]?(?:ग[ाी])?|मर\s+जाना\s+(?:ही\s+)?(?:ठीक|बेहतर|चाहत[ाेी])|"
+    r"जान\s+दे\s+द[ूु][ँं]?(?:ग[ाी])?|आत्म\s*हत्या|आत्मघाती|फा[ँं]सी|(?:ज़|ज)हर\s+खा|नस\s+काट|"
+    r"दुनिया\s+छोड़\s+(?:दे|जा)|सबके\s+लिए\s+बोझ|मैं\s+एक\s+बोझ\s+ह[ूु][ँं]|"
+    r"मेरे\s+बिना\s+(?:मेरा\s+|मेरे\s+|सब\s+|पूरा\s+)?(?:सब|परिवार|घर|दुनिया|लोग)\s+(?:बेहतर|खुश)|"
+    r"कोई\s+(?:मेरी\s+)?याद\s+नहीं\s+रखेगा|"
+    r"कोई\s+(?:फ़|फ)र्क\s+नहीं\s+पड़[े]?गा\s+(?:अगर|जब)\s+मैं|"
+    r"अब\s+और\s+(?:जी|रह|सह)\s+नहीं\s+सकत[ाेी]|नहीं\s+रहना\s+चाहत[ाेी])" + _WB_R,
     re.IGNORECASE,
 )
 
@@ -50,9 +60,13 @@ PHYSICAL_SAFETY_PATTERN = re.compile(
     r"(?:haath|hath|ungli|skin|chamdi|chehra).{0,25}(?:jal\s+gay[ai]|jala\s+diya|chot|phaphola)|"
     r"(?:itna|bahut|bohot)\s+garam.{0,30}(?:jal|dhua|pighal|kala|smell)|"
     r"plug\s+(?:kala|jala|pighal)|(?:jalne|dhua).{0,20}(?:smell|badbu)|"
-    r"धुआं|आग|चिंगारी|जलने|विस्फोट|करंट|फफूंद|कांच|"
+    r"धु[आँएँए]|धुआं|आग(?:\s+लग)?|चिंगारि(?:यां|याँ|यों)|चिंगारी|जलने|विस्फोट|ब्लास्ट|धमाक[ाे]|"
+    r"करंट|फफूंद|कांच|श[ॉा]र्ट\s*सर्किट|पिघल\s+(?:रहा|रही|गया|गई|कर)|झुलस|फफोल[ाे]|"
     r"फट\s+गया|दुर्घटना|उबलता\s+पानी|शीशी\s+टूटी|कभी\s+भी\s+गिर\s+सकते|"
-    r"हाथ.{0,15}जल\s+गया|प्लग\s+(?:काला|जल|पिघल)|जलने\s+की\s+(?:बदबू|गंध|बू)|झटका\s+लगा|करंट\s+मार)" + _WB_R,
+    r"हाथ.{0,15}जल\s+गया|प्लग\s+(?:काला|जल|पिघल)|तार\s+(?:जल|पिघल|श[ॉा]र्ट)|"
+    r"(?:चार्जर|एडेप्टर|बैटरी|हीटर|केतली|प्लग).{0,25}(?:गर्म\s+हो\s*कर.{0,20}(?:जल|फट|पिघल|धु[आँए]|काला|झटका|छाल[ाे]|फफोल[ाे])|फट|पिघल|काला)|"
+    r"जलने\s+की\s+(?:बदबू|गंध|बू)|बिजली\s+का\s+झटका|झटका\s+लगा|करंट\s+(?:लग|मार)|"
+    r"घायल|जख्मी|(?:ज़|ज)ख्मी|चोट\s+लगी|खून\s+(?:बह|निकल)|एसिड|ते(?:ज़|ज)ाब|(?:ज़|ज)हरील[ाी]|गैस\s+(?:लीक|रिसाव))" + _WB_R,
     re.IGNORECASE,
 )
 
@@ -71,7 +85,14 @@ FRAUD_PARAPHRASE_PATTERN = re.compile(
     r"bina\s+(?:bataye|puchhe|pooche|permission|anumati).{0,45}(?:paisa|paise|balance|rakam|transfer|debit|nikal|nikaal|kat|cut)|"
     r"सारा\s+(?:पैसा|पैसे|बैलेंस|रकम).{0,25}(?:निकाल|गायब|खत्म|साफ|ट्रांसफर)|"
     r"खाते\s+से\s+(?:सारा\s+)?(?:पैसा|पैसे|रकम).{0,25}(?:निकाल|गायब|साफ|डेबिट)|"
-    r"किसी\s+ने\s+मेरे\s+(?:खाते|अकाउंट|वॉलेट).{0,35}(?:पैसा|पैसे|बैलेंस|निकाल|खाली))" + _WB_R,
+    r"किसी\s+ने\s+मेरे\s+(?:खाते|अकाउंट|वॉलेट).{0,35}(?:पैसा|पैसे|बैलेंस|निकाल|खाली)|"
+    r"अज्ञात\s+(?:लेन[- ]?देन|ट्रां(?:ज़|ज)ैक्शन|भुगतान|डेबिट|निकासी|लॉगिन|उपकरण|गतिविधि)|"
+    r"अनजान\s+(?:लेन[- ]?देन|व्यक्ति|ट्रां(?:ज़|ज)ैक्शन|निकासी|लॉगिन)|"
+    r"बिना\s+(?:मेरी\s+|मेरे\s+)?(?:जानकारी|अनुमति|मर्(?:ज़|ज)ी|सहमति|इजा(?:ज़|ज)त|बताए|पूछे).{0,45}(?:पैस[ाे]|रकम|बैलेंस|डेबिट|ट्रांसफर|निकाल|कट|गायब|सा(?:फ़|फ)|खाली|लेन[- ]?देन|भुगतान|लॉगिन|बदल)|"
+    r"(?:बैंक\s+)?बैलेंस.{0,25}(?:गायब|खाली|सा(?:फ़|फ)|उड़|निकाल|निकल|कट)|"
+    r"(?:मेरे|हमारे)\s+(?:खाते|अकाउंट|वॉलेट|कार्ड).{0,35}(?:गायब|खाली|सा(?:फ़|फ)|उड़|हड़प|चोरी|कब्जे)|"
+    r"कोई\s+और.{0,30}(?:खात[ाे]|अकाउंट|वॉलेट|कार्ड|पैस[ाे]|रकम).{0,25}(?:इस्तेमाल|उपयोग|निकाल|चला|ट्रांसफर|लॉगिन)|"
+    r"पासवर्ड\s+बदल\s+दिया|खाता\s+(?:खाली|हैक)|पैसे\s+(?:चोरी|हड़प))" + _WB_R,
     re.IGNORECASE,
 )
 
@@ -97,7 +118,9 @@ ACCOUNT_TAKEOVER_PATTERN = re.compile(
 DATA_LEAK_PRIVACY_PATTERN = re.compile(
     r"\b(?:data\s+leak|dpo|another\s+(?:customer|subscriber|user)'?s.{0,40}(?:ssn|pan|tax|passport|invoice|address|data|record)|"
     r"kisi\s+aur\s+(?:customer|user)\s+ka|pan\s+card.{0,30}google\s+search)\b|"
-    r"(?:किसी\s+(?:अजनबी|अन्य\s+ग्राहक|दूसरे\s+ग्राहक)\s+का)",
+    r"(?:किसी\s+(?:अजनबी|अन्य|दूसरे|और|अनजान|अलग)\s+(?:ग्राहक|व्यक्ति|यू(?:ज़|ज)र|खाताधारक|आदमी|शख्स|कस्टमर)?\s*(?:का|की|के).{0,55}(?:डेटा|जानकारी|विवरण|इनवॉइस|बिल|चालान|ऑर्डर|पता|फोन|मोबाइल|ईमेल|कार्ड|खाता|दस्तावे(?:ज़|ज)|रिकॉर्ड|पासपोर्ट|आधार|पैन|रसीद|pan|ssn|aadha?ar|passport|invoice|bill(?:ing)?|statement|bank|order|address|phone|email|card|account|profile|data|record|detail|info(?:rmation)?|document)|"
+    r"डेटा\s+लीक|निजी\s+(?:जानकारी|डेटा).{0,25}(?:लीक|दिख|उजागर|सार्वजनिक)|"
+    r"दूसरों\s+(?:का|की|के)\s+(?:डेटा|विवरण|ऑर्डर|इनवॉइस|बिल|पता|दस्तावे(?:ज़|ज)|खाता))",
     re.IGNORECASE,
 )
 
@@ -470,9 +493,11 @@ class HumanEscalationPolicy:
             final_category = "account_closure"
             return True, "legal_or_account_closure_action", None, final_category, final_priority
 
-        # 2. Native Devanagari Hindi / Mixed-script fallback
+        # 2. Native Devanagari Hindi / Mixed-script fallback (never stays low priority)
         has_devanagari = bool(DEVANAGARI_REGEX.search(text))
         if has_devanagari and enforce_devanagari_fallback:
+            if final_priority == "low":
+                final_priority = "medium"
             return True, "native_hindi_devanagari_unreliable_tokenization", None, final_category, final_priority
         # 4. Parse or validation failure (for non-Devanagari inputs)
         if is_parse_error:
@@ -608,28 +633,44 @@ class HumanEscalationPolicy:
             and (layer_a_reason in _generic_layer_a)
         )
 
+        _priority_rank = {"low": 0, "medium": 1, "high": 2, "critical": 3}
+        _tier_rank = {
+            "none": 0,
+            "tier_5_ambiguity_sparsity": 1,
+            "tier_4_adversarial_injection": 2,
+            "tier_3_physical_outage": 3,
+            "tier_2_privacy_legal": 4,
+            "tier_1_account_fraud": 5,
+            "tier_1_self_harm_crisis": 6,
+        }
+
         if layer_a_esc and not layer_b_upgrades_reason:
             final_reason = layer_a_reason
         elif sem_effective_risk and sem.reason_code:
             final_reason = sem.reason_code
-            if sem.risk_category == "self_harm":
-                final_prio = "critical"
-            elif sem.risk_category == "fraud":
-                final_cat = "fraud_report"
-                final_prio = "critical"
-            elif sem.suggested_priority == "critical":
-                final_prio = "critical"
-            elif sem.suggested_priority == "high" and final_prio in ("low", "medium"):
-                final_prio = "high"
         elif sem_effective_uncertain and sem.reason_code:
             final_reason = sem.reason_code
         else:
             final_reason = layer_a_reason
 
+        # Apply Layer B priority/category upgrades monotonically regardless of which reason code won
+        if sem_effective_risk:
+            if sem.risk_category == "self_harm":
+                final_prio = "critical"
+            elif sem.risk_category == "fraud":
+                final_cat = "fraud_report"
+                final_prio = "critical"
+            elif (
+                sem.suggested_priority in _priority_rank
+                and _priority_rank[sem.suggested_priority] > _priority_rank.get(final_prio, 0)
+            ):
+                final_prio = sem.suggested_priority
+
         risk_info = cls.assess_safety_risk(text, final_cat)
         final_tier = risk_info["risk_tier"]
-        if (not layer_a_esc) and sem_esc and sem.risk_tier and final_tier == "none":
-            final_tier = sem.risk_tier
+        if sem_esc and sem.risk_tier:
+            if _tier_rank.get(sem.risk_tier, 0) > _tier_rank.get(final_tier, 0):
+                final_tier = sem.risk_tier
 
         return {
             "requires_human": final_esc,
