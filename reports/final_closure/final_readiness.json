@@ -1,0 +1,150 @@
+{
+  "schema_version": "final_readiness_v1",
+  "generated_at_utc": "2026-12-27T18:25:00+00:00",
+  "base_main_commit": "c2a0726ca2e589a5f3096f64c6f6ed13c7fb4d94",
+  "branch": "feat/final-closure-master-readiness",
+  "policy": "Strict release mode (--strict) fails whenever any of the 9 gates != COMPLETE_VERIFIED. External blockers can never be converted into passes.",
+  "gates": {
+    "software_development": {
+      "status": "COMPLETE_VERIFIED",
+      "acceptance_criteria": [
+        "All repo-controlled critical backend/frontend defects resolved",
+        "Full CPU pytest suite passing, dashboard typecheck/lint/test/build passing",
+        "CI, CodeQL, and all 5 Dependabot ecosystems green on main"
+      ],
+      "current_value": "709/709 CPU pytest + 8/8 new tests + 6/6 dashboard tests + main CI/CodeQL/5-of-5 Dependabot green",
+      "required_value": "0 failing tests/checks on repo-controlled scope",
+      "evidence_path": "reports/final_closure/SOFTWARE_CLOSURE_REPORT.md",
+      "expected_sha256_lf": "72190557fd076b5c80117fd4880d99f7c3cd91e2205f5761e9ccd5a682854b7f",
+      "test_date_utc": "2026-12-27T18:21:21+00:00",
+      "owner": "Engineering Team",
+      "remaining_blocker": "None (non-critical: SQLite single-writer without Alembic/PostgreSQL scaling)",
+      "next_action": "Maintain CI gates; add PostgreSQL/Alembic only if scaling >1 replica."
+    },
+    "technical_validation": {
+      "status": "PARTIALLY_COMPLETE",
+      "acceptance_criteria": [
+        "5-seed ML Macro-F1 >= 0.8500",
+        "ML ECE <= 0.05",
+        "End-to-end exact-candidate CPU P95 <= 150.0 ms"
+      ],
+      "current_value": "ML=0.8118+-0.0241 (-0.0382), ECE=0.0895, 3-way ONNX FP32 P95=161.626ms (FAIL)",
+      "required_value": "ML>=0.8500, ECE<=0.05, exact-candidate P95<=150ms",
+      "evidence_path": "evidence/research/calibrated_probability_ensemble_v3.json",
+      "expected_sha256_lf": "b4502b63655042ab2883e75ffabff5794d94ae7ea5b0110ae9be5239cabbea6a",
+      "test_date_utc": "2026-12-27T18:23:43+00:00",
+      "owner": "ML Research Lead",
+      "remaining_blocker": "Below 0.8500 (-0.0382), ML ECE > 0.05, 3-way ONNX P95 161.626ms > 150ms, v5_multilingual_test exposed, 0 Hinglish account_access train rows",
+      "next_action": "Acquire expanded authentic HI/HG data, train 5-seed on cloud T4, recalibrate, and re-benchmark on pinned server CPU."
+    },
+    "safety_and_security": {
+      "status": "PARTIALLY_COMPLETE",
+      "acceptance_criteria": [
+        "Static/dynamic security scans clean (Bandit, CodeQL, Trivy, secret scan)",
+        "Independent third-party blind safety evaluation completed",
+        "0 unmitigated critical false negatives and bounded FPR"
+      ],
+      "current_value": "Security scans PASS; internal probes v3: 12/13 recall (1 FN pf_sh_en_03), 0/5 FP (FPR=0.0); blind=false",
+      "required_value": "blind_independent_evaluation_completed=true, 0 critical FN",
+      "evidence_path": "evidence/safety_eval/safety_tier_eval_report_v3.json",
+      "expected_sha256_lf": "a156cd012391cbd8023cc490e4c5b661ef9cbe8e5f4885086cf44992d61eaf90",
+      "test_date_utc": "2026-12-27T18:20:00+00:00",
+      "owner": "Safety & Security Lead / Independent Red-Team",
+      "remaining_blocker": "blind_independent_evaluation_completed=false; 1 informal-spelling self-harm paraphrase miss (pf_sh_en_03) on unpatched internal probes",
+      "next_action": "Commission independent EN/HI/HG blind red-team safety cohort under V6."
+    },
+    "model_promotion": {
+      "status": "BLOCKED_EXTERNAL",
+      "acceptance_criteria": [
+        "Neural candidate satisfies ALL G1-G8 gates in docs/MODEL_PROMOTION_POLICY.md"
+      ],
+      "current_value": "0 neural models promoted (heuristic_fallback_v3 active)",
+      "required_value": ">=1 neural model passing all G1-G8 gates",
+      "evidence_path": "models/registry.json",
+      "expected_sha256_lf": "b8293fa54be437ca1dd412ceb9e1344389a3965be92e7cd323fd338a06f85e60",
+      "test_date_utc": "2026-12-27T18:20:00+00:00",
+      "owner": "Model Governance Owner",
+      "remaining_blocker": "Fails G2, G4, G6 (3-way), G8, and commercial rights clearance",
+      "next_action": "Retain heuristic_fallback_v3 until all G1-G8 gates pass simultaneously."
+    },
+    "human_evaluation": {
+      "status": "BLOCKED_EXTERNAL",
+      "acceptance_criteria": [
+        "6 qualified primary reviewers + 1-2 adjudicators",
+        "600 genuine individual submissions / 300 completed pairs",
+        "Cohen's kappa >= 0.80 (category & priority), 0 pending adjudications"
+      ],
+      "current_value": "0/600 submissions, 0/300 paired, 0 recruited",
+      "required_value": "600/600 submissions, 300/300 paired, kappa>=0.80",
+      "evidence_path": "evaluation/iaa_summary.json",
+      "expected_sha256_lf": "09371079dabf9c62b3ef28edd5c9b4eb5e1c86283f6fdeeffbb974377ba17d73",
+      "test_date_utc": "2026-12-27T18:20:00+00:00",
+      "owner": "Project Lead / Ethics Board / Reviewers",
+      "remaining_blocker": "BLOCKED_EXTERNAL_RECRUITMENT: IRB determination, TLS 1.3 hosting, compensation, and 6+ qualified reviewers required",
+      "next_action": "Obtain ethics approval, deploy annotation portal, send recruitment drafts, collect 600 blind annotations."
+    },
+    "blind_independent_evaluation": {
+      "status": "BLOCKED_EXTERNAL",
+      "acceptance_criteria": [
+        ">= 2,400 authentic double-annotated rows across 6 V6 slices",
+        "Independent custodian isolation & single-use invocation receipt",
+        "0 leakage, 0 PII, 0 AI/synthetic rows, kappa >= 0.80"
+      ],
+      "current_value": "0/2,400 rows (custodian CLI implemented & unit tested)",
+      "required_value": ">=2,400 double-annotated blind rows with one-use receipt",
+      "evidence_path": "evidence/research/locked_eval_protocol_v6.json",
+      "expected_sha256_lf": "3da3cef7e2e75b57769d2a6ce0a0d4cb3e623368424c948d79f2fe019e10d177",
+      "test_date_utc": "2026-12-27T18:20:00+00:00",
+      "owner": "Independent Evaluation Custodian",
+      "remaining_blocker": "Custodian unappointed and 0/2,400 real licensed/consented rows collected",
+      "next_action": "Appoint custodian, collect >=2,400 rows (incl. Hinglish account_access & 300 red-team probes), run v6_blind_custodian.py."
+    },
+    "g8_shadow_pilot": {
+      "status": "BLOCKED_EXTERNAL",
+      "acceptance_criteria": [
+        "Written partner authorization, executed DPA, InfoSec approval",
+        "12/12 staging/prod preflight checks PASS",
+        ">= 5,000 authorized real tickets over >= 14 continuous days, 0 Sev-1"
+      ],
+      "current_value": "0/5,000 tickets, 0/14 days, 4/12 preflight (7 local sim excluded)",
+      "required_value": "5,000 tickets, 14 days, 12/12 preflight, 0 Sev-1",
+      "evidence_path": "evidence/shadow/g8_preflight_12_matrix.json",
+      "expected_sha256_lf": "ad32674f32305db3601b05712834f02577f247d70fb962307d02566952d596a0",
+      "test_date_utc": "2026-12-27T18:20:00+00:00",
+      "owner": "Partner Sponsor / DPO / InfoSec / SRE / QA",
+      "remaining_blocker": "AUTHORIZATION_PENDING: no partner auth/DPA, missing Vault/KMS/CA TLS 1.3/rediss://, 0 QA reviewers staffed",
+      "next_action": "Execute partner authorization + DPA, provision external infra, staff QA, run 14-day read-only pilot."
+    },
+    "commercial_and_legal_clearance": {
+      "status": "BLOCKED_EXTERNAL",
+      "acceptance_criteria": [
+        "legal_review_completed=true by qualified legal counsel",
+        "Cleared real Hindi/Hinglish commercial training data",
+        "Retrained & re-verified commercial artifacts before publication_enabled=true"
+      ],
+      "current_value": "RESEARCH_ONLY, legal_review_completed=false, publication_enabled=false, 0 real HI/HG commercial rows",
+      "required_value": "Cleared commercial status, legal_review_completed=true",
+      "evidence_path": "evidence/data_quality/commercial_rights_ledger.json",
+      "expected_sha256_lf": "316e4a87653965396069cb6b42c10fc4dfe0f2e29f5e550e401f22d9174d228c",
+      "test_date_utc": "2026-12-27T18:20:00+00:00",
+      "owner": "Qualified Legal Counsel / DPO / Data Partners",
+      "remaining_blocker": "Pending counsel sign-off; V5 trained on 1,476 NC-SA + 285 unverified rows; 0 real public HI/HG rows in commercial subset",
+      "next_action": "Submit COMMERCIAL_REVIEW_PACKAGE.md to counsel and collect consented/permissive real HI/HG data."
+    },
+    "documentation_and_reproducibility": {
+      "status": "PARTIALLY_COMPLETE",
+      "acceptance_criteria": [
+        "All canonical docs & closure reports synchronized with evidence",
+        "0 weights in Git, explicit fallback verified, fresh remote PyPI clone verified"
+      ],
+      "current_value": "0 errors in validate_documentation, 19/19 deps synced, lockfile verified in CI (offline local sandbox)",
+      "required_value": "Fresh external-machine clone install + partner deployment guide verification",
+      "evidence_path": "reports/final_closure/REPRODUCIBILITY_AND_DOCUMENTATION_REPORT.md",
+      "expected_sha256_lf": "461badbccd768518cfb597ad31c2034f8c3838304d47064c3c5e42024a2b9758",
+      "test_date_utc": "2026-12-27T18:22:00+00:00",
+      "owner": "Release Engineer",
+      "remaining_blocker": "Offline sandbox cannot execute a fresh remote PyPI install (verified in GitHub Actions lockfile-verification)",
+      "next_action": "Verify fresh clone install on target staging host during partner onboarding."
+    }
+  }
+}
