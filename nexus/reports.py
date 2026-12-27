@@ -296,7 +296,7 @@ def build_results_summary_block(archive_prefix: str = "") -> str:
         vm = ladder["v3_baseline_ladder"]
         lines.extend([
             "",
-            f"### Dataset V3 Baseline Ladder (`data/v3/test.jsonl`, $N={canon_v3_heur['record_count']}$, Zero Duplicates & Zero Label Conflicts, 3 Seeds)",
+            f"### Dataset V3 Baseline Ladder (`data/v3/test.jsonl`, $N={canon_v3_heur['record_count']}$, Zero Duplicates & Zero Label Conflicts, 3 Seeds — Heuristic Row Is Dev-Tuned)",
             "",
             "| Model / Engine | Cat Acc (Mean±Std) | Cat Macro-F1 | Prio Acc (Mean±Std) | Prio Macro-F1 | Lang Acc | P95 Latency (ms) |",
             "|---|---:|---:|---:|---:|---:|---:|",
@@ -322,7 +322,7 @@ def build_results_summary_block(archive_prefix: str = "") -> str:
             lines.append(f"| **{label}** | {ca} | {cf} | {pa} | {pf} | {la} | {p95} |")
 
         lines.append("")
-        lines.append("*Note on `Production Heuristic V3.1` on `v3/test`:* `94.67%` reflects `2026-11-28` regex hardening after V3 error inspection (pre-hardening `2026-11-25` scored `64.00%`); on unseen V4 (`77.08%`) and V5 natural (`40.10%` Macro-F1), regex generalization degrades sharply.")
+        lines.append("*`DEV_TUNED_AFTER_ERROR_INSPECTION` notice (`Production Heuristic V3.1` on `v3/test`):* The `94.67%` figure is **NOT** a held-out generalization score. It reflects `2026-11-28` regex hardening performed after inspecting V3 errors (pre-hardening `2026-11-25` scored `64.00%`). On unseen V4 (`77.08%`) and V5 natural (`0.4010` Macro-F1), regex generalization collapses.")
 
     if ladder is not None and "v4_baseline_ladder" in ladder:
         v4m = ladder["v4_baseline_ladder"]

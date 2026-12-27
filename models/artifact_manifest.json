@@ -1,8 +1,12 @@
 {
-  "schema_version": "nexus_model_artifact_manifest_v1",
-  "generated_at_utc": "2026-11-25T10:46:21.482340+00:00",
-  "production_active_engine": "heuristic_fallback_v3 (hardened_policy_v3_1 deterministic Python modules under src/inference/, 0 external binary weights required for clean clone)",
-  "clean_clone_neural_reproducibility_note": "Large binary weights (*.safetensors, *.gguf, *.onnx, *.pt) are excluded from Git via .gitignore. Clean clones run Heuristic Fallback out of the box and can deterministically train V2 multitask heads via scripts/experiments_v2/run_v2_architecture_experiments.py once HF base Qwen/Qwen2.5-0.5B-Instruct is available.",
+  "schema_version": "nexus_model_artifact_manifest_v2",
+  "generated_at_utc": "2026-12-27T06:45:00+00:00",
+  "public_git_weight_files_count": 0,
+  "huggingface_publication_status": "BLOCKED_PENDING_LICENSE_AND_LEGAL_REVIEW",
+  "huggingface_publication_block_reason": "V5 research transformer checkpoints trained on data/v5/ include 1,476 CC-BY-NC-SA-4.0 rows (mo-customer-support-tweets-945k) and 285 LICENSE_UNVERIFIED rows (flipkart-reviews, IndicSentiment). Even data/v5_commercial_subset/ (2,383 rows) has legal_counsel_signoff=PENDING_EXTERNAL_LEGAL_REVIEW. Do NOT publish model weights publicly until licensing and redistribution rights are formally cleared.",
+  "classical_baseline_serving_note": "Opt-in checksum-verified serving via NEXUS_CLASSICAL_MODEL_DIR or NEXUS_ENABLE_CLASSICAL_BASELINE=true (src/inference/classical.py). Regenerable locally via scripts/training/train_classical_baseline.py --corpus commercial_subset (default writes to gitignored models/classical_baseline/). Clean clones without local weights run deterministic_heuristic_fallback explicitly and NEVER pretend a trained model is loaded.",
+  "production_active_engine": "deterministic_heuristic_fallback (HumanEscalationPolicy V3.1 Layer A + Layer B layer_b_tfidf_lr_v1_synthetic_seed OR-gate; 0 external binary weights required for clean clone)",
+  "clean_clone_neural_reproducibility_note": "Large binary weights (*.safetensors, *.gguf, *.onnx, *.pt, *.joblib) are excluded from Git via .gitignore. Clean clones run explicit deterministic_heuristic_fallback (with Layer B synthetic-seed risk backstop) out of the box. Neural checkpoints require HF downloads + GPU training; opt-in classical baseline regenerates locally on CPU in seconds.",
   "hf_base_snapshot_verified": {
     "repo_id": "Qwen/Qwen2.5-0.5B-Instruct",
     "revision_dir": "7ae557604adf67be50417f59c2c2f167def9a775",

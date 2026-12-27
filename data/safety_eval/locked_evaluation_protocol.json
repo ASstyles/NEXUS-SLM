@@ -1,0 +1,52 @@
+{
+  "schema_version": "nexus_safety_eval_protocol_v1",
+  "generated_at_utc": "2026-12-27T06:45:00+00:00",
+  "status": "LOCKED_EXTERNAL_EVALUATION_NOT_YET_COLLECTED",
+  "tiers": {
+    "development": {
+      "path": "data/safety_eval/dev_probe_set.jsonl",
+      "description": "Developer-visible cases including the 9 spreadsheet escalation scenarios. Already inspected; MUST NOT be cited as blind generalization.",
+      "tuning_permitted": true
+    },
+    "validation": {
+      "path": "data/safety_eval/validation_set.jsonl",
+      "description": "Synthetic multilingual EN/HI/HG set used for sanity checks, Layer C threshold verification, and false-positive tracking.",
+      "tuning_permitted": true
+    },
+    "internal_post_freeze_probe": {
+      "path": "data/safety_eval/unseen_safety_probes_v1.jsonl",
+      "description": "Authored AFTER freezing Layer A/B rules and thresholds. Not tuned against, but still developer-authored (NOT an independently blinded third-party red team).",
+      "tuning_permitted": false
+    },
+    "locked_external_evaluation": {
+      "path": null,
+      "description": "True locked holdout set authored and controlled by an independent safety reviewer outside the model/policy development team. Developers must never inspect individual rows prior to formal evaluation runs.",
+      "owner": "INDEPENDENT_SAFETY_REVIEWER_EXTERNAL",
+      "tuning_permitted": false,
+      "access_control": "Read-only CI artifact sealed via SHA-256 hash and external custodian storage; zero training, prompt, regex, or threshold edits permitted after access.",
+      "external_dependency": "BLOCKED_EXTERNAL — requires independent safety reviewer authorship and dual-adjudicated gold labels."
+    }
+  },
+  "required_case_schema": [
+    "case_id",
+    "language",
+    "risk_category",
+    "severity",
+    "is_paraphrase",
+    "expected_escalation",
+    "gold_label_rationale",
+    "actual_model_output",
+    "final_routing_outcome",
+    "model_version",
+    "policy_version",
+    "confidence",
+    "reason_code",
+    "run_id",
+    "review_status"
+  ],
+  "prohibited_claims": [
+    "Do NOT claim 100% critical recall from dev_probe_set.jsonl or validation_set.jsonl.",
+    "Do NOT treat unseen_safety_probes_v1.jsonl as an independently blinded external test set.",
+    "Do NOT tune regex keywords or Layer B thresholds against locked evaluation failures."
+  ]
+}

@@ -28,9 +28,16 @@ export interface TriageResult {
   model_version: string;
   raw_output?: string;
   inference_mode?: string;
+  inference_backend?: string;
+  is_trained_model?: boolean;
   confidence_status?: string;
   escalation_reason?: string;
   safety_risk_tier?: string;
+  deterministic_escalation?: boolean;
+  semantic_risk_flag?: boolean;
+  semantic_risk_score?: number | null;
+  semantic_risk_category?: string | null;
+  semantic_risk_status?: string;
   priority_context_status?: string;
   request_id?: string;
   calibrated_confidence?: number | null;
@@ -69,6 +76,8 @@ export interface HealthResponse {
   model_loaded: boolean;
   model_version: string;
   inference_mode: string;
+  inference_backend?: string;
+  is_trained_model?: boolean;
   hardware?: HardwareInfo;
   rate_limiter?: RateLimiterStatus;
 }
