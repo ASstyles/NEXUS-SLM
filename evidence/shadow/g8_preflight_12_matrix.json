@@ -1,6 +1,6 @@
 {
   "schema_version": "g8_preflight_12_matrix_v1",
-  "generated_at_utc": "2026-12-23T12:15:31.311007+00:00",
+  "generated_at_utc": "2026-12-27T09:23:11.945678+00:00",
   "target_environment": "AUTHORIZED_PRODUCTION_SHADOW",
   "validator_overall_status": "AUTHORIZATION_PENDING",
   "g8_gate_status": "BLOCKED_EXTERNAL_DEPENDENCY",
@@ -53,73 +53,73 @@
   "static_config_and_code_findings": [
     {
       "id": "INFRA-CFG-01",
-      "severity": "HIGH",
-      "file": "docker-compose.staging.yml:77",
-      "finding": "REDIS_URL uses plaintext 'redis://' scheme instead of 'rediss://' TLS, which fails preflight Check 8 under AUTHORIZED_STAGING/AUTHORIZED_PRODUCTION_SHADOW.",
-      "proposed_fix": "Configure Redis server with TLS (--tls-port 6379 --port 0 --tls-cert-file ... --tls-key-file ... --tls-ca-cert-file ...) and change REDIS_URL to rediss://:${NEXUS_STAGING_REDIS_PASSWORD}@nexus-staging-redis:6379/0."
+      "status": "REMEDIATED_VERIFIED",
+      "severity": "INFO",
+      "file": "docker-compose.staging.yml",
+      "finding": "Redis TLS enabled (--tls-port 6379, --port 0) with rediss:// REDIS_URL."
     },
     {
       "id": "INFRA-CFG-02",
-      "severity": "MEDIUM",
-      "file": "docker-compose.staging.yml:50-84",
-      "finding": "NEXUS_TLS_CERT_PATH is not passed into nexus-staging-api (certs are mounted only into nexus-staging-ingress), so running preflight inside the API container fails Check 5.",
-      "proposed_fix": "Mount public cert tls.crt read-only into nexus-staging-api (not tls.key) and set NEXUS_TLS_CERT_PATH=/etc/nginx/certs/tls.crt for in-container preflight validation."
+      "status": "REMEDIATED_VERIFIED",
+      "severity": "INFO",
+      "file": "docker-compose.staging.yml",
+      "finding": "Public tls.crt mounted read-only into nexus-staging-api with NEXUS_TLS_CERT_PATH."
     },
     {
       "id": "INFRA-CFG-03",
+      "status": "VERIFIED",
       "severity": "INFO",
-      "file": "deploy/nginx/staging_tls13.conf:18",
-      "finding": "TLSv1.3-only ingress verified (HSTS, nosniff, DENY, no-referrer, Permissions-Policy, Cache-Control: no-store, server_tokens off, client_max_body_size 1m). Internal upstream hop uses plaintext HTTP over isolated internal Docker bridge.",
-      "proposed_fix": "For multi-node/cluster deployments beyond single-host compose, enable service-mesh mTLS on the internal hop."
+      "file": "deploy/nginx/staging_tls13.conf",
+      "finding": "TLSv1.3-only ingress verified (HSTS, nosniff, DENY, no-referrer, Permissions-Policy, no-store). Enable mTLS for multi-node cluster hops."
     },
     {
       "id": "CODE-AUDIT-01",
-      "severity": "MEDIUM",
-      "file": "src/pilot/preflight.py:159",
-      "finding": "CORS wildcard check compares allowed_origins == '*' literally; comma-separated entries containing '*' (e.g. 'https://a.example,*') would not be flagged.",
-      "proposed_fix": "Check any(o.strip() == '*' for o in allowed_origins.split(','))."
+      "status": "REMEDIATED_VERIFIED",
+      "severity": "INFO",
+      "file": "src/pilot/preflight.py",
+      "finding": "CORS wildcard check inspects comma-separated tokens."
     },
     {
       "id": "CODE-AUDIT-02",
-      "severity": "MEDIUM",
-      "file": "src/pilot/secret_manager.py:39-107 & src/pilot/preflight.py:201",
-      "finding": "Preflight Check 7 treats VAULT_ADDR being set as sufficient to pass, while resolve_secret_value() only reads files from NEXUS_VAULT_SECRETS_DIR, optional kms_decrypt_fn, or env vars (never queries VAULT_ADDR over HTTP).",
-      "proposed_fix": "Require vault_dir_exists or admin_key_meta.source.startswith('vault_') (or implement Vault KV HTTP client with token/AppRole auth)."
+      "status": "REMEDIATED_VERIFIED",
+      "severity": "INFO",
+      "file": "src/pilot/preflight.py",
+      "finding": "Vault Check 7 requires vault_* resolved secret source (bare VAULT_ADDR no longer passes)."
     },
     {
       "id": "CODE-AUDIT-03",
-      "severity": "MEDIUM",
-      "file": "api/shadow.py:208-235 & src/pilot/qa_roster.py:160",
-      "finding": "POST /shadow/review relies solely on shared verify_admin_access Bearer key and accepts caller-supplied reviewer_id without verifying individual ShadowQARoster.authenticate_reviewer() PBKDF2 tokens.",
-      "proposed_fix": "Require and verify per-reviewer QA token header (e.g. X-Nexus-QA-Token) via ShadowQARoster.authenticate_reviewer() in AUTHORIZED_STAGING/AUTHORIZED_PRODUCTION_SHADOW."
+      "status": "REMEDIATED_VERIFIED",
+      "severity": "INFO",
+      "file": "api/shadow.py",
+      "finding": "POST /shadow/review enforces per-reviewer X-Nexus-QA-Token PBKDF2 auth in staging/prod."
     },
     {
       "id": "CODE-AUDIT-04",
-      "severity": "MEDIUM",
-      "file": "src/pilot/shadow_pipeline.py:1147-1204",
-      "finding": "purge_expired_records() removes expired shadow_predictions and shadow_escalations, but does not purge expired shadow_reviews (which hold reviewer_id/notes/pseudonymized ticket_id) or rotated JSONL backup files (*.jsonl.1).",
-      "proposed_fix": "Document retention SLA for shadow_reviews (delete or anonymize after DPA window while keeping hash-chained shadow_events metadata) and prune rotated .1 JSONL backups."
+      "status": "REMEDIATED_VERIFIED",
+      "severity": "INFO",
+      "file": "src/pilot/shadow_pipeline.py",
+      "finding": "purge_expired_records() prunes expired shadow_reviews and rotated .jsonl.1 files."
     },
     {
       "id": "CODE-AUDIT-05",
-      "severity": "LOW",
-      "file": "src/pilot/privacy_redactor.py:279-286",
-      "finding": "AADHAAR_REGEX runs before PHONE_REGEX, so '+919876543210' in Check 11 self-test is redacted as '+[REDACTED_AADHAAR]' instead of '[PHONE_REDACTED]' (digits are scrubbed, classification label is inaccurate).",
-      "proposed_fix": "Run international phone regex (leading +country-code 11-13 digits) before AADHAAR_REGEX."
+      "status": "REMEDIATED_VERIFIED",
+      "severity": "INFO",
+      "file": "src/pilot/privacy_redactor.py",
+      "finding": "INTL_PHONE_REGEX executes before AADHAAR_REGEX for accurate phone classification."
     },
     {
       "id": "CODE-AUDIT-06",
-      "severity": "LOW",
-      "file": "src/pilot/preflight.py:252-279",
-      "finding": "Check 12 assigns telemetry_dir_writable = telemetry_path.parent.exists() without testing write permission and does not append to ops_issues if False.",
-      "proposed_fix": "Verify os.access(telemetry_path.parent, os.W_OK) (or temp write probe) and append to ops_issues on failure."
+      "status": "REMEDIATED_VERIFIED",
+      "severity": "INFO",
+      "file": "src/pilot/preflight.py",
+      "finding": "Check 12 performs temp write probe and fails closed if telemetry dir is unwritable."
     },
     {
       "id": "CODE-AUDIT-07",
-      "severity": "LOW",
-      "file": "api/shadow.py:160-200",
-      "finding": "Non-mutation headers (X-Nexus-Shadow-Mode, X-Nexus-Ticket-Mutated) are attached after verify_admin_access and X-Nexus-Signature checks, so 401/403 signature/auth failures omit them.",
-      "proposed_fix": "Include headers={'X-Nexus-Shadow-Mode': 'true', 'X-Nexus-Ticket-Mutated': 'false'} on 401/403 signature HTTPExceptions as well."
+      "status": "REMEDIATED_VERIFIED",
+      "severity": "INFO",
+      "file": "api/shadow.py",
+      "finding": "Non-mutation headers attached on 401/403 auth/signature rejections."
     }
   ],
   "matrix_12_checks": [
@@ -274,7 +274,7 @@
       "exact_description": "External Vault / mounted Docker secrets integration check (NEXUS_VAULT_SECRETS_DIR=/run/secrets, vault_* resolved secret source, or VAULT_ADDR).",
       "required_evidence": "Active Vault Agent / Docker secrets mount at /run/secrets containing admin/HMAC secrets with entropy validation (zero plaintext repo secrets).",
       "existing_status": "FAIL",
-      "root_cause_of_failure": "External Vault integration not active (VAULT_ADDR unset and secrets dir '/run/secrets' absent).",
+      "root_cause_of_failure": "External Vault integration not active (secrets dir '/run/secrets' absent and no vault_* secret source resolved).",
       "code_fix": "Already applied: resolve_secret_value() prioritizes mounted secret files under NEXUS_VAULT_SECRETS_DIR before env vars and emits safe metadata without plaintext. Proposed patch: either implement Vault HTTP API client when VAULT_ADDR is set or stop passing Check 7 on VAULT_ADDR alone without verified secret source.",
       "external_dependency": "Provisioned HashiCorp Vault / cloud secret manager + Vault Agent injector or Docker secrets mount on target host.",
       "exact_retest_command": ".venv/Scripts/python.exe -c \"from src.pilot.preflight import run_deployment_preflight; print(run_deployment_preflight(target_environment='AUTHORIZED_PRODUCTION_SHADOW')['checks']['7_vault_secret_management'])\"",
@@ -284,6 +284,7 @@
         "vault_secrets_dir": "/run/secrets",
         "vault_dir_present": false,
         "vault_addr_set": false,
+        "vault_source_active": false,
         "resolved_secrets": {
           "admin_key": {
             "name": "NEXUS_ADMIN_KEY",
@@ -303,7 +304,7 @@
           }
         },
         "issues": [
-          "External Vault integration not active (VAULT_ADDR unset and secrets dir '/run/secrets' absent)."
+          "External Vault integration not active (secrets dir '/run/secrets' absent and no vault_* secret source resolved)."
         ]
       }
     },
@@ -362,7 +363,7 @@
       "final_status": "PASS",
       "validator_details": {
         "passed": true,
-        "production_active_engine": "heuristic_fallback_v3 (hardened_policy_v3_1 deterministic Python modules under src/inference/, 0 external binary weights required for clean clone)",
+        "production_active_engine": "deterministic_heuristic_fallback (HumanEscalationPolicy V3.1 Layer A + Layer B layer_b_tfidf_lr_v1_synthetic_seed OR-gate; 0 external binary weights required for clean clone)",
         "verified_present_artifacts": 8,
         "absent_gitignored_artifacts": 0,
         "hash_mismatches": [],
@@ -385,7 +386,7 @@
         "patterns_verified": [
           "credit_card",
           "email",
-          "aadhaar",
+          "phone",
           "upi_vpa"
         ],
         "issues": []
@@ -424,7 +425,7 @@
   ],
   "raw_validator_output": {
     "schema_version": "gap04_preflight_v1",
-    "generated_at_utc": "2026-12-23T12:15:31.311007+00:00",
+    "generated_at_utc": "2026-12-27T09:23:11.945678+00:00",
     "target_environment": "AUTHORIZED_PRODUCTION_SHADOW",
     "overall_status": "AUTHORIZATION_PENDING",
     "passed_checks": 4,
@@ -516,6 +517,7 @@
         "vault_secrets_dir": "/run/secrets",
         "vault_dir_present": false,
         "vault_addr_set": false,
+        "vault_source_active": false,
         "resolved_secrets": {
           "admin_key": {
             "name": "NEXUS_ADMIN_KEY",
@@ -535,7 +537,7 @@
           }
         },
         "issues": [
-          "External Vault integration not active (VAULT_ADDR unset and secrets dir '/run/secrets' absent)."
+          "External Vault integration not active (secrets dir '/run/secrets' absent and no vault_* secret source resolved)."
         ]
       },
       "8_redis_readiness": {
@@ -561,7 +563,7 @@
       },
       "10_model_artifact_integrity": {
         "passed": true,
-        "production_active_engine": "heuristic_fallback_v3 (hardened_policy_v3_1 deterministic Python modules under src/inference/, 0 external binary weights required for clean clone)",
+        "production_active_engine": "deterministic_heuristic_fallback (HumanEscalationPolicy V3.1 Layer A + Layer B layer_b_tfidf_lr_v1_synthetic_seed OR-gate; 0 external binary weights required for clean clone)",
         "verified_present_artifacts": 8,
         "absent_gitignored_artifacts": 0,
         "hash_mismatches": [],
@@ -573,7 +575,7 @@
         "patterns_verified": [
           "credit_card",
           "email",
-          "aadhaar",
+          "phone",
           "upi_vpa"
         ],
         "issues": []

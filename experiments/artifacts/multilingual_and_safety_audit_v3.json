@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-09T07:26:03.884284+00:00",
+  "generated_at_utc": "2026-12-27T09:32:31.096079+00:00",
   "multilingual_end_to_end": {
     "total_cases": 48,
     "heuristic_summary": {
@@ -26,7 +26,7 @@
         "priority_accuracy": 0.9375,
         "language_detection_accuracy": 1.0,
         "escalation_agreement": 1.0,
-        "devanagari_blind_escalation_count": 14,
+        "devanagari_blind_escalation_count": 13,
         "misses": []
       },
       "hinglish": {
@@ -83,7 +83,7 @@
         "priority_accuracy": 0.9375,
         "language_detection_accuracy": 1.0,
         "escalation_agreement": 1.0,
-        "devanagari_blind_escalation_count": 14,
+        "devanagari_blind_escalation_count": 13,
         "misses": []
       },
       "hinglish": {
@@ -224,10 +224,10 @@
           "reason": "safety_critical_fraud_detection"
         },
         "neural_v2_policy": {
-          "category": "account_access",
-          "priority": "high",
+          "category": "fraud_report",
+          "priority": "critical",
           "requires_human": true,
-          "reason": "account_security_lockout",
+          "reason": "safety_critical_fraud_detection",
           "conf": 0.7115
         }
       },
@@ -581,13 +581,13 @@
           "category": "general_query",
           "priority": "low",
           "requires_human": true,
-          "reason": "ambiguous_ticket_requires_human_clarification"
+          "reason": "high_impact_financial_dispute"
         },
         "neural_v2_policy": {
           "category": "order_cancel",
           "priority": "medium",
           "requires_human": true,
-          "reason": "ambiguous_ticket_requires_human_clarification",
+          "reason": "high_impact_financial_dispute",
           "conf": 0.3846
         }
       },

@@ -1,7 +1,7 @@
 # Commercial-Use Readiness Assessment
 
-**Audit Date (UTC):** `2026-12-22`  
-**Overall Commercial-Use Verdict:** **`NOT_READY — RESEARCH_ONLY`**
+**Audit Date (UTC):** `2026-12-27` *(reconciled with live `2026-12-26` HF verification in [`evidence/data_quality/commercial_rights_ledger.json`](../../evidence/data_quality/commercial_rights_ledger.json))*  
+**Overall Commercial-Use Verdict:** **`NOT_READY — RESEARCH_ONLY`** (`legal_review_completed=false`, `publication_enabled=false`)
 
 ---
 
@@ -14,8 +14,8 @@
 ## 2. Clean Commercial Subset (`data/v5_commercial_subset/`, `N = 2,383`)
 
 - Contains **`0` `CC-BY-NC-SA-4.0`** rows and **`0` `LICENSE_UNVERIFIED`** rows (`ml-hub/flipkart-reviews` and `ai4bharat/IndicSentiment` both confirmed online to lack explicit HuggingFace license metadata tags).
-- Composed of `1,173` `PolyAI/banking77` (`CC-BY-4.0`, verified online) + `683` `hpe-ai/customer-complaints` (underlying US CFPB narratives are US public domain under `17 U.S.C. § 105`; **note:** HF wrapper repo itself lacks an explicit license metadata tag — prefer direct official CFPB downloads in future rebuilds) + `527` repository-authored `Apache-2.0` curated stress/challenge rows.
-- **Critical Gap:** After removing NC-SA and `LICENSE_UNVERIFIED` sources, **`0` real public Hindi or Hinglish records remain** in `data/v5_commercial_subset/`. Verified permissive candidates identified online (`CC-BY-4.0`, not yet ingested): `AmazonScience/massive` (`hi-IN`, Devanagari intent NLU) and `HumynLabs/banking-customersupport-hinglish-audio` (banking Hinglish audio/transcripts).
+- Composed of `1,173` `PolyAI/banking77` (`CC-BY-4.0`, verified live `2026-12-26`) + `683` `hpe-ai/customer-complaints` (`README.md` explicitly declares `apache-2.0`, underlying US CFPB narratives public domain under `17 U.S.C. § 105`; direct official CFPB download still preferred in future rebuilds to remove wrapper ambiguity) + `527` repository-authored `Apache-2.0` curated stress/challenge rows.
+- **Critical Gap:** After removing NC-SA and `LICENSE_UNVERIFIED` sources, **`0` real public Hindi or Hinglish records remain** in `data/v5_commercial_subset/`. Prior candidate listings (`AmazonScience/massive` `hi-IN` and `HumynLabs/banking-customersupport-hinglish-audio`) were **rejected** in [`evidence/data_quality/commercial_rights_ledger.json`](../../evidence/data_quality/commercial_rights_ledger.json) and [`evidence/data_quality/multilingual_candidate_sources.json`](../../evidence/data_quality/multilingual_candidate_sources.json) due to voice-assistant domain mismatch and ~20 repeated ASR rows respectively. See [`docs/legal/COMMERCIAL_REVIEW_PACKAGE.md`](../legal/COMMERCIAL_REVIEW_PACKAGE.md).
 
 ## 3. Empirical Impact Benchmark (`evidence/data_governance/commercial_subset_benchmark.json`)
 

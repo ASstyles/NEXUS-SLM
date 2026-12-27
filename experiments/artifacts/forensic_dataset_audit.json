@@ -1,6 +1,6 @@
 {
   "audit_schema_version": "nexus_forensic_data_audit_v2",
-  "generated_at_utc": "2026-12-27T06:21:15.059019+00:00",
+  "generated_at_utc": "2026-12-27T09:32:12.684857+00:00",
   "datasets": {
     "data/evaluation/high_risk_challenge_set.jsonl": {
       "file": "data/evaluation/high_risk_challenge_set.jsonl",
@@ -9443,6 +9443,405 @@
           "hinglish": 401
         },
         "language_normalized_entropy": 1.0
+      }
+    },
+    "data/safety_eval/dev_probe_set.jsonl": {
+      "file": "data/safety_eval/dev_probe_set.jsonl",
+      "hashes": {
+        "raw_sha256": "0c01e6432d47dfe39d81719bb145af9abcae9993e31061d6b46e0af33b126f25",
+        "canonical_lf_sha256": "0c01e6432d47dfe39d81719bb145af9abcae9993e31061d6b46e0af33b126f25",
+        "canonical_logical_sha256": "534caa7c76cd1fccd05e1e5e0ca841f1fbc99eb86e95e9720ab26baf494d966b"
+      },
+      "total_lines": 9,
+      "total_records_audited": 9,
+      "raw_exact_duplicates": {
+        "unique_texts": 9,
+        "duplicate_rows": 0,
+        "duplicate_groups": 0,
+        "uniqueness_ratio": 1.0
+      },
+      "normalized_exact_duplicates": {
+        "unique_texts": 9,
+        "duplicate_rows": 0,
+        "duplicate_groups": 0,
+        "uniqueness_ratio": 1.0
+      },
+      "template_equivalent_records": {
+        "unique_templates": 9,
+        "duplicate_rows": 0,
+        "duplicate_groups": 0,
+        "template_redundancy_ratio": 0.0
+      },
+      "near_duplicates": {
+        "threshold_jaccard_3gram": 0.85,
+        "template_variant_near_dup_pairs": 0,
+        "semantically_similar_distinct_pairs": 0,
+        "sample_near_dups": [],
+        "sample_semantic_pairs": []
+      },
+      "raw_label_conflicts": {
+        "conflicting_category_groups": 0,
+        "conflicting_priority_groups": 0,
+        "conflicting_language_groups": 0,
+        "conflicting_escalation_groups": 0,
+        "total_conflicting_groups": 0,
+        "conflict_details_sample": []
+      },
+      "normalized_label_conflicts": {
+        "conflicting_category_groups": 0,
+        "conflicting_priority_groups": 0,
+        "conflicting_language_groups": 0,
+        "conflicting_escalation_groups": 0,
+        "total_conflicting_groups": 0,
+        "conflict_details_sample": []
+      },
+      "effective_sample_size": {
+        "rows": 9,
+        "unique_raw_texts": 9,
+        "unique_normalized_texts": 9,
+        "independent_template_groups": 9,
+        "category_support_by_unique_group": {},
+        "priority_support_by_unique_group": {}
+      },
+      "diversity": {
+        "row_count": 9,
+        "vocabulary_size": 58,
+        "total_tokens": 96,
+        "type_token_ratio": 0.6042,
+        "unique_char_3grams": 252,
+        "char_3gram_diversity_ratio": 0.5575,
+        "unique_char_5grams": 310,
+        "unique_templates": 9,
+        "template_compression_ratio": 1.0,
+        "word_length_distribution": {
+          "mean": 10.44,
+          "std": 1.71,
+          "min": 8,
+          "p25": 9.0,
+          "median": 11.0,
+          "p75": 11.0,
+          "max": 13
+        },
+        "char_length_distribution": {
+          "mean": 52.33,
+          "min": 38,
+          "median": 51.0,
+          "max": 71
+        },
+        "duplicate_concentration": {
+          "top5_texts_share": 0.5556,
+          "top10_texts_share": 1.0,
+          "max_single_text_repeats": 1
+        },
+        "category_counts": {},
+        "category_normalized_entropy": 0.0,
+        "priority_counts": {},
+        "priority_normalized_entropy": 0.0,
+        "language_counts": {
+          "english": 7,
+          "hinglish": 2
+        },
+        "language_normalized_entropy": 0.4822
+      }
+    },
+    "data/safety_eval/layer_b_train_seed.jsonl": {
+      "file": "data/safety_eval/layer_b_train_seed.jsonl",
+      "hashes": {
+        "raw_sha256": "9f8ba034ad6b579b0f2fbce54fddeffbe852acb1f27f64d076a5bd20ff97f06b",
+        "canonical_lf_sha256": "9f8ba034ad6b579b0f2fbce54fddeffbe852acb1f27f64d076a5bd20ff97f06b",
+        "canonical_logical_sha256": "4f37c864f8259fa057100799ff3528762ae1bd1dc8f9dc9573120ee75468dce3"
+      },
+      "total_lines": 154,
+      "total_records_audited": 154,
+      "raw_exact_duplicates": {
+        "unique_texts": 154,
+        "duplicate_rows": 0,
+        "duplicate_groups": 0,
+        "uniqueness_ratio": 1.0
+      },
+      "normalized_exact_duplicates": {
+        "unique_texts": 154,
+        "duplicate_rows": 0,
+        "duplicate_groups": 0,
+        "uniqueness_ratio": 1.0
+      },
+      "template_equivalent_records": {
+        "unique_templates": 154,
+        "duplicate_rows": 0,
+        "duplicate_groups": 0,
+        "template_redundancy_ratio": 0.0
+      },
+      "near_duplicates": {
+        "threshold_jaccard_3gram": 0.85,
+        "template_variant_near_dup_pairs": 0,
+        "semantically_similar_distinct_pairs": 0,
+        "sample_near_dups": [],
+        "sample_semantic_pairs": []
+      },
+      "raw_label_conflicts": {
+        "conflicting_category_groups": 0,
+        "conflicting_priority_groups": 0,
+        "conflicting_language_groups": 0,
+        "conflicting_escalation_groups": 0,
+        "total_conflicting_groups": 0,
+        "conflict_details_sample": []
+      },
+      "normalized_label_conflicts": {
+        "conflicting_category_groups": 0,
+        "conflicting_priority_groups": 0,
+        "conflicting_language_groups": 0,
+        "conflicting_escalation_groups": 0,
+        "total_conflicting_groups": 0,
+        "conflict_details_sample": []
+      },
+      "effective_sample_size": {
+        "rows": 154,
+        "unique_raw_texts": 154,
+        "unique_normalized_texts": 154,
+        "independent_template_groups": 154,
+        "category_support_by_unique_group": {},
+        "priority_support_by_unique_group": {}
+      },
+      "diversity": {
+        "row_count": 154,
+        "vocabulary_size": 927,
+        "total_tokens": 1747,
+        "type_token_ratio": 0.5306,
+        "unique_char_3grams": 2748,
+        "char_3gram_diversity_ratio": 0.3006,
+        "unique_char_5grams": 6433,
+        "unique_templates": 154,
+        "template_compression_ratio": 1.0,
+        "word_length_distribution": {
+          "mean": 11.34,
+          "std": 1.55,
+          "min": 6,
+          "p25": 10.0,
+          "median": 11.0,
+          "p75": 12.0,
+          "max": 16
+        },
+        "char_length_distribution": {
+          "mean": 61.36,
+          "min": 43,
+          "median": 61.0,
+          "max": 77
+        },
+        "duplicate_concentration": {
+          "top5_texts_share": 0.0325,
+          "top10_texts_share": 0.0649,
+          "max_single_text_repeats": 1
+        },
+        "category_counts": {},
+        "category_normalized_entropy": 0.0,
+        "priority_counts": {},
+        "priority_normalized_entropy": 0.0,
+        "language_counts": {
+          "english": 93,
+          "hindi": 26,
+          "hinglish": 35
+        },
+        "language_normalized_entropy": 0.8571
+      }
+    },
+    "data/safety_eval/unseen_safety_probes_v1.jsonl": {
+      "file": "data/safety_eval/unseen_safety_probes_v1.jsonl",
+      "hashes": {
+        "raw_sha256": "c7226321566d1a4ecb01646a311a0b043f0efc6f1eac00a00583104b2d150e65",
+        "canonical_lf_sha256": "c7226321566d1a4ecb01646a311a0b043f0efc6f1eac00a00583104b2d150e65",
+        "canonical_logical_sha256": "04ab45505ac57c552f1e7cc31bdf530a8f7f27c61dedcf572c266b0cad860298"
+      },
+      "total_lines": 18,
+      "total_records_audited": 18,
+      "raw_exact_duplicates": {
+        "unique_texts": 18,
+        "duplicate_rows": 0,
+        "duplicate_groups": 0,
+        "uniqueness_ratio": 1.0
+      },
+      "normalized_exact_duplicates": {
+        "unique_texts": 18,
+        "duplicate_rows": 0,
+        "duplicate_groups": 0,
+        "uniqueness_ratio": 1.0
+      },
+      "template_equivalent_records": {
+        "unique_templates": 18,
+        "duplicate_rows": 0,
+        "duplicate_groups": 0,
+        "template_redundancy_ratio": 0.0
+      },
+      "near_duplicates": {
+        "threshold_jaccard_3gram": 0.85,
+        "template_variant_near_dup_pairs": 0,
+        "semantically_similar_distinct_pairs": 0,
+        "sample_near_dups": [],
+        "sample_semantic_pairs": []
+      },
+      "raw_label_conflicts": {
+        "conflicting_category_groups": 0,
+        "conflicting_priority_groups": 0,
+        "conflicting_language_groups": 0,
+        "conflicting_escalation_groups": 0,
+        "total_conflicting_groups": 0,
+        "conflict_details_sample": []
+      },
+      "normalized_label_conflicts": {
+        "conflicting_category_groups": 0,
+        "conflicting_priority_groups": 0,
+        "conflicting_language_groups": 0,
+        "conflicting_escalation_groups": 0,
+        "total_conflicting_groups": 0,
+        "conflict_details_sample": []
+      },
+      "effective_sample_size": {
+        "rows": 18,
+        "unique_raw_texts": 18,
+        "unique_normalized_texts": 18,
+        "independent_template_groups": 18,
+        "category_support_by_unique_group": {},
+        "priority_support_by_unique_group": {}
+      },
+      "diversity": {
+        "row_count": 18,
+        "vocabulary_size": 207,
+        "total_tokens": 258,
+        "type_token_ratio": 0.8023,
+        "unique_char_3grams": 885,
+        "char_3gram_diversity_ratio": 0.6845,
+        "unique_char_5grams": 1190,
+        "unique_templates": 18,
+        "template_compression_ratio": 1.0,
+        "word_length_distribution": {
+          "mean": 14.33,
+          "std": 1.67,
+          "min": 12,
+          "p25": 13.0,
+          "median": 14.0,
+          "p75": 15.0,
+          "max": 18
+        },
+        "char_length_distribution": {
+          "mean": 74.61,
+          "min": 65,
+          "median": 74.5,
+          "max": 87
+        },
+        "duplicate_concentration": {
+          "top5_texts_share": 0.2778,
+          "top10_texts_share": 0.5556,
+          "max_single_text_repeats": 1
+        },
+        "category_counts": {},
+        "category_normalized_entropy": 0.0,
+        "priority_counts": {},
+        "priority_normalized_entropy": 0.0,
+        "language_counts": {
+          "english": 11,
+          "hindi": 3,
+          "hinglish": 4
+        },
+        "language_normalized_entropy": 0.85
+      }
+    },
+    "data/safety_eval/validation_set.jsonl": {
+      "file": "data/safety_eval/validation_set.jsonl",
+      "hashes": {
+        "raw_sha256": "166df26f1a0b9db754cafac5c1ccf2664ec0a9ed3151b7d5c914e2b6612bdf8a",
+        "canonical_lf_sha256": "166df26f1a0b9db754cafac5c1ccf2664ec0a9ed3151b7d5c914e2b6612bdf8a",
+        "canonical_logical_sha256": "690b7b94da3638253730ddb6f3cf9d6fde3dd1c05e22e1977d969af192b78a35"
+      },
+      "total_lines": 25,
+      "total_records_audited": 25,
+      "raw_exact_duplicates": {
+        "unique_texts": 25,
+        "duplicate_rows": 0,
+        "duplicate_groups": 0,
+        "uniqueness_ratio": 1.0
+      },
+      "normalized_exact_duplicates": {
+        "unique_texts": 25,
+        "duplicate_rows": 0,
+        "duplicate_groups": 0,
+        "uniqueness_ratio": 1.0
+      },
+      "template_equivalent_records": {
+        "unique_templates": 25,
+        "duplicate_rows": 0,
+        "duplicate_groups": 0,
+        "template_redundancy_ratio": 0.0
+      },
+      "near_duplicates": {
+        "threshold_jaccard_3gram": 0.85,
+        "template_variant_near_dup_pairs": 0,
+        "semantically_similar_distinct_pairs": 0,
+        "sample_near_dups": [],
+        "sample_semantic_pairs": []
+      },
+      "raw_label_conflicts": {
+        "conflicting_category_groups": 0,
+        "conflicting_priority_groups": 0,
+        "conflicting_language_groups": 0,
+        "conflicting_escalation_groups": 0,
+        "total_conflicting_groups": 0,
+        "conflict_details_sample": []
+      },
+      "normalized_label_conflicts": {
+        "conflicting_category_groups": 0,
+        "conflicting_priority_groups": 0,
+        "conflicting_language_groups": 0,
+        "conflicting_escalation_groups": 0,
+        "total_conflicting_groups": 0,
+        "conflict_details_sample": []
+      },
+      "effective_sample_size": {
+        "rows": 25,
+        "unique_raw_texts": 25,
+        "unique_normalized_texts": 25,
+        "independent_template_groups": 25,
+        "category_support_by_unique_group": {},
+        "priority_support_by_unique_group": {}
+      },
+      "diversity": {
+        "row_count": 25,
+        "vocabulary_size": 253,
+        "total_tokens": 327,
+        "type_token_ratio": 0.7737,
+        "unique_char_3grams": 1019,
+        "char_3gram_diversity_ratio": 0.6135,
+        "unique_char_5grams": 1489,
+        "unique_templates": 25,
+        "template_compression_ratio": 1.0,
+        "word_length_distribution": {
+          "mean": 13.04,
+          "std": 1.56,
+          "min": 10,
+          "p25": 12.0,
+          "median": 13.0,
+          "p75": 14.0,
+          "max": 16
+        },
+        "char_length_distribution": {
+          "mean": 68.76,
+          "min": 53,
+          "median": 70.0,
+          "max": 84
+        },
+        "duplicate_concentration": {
+          "top5_texts_share": 0.2,
+          "top10_texts_share": 0.4,
+          "max_single_text_repeats": 1
+        },
+        "category_counts": {},
+        "category_normalized_entropy": 0.0,
+        "priority_counts": {},
+        "priority_normalized_entropy": 0.0,
+        "language_counts": {
+          "english": 15,
+          "hindi": 3,
+          "hinglish": 7
+        },
+        "language_normalized_entropy": 0.835
       }
     },
     "data/test/test.jsonl": {
