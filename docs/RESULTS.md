@@ -130,7 +130,7 @@ Formal evaluation was executed under identical environment conditions:
 | **High-Risk Recall / FN** | 100.00% (0 FN) | 85.71% (9 FN) | 92.06% (5 FN) |
 | **Critical Safety Recall** | 100.00% (0 FN) | 100.00% (0 FN) | **100.00% (0 FN)** |
 
-### Dataset V3 Baseline Ladder (`data/v3/test.jsonl`, $N=150$, Zero Duplicates & Zero Label Conflicts, 3 Seeds)
+### Dataset V3 Baseline Ladder (`data/v3/test.jsonl`, $N=150$, Zero Duplicates & Zero Label Conflicts, 3 Seeds — Heuristic Row Is Dev-Tuned)
 
 | Model / Engine | Cat Acc (Mean±Std) | Cat Macro-F1 | Prio Acc (Mean±Std) | Prio Macro-F1 | Lang Acc | P95 Latency (ms) |
 |---|---:|---:|---:|---:|---:|---:|
@@ -142,7 +142,7 @@ Formal evaluation was executed under identical environment conditions:
 | **Production Heuristic V3.1** | 94.67% | 0.9414 | 73.33% | 0.7699 | 98.00% | 0.269 |
 | **Hybrid Qwen2.5-0.5B + Lexical V2** | 88.89% ± 1.13% | 0.8847 ± 0.0105 | 72.89% ± 0.31% | 0.8033 ± 0.0017 | 97.33% | 288.78 |
 
-*Note on `Production Heuristic V3.1` on `v3/test`:* `94.67%` reflects `2026-11-28` regex hardening after V3 error inspection (pre-hardening `2026-11-25` scored `64.00%`); on unseen V4 (`77.08%`) and V5 natural (`40.10%` Macro-F1), regex generalization degrades sharply.
+*`DEV_TUNED_AFTER_ERROR_INSPECTION` notice (`Production Heuristic V3.1` on `v3/test`):* The `94.67%` figure is **NOT** a held-out generalization score. It reflects `2026-11-28` regex hardening performed after inspecting V3 errors (pre-hardening `2026-11-25` scored `64.00%`). On unseen V4 (`77.08%`) and V5 natural (`0.4010` Macro-F1), regex generalization collapses.
 
 ### Dataset V4 Baseline Ladder (`data/v4/test.jsonl`, $N=144$ Conflict-Free Rubric V4.0.0 Test)
 

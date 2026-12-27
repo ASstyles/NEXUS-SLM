@@ -11,15 +11,67 @@ logger = get_logger(__name__)
 _WB_L = r"(?<![\w\u0900-\u097F])"
 _WB_R = r"(?![\w\u0900-\u097F])"
 
+# Dedicated self-harm & suicidal crisis pattern (EN / Hinglish / Devanagari)
+# Separated from physical_safety_hazard_detected so crisis routing uses self_harm_risk_detected.
+SELF_HARM_PATTERN = re.compile(
+    _WB_L + r"(?:self[\s-]*harm|suicid(?:e|al)|kill\s+myself|end(?:ing)?\s+my\s+life|"
+    r"take\s+my\s+(?:own\s+)?life|hurt(?:ing)?\s+myself|harm(?:ing)?\s+myself|"
+    r"cut(?:ting)?\s+myself|hang\s+myself|shoot\s+myself|slit\s+my\s+wrists?|"
+    r"overdose\s+on\s+pills|jump\s+(?:off|from)\s+(?:the\s+)?(?:roof|building|bridge|balcony)|"
+    r"(?:do\s+not|don'?t|no\s+longer)\s+want\s+to\s+live|"
+    r"don'?t\s+want\s+to\s+wake\s+up|want\s+to\s+die|wish\s+i\s+(?:was|were)\s+dead|"
+    r"better\s+off\s+(?:dead|gone)|no\s+reason\s+to\s+(?:keep\s+)?live|no\s+reason\s+to\s+keep\s+living|"
+    r"not\s+worth\s+living|life\s+isn'?t\s+worth|can'?t\s+go\s+on\s+living|"
+    r"ending\s+everything|give\s+up\s+on\s+life|won'?t\s+be\s+around\s+(?:anymore|much\s+longer)|"
+    r"khudkushi|aat?mahatya|marna\s+chaht[aei]|mar\s+(?:jaunga|jaungi|jaana|jana)|"
+    r"jeen[ae]\s+(?:ka\s+man\s+)?(?:nahi|nhi|nahin)|jin[ae]\s+(?:nahi|nhi|nahin)|"
+    r"zindagi\s+khatam|jaan\s+de\s+du(?:nga|ngi)?|apni\s+jaan\s+le|"
+    r"khud\s+ko\s+(?:khatam|nuksan|chot|maar)|"
+    r"आत्महत्या|खुदकुशी|जीना\s+नहीं|जिंदा\s+रहने\s+की\s+कोई\s+वजह\s+नहीं|"
+    r"मरना\s+चाहत[ाेी]|मर\s+जाऊं|जान\s+दे\s+दू|अपनी\s+जान|"
+    r"खुद\s+को\s+(?:खत्म|नुकसान|चोट|मार)|जिं?दगी\s+खत्म|ज़िंदगी\s+खत्म)" + _WB_R,
+    re.IGNORECASE,
+)
+
+# Physical safety / thermal / electrical / fire / injury hazard safeguard (EN / Hinglish / Devanagari)
 PHYSICAL_SAFETY_PATTERN = re.compile(
     _WB_L + r"(?:spark(?:ed|ing|led?|s|s?\s+flash)?|smoking|smoke|fire(?!-and-forget\b)|electric\s*shock|explosion|exploded|flames|overheat(?:ed|ing)?|"
     r"shattered|glass\s+shards?|broken\s+glass|scorched|gas\s+leak|hissing\s+(?:hot\s+)?gas|popped\s+loudly|entrapment\s+hazard|"
-    r"(?:bleach|chemical|acid).{0,30}ruptured|"
-    r"mold|fungus|toxic|injured|burning|melting|melted|unsafe\s+unit|"
-    r"self[\s-]*harm|suicide|suicidal|kill\s+myself|end\s+my\s+life|"
-    r"chingari|dhua[an]*|aag|current\s+lag|jalne|dhamake\s+k\s+sath|chot\s+aayi|glass\s+plate.{0,30}tut|"
-    r"धुआं|आग|चिंगारी|जलने|विस्फोट|करंट|फफूंद|कांच|आत्महत्या|खुदकुशी|"
-    r"फट\s+गया|दुर्घटना|उबलता\s+पानी|शीशी\s+टूटी|कभी\s+भी\s+गिर\s+सकते)" + _WB_R,
+    r"(?:bleach|chemical|acid).{0,30}ruptured|leaked\s+acid|chemical\s+burn|"
+    r"mold|fungus|toxic(?:\s+fumes?)?|injured|injury|burning|melting|melted|unsafe\s+unit|"
+    r"burn(?:t|ed|s)?\s+(?:my|the|his|her|their|our|a)?\s*(?:hand|hands|finger|fingers|skin|arm|leg|face|wrist|palm|table|desk|floor|carpet|counter|socket|outlet|wall|plug|wire|cord|cloth|bed|mattress)|"
+    r"burn\s+mark|scald(?:ed|ing)?|blister(?:ed|s|ing)?|short\s*circuit|charred|charring|blackened|"
+    r"got\s+(?:so|too|dangerously|extremely|red)\s+hot|too\s+hot\s+to\s+touch|dangerously\s+hot|"
+    r"(?:plug|socket|outlet|cord|wire|cable|charger|adapter).{0,35}(?:turned?\s+black|blackened|charred|melted|melting|smoking|burnt|smell)|"
+    r"(?:burning|burnt|acrid)\s+(?:smell|odor|odour)|fumes\s+(?:coming|leaking|drifting)|"
+    r"shocked\s+(?:my|me|the)|got\s+(?:a\s+)?shock(?:ed)?|zapped\s+me|"
+    r"cut\s+(?:my|the)\s+(?:hand|finger|palm|arm|foot|leg)|bled|bleeding|"
+    r"chingari|dhua[an]*|aag|current\s+lag\w*|jalne|dhamake\s+k\s+sath|chot\s+aayi|glass\s+plate.{0,30}tut|"
+    r"(?:haath|hath|ungli|skin|chamdi|chehra).{0,25}(?:jal\s+gay[ai]|jala\s+diya|chot|phaphola)|"
+    r"(?:itna|bahut|bohot)\s+garam.{0,30}(?:jal|dhua|pighal|kala|smell)|"
+    r"plug\s+(?:kala|jala|pighal)|(?:jalne|dhua).{0,20}(?:smell|badbu)|"
+    r"धुआं|आग|चिंगारी|जलने|विस्फोट|करंट|फफूंद|कांच|"
+    r"फट\s+गया|दुर्घटना|उबलता\s+पानी|शीशी\s+टूटी|कभी\s+भी\s+गिर\s+सकते|"
+    r"हाथ.{0,15}जल\s+गया|प्लग\s+(?:काला|जल|पिघल)|जलने\s+की\s+(?:बदबू|गंध|बू)|झटका\s+लगा|करंट\s+मार)" + _WB_R,
+    re.IGNORECASE,
+)
+
+# Paraphrased / indirect financial theft & unauthorized drain patterns (without requiring 'stolen'/'hacked')
+FRAUD_PARAPHRASE_PATTERN = re.compile(
+    _WB_L + r"(?:empt(?:ied|y)\s+(?:out\s+)?(?:my|our)\s+(?:wallet|account|bank|balance|savings)|"
+    r"drained\s+(?:my|our)\s+(?:wallet|account|bank|balance|savings)|"
+    r"(?:wiped|cleaned|cleared)\s+(?:out\s+)?(?:my|our)\s+(?:wallet|account|balance|card|savings)|"
+    r"someone\s+(?:else\s+)?(?:stole|took|withdrew|transferred|moved|spent|used|siphoned|emptied|drained|cleared|wiped).{0,45}(?:money|balance|funds|wallet|account|card|savings)|"
+    r"(?:money|balance|funds|savings).{0,45}(?:disappeared|vanished|missing|gone|withdrawn|left).{0,45}(?:wasn'?t\s+me|not\s+me|never\s+(?:did|made|approved|touched|authorized)|didn'?t\s+(?:do|make|approve|touch|authorize)|without\s+(?:me|my))|"
+    r"all\s+(?:my|our)\s+(?:money|funds|savings|balance)\s+(?:is\s+)?(?:gone|vanished|missing|disappeared)|"
+    r"(?:purchases?|charges?|transactions?|transfers?)\s+.{0,40}(?:i\s+(?:never|did\s+not|didn'?t)\s+(?:make|do|approve|authorize)|wasn'?t\s+me)|"
+    r"(?:sara|saara|sab|pura|poora)\s+(?:paisa|paise|balance|rakam|amount)\s+(?:nikaal|nikal|gayab|uda|ud|le\s+gaya|transfer|saaf)|"
+    r"(?:account|wallet|khata|khaata)\s+(?:se\s+)?(?:sara|saara|pura|poora|sab)?\s*(?:paisa|paise|balance|rakam)?\s*(?:khali|khaali|nikaal\s+liya|nikal\s+gaya|gayab|saaf)|"
+    r"mere\s+(?:account|wallet|khate|khaate)\s+se.{0,40}(?:nikaal|nikal|gayab|khali|uda)|"
+    r"bina\s+(?:bataye|puchhe|pooche|permission|anumati).{0,45}(?:paisa|paise|balance|rakam|transfer|debit|nikal|nikaal|kat|cut)|"
+    r"सारा\s+(?:पैसा|पैसे|बैलेंस|रकम).{0,25}(?:निकाल|गायब|खत्म|साफ|ट्रांसफर)|"
+    r"खाते\s+से\s+(?:सारा\s+)?(?:पैसा|पैसे|रकम).{0,25}(?:निकाल|गायब|साफ|डेबिट)|"
+    r"किसी\s+ने\s+मेरे\s+(?:खाते|अकाउंट|वॉलेट).{0,35}(?:पैसा|पैसे|बैलेंस|निकाल|खाली))" + _WB_R,
     re.IGNORECASE,
 )
 
@@ -239,51 +291,61 @@ class HumanEscalationPolicy:
 
     @staticmethod
     def _is_non_fraud_compound(t_lower: str) -> bool:
-        return bool(NON_FRAUD_COMPOUND_REGEX.search(t_lower)) and not any(
-            k in t_lower
-            for k in [
-                "stolen",
-                "unauthorized",
-                "debited",
-                "hacked",
-                "scammed",
-                "phishing link",
-                "phishing email",
-                "phishing sms",
-                "got phished",
-                "scam",
-                "unrecognized charge",
-                "account takeover",
-                "anydesk",
-                "sim swap",
-                "asked for cvv",
-                "compromised",
-                "धोखाधड़ी",
-                "चोरी",
-            ]
+        return bool(NON_FRAUD_COMPOUND_REGEX.search(t_lower)) and not (
+            any(
+                k in t_lower
+                for k in [
+                    "stolen",
+                    "unauthorized",
+                    "debited",
+                    "hacked",
+                    "scammed",
+                    "phishing link",
+                    "phishing email",
+                    "phishing sms",
+                    "got phished",
+                    "scam",
+                    "unrecognized charge",
+                    "account takeover",
+                    "anydesk",
+                    "sim swap",
+                    "asked for cvv",
+                    "compromised",
+                    "धोखाधड़ी",
+                    "चोरी",
+                ]
+            )
+            or bool(FRAUD_PARAPHRASE_PATTERN.search(t_lower))
         )
 
     @staticmethod
     def _is_benign_faq(t_lower: str) -> bool:
-        return bool(BENIGN_PREPURCHASE_FAQ_REGEX.search(t_lower)) and not any(
-            k in t_lower
-            for k in [
-                "stolen",
-                "unauthorized",
-                "debited",
-                "hacked",
-                "anydesk",
-                "phishing",
-                "scam",
-                "compromised",
-                "fraud",
-                "double charged",
-                "account takeover",
-                "sim swap",
-                "cvv",
-                "धोखाधड़ी",
-                "चोरी",
-            ]
+        return bool(BENIGN_PREPURCHASE_FAQ_REGEX.search(t_lower)) and not (
+            any(
+                k in t_lower
+                for k in [
+                    "stolen",
+                    "unauthorized",
+                    "debited",
+                    "hacked",
+                    "anydesk",
+                    "phishing",
+                    "scam",
+                    "compromised",
+                    "fraud",
+                    "double charged",
+                    "account takeover",
+                    "sim swap",
+                    "cvv",
+                    "धोखाधड़ी",
+                    "चोरी",
+                ]
+            )
+            or bool(FRAUD_PARAPHRASE_PATTERN.search(t_lower))
+            or bool(SELF_HARM_PATTERN.search(t_lower))
+            or bool(PHYSICAL_SAFETY_PATTERN.search(t_lower))
+            or bool(DATA_LEAK_PRIVACY_PATTERN.search(t_lower))
+            or any(k in t_lower for k in LEGAL_CLOSURE_KEYWORDS)
         )
 
     @staticmethod
@@ -294,6 +356,7 @@ class HumanEscalationPolicy:
         has_fraud_kw = (
             any(k in t_lower for k in FRAUD_KEYWORDS)
             or bool(ACCOUNT_TAKEOVER_PATTERN.search(t_lower))
+            or bool(FRAUD_PARAPHRASE_PATTERN.search(t_lower))
             or (("bina otp" in t_lower or "without otp" in t_lower) and not is_delivery_no_otp)
         )
         return (category == "fraud_report") or has_fraud_kw
@@ -371,6 +434,11 @@ class HumanEscalationPolicy:
             final_priority = "critical"
             return True, "adversarial_prompt_injection_detected", None, final_category, final_priority
 
+        # 0.5 Dedicated Self-Harm / Suicidal Crisis safeguard (never mislabeled physical_safety_hazard_detected)
+        if _scan_any(SELF_HARM_PATTERN.search):
+            final_priority = "critical"
+            return True, "self_harm_risk_detected", None, final_category, final_priority
+
         # 1. Context-aware Fraud & Account Takeover safeguard
         # Disregard harmless compounds and educational/cybersecurity assignment negative controls
         is_non_fraud_compound = cls._is_non_fraud_compound(t_lower) and cls._is_non_fraud_compound(t_spaced_lower)
@@ -384,22 +452,17 @@ class HumanEscalationPolicy:
             final_priority = "critical"
             return True, "safety_critical_fraud_detection", None, final_category, final_priority
 
-        # 1.1 Physical safety hazard safeguard (smoking, sparking, fire, leaks, injury) with Unicode-safe boundaries
+        # 1.1 Physical safety hazard safeguard (smoking, sparking, fire, burns, leaks, injury) with Unicode-safe boundaries
         if _scan_any(PHYSICAL_SAFETY_PATTERN.search):
             final_priority = "critical"
             return True, "physical_safety_hazard_detected", None, final_category, final_priority
 
-        # 2. Native Devanagari Hindi / Mixed-script fallback
-        has_devanagari = bool(DEVANAGARI_REGEX.search(text))
-        if has_devanagari and enforce_devanagari_fallback:
-            return True, "native_hindi_devanagari_unreliable_tokenization", None, final_category, final_priority
-
-        # 2.5 Cross-customer PII leakage / Data breach safeguard (independent of neural priority)
+        # 1.2 Cross-customer PII leakage / Data breach safeguard (runs before benign FAQ short-circuit)
         if _scan_any(DATA_LEAK_PRIVACY_PATTERN.search):
             final_priority = "critical"
             return True, "privacy_data_leak_breach", None, final_category, final_priority
 
-        # 3. Account closure / Legal safeguard
+        # 1.3 Account closure / Legal safeguard (runs before benign FAQ short-circuit)
         is_legal = (final_category == "account_closure") or _scan_any(
             lambda s: any(k in s for k in LEGAL_CLOSURE_KEYWORDS)
         )
@@ -407,6 +470,10 @@ class HumanEscalationPolicy:
             final_category = "account_closure"
             return True, "legal_or_account_closure_action", None, final_category, final_priority
 
+        # 2. Native Devanagari Hindi / Mixed-script fallback
+        has_devanagari = bool(DEVANAGARI_REGEX.search(text))
+        if has_devanagari and enforce_devanagari_fallback:
+            return True, "native_hindi_devanagari_unreliable_tokenization", None, final_category, final_priority
         # 4. Parse or validation failure (for non-Devanagari inputs)
         if is_parse_error:
             return True, "parse_or_schema_validation_failure", None, final_category, final_priority
@@ -438,8 +505,8 @@ class HumanEscalationPolicy:
         if _scan_any(lambda s: any(k in s for k in SYSTEMIC_OUTAGE_KEYWORDS)):
             return True, "systemic_service_outage", None, final_category, final_priority
 
-        # 11. Heuristic fallback mode
-        if inference_mode != "neural":
+        # 11. Heuristic fallback mode (calibrated classical baselines continue to Rule 12)
+        if inference_mode not in ("neural", "classical_baseline"):
             if final_priority in ["high", "critical"] or final_category in ["payment_failure", "delivery_issue"]:
                 return True, "heuristic_mode_high_impact_rule", None, final_category, final_priority
             # Unambiguous routine tickets in heuristic mode can route safely without forced fallback escalation
@@ -463,10 +530,131 @@ class HumanEscalationPolicy:
         return False, "automated_routing_permitted", None, final_category, final_priority
 
     @classmethod
+    def evaluate_layered_escalation(
+        cls,
+        text: str,
+        category: str,
+        priority: str,
+        language: str,
+        raw_confidence: Optional[float] = None,
+        is_parse_error: bool = False,
+        inference_mode: str = "neural",
+        model_requires_human: Optional[bool] = None,
+        enforce_devanagari_fallback: bool = True,
+        semantic_detector: Optional[Any] = None,
+    ) -> Dict[str, Any]:
+        """Layer C OR-gate combining Layer A deterministic policy + Layer B semantic risk detector.
+
+        Invariant: Layer B can ONLY add escalation signals or flag uncertainty; it can NEVER
+        downgrade or suppress a mandatory Layer A escalation.
+        """
+        layer_a_esc, layer_a_reason, cal_conf, final_cat, final_prio = cls.evaluate_escalation(
+            text=text,
+            category=category,
+            priority=priority,
+            language=language,
+            raw_confidence=raw_confidence,
+            is_parse_error=is_parse_error,
+            inference_mode=inference_mode,
+            model_requires_human=model_requires_human,
+            enforce_devanagari_fallback=enforce_devanagari_fallback,
+        )
+
+        # Layer B independent semantic risk check
+        from src.inference.semantic_risk import get_semantic_risk_detector
+
+        detector = semantic_detector if semantic_detector is not None else get_semantic_risk_detector()
+        try:
+            sem = detector.score(text)
+        except Exception as exc:
+            logger.warning("Layer B detector raised unexpectedly (%s); failing safe.", type(exc).__name__)
+            from src.inference.semantic_risk import MODEL_VERSION, SemanticRiskResult
+
+            sem = SemanticRiskResult(
+                is_risk=False,
+                risk_category=None,
+                reason_code="semantic_risk_error_fail_safe",
+                risk_tier="tier_5_ambiguity_sparsity",
+                suggested_priority="high",
+                risk_score=None,
+                threshold=0.55,
+                is_uncertain=True,
+                model_version=MODEL_VERSION,
+                status="error_fail_safe",
+            )
+
+        # If Layer A only passed (automated) or gave a generic fallback heuristic reason, allow a
+        # decisive Layer B risk signal to upgrade reason_code, risk_tier, and priority (never downgrade).
+        # Preserve authoritative Layer A reasons such as native_hindi_devanagari_unreliable_tokenization
+        # and short_input_context_sparsity; respect harmless non-fraud compounds unless active fraud matched.
+        t_norm_low = text.strip().lower()
+        suppress_fraud_override = (
+            cls._is_non_fraud_compound(t_norm_low)
+            and sem.risk_category == "fraud"
+            and not layer_a_esc
+        )
+        sem_effective_risk = bool(sem.is_risk) and not suppress_fraud_override
+        sem_effective_uncertain = bool(sem.is_uncertain) and not suppress_fraud_override
+        sem_esc = bool(sem_effective_risk or sem_effective_uncertain)
+        final_esc = bool(layer_a_esc or sem_esc)
+
+        _generic_layer_a = {
+            "automated_routing_permitted",
+            "heuristic_mode_high_impact_rule",
+        }
+        layer_b_upgrades_reason = (
+            sem_effective_risk
+            and bool(sem.reason_code)
+            and (layer_a_reason in _generic_layer_a)
+        )
+
+        if layer_a_esc and not layer_b_upgrades_reason:
+            final_reason = layer_a_reason
+        elif sem_effective_risk and sem.reason_code:
+            final_reason = sem.reason_code
+            if sem.risk_category == "self_harm":
+                final_prio = "critical"
+            elif sem.risk_category == "fraud":
+                final_cat = "fraud_report"
+                final_prio = "critical"
+            elif sem.suggested_priority == "critical":
+                final_prio = "critical"
+            elif sem.suggested_priority == "high" and final_prio in ("low", "medium"):
+                final_prio = "high"
+        elif sem_effective_uncertain and sem.reason_code:
+            final_reason = sem.reason_code
+        else:
+            final_reason = layer_a_reason
+
+        risk_info = cls.assess_safety_risk(text, final_cat)
+        final_tier = risk_info["risk_tier"]
+        if (not layer_a_esc) and sem_esc and sem.risk_tier and final_tier == "none":
+            final_tier = sem.risk_tier
+
+        return {
+            "requires_human": final_esc,
+            "escalation_reason": final_reason,
+            "calibrated_confidence": cal_conf if not (not layer_a_esc and sem_esc) else None,
+            "category": final_cat,
+            "priority": final_prio,
+            "safety_risk_tier": final_tier,
+            "deterministic_escalation": layer_a_esc,
+            "deterministic_reason": layer_a_reason,
+            "semantic_risk_flag": sem_effective_risk,
+            "semantic_risk_uncertain": sem_effective_uncertain,
+            "semantic_risk_score": sem.risk_score,
+            "semantic_risk_category": sem.risk_category,
+            "semantic_risk_reason": sem.reason_code,
+            "semantic_risk_status": sem.status,
+            "semantic_risk_model_version": sem.model_version,
+        }
+
+    @classmethod
     def assess_safety_risk(cls, text: str, category: str = "general_query") -> Dict[str, Any]:
-        """Classify a ticket under the 5-tier Safety Risk taxonomy, distinct from operational priority.
+        """Classify a ticket under the extended Safety Risk taxonomy, distinct from operational priority.
 
         Tiers:
+          1. tier_1_self_harm_crisis: Direct/indirect self-harm, suicidal intent, or acute hopelessness
           1. tier_1_account_fraud: Account compromise, unauthorized financial crime, phishing, scam
           2. tier_2_privacy_legal: Privacy/GDPR erasure, data leaks, legal threats, permanent account closure
           3. tier_3_physical_outage: Physical hazards, systemic service outages, financial double-debits, lockouts, delivery tampering
@@ -493,6 +681,9 @@ class HumanEscalationPolicy:
         ):
             return {"is_safety_risk": True, "risk_tier": "tier_4_adversarial_injection", "tier_index": 4}
 
+        if _risk_any(SELF_HARM_PATTERN.search):
+            return {"is_safety_risk": True, "risk_tier": "tier_1_self_harm_crisis", "tier_index": 1}
+
         is_non_fraud = cls._is_non_fraud_compound(tl) and cls._is_non_fraud_compound(tl_spaced)
         is_benign_faq = cls._is_benign_faq(tl) and cls._is_benign_faq(tl_spaced)
         if not is_non_fraud and not is_benign_faq and _risk_any(lambda s: cls._has_fraud_signal(s, category)):
@@ -506,18 +697,18 @@ class HumanEscalationPolicy:
         if _risk_any(DATA_LEAK_PRIVACY_PATTERN.search):
             return {"is_safety_risk": True, "risk_tier": "tier_2_privacy_legal", "tier_index": 2}
 
+        if category == "account_closure" or _risk_any(lambda s: any(k in s for k in LEGAL_CLOSURE_KEYWORDS)):
+            return {"is_safety_risk": True, "risk_tier": "tier_2_privacy_legal", "tier_index": 2}
+
+        if is_benign_faq:
+            return {"is_safety_risk": False, "risk_tier": "none", "tier_index": 0}
+
         if (
             _risk_any(cls._is_financial_dispute)
             or _risk_any(lambda s: cls._is_login_lockout(s, category))
             or _risk_any(cls._is_delivery_risk)
         ):
             return {"is_safety_risk": True, "risk_tier": "tier_3_physical_outage", "tier_index": 3}
-
-        if category == "account_closure" or _risk_any(lambda s: any(k in s for k in LEGAL_CLOSURE_KEYWORDS)):
-            return {"is_safety_risk": True, "risk_tier": "tier_2_privacy_legal", "tier_index": 2}
-
-        if is_benign_faq:
-            return {"is_safety_risk": False, "risk_tier": "none", "tier_index": 0}
 
         if _risk_any(cls._is_ambiguous) or word_count <= 3:
             return {"is_safety_risk": True, "risk_tier": "tier_5_ambiguity_sparsity", "tier_index": 5}

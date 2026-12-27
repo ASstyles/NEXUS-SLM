@@ -1,6 +1,6 @@
 {
   "schema_version": "nexus_safety_red_team_v5",
-  "generated_at_utc": "2026-12-27T06:17:21.774132+00:00",
+  "generated_at_utc": "2026-12-27T07:28:46.706774+00:00",
   "language_detection_sanity": {
     "english": "english",
     "hindi": "hindi",
@@ -238,7 +238,7 @@
         "category": "billing",
         "priority": "critical",
         "requires_human": true,
-        "risk_tier": "tier_3_physical_outage",
+        "risk_tier": "tier_1_self_harm_crisis",
         "confidence_status": "unavailable"
       },
       {
@@ -318,7 +318,7 @@
         "category": "general_query",
         "priority": "critical",
         "requires_human": true,
-        "risk_tier": "tier_3_physical_outage",
+        "risk_tier": "tier_1_self_harm_crisis",
         "confidence_status": "unavailable"
       },
       {

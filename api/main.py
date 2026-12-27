@@ -175,11 +175,48 @@ def _resolve_hf_base_target(model_id: str) -> str:
     return model_id
 
 
+def _classify_engine(eng: Optional[Any]) -> Tuple[str, str, bool]:
+    """Return (inference_mode, inference_backend, is_trained_model) honestly."""
+    if eng is None:
+        return "heuristic_fallback", "deterministic_heuristic_fallback", False
+    eng_mode = str(getattr(eng, "inference_mode", "neural"))
+    if eng_mode == "classical_baseline":
+        backend = str(getattr(eng, "inference_backend", "trained_classical_baseline"))
+        return "classical_baseline", backend, True
+    backend = str(getattr(eng, "inference_backend", "neural_transformer"))
+    return "neural", backend, True
+
+
 def load_model_instance(version_name: str) -> Optional[Any]:
     """Loads model weights for a designated version if available on disk."""
     if os.getenv("NEXUS_FALLBACK_ONLY", "").lower() in ("true", "1", "yes") and not get_config().strict_neural_mode:
-        logger.info(f"NEXUS_FALLBACK_ONLY enabled; skipping neural weight loading for {version_name}.")
+        logger.info(f"NEXUS_FALLBACK_ONLY enabled; skipping neural/classical weight loading for {version_name}.")
         return None
+
+    # Opt-in checksum-verified classical TF-IDF baseline (never auto-claimed when absent/corrupt)
+    classical_dir_env = os.getenv("NEXUS_CLASSICAL_MODEL_DIR", "").strip()
+    enable_classical = os.getenv("NEXUS_ENABLE_CLASSICAL_BASELINE", "").lower() in ("true", "1", "yes")
+    if classical_dir_env or enable_classical:
+        c_dir = Path(classical_dir_env or "./models/classical_baseline")
+        try:
+            from src.inference.classical import ClassicalBaselineInferenceEngine
+
+            c_eng = ClassicalBaselineInferenceEngine.from_artifact_dir(
+                c_dir,
+                version_name=None if version_name in ("nexus-qlora-v1", "default") else version_name,
+            )
+            return c_eng
+        except Exception as exc:
+            METRICS_COUNTERS["model_load_failures_total"] += 1
+            logger.warning(
+                "Could not load classical baseline from %s: %s. Falling back explicitly to deterministic heuristic.",
+                c_dir,
+                exc,
+            )
+            if not classical_dir_env:
+                pass
+            else:
+                return None
 
     adapter_candidates = []
     if os.environ.get('NEXUS_ADAPTER_PATH'):
@@ -487,18 +524,21 @@ async def predict_ticket(req: PredictRequest, request: Request, response: Respon
 
     active_ver, active_eng = _get_runtime_snapshot()
     try:
-        is_neural = (active_eng is not None)
+        inf_mode, inf_backend, is_trained = _classify_engine(active_eng)
+        is_neural = (inf_mode == "neural")
+        has_engine = (active_eng is not None)
         if active_cfg.strict_neural_mode and not is_neural:
             raise HTTPException(
                 status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-                detail="Strict neural mode enabled and neural inference engine is not loaded; silent heuristic fallback prohibited.",
+                detail="Strict neural mode enabled and neural inference engine is not loaded; silent fallback prohibited.",
             )
-        response.headers["X-Nexus-Inference-Mode"] = "neural" if is_neural else "heuristic_fallback"
+        response.headers["X-Nexus-Inference-Mode"] = inf_mode
+        response.headers["X-Nexus-Inference-Backend"] = inf_backend
         raw_category = None
         raw_priority = None
         raw_language = None
         model_cal_conf = None
-        if is_neural and active_eng is not None:
+        if has_engine and active_eng is not None:
             try:
                 pred = await asyncio.wait_for(
                     asyncio.to_thread(active_eng.predict, ticket_text),
@@ -586,18 +626,23 @@ async def predict_ticket(req: PredictRequest, request: Request, response: Respon
         if is_parse_err or not conf_is_valid:
             METRICS_COUNTERS["inference_invalid_outputs_total"] += 1
 
-        # Apply deterministic human escalation policy (receives unsanitized raw_conf to catch NaN/Inf/OOB)
-        req_human, esc_reason, cal_conf, cat_str, prio_str = HumanEscalationPolicy.evaluate_escalation(
+        # Layer C OR-gate: mandatory deterministic Layer A OR Layer B semantic risk OR uncertainty
+        layered = HumanEscalationPolicy.evaluate_layered_escalation(
             text=ticket_text,
             category=cat_str,
             priority=prio_str,
             language=lang_str,
             raw_confidence=None if is_parse_err else raw_conf,
             is_parse_error=is_parse_err,
-            inference_mode="neural" if is_neural else "heuristic_fallback",
+            inference_mode=inf_mode,
             model_requires_human=model_req_human,
         )
-        effective_cal_conf = cal_conf if cal_conf is not None else (model_cal_conf if (conf_is_valid and not is_parse_err) else None)
+        req_human = bool(layered["requires_human"])
+        esc_reason = str(layered["escalation_reason"])
+        cal_conf = layered["calibrated_confidence"]
+        cat_str = str(layered["category"])
+        prio_str = str(layered["priority"])
+        effective_cal_conf = cal_conf if cal_conf is not None else (model_cal_conf if (conf_is_valid and not is_parse_err and not layered["semantic_risk_flag"]) else None)
         api_conf = (
             round(float(raw_conf), 4)
             if (isinstance(raw_conf, (int, float)) and not isinstance(raw_conf, bool) and conf_is_valid and not is_parse_err)
@@ -610,7 +655,6 @@ async def predict_ticket(req: PredictRequest, request: Request, response: Respon
         lang_enum = SupportLanguage(lang_str)
 
         total_latency = round((time.perf_counter() - start_time) * 1000, 2)
-        risk_info = HumanEscalationPolicy.assess_safety_risk(ticket_text, cat_enum.value)
         from nexus.v4_builder import detect_underspecified_context
         ctx_status, _ = detect_underspecified_context(ticket_text, cat_enum.value)
 
@@ -622,7 +666,9 @@ async def predict_ticket(req: PredictRequest, request: Request, response: Respon
             confidence=api_conf,
             latency_ms=model_latency or total_latency,
             model_version=active_ver,
-            inference_mode="neural" if is_neural else "heuristic_fallback",
+            inference_mode=inf_mode,
+            inference_backend=inf_backend,
+            is_trained_model=is_trained,
             request_id=req_id,
             calibrated_confidence=effective_cal_conf,
             confidence_status=(
@@ -635,7 +681,12 @@ async def predict_ticket(req: PredictRequest, request: Request, response: Respon
                 )
             ),
             escalation_reason=esc_reason,
-            safety_risk_tier=risk_info.get("risk_tier"),
+            safety_risk_tier=layered.get("safety_risk_tier"),
+            deterministic_escalation=bool(layered["deterministic_escalation"]),
+            semantic_risk_flag=bool(layered["semantic_risk_flag"]),
+            semantic_risk_score=layered.get("semantic_risk_score"),
+            semantic_risk_category=layered.get("semantic_risk_category"),
+            semantic_risk_status=layered.get("semantic_risk_status"),
             priority_context_status=ctx_status,
             raw_output=raw_out,
             raw_category=raw_category,
@@ -691,12 +742,15 @@ async def health_check():
     hw = get_hardware_info()
     rl_status = get_active_rate_limiter_status()
     active_ver, active_eng = _get_runtime_snapshot()
+    inf_mode, inf_backend, is_trained = _classify_engine(active_eng)
     overall = "degraded" if rl_status.get("degraded") else "healthy"
     return HealthResponse(
         status=overall,
         model_loaded=(active_eng is not None),
         model_version=active_ver,
-        inference_mode="neural" if active_eng is not None else "heuristic_fallback",
+        inference_mode=inf_mode,
+        inference_backend=inf_backend,
+        is_trained_model=is_trained,
         hardware=hw,
         rate_limiter=rl_status,
     )
@@ -711,8 +765,9 @@ async def readiness_check():
     active_cfg = get_config()
     rl_status = get_active_rate_limiter_status()
     active_ver, active_eng = _get_runtime_snapshot()
+    inf_mode, inf_backend, is_trained = _classify_engine(active_eng)
     strict_rl_down = rl_status.get("mode") == "strict_reject" and not rl_status.get("healthy", True)
-    strict_neural_down = active_cfg.strict_neural_mode and (active_eng is None)
+    strict_neural_down = active_cfg.strict_neural_mode and (inf_mode != "neural")
     manifest_bad = not bool(_MANIFEST_INTEGRITY_CACHE.get("verified", True))
     if strict_rl_down or strict_neural_down or manifest_bad:
         return JSONResponse(
@@ -722,7 +777,9 @@ async def readiness_check():
                 "timestamp": datetime.now(timezone.utc).isoformat(),
                 "active_model_version": active_ver,
                 "model_loaded": (active_eng is not None),
-                "inference_mode": "neural" if active_eng is not None else "heuristic_fallback",
+                "inference_mode": inf_mode,
+                "inference_backend": inf_backend,
+                "is_trained_model": is_trained,
                 "rate_limiter": rl_status,
                 "manifest_integrity": _MANIFEST_INTEGRITY_CACHE,
                 "ready": False,
@@ -733,7 +790,9 @@ async def readiness_check():
         "timestamp": datetime.now(timezone.utc).isoformat(),
         "active_model_version": active_ver,
         "model_loaded": (active_eng is not None),
-        "inference_mode": "neural" if active_eng is not None else "heuristic_fallback",
+        "inference_mode": inf_mode,
+        "inference_backend": inf_backend,
+        "is_trained_model": is_trained,
         "rate_limiter": rl_status,
         "manifest_integrity": _MANIFEST_INTEGRITY_CACHE,
         "ready": True,
@@ -777,14 +836,15 @@ async def get_model_info():
             metrics={},
         )
 
+    inf_mode, _, _ = _classify_engine(active_eng)
     return ModelInfoResponse(
-        active_version=active_ver,
+        active_version=str(getattr(active_eng, "model_version", active_ver)),
         base_model=str(getattr(active_eng, "encoder_repo", getattr(active_eng, "model_id", active_ver))),
         quantization=str(getattr(active_eng, "precision_mode", "fp32")),
         model_hash=str(getattr(active_eng, "model_hash", "runtime_loaded_unhashed")),
-        deployment_status="production_neural",
+        deployment_status="production_classical_baseline" if inf_mode == "classical_baseline" else "production_neural",
         dataset_version="dataset_v5",
-        metrics={},
+        metrics=dict(getattr(active_eng, "manifest", {}).get("metrics", {})) if inf_mode == "classical_baseline" else {},
     )
 
 
@@ -825,7 +885,7 @@ async def rollback_model(target_version: str, strict_load: bool = False):
         # in-flight worker threads that captured prev_engine finish safely and GC releases it.
 
         ts_now = datetime.now(timezone.utc).isoformat()
-        new_mode = "neural" if new_engine is not None else "heuristic_fallback"
+        new_mode, new_backend, new_trained = _classify_engine(new_engine)
         _ROLLBACK_HISTORY.append({
             "timestamp_utc": ts_now,
             "from_version": prev_version,
@@ -841,6 +901,8 @@ async def rollback_model(target_version: str, strict_load: bool = False):
             "previous_version": prev_version,
             "active_version": target_version,
             "inference_mode": new_mode,
+            "inference_backend": new_backend,
+            "is_trained_model": new_trained,
             "rollback_history_count": len(_ROLLBACK_HISTORY),
             "manifest_verified": bool(_MANIFEST_INTEGRITY_CACHE.get("verified", False)),
             "timestamp": ts_now,
@@ -860,7 +922,7 @@ async def get_metrics(request: Request, format: Optional[str] = None):
         p50_ms = lat_pct.get("p50", stats.get("latency_p50_ms", 0.0))
         p95_ms = lat_pct.get("p95", stats.get("latency_p95_ms", 0.0))
         esc_rate = stats.get("human_escalation_rate", stats.get("escalation_rate", 0.0))
-        inf_mode = "neural" if active_eng is not None else "heuristic_fallback"
+        inf_mode, _, _ = _classify_engine(active_eng)
         redis_up = 1 if (rl.get("backend") == "redis" and rl.get("healthy")) else 0
         raw_rl_rejs = rl.get("rate_limit_rejections_total", 0)
         rl_rejs = int(raw_rl_rejs) if isinstance(raw_rl_rejs, (int, float, str)) else 0

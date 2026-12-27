@@ -84,12 +84,19 @@ class PredictResponse(BaseModel):
     # Operational & observability metadata fields
     latency_ms: Optional[float] = Field(default=None, description="Inference execution latency in milliseconds")
     model_version: Optional[str] = Field(default="nexus-qlora-v1", description="Model version executing prediction")
-    inference_mode: Optional[str] = Field(default="neural", description="Inference engine type: 'neural' or 'heuristic_fallback'")
+    inference_mode: Optional[str] = Field(default="neural", description="Inference engine type: 'neural', 'classical_baseline', or 'heuristic_fallback'")
+    inference_backend: Optional[str] = Field(default=None, description="Explicit backend identifier distinguishing trained models from deterministic fallback")
+    is_trained_model: Optional[bool] = Field(default=None, description="True only when a trained statistical/neural classifier served the prediction")
     request_id: Optional[str] = Field(default=None, description="Unique trace identifier for observability")
     calibrated_confidence: Optional[float] = Field(default=None, ge=0.0, le=1.0, description="Post-hoc calibrated confidence score if available")
     confidence_status: Optional[str] = Field(default="uncalibrated_heuristic", description="Confidence calibration reliability status")
     escalation_reason: Optional[str] = Field(default=None, description="Safety policy trigger reasoning")
-    safety_risk_tier: Optional[str] = Field(default=None, description="Independent 5-tier safety taxonomy classification")
+    safety_risk_tier: Optional[str] = Field(default=None, description="Independent extended safety taxonomy classification")
+    deterministic_escalation: Optional[bool] = Field(default=None, description="Layer A deterministic safety policy decision")
+    semantic_risk_flag: Optional[bool] = Field(default=None, description="Layer B independent semantic risk escalation flag")
+    semantic_risk_score: Optional[float] = Field(default=None, ge=0.0, le=1.0, description="Layer B semantic risk probability score when available")
+    semantic_risk_category: Optional[str] = Field(default=None, description="Layer B risk class triggering review or uncertainty")
+    semantic_risk_status: Optional[str] = Field(default=None, description="Layer B detector execution status")
     priority_context_status: Optional[str] = Field(default=None, description="Operational context sufficiency status ('sufficient' or 'context_needed_underspecified')")
     raw_output: Optional[str] = Field(default=None, description="Raw generation string for debugging")
     raw_category: Optional[str] = Field(default=None, description="Raw unnormalized category from model before alias standardization")
@@ -111,7 +118,9 @@ class HealthResponse(BaseModel):
     status: str
     model_loaded: bool
     model_version: str
-    inference_mode: str = Field(description="Active inference mode: 'neural' or 'heuristic_fallback'")
+    inference_mode: str = Field(description="Active inference mode: 'neural', 'classical_baseline', or 'heuristic_fallback'")
+    inference_backend: Optional[str] = Field(default=None, description="Explicit backend identifier distinguishing trained model vs deterministic fallback")
+    is_trained_model: Optional[bool] = Field(default=None, description="True only when trained classifier weights are loaded")
     hardware: Dict[str, Any]
     rate_limiter: Optional[Dict[str, Any]] = Field(default=None, description="Operational mode and health of rate limiter")
 

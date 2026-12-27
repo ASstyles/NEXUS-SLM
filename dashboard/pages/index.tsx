@@ -1098,6 +1098,12 @@ export default function Dashboard() {
                         {analysisResult.escalation_reason || (analysisResult.requires_human ? 'high_priority_or_low_confidence' : 'none_automated_routing')}
                       </div>
                       <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)', marginTop: '4px' }}>
+                        {analysisResult.escalation_reason === 'self_harm_risk_detected' &&
+                          'Crisis safeguard: Self-harm or suicidal ideation signal detected. Immediate human escalation enforced (distinct from physical equipment hazards).'}
+                        {analysisResult.escalation_reason?.startsWith('semantic_risk_model_escalation_') &&
+                          'Layered safety backstop (Layer B): Semantic risk detector flagged a high-risk paraphrase for human review.'}
+                        {analysisResult.escalation_reason === 'semantic_risk_uncertainty_review' &&
+                          'Layered safety backstop (Layer B): Borderline risk uncertainty triggered conservative human escalation.'}
                         {analysisResult.escalation_reason === 'native_hindi_devanagari_unreliable_tokenization' &&
                           'Policy safeguard: Native Devanagari Hindi text detected. Safety rules trigger mandatory human escalation.'}
                         {analysisResult.escalation_reason === 'safety_critical_fraud_detection' &&
@@ -1175,9 +1181,15 @@ export default function Dashboard() {
                     )}
 
                     {/* Metadata & Raw JSON View */}
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.75rem', color: 'var(--text-muted)', flexWrap: 'wrap', gap: '6px' }}>
                       <span>Model Version: <strong style={{ color: '#818cf8' }}>{analysisResult.model_version}</strong></span>
-                      <span>Mode: <strong style={{ color: '#818cf8' }}>{analysisResult.inference_mode || 'neural'}</strong></span>
+                      <span>
+                        Backend:{' '}
+                        <strong style={{ color: analysisResult.is_trained_model ? '#10b981' : '#f59e0b' }}>
+                          {analysisResult.inference_backend || analysisResult.inference_mode || 'heuristic_fallback'}
+                        </strong>
+                        {analysisResult.is_trained_model === false ? ' (Deterministic Fallback)' : ''}
+                      </span>
                       <span>Latency: <strong style={{ color: '#a5f3fc' }}>{analysisResult.latency_ms} ms</strong></span>
                     </div>
 
@@ -1207,7 +1219,13 @@ export default function Dashboard() {
                           confidence_status: analysisResult.confidence_status || 'uncalibrated_heuristic',
                           latency_ms: analysisResult.latency_ms,
                           model_version: analysisResult.model_version,
-                          inference_mode: analysisResult.inference_mode || 'neural',
+                          inference_mode: analysisResult.inference_mode || 'heuristic_fallback',
+                          inference_backend: analysisResult.inference_backend,
+                          is_trained_model: analysisResult.is_trained_model,
+                          deterministic_escalation: analysisResult.deterministic_escalation,
+                          semantic_risk_flag: analysisResult.semantic_risk_flag,
+                          semantic_risk_score: analysisResult.semantic_risk_score,
+                          semantic_risk_status: analysisResult.semantic_risk_status,
                         }, null, 2)}
                       </pre>
                     </div>
