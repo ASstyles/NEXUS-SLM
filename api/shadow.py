@@ -323,6 +323,23 @@ async def shadow_roster_status():
 
 
 @router.get(
+    "/audit/verify",
+    summary="Verify SQLite WAL shadow_events SHA-256 hash chain integrity (admin protected)",
+    dependencies=[Depends(verify_admin_access)],
+)
+async def shadow_audit_verify(response: Response):
+    pipeline = get_shadow_pipeline()
+    response.headers["X-Nexus-Shadow-Mode"] = "true"
+    response.headers["X-Nexus-Ticket-Mutated"] = "false"
+    check = pipeline.verify_backup(pipeline.db_path)
+    return {
+        "environment_mode": pipeline.environment_mode,
+        "customer_action_blocked": True,
+        "audit_chain": check,
+    }
+
+
+@router.get(
     "/metrics",
     summary="Shadow pipeline observability and drift metrics (admin protected)",
     dependencies=[Depends(verify_admin_access)],

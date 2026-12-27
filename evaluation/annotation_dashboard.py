@@ -738,10 +738,14 @@ def build_fastapi_app(
         fmt: Optional[str] = Query(default=None),
         format_alias: Optional[str] = Query(default=None, alias="format"),
         include_model_predictions: bool = Query(False),
+        include_integrity: bool = Query(False),
     ):
         chosen_fmt = (format_alias or fmt or "json").strip().lower()
         try:
-            content = store.export_records(fmt=chosen_fmt, include_model_predictions=include_model_predictions)
+            bundle = store.export_verified_bundle(
+                fmt=chosen_fmt,
+                include_model_predictions=include_model_predictions,
+            )
         except ValueError as exc:
             raise HTTPException(status_code=400, detail=html.escape(str(exc))) from exc
         store.log_export_event(
@@ -749,8 +753,16 @@ def build_fastapi_app(
             include_model_predictions=include_model_predictions,
             actor_id="study_admin",
         )
+        integrity_headers = {
+            "X-Nexus-Export-SHA256": str(bundle["content_sha256"]),
+            "X-Nexus-Audit-Chain-Valid": str(bool(bundle["audit_chain"].get("valid"))).lower(),
+            "X-Nexus-Integrity-Verified": str(bool(bundle["integrity_verified"])).lower(),
+            "X-Nexus-Schema-Version": str(bundle["schema_version"]),
+        }
+        if include_integrity:
+            return JSONResponse(content=bundle, headers=integrity_headers)
         media = "text/csv" if chosen_fmt == "csv" else ("application/x-ndjson" if chosen_fmt == "jsonl" else "application/json")
-        return Response(content=content, media_type=media)
+        return Response(content=bundle["content"], media_type=media, headers=integrity_headers)
 
     return app
 

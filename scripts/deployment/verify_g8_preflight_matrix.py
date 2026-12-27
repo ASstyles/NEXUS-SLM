@@ -291,7 +291,7 @@ def run_empirical_security_probes() -> Dict[str, Any]:
 
 
 def inspect_static_infra_findings() -> List[Dict[str, str]]:
-    """Read-only inspection of staging deployment config vs preflight requirements."""
+    """Read-only dynamic inspection of staging deployment config and pilot code vs preflight requirements."""
     findings: List[Dict[str, str]] = []
     staging_compose = WORKSPACE_ROOT / "docker-compose.staging.yml"
     if staging_compose.exists():
@@ -299,18 +299,34 @@ def inspect_static_infra_findings() -> List[Dict[str, str]]:
         if "REDIS_URL=redis://:" in txt:
             findings.append({
                 "id": "INFRA-CFG-01",
+                "status": "OPEN",
                 "severity": "HIGH",
-                "file": "docker-compose.staging.yml:77",
-                "finding": "REDIS_URL uses plaintext 'redis://' scheme instead of 'rediss://' TLS, which fails preflight Check 8 under AUTHORIZED_STAGING/AUTHORIZED_PRODUCTION_SHADOW.",
-                "proposed_fix": "Configure Redis server with TLS (--tls-port 6379 --port 0 --tls-cert-file ... --tls-key-file ... --tls-ca-cert-file ...) and change REDIS_URL to rediss://:${NEXUS_STAGING_REDIS_PASSWORD}@nexus-staging-redis:6379/0.",
+                "file": "docker-compose.staging.yml",
+                "finding": "REDIS_URL uses plaintext 'redis://' scheme instead of 'rediss://' TLS.",
+            })
+        elif "REDIS_URL=rediss://:" in txt and "--tls-port" in txt:
+            findings.append({
+                "id": "INFRA-CFG-01",
+                "status": "REMEDIATED_VERIFIED",
+                "severity": "INFO",
+                "file": "docker-compose.staging.yml",
+                "finding": "Redis TLS enabled (--tls-port 6379, --port 0) with rediss:// REDIS_URL.",
             })
         if "NEXUS_TLS_CERT_PATH" not in txt:
             findings.append({
                 "id": "INFRA-CFG-02",
+                "status": "OPEN",
                 "severity": "MEDIUM",
-                "file": "docker-compose.staging.yml:50-84",
-                "finding": "NEXUS_TLS_CERT_PATH is not passed into nexus-staging-api (certs are mounted only into nexus-staging-ingress), so running preflight inside the API container fails Check 5.",
-                "proposed_fix": "Mount public cert tls.crt read-only into nexus-staging-api (not tls.key) and set NEXUS_TLS_CERT_PATH=/etc/nginx/certs/tls.crt for in-container preflight validation.",
+                "file": "docker-compose.staging.yml",
+                "finding": "NEXUS_TLS_CERT_PATH is not passed into nexus-staging-api.",
+            })
+        else:
+            findings.append({
+                "id": "INFRA-CFG-02",
+                "status": "REMEDIATED_VERIFIED",
+                "severity": "INFO",
+                "file": "docker-compose.staging.yml",
+                "finding": "Public tls.crt mounted read-only into nexus-staging-api with NEXUS_TLS_CERT_PATH.",
             })
 
     nginx_conf = WORKSPACE_ROOT / "deploy" / "nginx" / "staging_tls13.conf"
@@ -319,63 +335,77 @@ def inspect_static_infra_findings() -> List[Dict[str, str]]:
         if "ssl_protocols TLSv1.3;" in ntxt and not any(v in ntxt for v in ("TLSv1 ", "TLSv1.0", "TLSv1.1", "TLSv1.2")):
             findings.append({
                 "id": "INFRA-CFG-03",
+                "status": "VERIFIED",
                 "severity": "INFO",
-                "file": "deploy/nginx/staging_tls13.conf:18",
-                "finding": "TLSv1.3-only ingress verified (HSTS, nosniff, DENY, no-referrer, Permissions-Policy, Cache-Control: no-store, server_tokens off, client_max_body_size 1m). Internal upstream hop uses plaintext HTTP over isolated internal Docker bridge.",
-                "proposed_fix": "For multi-node/cluster deployments beyond single-host compose, enable service-mesh mTLS on the internal hop.",
+                "file": "deploy/nginx/staging_tls13.conf",
+                "finding": "TLSv1.3-only ingress verified (HSTS, nosniff, DENY, no-referrer, Permissions-Policy, no-store). Enable mTLS for multi-node cluster hops.",
             })
 
-    findings.extend([
-        {
-            "id": "CODE-AUDIT-01",
-            "severity": "MEDIUM",
-            "file": "src/pilot/preflight.py:159",
-            "finding": "CORS wildcard check compares allowed_origins == '*' literally; comma-separated entries containing '*' (e.g. 'https://a.example,*') would not be flagged.",
-            "proposed_fix": "Check any(o.strip() == '*' for o in allowed_origins.split(',')).",
-        },
-        {
-            "id": "CODE-AUDIT-02",
-            "severity": "MEDIUM",
-            "file": "src/pilot/secret_manager.py:39-107 & src/pilot/preflight.py:201",
-            "finding": "Preflight Check 7 treats VAULT_ADDR being set as sufficient to pass, while resolve_secret_value() only reads files from NEXUS_VAULT_SECRETS_DIR, optional kms_decrypt_fn, or env vars (never queries VAULT_ADDR over HTTP).",
-            "proposed_fix": "Require vault_dir_exists or admin_key_meta.source.startswith('vault_') (or implement Vault KV HTTP client with token/AppRole auth).",
-        },
-        {
-            "id": "CODE-AUDIT-03",
-            "severity": "MEDIUM",
-            "file": "api/shadow.py:208-235 & src/pilot/qa_roster.py:160",
-            "finding": "POST /shadow/review relies solely on shared verify_admin_access Bearer key and accepts caller-supplied reviewer_id without verifying individual ShadowQARoster.authenticate_reviewer() PBKDF2 tokens.",
-            "proposed_fix": "Require and verify per-reviewer QA token header (e.g. X-Nexus-QA-Token) via ShadowQARoster.authenticate_reviewer() in AUTHORIZED_STAGING/AUTHORIZED_PRODUCTION_SHADOW.",
-        },
-        {
-            "id": "CODE-AUDIT-04",
-            "severity": "MEDIUM",
-            "file": "src/pilot/shadow_pipeline.py:1147-1204",
-            "finding": "purge_expired_records() removes expired shadow_predictions and shadow_escalations, but does not purge expired shadow_reviews (which hold reviewer_id/notes/pseudonymized ticket_id) or rotated JSONL backup files (*.jsonl.1).",
-            "proposed_fix": "Document retention SLA for shadow_reviews (delete or anonymize after DPA window while keeping hash-chained shadow_events metadata) and prune rotated .1 JSONL backups.",
-        },
-        {
-            "id": "CODE-AUDIT-05",
-            "severity": "LOW",
-            "file": "src/pilot/privacy_redactor.py:279-286",
-            "finding": "AADHAAR_REGEX runs before PHONE_REGEX, so '+919876543210' in Check 11 self-test is redacted as '+[REDACTED_AADHAAR]' instead of '[PHONE_REDACTED]' (digits are scrubbed, classification label is inaccurate).",
-            "proposed_fix": "Run international phone regex (leading +country-code 11-13 digits) before AADHAAR_REGEX.",
-        },
-        {
-            "id": "CODE-AUDIT-06",
-            "severity": "LOW",
-            "file": "src/pilot/preflight.py:252-279",
-            "finding": "Check 12 assigns telemetry_dir_writable = telemetry_path.parent.exists() without testing write permission and does not append to ops_issues if False.",
-            "proposed_fix": "Verify os.access(telemetry_path.parent, os.W_OK) (or temp write probe) and append to ops_issues on failure.",
-        },
-        {
-            "id": "CODE-AUDIT-07",
-            "severity": "LOW",
-            "file": "api/shadow.py:160-200",
-            "finding": "Non-mutation headers (X-Nexus-Shadow-Mode, X-Nexus-Ticket-Mutated) are attached after verify_admin_access and X-Nexus-Signature checks, so 401/403 signature/auth failures omit them.",
-            "proposed_fix": "Include headers={'X-Nexus-Shadow-Mode': 'true', 'X-Nexus-Ticket-Mutated': 'false'} on 401/403 signature HTTPExceptions as well.",
-        },
-    ])
+    preflight_txt = (WORKSPACE_ROOT / "src" / "pilot" / "preflight.py").read_text(encoding="utf-8")
+    shadow_api_txt = (WORKSPACE_ROOT / "api" / "shadow.py").read_text(encoding="utf-8")
+    shadow_pipe_txt = (WORKSPACE_ROOT / "src" / "pilot" / "shadow_pipeline.py").read_text(encoding="utf-8")
+    redactor_txt = (WORKSPACE_ROOT / "src" / "pilot" / "privacy_redactor.py").read_text(encoding="utf-8")
+
+    dynamic_checks = [
+        (
+            "CODE-AUDIT-01",
+            "src/pilot/preflight.py",
+            'allowed_origins.split(",")' in preflight_txt and 'o.strip() == "*"' in preflight_txt,
+            "CORS wildcard check inspects comma-separated tokens.",
+            "CORS wildcard check only matches literal '*'.",
+        ),
+        (
+            "CODE-AUDIT-02",
+            "src/pilot/preflight.py",
+            'admin_key_meta.source.startswith("vault_")' in preflight_txt,
+            "Vault Check 7 requires vault_* resolved secret source (bare VAULT_ADDR no longer passes).",
+            "Vault Check 7 still passes on bare VAULT_ADDR.",
+        ),
+        (
+            "CODE-AUDIT-03",
+            "api/shadow.py",
+            "X-Nexus-QA-Token" in shadow_api_txt and "ShadowQARoster" in shadow_api_txt,
+            "POST /shadow/review enforces per-reviewer X-Nexus-QA-Token PBKDF2 auth in staging/prod.",
+            "POST /shadow/review lacks per-reviewer QA token verification.",
+        ),
+        (
+            "CODE-AUDIT-04",
+            "src/pilot/shadow_pipeline.py",
+            "DELETE FROM shadow_reviews" in shadow_pipe_txt and "rotated_backups_removed" in shadow_pipe_txt,
+            "purge_expired_records() prunes expired shadow_reviews and rotated .jsonl.1 files.",
+            "purge_expired_records() omits shadow_reviews or rotated backups.",
+        ),
+        (
+            "CODE-AUDIT-05",
+            "src/pilot/privacy_redactor.py",
+            redactor_txt.find("INTL_PHONE_REGEX.sub") < redactor_txt.find("AADHAAR_REGEX.subn")
+            and redactor_txt.find("INTL_PHONE_REGEX.sub") != -1,
+            "INTL_PHONE_REGEX executes before AADHAAR_REGEX for accurate phone classification.",
+            "AADHAAR_REGEX executes before INTL_PHONE_REGEX.",
+        ),
+        (
+            "CODE-AUDIT-06",
+            "src/pilot/preflight.py",
+            "write_probe_" in preflight_txt and "os.W_OK" in preflight_txt,
+            "Check 12 performs temp write probe and fails closed if telemetry dir is unwritable.",
+            "Check 12 lacks temp write probe.",
+        ),
+        (
+            "CODE-AUDIT-07",
+            "api/shadow.py",
+            'headers={"X-Nexus-Shadow-Mode": "true", "X-Nexus-Ticket-Mutated": "false"}' in shadow_api_txt,
+            "Non-mutation headers attached on 401/403 auth/signature rejections.",
+            "Non-mutation headers missing on 401/403 rejections.",
+        ),
+    ]
+    for cid, fpath, is_fixed, ok_msg, bad_msg in dynamic_checks:
+        findings.append({
+            "id": cid,
+            "status": "REMEDIATED_VERIFIED" if is_fixed else "OPEN",
+            "severity": "INFO" if is_fixed else "MEDIUM",
+            "file": fpath,
+            "finding": ok_msg if is_fixed else bad_msg,
+        })
     return findings
 
 

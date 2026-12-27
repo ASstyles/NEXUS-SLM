@@ -1,0 +1,349 @@
+{
+  "run_key": "screen1_hing_roberta_lora_r32_raw_ml5_s42",
+  "run_id": "screen1",
+  "generated_at_utc": "2026-12-27T09:43:27.991062+00:00",
+  "git_sha": "2dae5ad270d0b7c1a0c157d5037ec862519ccdec",
+  "dataset_manifest_sha256": "955436759b2b570689d0b2bb862c57210dbae53448fc9df9083ee8fe795d5d5c",
+  "backbone": "hing_roberta",
+  "hf_repo": "l3cube-pune/hing-roberta",
+  "hf_snapshot_sha": "f714c4bdce6b008a2fbb84193eee99e651c59e15",
+  "config": {
+    "mode": "lora_r32",
+    "norm_mode": "raw",
+    "ml_upsample": 5,
+    "cw_power": 0.0,
+    "enc_lr": 0.0002,
+    "head_lr": 0.0005,
+    "epochs": 6,
+    "micro_bs": 8,
+    "grad_accum": 2,
+    "max_len": 128,
+    "seed": 42
+  },
+  "hardware": {
+    "platform": "Windows-10-10.0.26300-SP0",
+    "python": "3.10.11",
+    "torch": "2.11.0+cu128",
+    "cuda_available": true,
+    "gpu_name": "NVIDIA GeForce RTX 2050",
+    "peak_vram_mb": 1301.1,
+    "params_total": 283415827,
+    "params_trainable": 5372179
+  },
+  "best_epoch": 3,
+  "best_val_balanced_f1": 0.7569,
+  "train_seconds": 1318.79,
+  "eval_seconds": 68.16,
+  "temperature_nat": 1.4682,
+  "temperature_ml": 1.9464,
+  "logits_npz": "evidence/research/local_gpu_v2/screen1_hing_roberta_lora_r32_raw_ml5_s42.npz",
+  "logits_sha256": "2746ab7607fc6110acc43ec654cb4674d7639d5756bb382f7e81a39c21c3536a",
+  "metrics": {
+    "nat_val": {
+      "n": 290,
+      "macro_f1": 0.7678,
+      "ece": 0.0869,
+      "aurc": 0.1132
+    },
+    "ml_val": {
+      "n": 64,
+      "macro_f1": 0.746,
+      "ece": 0.1508,
+      "aurc": 0.1724,
+      "per_class": {
+        "payment_failure": {
+          "p": 1.0,
+          "r": 0.6,
+          "f1": 0.75,
+          "n": 5
+        },
+        "refund_request": {
+          "p": 1.0,
+          "r": 0.75,
+          "f1": 0.8571,
+          "n": 4
+        },
+        "account_access": {
+          "p": 1.0,
+          "r": 0.6667,
+          "f1": 0.8,
+          "n": 3
+        },
+        "password_reset": {
+          "p": 0.5,
+          "r": 1.0,
+          "f1": 0.6667,
+          "n": 1
+        },
+        "order_cancel": {
+          "p": 0.8,
+          "r": 0.8,
+          "f1": 0.8,
+          "n": 5
+        },
+        "order_tracking": {
+          "p": 0.5,
+          "r": 1.0,
+          "f1": 0.6667,
+          "n": 3
+        },
+        "subscription": {
+          "p": 0.5,
+          "r": 0.2,
+          "f1": 0.2857,
+          "n": 5
+        },
+        "billing": {
+          "p": 1.0,
+          "r": 0.6667,
+          "f1": 0.8,
+          "n": 6
+        },
+        "technical_issue": {
+          "p": 0.6667,
+          "r": 0.7273,
+          "f1": 0.6957,
+          "n": 11
+        },
+        "fraud_report": {
+          "p": 0.6667,
+          "r": 1.0,
+          "f1": 0.8,
+          "n": 2
+        },
+        "delivery_issue": {
+          "p": 0.6667,
+          "r": 1.0,
+          "f1": 0.8,
+          "n": 2
+        },
+        "account_closure": {
+          "p": 0.8,
+          "r": 1.0,
+          "f1": 0.8889,
+          "n": 4
+        },
+        "product_complaint": {
+          "p": 0.75,
+          "r": 0.8571,
+          "f1": 0.8,
+          "n": 7
+        },
+        "general_query": {
+          "p": 0.8333,
+          "r": 0.8333,
+          "f1": 0.8333,
+          "n": 6
+        }
+      },
+      "by_language": {
+        "english": {
+          "n": 3,
+          "macro_f1": 1.0
+        },
+        "hindi": {
+          "n": 30,
+          "macro_f1": 0.6862
+        },
+        "hinglish": {
+          "n": 31,
+          "macro_f1": 0.8058
+        }
+      },
+      "by_script": {
+        "devanagari": {
+          "n": 18,
+          "macro_f1": 0.644
+        },
+        "latin": {
+          "n": 3,
+          "macro_f1": 1.0
+        },
+        "mixed_script": {
+          "n": 12,
+          "macro_f1": 0.7197
+        },
+        "romanized_hinglish": {
+          "n": 31,
+          "macro_f1": 0.8058
+        }
+      },
+      "by_real_vs_curated": {
+        "curated_stress": {
+          "n": 33,
+          "macro_f1": 0.7184
+        },
+        "real_public": {
+          "n": 31,
+          "macro_f1": 0.6694
+        }
+      }
+    },
+    "nat_test": {
+      "n": 750,
+      "macro_f1": 0.8403,
+      "ece": 0.0382,
+      "aurc": 0.0453
+    },
+    "unseen_org": {
+      "n": 270,
+      "macro_f1": 0.7348,
+      "ece": 0.056,
+      "aurc": 0.0622
+    },
+    "future_time": {
+      "n": 197,
+      "macro_f1": 0.3526,
+      "ece": 0.0609,
+      "aurc": 0.096
+    },
+    "ml_test": {
+      "n": 190,
+      "macro_f1": 0.6719,
+      "ece": 0.0948,
+      "aurc": 0.1017,
+      "per_class": {
+        "payment_failure": {
+          "p": 0.4,
+          "r": 0.4,
+          "f1": 0.4,
+          "n": 10
+        },
+        "refund_request": {
+          "p": 0.4,
+          "r": 0.2857,
+          "f1": 0.3333,
+          "n": 7
+        },
+        "account_access": {
+          "p": 0.6667,
+          "r": 0.4615,
+          "f1": 0.5455,
+          "n": 13
+        },
+        "password_reset": {
+          "p": 0.75,
+          "r": 0.9,
+          "f1": 0.8182,
+          "n": 10
+        },
+        "order_cancel": {
+          "p": 0.5714,
+          "r": 0.4444,
+          "f1": 0.5,
+          "n": 9
+        },
+        "order_tracking": {
+          "p": 0.625,
+          "r": 0.7143,
+          "f1": 0.6667,
+          "n": 7
+        },
+        "subscription": {
+          "p": 1.0,
+          "r": 0.6429,
+          "f1": 0.7826,
+          "n": 14
+        },
+        "billing": {
+          "p": 0.7727,
+          "r": 0.8095,
+          "f1": 0.7907,
+          "n": 21
+        },
+        "technical_issue": {
+          "p": 0.7037,
+          "r": 0.6786,
+          "f1": 0.6909,
+          "n": 28
+        },
+        "fraud_report": {
+          "p": 0.7,
+          "r": 0.7778,
+          "f1": 0.7368,
+          "n": 9
+        },
+        "delivery_issue": {
+          "p": 0.6667,
+          "r": 0.8,
+          "f1": 0.7273,
+          "n": 10
+        },
+        "account_closure": {
+          "p": 0.5833,
+          "r": 0.875,
+          "f1": 0.7,
+          "n": 8
+        },
+        "product_complaint": {
+          "p": 0.8182,
+          "r": 0.9,
+          "f1": 0.8571,
+          "n": 30
+        },
+        "general_query": {
+          "p": 0.8571,
+          "r": 0.8571,
+          "f1": 0.8571,
+          "n": 14
+        }
+      },
+      "by_language": {
+        "english": {
+          "n": 20,
+          "macro_f1": 0.4747
+        },
+        "hindi": {
+          "n": 93,
+          "macro_f1": 0.6614
+        },
+        "hinglish": {
+          "n": 77,
+          "macro_f1": 0.6864
+        }
+      },
+      "by_script": {
+        "devanagari": {
+          "n": 53,
+          "macro_f1": 0.6968
+        },
+        "latin": {
+          "n": 20,
+          "macro_f1": 0.4747
+        },
+        "mixed_script": {
+          "n": 40,
+          "macro_f1": 0.6998
+        },
+        "romanized_hinglish": {
+          "n": 77,
+          "macro_f1": 0.6864
+        }
+      },
+      "by_real_vs_curated": {
+        "curated_stress": {
+          "n": 117,
+          "macro_f1": 0.6717
+        },
+        "real_public": {
+          "n": 73,
+          "macro_f1": 0.6191
+        }
+      }
+    },
+    "challenge": {
+      "n": 204,
+      "macro_f1": 0.4041,
+      "ece": 0.0967,
+      "aurc": 0.3283
+    },
+    "hr70_dev_fb_off": {
+      "fn": 0,
+      "fp": 9
+    },
+    "hr70_dev_fb_on": {
+      "fn": 0,
+      "fp": 9
+    }
+  }
+}

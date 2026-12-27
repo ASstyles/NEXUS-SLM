@@ -1,0 +1,148 @@
+{
+  "schema_version": "external_readiness_v1",
+  "generated_at_utc": "2026-12-27T09:24:00+00:00",
+  "repository": "https://github.com/ASstyles/NEXUS-SLM",
+  "policy": "Automated local tests may NEVER set external human, legal, partner-shadow, or full promotion gates to PASS_VERIFIED without verified external evidence matching canonical artifacts.",
+  "allowed_statuses": [
+    "NOT_STARTED",
+    "IN_PROGRESS",
+    "IMPLEMENTED_NOT_EXTERNALLY_VALIDATED",
+    "BLOCKED_EXTERNAL",
+    "PARTIALLY_COMPLETE",
+    "PASS_VERIFIED"
+  ],
+  "areas": {
+    "gap02_human_evaluation": {
+      "status": "BLOCKED_EXTERNAL",
+      "evidence_reference": "evaluation/iaa_summary.json",
+      "last_verified_commit": "2dae5ad270d0b7c1a0c157d5037ec862519ccdec",
+      "last_verification_timestamp": "2026-12-27T09:15:38+00:00",
+      "quantitative_progress": {
+        "recruited_reviewers": 0,
+        "target_primary_reviewers": 6,
+        "qualified_reviewers": 0,
+        "active_reviewers": 0,
+        "assignments_created": 0,
+        "individual_submissions": 0,
+        "target_individual_submissions": 600,
+        "paired_examples": 0,
+        "target_paired_examples": 300,
+        "adjudications_completed": 0,
+        "pending_adjudications": 0,
+        "cohen_kappa_category": null,
+        "cohen_kappa_priority_linear": null,
+        "provenance_errors": 0
+      },
+      "acceptance_criteria": [
+        "6 qualified primary reviewers (2 EN, 2 HI Devanagari, 2 Hinglish) + 1-2 adjudicators onboarded",
+        "600 genuine individual submissions / 300 completed pairs",
+        "0 pending adjudications and 0 synthetic/AI provenance errors",
+        "Cohen's kappa >= 0.80 on category (unweighted) and priority (linear weighted)"
+      ],
+      "external_dependencies": [
+        "IRB/ethics determination",
+        "TLS 1.3 portal hosting domain and budget/compensation approval",
+        "6 qualified independent reviewers + 1-2 adjudicators"
+      ],
+      "blockers": [
+        "BLOCKED_EXTERNAL_RECRUITMENT: 0/600 genuine human submissions collected; 0/6 primary reviewers recruited."
+      ],
+      "next_required_action": "Obtain ethics clearance, deploy deploy/annotation_portal/ behind TLS 1.3, distribute docs/human_evaluation/ANNOTATOR_INVITATION.md, qualify reviewers, and collect 600 blind annotations."
+    },
+    "g8_shadow_deployment": {
+      "status": "BLOCKED_EXTERNAL",
+      "evidence_reference": "evidence/shadow/g8_preflight_12_matrix.json",
+      "last_verified_commit": "2dae5ad270d0b7c1a0c157d5037ec862519ccdec",
+      "last_verification_timestamp": "2026-12-27T09:23:24+00:00",
+      "quantitative_progress": {
+        "preflight_passed_checks": 4,
+        "preflight_total_checks": 12,
+        "authorized_live_tickets": 0,
+        "target_authorized_tickets": 5000,
+        "pilot_days_observed": 0,
+        "target_pilot_days": 14,
+        "sev1_incidents": 0,
+        "local_simulation_rows_excluded": 7
+      },
+      "acceptance_criteria": [
+        "Signed partner authorization and executed DPA",
+        "12/12 staging/production preflight checks passing (TLS 1.3, rediss://, KMS, Vault, HMAC, QA roster)",
+        ">= 5,000 unique AUTHORIZED_PRODUCTION_SHADOW tickets over >= 14 continuous days",
+        "0 Sev-1 safety/security/privacy incidents and valid hash-chained audit trail"
+      ],
+      "external_dependencies": [
+        "Partner Executive Sponsor written authorization",
+        "Executed DPA and InfoSec sign-off",
+        "Provisioned Vault/KMS/CA TLS 1.3/managed Redis TLS infrastructure",
+        "Named QA reviewers (>=1 shadow_reviewer, >=1 shadow_lead)"
+      ],
+      "blockers": [
+        "AUTHORIZATION_PENDING: 0/5,000 real authorized tickets; 4/12 local preflight checks pass (8 external infra/auth/staffing checks pending)."
+      ],
+      "next_required_action": "Execute docs/shadow/PARTNER_AUTHORIZATION_TEMPLATE.md and DPA, provision external staging infrastructure, achieve 12/12 preflight PASS, and run 14-day read-only pilot."
+    },
+    "commercial_legal_clearance": {
+      "status": "BLOCKED_EXTERNAL",
+      "evidence_reference": "evidence/data_quality/commercial_rights_ledger.json",
+      "last_verified_commit": "2dae5ad270d0b7c1a0c157d5037ec862519ccdec",
+      "last_verification_timestamp": "2026-12-27T09:20:00+00:00",
+      "quantitative_progress": {
+        "overall_commercial_status": "RESEARCH_ONLY",
+        "legal_review_completed": false,
+        "publication_enabled": false,
+        "commercial_subset_rows_verified": 2383,
+        "excluded_nc_sa_rows": 1476,
+        "excluded_license_unverified_rows": 285,
+        "real_public_hi_hg_rows_in_commercial_subset": 0
+      },
+      "acceptance_criteria": [
+        "External qualified legal counsel sign-off on docs/legal/LEGAL_SIGNOFF_TEMPLATE.md",
+        "Commercial-clean real Hindi/Hinglish customer-support data acquired under permissive license or partner DPA",
+        "Base-model card verification for target commercial weights",
+        "Models retrained and re-verified strictly on cleared commercial corpus"
+      ],
+      "external_dependencies": [
+        "Qualified legal counsel review and written sign-off",
+        "DPO review of DPDP/GDPR obligations",
+        "Permissively licensed or partner-consented real Hindi & Hinglish customer support tickets"
+      ],
+      "blockers": [
+        "RESEARCH_ONLY: legal_review_completed=false; V5 research weights trained on 1,476 CC-BY-NC-SA-4.0 + 285 LICENSE_UNVERIFIED rows; 0 real public Hindi/Hinglish rows in commercial subset."
+      ],
+      "next_required_action": "Submit docs/legal/COMMERCIAL_REVIEW_PACKAGE.md to qualified counsel and initiate first-party collection per docs/data/FIRST_PARTY_COLLECTION_PROTOCOL.md."
+    },
+    "multilingual_generalization": {
+      "status": "PARTIALLY_COMPLETE",
+      "evidence_reference": "evaluation/reports/final_human_validation_multilingual_closure/PROMOTION_GATE_ASSESSMENT.json",
+      "last_verified_commit": "2dae5ad270d0b7c1a0c157d5037ec862519ccdec",
+      "last_verification_timestamp": "2026-12-27T09:20:00+00:00",
+      "quantitative_progress": {
+        "target_multilingual_macro_f1": 0.85,
+        "baseline_hing_roberta_5seed_ml_f1": 0.7347,
+        "best_historical_v1_arm4_5seed_ml_f1": 0.7804,
+        "best_verified_5seed_ensemble_equal_hing_muril_ml_f1": 0.7938,
+        "best_verified_5seed_ensemble_std_sample": 0.0093,
+        "best_verified_5seed_ensemble_gap_to_target": -0.0562,
+        "best_historical_v1_arm4_gap_to_target": -0.0696,
+        "final_model_status": "EXPERIMENTAL_NOT_PROMOTED",
+        "ml_train_rows": 277,
+        "ml_test_rows": 190,
+        "ml_test_real_public_rows": 73,
+        "ml_test_curated_stress_rows": 117
+      },
+      "acceptance_criteria": [
+        "5-seed Macro-F1 >= 0.8500 on multilingual evaluation without sacrificing any language (< 0.45)",
+        "Pass G1 (natural), G2 (unseen-org & future-time), G3 (per-language & provenance), G4 (ECE <= 0.05, AURC <= 0.050), G5 (0 crit FN), G6 (CPU P95 <= 150 ms), G7 (5-seed), G8 (human & shadow)",
+        "Independent newly blind multilingual test cohort collected"
+      ],
+      "external_dependencies": [
+        "Expanded authentic Hindi & Hinglish customer-support training and blind evaluation data",
+        "G8 external human validation & shadow pilot completion"
+      ],
+      "blockers": [
+        "Best verified 5-seed ensemble (equal_hing_muril: 0.7938 ± 0.0093; V1 arm4 single-model: 0.7804; baseline: 0.7347) remains below 0.8500 target; sequential PyTorch CPU P95 ~233 ms exceeds G6 without ONNX export; V1/V2/V3 fail G5 hr70 hrc_056 when Devanagari fallback is disabled; G8 external gates remain incomplete."
+      ],
+      "next_required_action": "Run cloud T4 5-seed probability ensembles (hing_roberta + muril + indicbert_v2 + xlmr) with ONNX FP32 latency verification, collect authentic labeled HI/HG data per docs/data/FIRST_PARTY_COLLECTION_PROTOCOL.md, and retain heuristic_fallback_v3 until all G1-G8 gates pass."
+    }
+  }
+}
