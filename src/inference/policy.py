@@ -7,6 +7,9 @@ from src.utils.logger import get_logger
 
 logger = get_logger(__name__)
 
+# Authoritative version reported by runtime APIs when no trained model weights are loaded.
+POLICY_VERSION = "heuristic-policy-v3.1"
+
 # Devanagari + ASCII safe word-boundary anchors (handles Unicode combining vowel marks like धुआं / डिलीवरी)
 _WB_L = r"(?<![\w\u0900-\u097F])"
 _WB_R = r"(?![\w\u0900-\u097F])"

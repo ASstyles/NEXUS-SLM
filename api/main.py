@@ -43,7 +43,7 @@ from monitoring.telemetry import TelemetryLogger
 from src.benchmarking.comparison_table import BenchmarkComparisonTable
 from src.evaluation.human_eval import HumanEvaluator
 from src.inference.engine import ClassifierInferenceEngine, InferenceEngine
-from src.inference.policy import HumanEscalationPolicy
+from src.inference.policy import POLICY_VERSION, HumanEscalationPolicy
 from src.inference.rules import get_fallback_prediction
 from src.models.registry import ModelRegistry
 from src.models.loader import resolve_hf_revision
@@ -88,6 +88,11 @@ def _get_runtime_snapshot() -> Tuple[str, Optional[Any]]:
     """Atomically capture (active_version, active_engine) under lock."""
     with _MODEL_STATE_LOCK:
         return ACTIVE_VERSION, inference_engine
+
+
+def _effective_model_version(active_ver: str, active_eng: Optional[Any]) -> str:
+    """Report the rules/policy version honestly when no trained model weights are loaded."""
+    return active_ver if active_eng is not None else POLICY_VERSION
 
 
 def _commit_model_state(version: str, engine: Optional[Any]) -> None:
@@ -434,7 +439,7 @@ async def validation_exception_handler(request: Request, exc: RequestValidationE
     raw_summary = "; ".join(str(e.get("msg", "Invalid input")) for e in exc.errors()) or "Invalid request payload"
     err_summary = sanitize_pii(raw_summary)
     logger.warning(f"Request validation rejection [ID={req_id}]: {err_summary}")
-    active_ver, _ = _get_runtime_snapshot()
+    active_ver, active_eng = _get_runtime_snapshot()
     telemetry.log_request(
         category="general_query",
         priority="medium",
@@ -442,7 +447,7 @@ async def validation_exception_handler(request: Request, exc: RequestValidationE
         requires_human=True,
         confidence=0.0,
         latency_ms=0.5,
-        model_version=active_ver,
+        model_version=_effective_model_version(active_ver, active_eng),
         request_id=req_id,
         is_error=True,
         error_type="VALIDATION_ERROR",
@@ -523,6 +528,7 @@ async def predict_ticket(req: PredictRequest, request: Request, response: Respon
     active_cfg = get_config()
 
     active_ver, active_eng = _get_runtime_snapshot()
+    reported_ver = _effective_model_version(active_ver, active_eng)
     try:
         inf_mode, inf_backend, is_trained = _classify_engine(active_eng)
         is_neural = (inf_mode == "neural")
@@ -554,7 +560,7 @@ async def predict_ticket(req: PredictRequest, request: Request, response: Respon
                     requires_human=True,
                     confidence=None,
                     latency_ms=elapsed_ms,
-                    model_version=active_ver,
+                    model_version=reported_ver,
                     request_id=req_id,
                     is_error=True,
                     error_type="REQUEST_TIMEOUT",
@@ -665,7 +671,7 @@ async def predict_ticket(req: PredictRequest, request: Request, response: Respon
             requires_human=req_human,
             confidence=api_conf,
             latency_ms=model_latency or total_latency,
-            model_version=active_ver,
+            model_version=reported_ver,
             inference_mode=inf_mode,
             inference_backend=inf_backend,
             is_trained_model=is_trained,
@@ -702,7 +708,7 @@ async def predict_ticket(req: PredictRequest, request: Request, response: Respon
             requires_human=resp.requires_human,
             confidence=resp.confidence,
             latency_ms=float(resp.latency_ms or 0.0),
-            model_version=str(resp.model_version or active_ver),
+            model_version=str(resp.model_version or reported_ver),
             request_id=req_id,
             is_error=False,
             output_validity=(not is_parse_err and conf_is_valid),
@@ -721,7 +727,7 @@ async def predict_ticket(req: PredictRequest, request: Request, response: Respon
             requires_human=True,
             confidence=0.0,
             latency_ms=total_latency,
-            model_version=active_ver,
+            model_version=reported_ver,
             request_id=req_id,
             is_error=True,
             error_type="INTERNAL_SERVER_ERROR",
@@ -747,7 +753,7 @@ async def health_check():
     return HealthResponse(
         status=overall,
         model_loaded=(active_eng is not None),
-        model_version=active_ver,
+        model_version=_effective_model_version(active_ver, active_eng),
         inference_mode=inf_mode,
         inference_backend=inf_backend,
         is_trained_model=is_trained,
@@ -769,13 +775,14 @@ async def readiness_check():
     strict_rl_down = rl_status.get("mode") == "strict_reject" and not rl_status.get("healthy", True)
     strict_neural_down = active_cfg.strict_neural_mode and (inf_mode != "neural")
     manifest_bad = not bool(_MANIFEST_INTEGRITY_CACHE.get("verified", True))
+    reported_ver = _effective_model_version(active_ver, active_eng)
     if strict_rl_down or strict_neural_down or manifest_bad:
         return JSONResponse(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             content={
                 "status": "not_ready",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
-                "active_model_version": active_ver,
+                "active_model_version": reported_ver,
                 "model_loaded": (active_eng is not None),
                 "inference_mode": inf_mode,
                 "inference_backend": inf_backend,
@@ -788,7 +795,7 @@ async def readiness_check():
     return {
         "status": "ready",
         "timestamp": datetime.now(timezone.utc).isoformat(),
-        "active_model_version": active_ver,
+        "active_model_version": reported_ver,
         "model_loaded": (active_eng is not None),
         "inference_mode": inf_mode,
         "inference_backend": inf_backend,
@@ -813,6 +820,17 @@ async def liveness_check():
 async def get_model_info():
     """Returns active model metadata, cryptographic hash, and deployment parameters."""
     active_ver, active_eng = _get_runtime_snapshot()
+    if active_eng is None:
+        return ModelInfoResponse(
+            active_version=POLICY_VERSION,
+            base_model="HumanEscalationPolicy V3.1 (deterministic rule engine)",
+            quantization="none_rules",
+            model_hash="heuristic_fallback_no_weights",
+            deployment_status="production_heuristic_fallback",
+            dataset_version="dataset_v5",
+            metrics={},
+        )
+
     active = registry.get_model(active_ver)
     if active:
         return ModelInfoResponse(
@@ -823,17 +841,6 @@ async def get_model_info():
             deployment_status=active.get("deployment_status", active.get("status", "STAGED")),
             dataset_version=active.get("dataset_version", "dataset_v1"),
             metrics=active.get("evaluation_results", {}),
-        )
-
-    if active_eng is None:
-        return ModelInfoResponse(
-            active_version=active_ver,
-            base_model="deterministic_heuristic_fallback_v3",
-            quantization="none_rules",
-            model_hash="heuristic_fallback_no_weights",
-            deployment_status="production_heuristic_fallback",
-            dataset_version="dataset_v5",
-            metrics={},
         )
 
     inf_mode, _, _ = _classify_engine(active_eng)
@@ -900,6 +907,7 @@ async def rollback_model(target_version: str, strict_load: bool = False):
             "action": "MODEL_SWITCH",
             "previous_version": prev_version,
             "active_version": target_version,
+            "reported_model_version": _effective_model_version(target_version, new_engine),
             "inference_mode": new_mode,
             "inference_backend": new_backend,
             "is_trained_model": new_trained,
@@ -926,7 +934,7 @@ async def get_metrics(request: Request, format: Optional[str] = None):
         redis_up = 1 if (rl.get("backend") == "redis" and rl.get("healthy")) else 0
         raw_rl_rejs = rl.get("rate_limit_rejections_total", 0)
         rl_rejs = int(raw_rl_rejs) if isinstance(raw_rl_rejs, (int, float, str)) else 0
-        safe_ver = str(active_ver).replace('"', '\\"')
+        safe_ver = str(_effective_model_version(active_ver, active_eng)).replace('"', '\\"')
         lines = [
             "# HELP nexus_requests_total Total triage inference requests processed",
             "# TYPE nexus_requests_total counter",
@@ -990,11 +998,11 @@ async def get_monitoring_alerts():
 @app.get("/version", summary="API and model version")
 async def get_version():
     """Returns API and Model version identifiers."""
-    active_ver, _ = _get_runtime_snapshot()
+    active_ver, active_eng = _get_runtime_snapshot()
     return {
         "system": "NEXUS-SLM",
         "api_version": "1.0.0",
-        "model_version": active_ver,
+        "model_version": _effective_model_version(active_ver, active_eng),
         "taxonomy_categories": len(CATEGORIES),
         "taxonomy_languages": len(LANGUAGES),
     }

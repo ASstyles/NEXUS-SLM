@@ -194,7 +194,16 @@ def test_models_fetch_validate_reports_and_cli(tmp_path: Path, monkeypatch) -> N
     assert len(reports.build_dataset_card_block()) > 100
     assert len(reports.build_model_card_block()) > 100
 
+    real_run_forensic_audit = audit_data.run_forensic_audit
+    monkeypatch.setattr(
+        audit_data,
+        "run_forensic_audit",
+        lambda output_path=None: real_run_forensic_audit(
+            output_path=output_path or (tmp_path / "forensic_dataset_audit.json")
+        ),
+    )
     assert cli.main(["data", "validate"]) == 0
+    assert (tmp_path / "forensic_dataset_audit.json").exists()
     assert cli.main(["validate-results"]) == 0
     assert cli.main(["sync-results"]) == 0
 

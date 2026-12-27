@@ -35,24 +35,28 @@ def test_rollback_to_registered_version():
     assert data["status"] == "SUCCESS"
     assert data["active_version"] == "baseline-smollm-135m"
 
-    # 2. Verify health reflects rollback
+    # 2. Verify health reports policy version honestly when no model weights are loaded
+    from src.inference.policy import POLICY_VERSION
     h_resp = client.get("/health")
     assert h_resp.status_code == 200
-    assert h_resp.json()["model_version"] == "baseline-smollm-135m"
+    assert h_resp.json()["model_loaded"] is False
+    assert h_resp.json()["model_version"] == POLICY_VERSION
 
-    # 3. Verify inference works under rolled back state
+    # 3. Verify inference works under rolled back state with honest fallback metadata
     pred_resp = client.post("/predict", json={"ticket": "Mera order deliver nahi hua abhi tak."})
     assert pred_resp.status_code == 200
-    assert pred_resp.json()["model_version"] == "baseline-smollm-135m"
+    assert pred_resp.json()["model_version"] == POLICY_VERSION
+    assert pred_resp.json()["is_trained_model"] is False
 
     # 4. Switch back to production candidate nexus-qlora-v1
     resp_back = client.post("/model/rollback?target_version=nexus-qlora-v1", headers=auth_headers)
     assert resp_back.status_code == 200
     assert resp_back.json()["active_version"] == "nexus-qlora-v1"
 
-    # 5. Verify restored
+    # 5. Verify restored state reports honest policy version while unloaded
     h_restored = client.get("/health")
-    assert h_restored.json()["model_version"] == "nexus-qlora-v1"
+    assert h_restored.json()["model_loaded"] is False
+    assert h_restored.json()["model_version"] == POLICY_VERSION
 
 
 def test_rollback_nonexistent_version_rejected():

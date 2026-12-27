@@ -98,6 +98,7 @@ experiments/artifacts/training_runs/
 experiments/artifacts/v2_models/
 experiments/artifacts/shadow_local_sim/
 notebooks/kaggle_clean_v2_bundle/
+monitoring/telemetry.jsonl
 monitoring/telemetry_eval_archive.jsonl
 monitoring/*.bak
 
