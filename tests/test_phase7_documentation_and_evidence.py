@@ -92,8 +92,17 @@ def test_phase7_blocks_unsupported_milestone_inflation(tmp_path: Path):
 def test_completion_tracker_stays_honest_on_external_blockers():
     root = Path(__file__).resolve().parents[1]
     comp = json.loads((root / "project_completion_status.json").read_text(encoding="utf-8"))
+    five_seed = json.loads((root / "experiments/five_seed_results.json").read_text(encoding="utf-8"))
     by_id = {t["task_id"]: t for t in comp["tasks"]}
-    assert by_id["PHASE_2_FIVE_SEED_REPRODUCIBILITY"]["validation_status"] == "BLOCKED"
+    expected_p2 = (
+        "VERIFIED"
+        if (
+            five_seed.get("all_five_seeds_complete") is True
+            and five_seed.get("target_matrix_verified") == five_seed.get("target_matrix_total")
+        )
+        else "BLOCKED"
+    )
+    assert by_id["PHASE_2_FIVE_SEED_REPRODUCIBILITY"]["validation_status"] == expected_p2
     assert by_id["PHASE_3_INDEPENDENT_HUMAN_EVALUATION"]["validation_status"] == "PENDING_EXTERNAL_EVIDENCE"
     assert by_id["PHASE_4_SHADOW_PILOT"]["validation_status"] == "PENDING_EXTERNAL_EVIDENCE"
     expected_p8 = "VERIFIED" if (root / "engineering/PHASE8_FINAL_SCORECARD.json").exists() else "NOT_STARTED"
