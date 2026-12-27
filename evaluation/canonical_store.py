@@ -18,6 +18,8 @@ import random
 import secrets
 import shutil
 import sqlite3
+import tempfile
+import threading
 import uuid
 from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
@@ -69,6 +71,7 @@ class CanonicalAnnotationStore:
         self.db_path = Path(db_path) if db_path else self.csv_path.with_suffix(".sqlite3")
         self.db_path.parent.mkdir(parents=True, exist_ok=True)
         self._redactor = PrivacyRedactor()
+        self._csv_sync_lock = threading.RLock()
         self._init_db()
         self._hydrate_from_csv_if_empty()
 
@@ -422,87 +425,99 @@ class CanonicalAnnotationStore:
             self._append_audit(conn, "system", "HYDRATE_SAMPLES", None, {"count": len(csv_rows)})
 
     def _sync_csv_from_db(self) -> None:
-        """Persist current canonical SQLite state back to CSV atomically for tool interoperability."""
-        with self._connect() as conn:
-            samples = conn.execute("SELECT * FROM samples ORDER BY rowid ASC").fetchall()
-            ann_rows = conn.execute("SELECT * FROM independent_annotations").fetchall()
-            adj_rows = conn.execute("SELECT * FROM adjudications").fetchall()
-            ref_rows = conn.execute("SELECT * FROM reference_labels").fetchall()
+        """Persist current canonical SQLite state back to CSV atomically and thread-safely."""
+        with self._csv_sync_lock:
+            with self._connect() as conn:
+                samples = conn.execute("SELECT * FROM samples ORDER BY rowid ASC").fetchall()
+                ann_rows = conn.execute("SELECT * FROM independent_annotations").fetchall()
+                adj_rows = conn.execute("SELECT * FROM adjudications").fetchall()
+                ref_rows = conn.execute("SELECT * FROM reference_labels").fetchall()
 
-        ann_map: Dict[tuple[str, str], sqlite3.Row] = {(r["sample_id"], r["slot"]): r for r in ann_rows}
-        adj_map: Dict[str, sqlite3.Row] = {r["sample_id"]: r for r in adj_rows}
-        ref_map: Dict[str, sqlite3.Row] = {r["sample_id"]: r for r in ref_rows}
+            ann_map: Dict[tuple[str, str], sqlite3.Row] = {(r["sample_id"], r["slot"]): r for r in ann_rows}
+            adj_map: Dict[str, sqlite3.Row] = {r["sample_id"]: r for r in adj_rows}
+            ref_map: Dict[str, sqlite3.Row] = {r["sample_id"]: r for r in ref_rows}
 
-        out_rows: List[Dict[str, str]] = []
-        for s in samples:
-            sid = s["sample_id"]
-            gt = json.loads(s["hidden_ground_truth_json"])
-            pred = json.loads(s["hidden_prediction_json"])
-            a = ann_map.get((sid, "annotator_a"))
-            b = ann_map.get((sid, "annotator_b"))
-            adj = adj_map.get(sid)
-            ref = ref_map.get(sid)
-            final_actor = ""
-            final_ts = ""
-            if adj is not None:
-                final_actor = adj["adjudicator_pseudonymous_id"]
-                final_ts = adj["adjudication_timestamp"]
-            elif ref is not None and a is not None and b is not None:
-                final_actor = f"{a['annotator_pseudonymous_id']}+{b['annotator_pseudonymous_id']}"
-                final_ts = ref["reference_timestamp"]
+            out_rows: List[Dict[str, str]] = []
+            for s in samples:
+                sid = s["sample_id"]
+                gt = json.loads(s["hidden_ground_truth_json"])
+                pred = json.loads(s["hidden_prediction_json"])
+                a = ann_map.get((sid, "annotator_a"))
+                b = ann_map.get((sid, "annotator_b"))
+                adj = adj_map.get(sid)
+                ref = ref_map.get(sid)
+                final_actor = ""
+                final_ts = ""
+                if adj is not None:
+                    final_actor = adj["adjudicator_pseudonymous_id"]
+                    final_ts = adj["adjudication_timestamp"]
+                elif ref is not None and a is not None and b is not None:
+                    final_actor = f"{a['annotator_pseudonymous_id']}+{b['annotator_pseudonymous_id']}"
+                    final_ts = ref["reference_timestamp"]
 
-            out_rows.append({
-                "sample_id": sid,
-                "split": s["split_identifier"],
-                "cohort": s["cohort"],
-                "anonymized_ticket": s["anonymized_ticket_text"],
-                "ground_truth_category": str(gt.get("category", "")),
-                "ground_truth_priority": str(gt.get("priority", "")),
-                "ground_truth_language": str(gt.get("language", "")),
-                "ground_truth_sentiment": str(gt.get("sentiment", "UNANNOTATED_IN_UPSTREAM_V5")),
-                "ground_truth_requires_human": str(bool(gt.get("requires_human"))).lower() if gt.get("requires_human") is not None else "",
-                "nexus_slm_pred_category": str(pred.get("category", "")),
-                "nexus_slm_pred_priority": str(pred.get("priority", "")),
-                "nexus_slm_pred_language": str(pred.get("language", "")),
-                "nexus_slm_pred_requires_human": (
-                    str(bool(pred["requires_human"])).lower() if pred.get("requires_human") is not None else ""
-                ),
-                "nexus_slm_confidence": str(pred.get("confidence", "")),
-                "human_annotation_category": ref["final_category"] if ref else "",
-                "human_annotation_priority": ref["final_priority"] if ref else "",
-                "human_annotation_language": (ref["final_language"] or "") if ref else "",
-                "human_annotation_sentiment": (ref["final_sentiment"] or "") if ref else "",
-                "human_annotation_requires_human": (
-                    str(bool(ref["final_requires_human"])).lower() if ref is not None else ""
-                ),
-                "annotator_a_id": a["annotator_pseudonymous_id"] if a else "",
-                "annotator_a_category": a["category"] if a else "",
-                "annotator_a_priority": a["priority"] if a else "",
-                "annotator_a_language": (a["language"] or "") if a else "",
-                "annotator_a_sentiment": (a["sentiment"] or "") if a else "",
-                "annotator_a_requires_human": str(bool(a["requires_human"])).lower() if a else "",
-                "annotator_a_timestamp": a["annotation_timestamp"] if a else "",
-                "annotator_b_id": b["annotator_pseudonymous_id"] if b else "",
-                "annotator_b_category": b["category"] if b else "",
-                "annotator_b_priority": b["priority"] if b else "",
-                "annotator_b_language": (b["language"] or "") if b else "",
-                "annotator_b_sentiment": (b["sentiment"] or "") if b else "",
-                "annotator_b_requires_human": str(bool(b["requires_human"])).lower() if b else "",
-                "annotator_b_timestamp": b["annotation_timestamp"] if b else "",
-                "annotator_id": final_actor,
-                "annotation_timestamp": final_ts,
-                "adjudication_status": s["annotation_status"],
-                "adjudication_notes": adj["reasoning"] if adj else "",
-            })
+                out_rows.append({
+                    "sample_id": sid,
+                    "split": s["split_identifier"],
+                    "cohort": s["cohort"],
+                    "anonymized_ticket": s["anonymized_ticket_text"],
+                    "ground_truth_category": str(gt.get("category", "")),
+                    "ground_truth_priority": str(gt.get("priority", "")),
+                    "ground_truth_language": str(gt.get("language", "")),
+                    "ground_truth_sentiment": str(gt.get("sentiment", "UNANNOTATED_IN_UPSTREAM_V5")),
+                    "ground_truth_requires_human": str(bool(gt.get("requires_human"))).lower() if gt.get("requires_human") is not None else "",
+                    "nexus_slm_pred_category": str(pred.get("category", "")),
+                    "nexus_slm_pred_priority": str(pred.get("priority", "")),
+                    "nexus_slm_pred_language": str(pred.get("language", "")),
+                    "nexus_slm_pred_requires_human": (
+                        str(bool(pred["requires_human"])).lower() if pred.get("requires_human") is not None else ""
+                    ),
+                    "nexus_slm_confidence": str(pred.get("confidence", "")),
+                    "human_annotation_category": ref["final_category"] if ref else "",
+                    "human_annotation_priority": ref["final_priority"] if ref else "",
+                    "human_annotation_language": (ref["final_language"] or "") if ref else "",
+                    "human_annotation_sentiment": (ref["final_sentiment"] or "") if ref else "",
+                    "human_annotation_requires_human": (
+                        str(bool(ref["final_requires_human"])).lower() if ref is not None else ""
+                    ),
+                    "annotator_a_id": a["annotator_pseudonymous_id"] if a else "",
+                    "annotator_a_category": a["category"] if a else "",
+                    "annotator_a_priority": a["priority"] if a else "",
+                    "annotator_a_language": (a["language"] or "") if a else "",
+                    "annotator_a_sentiment": (a["sentiment"] or "") if a else "",
+                    "annotator_a_requires_human": str(bool(a["requires_human"])).lower() if a else "",
+                    "annotator_a_timestamp": a["annotation_timestamp"] if a else "",
+                    "annotator_b_id": b["annotator_pseudonymous_id"] if b else "",
+                    "annotator_b_category": b["category"] if b else "",
+                    "annotator_b_priority": b["priority"] if b else "",
+                    "annotator_b_language": (b["language"] or "") if b else "",
+                    "annotator_b_sentiment": (b["sentiment"] or "") if b else "",
+                    "annotator_b_requires_human": str(bool(b["requires_human"])).lower() if b else "",
+                    "annotator_b_timestamp": b["annotation_timestamp"] if b else "",
+                    "annotator_id": final_actor,
+                    "annotation_timestamp": final_ts,
+                    "adjudication_status": s["annotation_status"],
+                    "adjudication_notes": adj["reasoning"] if adj else "",
+                })
 
-        self.csv_path.parent.mkdir(parents=True, exist_ok=True)
-        tmp = self.csv_path.with_suffix(".csv.tmp")
-        with tmp.open("w", encoding="utf-8", newline="") as f:
-            writer = csv.DictWriter(f, fieldnames=CSV_COLUMNS)
-            writer.writeheader()
-            for row in out_rows:
-                writer.writerow({col: row.get(col, "") for col in CSV_COLUMNS})
-        os.replace(tmp, self.csv_path)
+            self.csv_path.parent.mkdir(parents=True, exist_ok=True)
+            fd, tmp_name = tempfile.mkstemp(prefix=".ann_sync_", suffix=".csv.tmp", dir=str(self.csv_path.parent))
+            tmp = Path(tmp_name)
+            try:
+                with os.fdopen(fd, "w", encoding="utf-8", newline="") as f:
+                    writer = csv.DictWriter(f, fieldnames=CSV_COLUMNS)
+                    writer.writeheader()
+                    for row in out_rows:
+                        writer.writerow({col: row.get(col, "") for col in CSV_COLUMNS})
+                    f.flush()
+                    os.fsync(f.fileno())
+                os.replace(tmp, self.csv_path)
+            except Exception:
+                if tmp.exists():
+                    try:
+                        tmp.unlink()
+                    except OSError:
+                        pass
+                raise
 
     def onboard_reviewer(
         self,
@@ -1155,6 +1170,7 @@ class CanonicalAnnotationStore:
         other_slot = "annotator_b" if slot == "annotator_a" else "annotator_a"
 
         with self._connect() as conn:
+            conn.execute("BEGIN IMMEDIATE")
             sample = conn.execute("SELECT 1 FROM samples WHERE sample_id = ?", (sample_id,)).fetchone()
             if sample is None:
                 raise KeyError(f"Unknown sample_id '{sample_id}'.")
@@ -1386,6 +1402,7 @@ class CanonicalAnnotationStore:
         reasoning = (notes or "Adjudicated per rubric").strip()[:1000]
 
         with self._connect() as conn:
+            conn.execute("BEGIN IMMEDIATE")
             sample = conn.execute("SELECT annotation_status FROM samples WHERE sample_id = ?", (sample_id,)).fetchone()
             if sample is None:
                 raise KeyError(f"Unknown sample_id '{sample_id}'.")
@@ -1558,6 +1575,45 @@ class CanonicalAnnotationStore:
         if fmt == "jsonl":
             return "\n".join(json.dumps(r, ensure_ascii=False) for r in records) + ("\n" if records else "")
         return json.dumps({"schema_version": LABEL_SCHEMA_VERSION, "count": len(records), "records": records}, indent=2, ensure_ascii=False) + "\n"
+
+    def export_verified_bundle(
+        self,
+        *,
+        fmt: str = "json",
+        include_model_predictions: bool = False,
+    ) -> Dict[str, Any]:
+        """Return deterministic export content paired with SHA-256 checksum and audit-chain integrity metadata."""
+        content = self.export_records(fmt=fmt, include_model_predictions=include_model_predictions)
+        digest = hashlib.sha256(content.encode("utf-8")).hexdigest()
+        chain = self.verify_audit_chain()
+        with self._connect() as conn:
+            sample_cnt = int(conn.execute("SELECT COUNT(*) AS c FROM samples").fetchone()["c"] or 0)
+            indiv_cnt = int(conn.execute("SELECT COUNT(*) AS c FROM independent_annotations").fetchone()["c"] or 0)
+            adj_cnt = int(conn.execute("SELECT COUNT(*) AS c FROM adjudications").fetchone()["c"] or 0)
+            flagged_cnt = int(
+                conn.execute("SELECT COUNT(*) AS c FROM independent_annotations WHERE flagged_questionable = 1").fetchone()["c"] or 0
+            )
+            bad_actors = []
+            for r in conn.execute("SELECT DISTINCT annotator_pseudonymous_id FROM independent_annotations").fetchall():
+                ok_id, reason = validate_annotator_provenance(r["annotator_pseudonymous_id"])
+                if not ok_id:
+                    bad_actors.append(reason)
+        return {
+            "schema_version": LABEL_SCHEMA_VERSION,
+            "generated_at_utc": _utc_now(),
+            "format": fmt,
+            "include_model_predictions": bool(include_model_predictions),
+            "content_sha256": digest,
+            "content_bytes": len(content.encode("utf-8")),
+            "sample_count": sample_cnt,
+            "individual_submission_count": indiv_cnt,
+            "adjudication_count": adj_cnt,
+            "flagged_record_count": flagged_cnt,
+            "synthetic_provenance_errors": bad_actors,
+            "audit_chain": chain,
+            "integrity_verified": bool(chain.get("valid")) and len(bad_actors) == 0,
+            "content": content,
+        }
 
     def get_reviewer_self_progress(self, annotator_id: str) -> Dict[str, Any]:
         """Return strictly the caller's own workload counters without exposing peer progress."""

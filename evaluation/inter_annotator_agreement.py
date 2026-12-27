@@ -448,6 +448,61 @@ def load_annotation_csv(csv_path: Path) -> List[Dict[str, str]]:
         return [dict(row) for row in csv.DictReader(f)]
 
 
+def _bootstrap_kappa_ci(
+    vals_a: Sequence[str],
+    vals_b: Sequence[str],
+    labels: Sequence[str],
+    weighting: str = "unweighted",
+    *,
+    n_boot: int = 500,
+    seed: int = 42,
+) -> Optional[Dict[str, Any]]:
+    """Compute deterministic nonparametric percentile 95% CI for Cohen's kappa over paired items."""
+    n = len(vals_a)
+    if n < 2 or len(vals_b) != n:
+        return None
+    rng = random.Random(seed)
+    boots: List[float] = []
+    for _ in range(n_boot):
+        idxs = [rng.randrange(n) for _ in range(n)]
+        ba = [vals_a[i] for i in idxs]
+        bb = [vals_b[i] for i in idxs]
+        res = compute_cohens_kappa_extended(ba, bb, labels, weighting)
+        kv = res.get("kappa")
+        if kv is not None:
+            boots.append(float(kv))
+    if not boots:
+        return None
+    boots.sort()
+    lo_idx = max(0, int(0.025 * (len(boots) - 1)))
+    hi_idx = min(len(boots) - 1, int(0.975 * (len(boots) - 1)))
+    return {
+        "ci_95_low": round(boots[lo_idx], 4),
+        "ci_95_high": round(boots[hi_idx], 4),
+        "n_boot": len(boots),
+        "seed": seed,
+    }
+
+
+def _compute_pabak_and_indices(vals_a: Sequence[str], vals_b: Sequence[str], *, binary: bool = False) -> Dict[str, Any]:
+    """Compute Prevalence-Adjusted Bias-Adjusted Kappa (PABAK) plus binary prevalence/bias indices."""
+    n = len(vals_a)
+    if n == 0 or len(vals_b) != n:
+        return {"pabak": None, "prevalence_index": None, "bias_index": None}
+    po = sum(1 for a, b in zip(vals_a, vals_b) if a == b) / float(n)
+    pabak = round(2.0 * po - 1.0, 4)
+    pi_val: Optional[float] = None
+    bi_val: Optional[float] = None
+    if binary:
+        n11 = sum(1 for a, b in zip(vals_a, vals_b) if a == "True" and b == "True")
+        n00 = sum(1 for a, b in zip(vals_a, vals_b) if a == "False" and b == "False")
+        n10 = sum(1 for a, b in zip(vals_a, vals_b) if a == "True" and b == "False")
+        n01 = sum(1 for a, b in zip(vals_a, vals_b) if a == "False" and b == "True")
+        pi_val = round(abs(n11 - n00) / float(n), 4)
+        bi_val = round(abs(n10 - n01) / float(n), 4)
+    return {"pabak": pabak, "prevalence_index": pi_val, "bias_index": bi_val}
+
+
 def _compute_iaa_bundle(
     recs_a: Sequence[Dict[str, Any]],
     recs_b: Sequence[Dict[str, Any]],
@@ -567,6 +622,20 @@ def _compute_iaa_bundle(
             "language": prev_lang,
             "sentiment": prev_sent,
             "requires_human": prev_hum,
+        },
+        "confidence_intervals_95": {
+            "category_unweighted": _bootstrap_kappa_ci(cat_a, cat_b, CATEGORIES, "unweighted"),
+            "priority_linear_weighted": _bootstrap_kappa_ci(prio_a, prio_b, PRIORITIES, "linear"),
+            "language_unweighted": _bootstrap_kappa_ci(lang_a, lang_b, VALID_EVAL_LANGUAGES, "unweighted"),
+            "sentiment_unweighted": _bootstrap_kappa_ci(sent_a, sent_b, SENTIMENTS, "unweighted"),
+            "requires_human_unweighted": _bootstrap_kappa_ci(hum_a, hum_b, ["False", "True"], "unweighted"),
+        },
+        "prevalence_adjusted": {
+            "category": _compute_pabak_and_indices(cat_a, cat_b, binary=False),
+            "priority": _compute_pabak_and_indices(prio_a, prio_b, binary=False),
+            "language": _compute_pabak_and_indices(lang_a, lang_b, binary=False),
+            "sentiment": _compute_pabak_and_indices(sent_a, sent_b, binary=False),
+            "requires_human": _compute_pabak_and_indices(hum_a, hum_b, binary=True),
         },
         "disagreement_rate": round(disagreement_items / paired_n, 4),
     }
