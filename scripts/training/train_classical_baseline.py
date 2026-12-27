@@ -35,6 +35,8 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from src.data.commercial_guard import validate_commercial_corpus  # noqa: E402
+
 
 def _sha256_file(path: Path) -> str:
     h = hashlib.sha256()
@@ -174,6 +176,25 @@ def main() -> int:
     parser.add_argument("--output-dir", type=Path, default=ROOT / "models/classical_baseline")
     args = parser.parse_args()
 
+    is_commercial_subset = args.corpus == "commercial_subset"
+    license_audit: Dict[str, Any] = {"license_guard_verified": False}
+    ledger_path = ROOT / "evidence" / "data_quality" / "commercial_rights_ledger.json"
+    if is_commercial_subset:
+        # Fail closed if any NC-SA, unverified, or provenance-free record enters the commercial corpus.
+        corpus_check = validate_commercial_corpus(
+            subset_dir=ROOT / "data" / "v5_commercial_subset",
+            ledger_path=ledger_path,
+            require_legal_signoff=False,
+        )
+        license_audit = {
+            "license_guard_verified": bool(corpus_check["valid"]),
+            "ledger_path": "evidence/data_quality/commercial_rights_ledger.json",
+            "ledger_sha256": _sha256_file(ledger_path) if ledger_path.exists() else None,
+            "verified_subset_rows": corpus_check["total_rows_verified"],
+            "verified_provenance_counts": corpus_check["provenance_counts"],
+            "legal_review_completed": bool(corpus_check["legal_review_completed"]),
+        }
+
     splits, source_shas = _collect_splits(args.corpus, args.include_curated_ml)
     train_rows = splits["train_nat"] + (splits["train_ml"] if args.include_curated_ml or args.corpus == "v5_research_only" else [])
     val_rows = splits["val_nat"]
@@ -239,7 +260,6 @@ def main() -> int:
     joblib.dump(bundle, artifact_path, compress=3)
     artifact_sha = _sha256_file(artifact_path)
 
-    is_commercial_subset = args.corpus == "commercial_subset"
     manifest = {
         "schema_version": "nexus_classical_baseline_manifest_v1",
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
@@ -261,6 +281,7 @@ def main() -> int:
             else "BLOCKED_NON_COMMERCIAL_AND_UNVERIFIED_DATA"
         ),
         "legal_counsel_signoff": "PENDING_EXTERNAL_LEGAL_REVIEW",
+        "license_audit": license_audit,
         "source_sha256": source_shas,
         "metrics": {
             "val_nat_macro_f1": round(best_val_f1, 4),

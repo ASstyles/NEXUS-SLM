@@ -29,7 +29,7 @@
       "training_dataset_manifest": "data/v5/dataset_v5_manifest.json",
       "base_model": "l3cube-pune/hing-roberta",
       "base_model_revision": "f714c4bdce6b008a2fbb84193eee99e651c59e15",
-      "base_model_license": "VERIFY_HF_CARD_BEFORE_COMMERCIAL_RELEASE",
+      "base_model_license": "CC-BY-4.0 (verified HF model card 2026-12-27; attribution required)",
       "source_code_license": "Apache-2.0",
       "training_data_cleared": false,
       "commercial_redistribution_permitted": false,

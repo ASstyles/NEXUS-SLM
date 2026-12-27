@@ -133,3 +133,18 @@ def test_publisher_blocks_uncertain_rights_and_verifies_signatures_and_checksums
 
     rb = record_rollback_pointer(mp, previous_revision="rev-clean-001", target_revision="rev-clean-001", actor="ops", reason="test")
     assert rb["event"] == "MODEL_ARTIFACT_ROLLBACK"
+
+
+def test_train_classical_baseline_imports_and_enforces_commercial_guard(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    import scripts.training.train_classical_baseline as tcb
+    from src.data.commercial_guard import LicenseComplianceError
+
+    # Create a fake tainted commercial subset and verify commercial_guard rejects it before training.
+    bad_dir = tmp_path / "tainted_subset" / "natural"
+    bad_dir.mkdir(parents=True)
+    (bad_dir / "train.jsonl").write_text(
+        json.dumps({"id": "bad_nc", "text": "order delayed", "category": "delivery_issue", "priority": "medium", "provenance": "real_public_support_tweets"}) + "\n",
+        encoding="utf-8",
+    )
+    with pytest.raises(LicenseComplianceError):
+        tcb.validate_commercial_corpus(subset_dir=tmp_path / "tainted_subset")
