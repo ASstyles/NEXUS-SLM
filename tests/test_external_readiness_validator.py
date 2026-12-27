@@ -36,16 +36,18 @@ def _seed_fake_repo(tmp_path: Path) -> Path:
         encoding="utf-8",
     )
     (tmp_path / "evidence" / "safety_eval").mkdir(parents=True)
-    (tmp_path / "evidence" / "safety_eval" / "safety_tier_eval_report_v2.json").write_text(
-        json.dumps({"blind_independent_evaluation_completed": False}),
-        encoding="utf-8",
-    )
+    for sf in ("safety_tier_eval_report_v2.json", "safety_tier_eval_report_v3.json"):
+        (tmp_path / "evidence" / "safety_eval" / sf).write_text(
+            json.dumps({"blind_independent_evaluation_completed": False}),
+            encoding="utf-8",
+        )
     (tmp_path / "models" / "registry.json").write_text(
         json.dumps([{"version": "heuristic_fallback_v3", "lifecycle_state": "APPROVED"}]),
         encoding="utf-8",
     )
     (tmp_path / ".github" / "workflows").mkdir(parents=True)
     (tmp_path / ".github" / "workflows" / "ci.yml").write_text("name: ci\n", encoding="utf-8")
+    (tmp_path / ".github" / "dependabot.yml").write_text("version: 2\n", encoding="utf-8")
     (tmp_path / "models" / "artifact_manifest.json").write_text(json.dumps({}), encoding="utf-8")
     return tmp_path
 
