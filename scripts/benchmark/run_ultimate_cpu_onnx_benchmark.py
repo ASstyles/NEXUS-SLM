@@ -8,6 +8,7 @@ import json
 import os
 import platform
 import sys
+import tempfile
 import time
 from collections import Counter
 from datetime import datetime, timezone
@@ -37,8 +38,6 @@ from nexus.research_runner import (  # noqa: E402
 )
 from src.inference.rules import get_fallback_prediction  # noqa: E402
 from src.utils.constants import CATEGORIES, PRIORITIES  # noqa: E402
-
-import tempfile
 
 SCRATCH_ONNX = Path(tempfile.gettempdir()) / "nexus_slm_onnx_bench"
 
