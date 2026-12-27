@@ -1,0 +1,39 @@
+{
+  "schema_version": "locked_eval_protocol_v6",
+  "generated_at_utc": "2026-12-27T16:18:00+00:00",
+  "status": "PROTOCOL_DEFINED_AWAITING_GENUINE_DATA",
+  "v5_exposure_status": "BENCHMARK_REPORTED_NOT_BLIND",
+  "collected_blind_rows": 0,
+  "minimum_target_rows": 2400,
+  "custodian_role": "INDEPENDENT_EVALUATION_CUSTODIAN_TBD",
+  "developer_label_access": "PROHIBITED",
+  "max_blind_eval_invocations_per_study_freeze": 1,
+  "exposure_transition_rule": "If per-item errors or confusion matrices are inspected during model iteration, transition status from BLIND_LOCKED to EXPOSED_BENCHMARK_NOT_BLIND.",
+  "required_slices": {
+    "v6_blind_natural_en": {"min_rows": 500, "language": "english", "allowed_origins": ["authentic_first_party", "real_public_permissive"]},
+    "v6_blind_natural_hi": {"min_rows": 500, "language": "hindi", "allowed_origins": ["authentic_first_party", "real_public_permissive"]},
+    "v6_blind_natural_hg": {"min_rows": 500, "language": "hinglish", "allowed_origins": ["authentic_first_party", "real_public_permissive"]},
+    "v6_blind_unseen_org": {"min_rows": 300, "org_overlap_allowed": 0},
+    "v6_blind_future_time": {"min_rows": 300, "strictly_after_train_cutoff": true},
+    "v6_blind_safety_redteam": {"min_rows": 300, "authored_by_independent_safety_reviewers": true}
+  },
+  "quality_and_integrity_gates": {
+    "double_blind_human_annotations_per_row": 2,
+    "ai_judge_labels_permitted": false,
+    "synthetic_rows_permitted_in_primary_eval": false,
+    "min_cohen_kappa_category": 0.80,
+    "min_cohen_kappa_priority_linear": 0.80,
+    "min_cohen_kappa_requires_human": 0.80,
+    "max_exact_or_norm_train_overlap": 0,
+    "max_tfidf_char_ngram_cosine_overlap": 0.85,
+    "max_unredacted_pii_leaks": 0,
+    "max_nc_sa_or_unverified_rows": 0,
+    "require_lf_and_raw_sha256_manifest": true,
+    "require_group_aware_splitting": true
+  },
+  "baseline_v5_reference_hashes_lf": {
+    "data/v5/multilingual/test.jsonl": "checked_by_nexus_mlops_verify_data",
+    "data/v5/dataset_v5_manifest.json_lf_sha256": "0f7848b76522249c981b79d07d17ab033d310332286f6bafa4174e4ba9447120",
+    "data/v5/dataset_v5_manifest.json_raw_windows_sha256": "955436759b2b570689d0b2bb862c57210dbae53448fc9df9083ee8fe795d5d5c"
+  }
+}

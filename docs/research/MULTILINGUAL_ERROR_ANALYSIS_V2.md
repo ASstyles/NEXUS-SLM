@@ -137,3 +137,24 @@
 3. **Mild Class Balancing & Source-Aware Multilingual Upsampling:** `ml_train` tail classes have only `7–11` examples vs `45` for `technical_issue` (`6.4×` imbalance) and `1,624` English rows (`5.9×` language imbalance).
 4. **Post-`cal` Per-Language Temperature Scaling & Selective Abstention:** Measure ECE, AURC, and selective risk-coverage curves per language (`english`, `hindi`, `hinglish`).
 5. **Honest Ceiling Assessment:** With `ml_train = 277` rows and `ml_test` containing `73` real public rows (including noisy `support_tweets_indic`, `IndicSentiment`, and `flipkart_hinglish`), algorithmic gains without new authentic Hindi/Hinglish customer-support data face a severe sample-size ceiling.
+
+---
+
+## 7. Deep Hinglish Forensic Audit Addendum (`2026-12-27`, `ml_test` `N=77`)
+
+> **Integrity Notice:** Per-item inspection below documents root causes *without* altering or removing any frozen V5 test row. `v5_multilingual_test` remains strictly labeled **`BENCHMARK_REPORTED_NOT_BLIND`**.
+
+- **5-Seed Hinglish Accuracy Breakdown (`hing_roberta_cls` vs `muril_cls`):**
+  - `hing_roberta_cls`: `280/385 (0.7273)` — `curated_multilingual_stress_v5`: `176/235 (0.749)`, `real_public_flipkart_hinglish`: `39/40 (0.975)`, `real_public_support_tweets_indic`: `65/110 (0.591)`
+  - `muril_cls`: `260/385 (0.6753)` — `curated`: `158/235 (0.672)`, `flipkart`: `37/40 (0.925)`, `twcs_indic`: `65/110 (0.591)`
+  - `dual_stream_gated_muril`: `257/385 (0.6675)` — `twcs_indic`: `70/110 (0.636)` *(slightly stronger on noisy real-public Hinglish tweets despite lower overall score)*
+  - `dual_stream_concat_muril`: `264/385 (0.6857)` — `curated`: `161/235 (0.685)`, `twcs_indic`: `68/110 (0.618)`
+- **Critical Zero-Shot Class Gap inside Hinglish `ml_train` (`N=118`):**
+  - **`account_access`: `train=0`, `test=5`** *(causes the #1 Hinglish confusion pair `account_access -> password_reset`: `16/100+` errors across 10 runs!)*
+  - Sparse tail: `order_cancel` (`train=2`, `test=5`), `fraud_report` (`train=3`, `test=3`), `order_tracking` (`train=3`, `test=4`), `account_closure` (`train=4`, `test=3`), `password_reset` (`train=5`, `test=3`) vs `general_query` (`26`) and `technical_issue` (`22`) — **`13×` imbalance inside Hinglish** (plus `0` training examples for `account_access`).
+- **Four Verified Failure Modes:**
+  1. **Language Mis-Tagging & Upstream Label Noise in `real_public_support_tweets_indic`:** Multiple `10/10`-wrong rows tagged `hinglish` are actually pure English tweets (`v5_ml_twcs_061601`, `v5_ml_twcs_179749`, `v5_ml_twcs_331163`, `v5_ml_twcs_746308`), a resolved positive thank-you tweet (`v5_ml_twcs_202196` tagged `billing`), or payment-topic text tagged `delivery_issue` (`v5_ml_twcs_466322` — predicted `payment_failure` `10/10` times).
+  2. **Aggressive SMS/Consonant-Skeleton Spelling Variation:** Unseen vowel-dropped tokens and 1-letter postpositions (`s`=se, `m`=mein, `p`=par, `h`=hai, `k`=ke, `b`=bhi, `br br`=baar baar, `chk`, `glti`, `cncl`, `dl`, `bta`, `prblm`, `tk`).
+  3. **Multi-Intent Boundary Overlap:** Tickets combining `order_cancel + refund_request` (`v5_ml_cur_0025`, `v5_ml_cur_0217`) or wrong-item delivery vs product defect (`v5_ml_cur_0154`).
+  4. **Top Hinglish Confusion Pairs (10 runs, HingRoBERTa + MuRIL):** `account_access→password_reset (16)`, `refund_request→payment_failure (16)`, `delivery_issue→payment_failure (11)`, `refund_request→order_cancel (10)`, `subscription→technical_issue (10)`, `order_tracking→delivery_issue (9)`.
+- **Why V6 Protocol Is Required:** True neural promotion requires genuine double-annotated Hindi/Hinglish customer-support data filling the `account_access`/tail-class gap and fixing upstream mis-tagged language labels in a brand-new blind holdout ([`INDEPENDENT_EVALUATION_PROTOCOL_V6.md`](INDEPENDENT_EVALUATION_PROTOCOL_V6.md)).
