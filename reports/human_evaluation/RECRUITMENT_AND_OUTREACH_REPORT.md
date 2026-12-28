@@ -34,7 +34,7 @@ Every previously listed prospect (`REC-01..REC-13`) was re-verified against live
 - **New academic/NLP additions (`REC-14..21`):** IIT Delhi CSE, IISc Bengaluru CSA/CDS, IIT Patna CSE, IIT Guwahati CSE, IIT Roorkee CSE, BHU Linguistics, IIIT Bangalore CSE, IIT Hyderabad CSE/NLIP Lab.
 - **New professional provider additions (`PRO-01..10`):** Prolific (only transparent published pricing), Karya, iMerit, DesiCrew, Cogito Tech, TagX Data, Anolytics, NextWealth, Macgence, Shaip.
 
-*None of these 31 organizations have been contacted, and zero endorsement, partnership, or participation is claimed.*
+*Zero endorsement, partnership, or participation is claimed for any of the 31 organizations (`12` Wave 1 preliminary inquiries/RFPs sent; `19` backup channels remain `NOT_CONTACTED`).*
 
 ## 3. Ready-to-Send Package & Automation Status
 
@@ -46,7 +46,8 @@ Every previously listed prospect (`REC-01..REC-13`) was re-verified against live
 
 - **All `12` Wave 1 emails SENT via `aviralsangal99@gmail.com` as `Independent Researcher`** (zero `[TBD]` placeholders left; academic emails explicitly state formal ethics/exemption & compensation terms are pending prior to enrollment):
   - **Vendor quotes/grant (`3`):** `PRO-02` Karya (`1a2b8e3752cfcbd6`), `PRO-03` iMerit (`1a2b8e3841405d0a`), `PRO-06` TagX Data (`1a2b8e395fced2fa`).
-  - **Academic preliminary feasibility / custodian inquiries (`9`):** `REC-01` IIIT-H LTRC (`1a2b8e7bdb5f26c6`), `REC-02` IIT-B CFILT (`1a2b8e7c074faa76`), `REC-03` AI4Bharat (`1a2b8e7c4db9a83b`), `REC-04` UoH CALTS (`1a2b8e7d7cdbe31c`), `REC-07` LDC-IL (`1a2b8e7dacb6e7ce`), `REC-12` DU Linguistics (`1a2b8e7df05ece61`), `REC-14` IIT Delhi CSE (`1a2b8e7eeffe2941`), `REC-19` BHU Linguistics (`1a2b8e7f268a91e2`), `REC-21` IIT Hyderabad NLIP Lab (`1a2b8e7f94dce507`).
+  - **Academic preliminary feasibility / custodian inquiries (`9`):** `REC-01` IIIT-H LTRC (`1a2b8e7bdb5f26c6`), `REC-02` IIT-B CFILT (`1a2b8e7c074faa76`), `REC-03` AI4Bharat (`1a2b8e7c4db9a83b` — **`To: info@ai4bharat.com` bounced `550 5.1.1 User doesn't exist`, `1a2b8e7f503701b5`; CC `opensource@ai4bharat.org` and `office@dsai.iitm.ac.in` delivered with no bounce**), `REC-04` UoH CALTS (`1a2b8e7d7cdbe31c`), `REC-07` LDC-IL (`1a2b8e7dacb6e7ce`), `REC-12` DU Linguistics (`1a2b8e7df05ece61`), `REC-14` IIT Delhi CSE (`1a2b8e7eeffe2941`), `REC-19` BHU Linguistics (`1a2b8e7f268a91e2`), `REC-21` IIT Hyderabad NLIP Lab (`1a2b8e7f94dce507`).
+  - **Replies received as of `2026-12-28T04:53Z`:** `0` human replies (`1` SMTP bounce notification only).
 - **Live Off-Repo Google Form (created by user `2026-12-28`):** `https://docs.google.com/forms/d/e/1FAIpQLSdrLY3cS-tOrSFSEHllzJ8UDxkIJ2UcdeXegmg2gJEqHMSN6Q/viewform` (shared for reference in the 9 academic emails).
 - **Backup channels (`19`):** Still `NOT_CONTACTED` in [`RECRUITMENT_TRACKER.csv`](RECRUITMENT_TRACKER.csv).
 

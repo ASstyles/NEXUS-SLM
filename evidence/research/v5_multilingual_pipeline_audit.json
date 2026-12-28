@@ -1,0 +1,272 @@
+{
+  "version_stamp": {
+    "version_tag": "v5_readonly_audit",
+    "generated_at_utc": "2026-12-27T19:23:53.646210+00:00",
+    "pipeline_version": "multilingual_pipeline_v1",
+    "split_counts": {
+      "ml_cal": 46,
+      "ml_test": 190,
+      "ml_train": 277,
+      "ml_val": 64,
+      "nat_cal": 232,
+      "nat_future_time": 197,
+      "nat_test": 750,
+      "nat_train": 1624,
+      "nat_unseen_org": 270,
+      "nat_val": 290
+    },
+    "split_sha256_lf": {
+      "ml_cal": "3df5bfc787e7418a21367baf37d752e96d367947b6c310eb03f6a11b791975f7",
+      "ml_test": "a4bae4e8904570feb2fba1e2d4ca3dd4f6b61c445126703f42a1e296dea8b5b6",
+      "ml_train": "1505e55865b7a3221d56bbdce0aaa44bd232b7eafb99cce5ce5fd878a9ad0438",
+      "ml_val": "6fd11401814a97d0172b25409c0f4c994be79688ba451f7e3633b0723fdbdfce",
+      "nat_cal": "ce7c8b557c67772332c6eda84e4aa1c1f5258d79773bebb672ed97fbccee4af4",
+      "nat_future_time": "cab35cd43be368ee032e9b9a4e71b01f653e0016f5e075c037f3f4c5a0a777db",
+      "nat_test": "84bb4573a46531a4a89481d1d311414852a7ec86940de73bbd6d2524b0e90838",
+      "nat_train": "52cf6fcf955a8cb90ab85603018c9a16bdc59c0ba8aadc5e80a34538f54c4dea",
+      "nat_unseen_org": "d48b724c5cb350191012d901c50486a480e6b37f20f8e5d3dc089bdbd341a52f",
+      "nat_val": "70a27558f31ad28184dfc03d01ef4474965127b15c4b1338fc396133fab93fc0"
+    },
+    "combined_sha256_lf": "7ff6ba110d3d4ef81510c34573558faef2dff5d08c34b7348fb0bedfc794de66",
+    "provenance_buckets": {
+      "authentic_public": 1856,
+      "curated_stress": 323,
+      "research_only": 1761
+    }
+  },
+  "language_tag_issues_by_split": {
+    "ml_cal": 2,
+    "ml_test": 8,
+    "ml_train": 17,
+    "ml_val": 5,
+    "nat_cal": 0,
+    "nat_future_time": 0,
+    "nat_test": 0,
+    "nat_train": 0,
+    "nat_unseen_org": 0,
+    "nat_val": 0
+  },
+  "label_consistency": {
+    "total_records": 3940,
+    "invalid_label_count": 0,
+    "conflicting_text_label_count": 0,
+    "invalid_samples": [],
+    "conflict_samples": []
+  },
+  "train_to_eval_leakage": {
+    "ml_cal": {
+      "reference_count": 1901,
+      "candidate_count": 46,
+      "exact_normalized_overlaps": 0,
+      "cross_script_translit_overlaps": 0,
+      "near_duplicate_pairs": 0,
+      "cosine_threshold": 0.85,
+      "max_cosine_observed": 0.8146,
+      "exact_samples": [],
+      "translit_samples": [],
+      "near_samples": []
+    },
+    "ml_test": {
+      "reference_count": 1901,
+      "candidate_count": 190,
+      "exact_normalized_overlaps": 0,
+      "cross_script_translit_overlaps": 0,
+      "near_duplicate_pairs": 0,
+      "cosine_threshold": 0.85,
+      "max_cosine_observed": 0.7456,
+      "exact_samples": [],
+      "translit_samples": [],
+      "near_samples": []
+    },
+    "ml_val": {
+      "reference_count": 1901,
+      "candidate_count": 64,
+      "exact_normalized_overlaps": 0,
+      "cross_script_translit_overlaps": 0,
+      "near_duplicate_pairs": 0,
+      "cosine_threshold": 0.85,
+      "max_cosine_observed": 0.829,
+      "exact_samples": [],
+      "translit_samples": [],
+      "near_samples": []
+    },
+    "nat_cal": {
+      "reference_count": 1901,
+      "candidate_count": 232,
+      "exact_normalized_overlaps": 0,
+      "cross_script_translit_overlaps": 0,
+      "near_duplicate_pairs": 3,
+      "cosine_threshold": 0.85,
+      "max_cosine_observed": 0.9482,
+      "exact_samples": [],
+      "translit_samples": [],
+      "near_samples": [
+        {
+          "candidate_id": "v5_nat_b77_test_00553",
+          "reference_id": "v5_nat_b77_train_01766",
+          "cosine_char_3_5": 0.8868
+        },
+        {
+          "candidate_id": "v5_nat_cfpb_5305253",
+          "reference_id": "v5_nat_cfpb_5679416",
+          "cosine_char_3_5": 0.9482
+        },
+        {
+          "candidate_id": "v5_nat_fk_02000",
+          "reference_id": "v5_nat_fk_01269",
+          "cosine_char_3_5": 0.9085
+        }
+      ]
+    },
+    "nat_future_time": {
+      "reference_count": 1901,
+      "candidate_count": 197,
+      "exact_normalized_overlaps": 0,
+      "cross_script_translit_overlaps": 0,
+      "near_duplicate_pairs": 5,
+      "cosine_threshold": 0.85,
+      "max_cosine_observed": 0.9769,
+      "exact_samples": [],
+      "translit_samples": [],
+      "near_samples": [
+        {
+          "candidate_id": "v5_nat_cfpb_7246851",
+          "reference_id": "v5_nat_cfpb_6976518",
+          "cosine_char_3_5": 0.9769
+        },
+        {
+          "candidate_id": "v5_nat_cfpb_7245362",
+          "reference_id": "v5_nat_cfpb_7072629",
+          "cosine_char_3_5": 0.9144
+        },
+        {
+          "candidate_id": "v5_nat_cfpb_7266874",
+          "reference_id": "v5_nat_cfpb_7138079",
+          "cosine_char_3_5": 0.8679
+        },
+        {
+          "candidate_id": "v5_nat_cfpb_7463598",
+          "reference_id": "v5_nat_cfpb_5651718",
+          "cosine_char_3_5": 0.8702
+        },
+        {
+          "candidate_id": "v5_nat_cfpb_7184127",
+          "reference_id": "v5_nat_cfpb_5679416",
+          "cosine_char_3_5": 0.921
+        }
+      ]
+    },
+    "nat_test": {
+      "reference_count": 1901,
+      "candidate_count": 750,
+      "exact_normalized_overlaps": 0,
+      "cross_script_translit_overlaps": 0,
+      "near_duplicate_pairs": 8,
+      "cosine_threshold": 0.85,
+      "max_cosine_observed": 0.9693,
+      "exact_samples": [],
+      "translit_samples": [],
+      "near_samples": [
+        {
+          "candidate_id": "v5_nat_b77_train_01243",
+          "reference_id": "v5_nat_b77_train_02285",
+          "cosine_char_3_5": 0.9126
+        },
+        {
+          "candidate_id": "v5_nat_b77_test_00352",
+          "reference_id": "v5_nat_b77_test_00325",
+          "cosine_char_3_5": 0.9693
+        },
+        {
+          "candidate_id": "v5_nat_b77_train_02228",
+          "reference_id": "v5_nat_b77_train_02205",
+          "cosine_char_3_5": 0.932
+        },
+        {
+          "candidate_id": "v5_nat_b77_test_00054",
+          "reference_id": "v5_nat_b77_train_00217",
+          "cosine_char_3_5": 0.8744
+        },
+        {
+          "candidate_id": "v5_nat_cfpb_6029779",
+          "reference_id": "v5_nat_cfpb_6979524",
+          "cosine_char_3_5": 0.9053
+        },
+        {
+          "candidate_id": "v5_nat_b77_test_00695",
+          "reference_id": "v5_nat_b77_train_02126",
+          "cosine_char_3_5": 0.861
+        },
+        {
+          "candidate_id": "v5_nat_b77_test_00067",
+          "reference_id": "v5_nat_b77_train_00168",
+          "cosine_char_3_5": 0.8989
+        },
+        {
+          "candidate_id": "v5_nat_b77_train_08922",
+          "reference_id": "v5_nat_b77_test_02733",
+          "cosine_char_3_5": 0.8862
+        }
+      ]
+    },
+    "nat_unseen_org": {
+      "reference_count": 1901,
+      "candidate_count": 270,
+      "exact_normalized_overlaps": 0,
+      "cross_script_translit_overlaps": 0,
+      "near_duplicate_pairs": 2,
+      "cosine_threshold": 0.85,
+      "max_cosine_observed": 0.9616,
+      "exact_samples": [],
+      "translit_samples": [],
+      "near_samples": [
+        {
+          "candidate_id": "v5_nat_cfpb_6176956",
+          "reference_id": "v5_nat_cfpb_5679416",
+          "cosine_char_3_5": 0.9616
+        },
+        {
+          "candidate_id": "v5_nat_cfpb_6362447",
+          "reference_id": "v5_nat_cfpb_5679416",
+          "cosine_char_3_5": 0.8847
+        }
+      ]
+    },
+    "nat_val": {
+      "reference_count": 1901,
+      "candidate_count": 290,
+      "exact_normalized_overlaps": 0,
+      "cross_script_translit_overlaps": 0,
+      "near_duplicate_pairs": 4,
+      "cosine_threshold": 0.85,
+      "max_cosine_observed": 0.9381,
+      "exact_samples": [],
+      "translit_samples": [],
+      "near_samples": [
+        {
+          "candidate_id": "v5_nat_b77_train_09755",
+          "reference_id": "v5_nat_b77_train_09714",
+          "cosine_char_3_5": 0.8747
+        },
+        {
+          "candidate_id": "v5_nat_b77_test_01904",
+          "reference_id": "v5_nat_b77_train_06191",
+          "cosine_char_3_5": 0.8844
+        },
+        {
+          "candidate_id": "v5_nat_fk_04497",
+          "reference_id": "v5_nat_fk_00471",
+          "cosine_char_3_5": 0.86
+        },
+        {
+          "candidate_id": "v5_nat_b77_train_07798",
+          "reference_id": "v5_nat_b77_train_07756",
+          "cosine_char_3_5": 0.9381
+        }
+      ]
+    }
+  },
+  "commercial_mode_checked": false,
+  "commercial_license_errors": [],
+  "commercial_license_error_count": 0
+}
