@@ -40,6 +40,7 @@ from api.schemas import (
     SupportPriority,
 )
 from monitoring.telemetry import TelemetryLogger
+from nexus.v4_builder import detect_underspecified_context
 from src.benchmarking.comparison_table import BenchmarkComparisonTable
 from src.evaluation.human_eval import HumanEvaluator
 from src.inference.engine import ClassifierInferenceEngine, InferenceEngine
@@ -661,7 +662,6 @@ async def predict_ticket(req: PredictRequest, request: Request, response: Respon
         lang_enum = SupportLanguage(lang_str)
 
         total_latency = round((time.perf_counter() - start_time) * 1000, 2)
-        from nexus.v4_builder import detect_underspecified_context
         ctx_status, _ = detect_underspecified_context(ticket_text, cat_enum.value)
 
         resp = PredictResponse(
@@ -1220,6 +1220,12 @@ async def get_evaluation_summary():
         "research_v5_neural": _read_research_compact("experiments/artifacts/research_v5/model_ladder_neural.json"),
         "research_v5_ablations": _read_research_compact("experiments/artifacts/research_v5/ablations_and_curves.json"),
         "research_v5_statistical": _read("experiments/artifacts/research_v5/statistical_validation_report.json"),
+        "calibrated_ensemble_v3": _read("evidence/research/calibrated_probability_ensemble_v3.json"),
+        "safety_tier_eval_v3": _read("evidence/safety_eval/safety_tier_eval_report_v3.json"),
+        "onnx_3way_ensemble_latency_v4": _read("evidence/performance/onnx_3way_ensemble_latency_v4.json"),
+        "commercial_rights_ledger": _read("evidence/data_quality/commercial_rights_ledger.json"),
+        "v5_data_quality_audit": _read("evidence/research/v5_data_quality_and_leakage_audit.json"),
+        "final_readiness": _read("reports/final_closure/final_readiness.json"),
         "manifest_integrity": _MANIFEST_INTEGRITY_CACHE,
         "rate_limiter_status": get_active_rate_limiter_status(),
     }

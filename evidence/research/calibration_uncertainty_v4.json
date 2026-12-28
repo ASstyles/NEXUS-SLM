@@ -1,0 +1,1495 @@
+{
+  "schema_version": "calibration_uncertainty_v4",
+  "generated_at_utc": "2026-12-28T05:34:46.453615+00:00",
+  "exposure_disclosure": "Calibrators fitted strictly on nat_cal (N=232) and/or ml_cal (N=46); evaluated on v5_multilingual_test (BENCHMARK_REPORTED_NOT_BLIND).",
+  "target_ece": 0.05,
+  "reliability_diagram_path": "evidence/research/calibration_reliability_v4.png",
+  "candidates": {
+    "ens_v3_30_hing_15_v2dual_15_muril_25_tr_15": {
+      "n_seeds": 5,
+      "s42_fitted_temperatures": {
+        "t_nat_mle": 0.7908,
+        "t_ml_mle": 0.785,
+        "t_ml_l2": 0.798,
+        "t_pool": 0.7896,
+        "t_shrink": 0.7857,
+        "t_tb": 0.8196
+      },
+      "pooled_cal_5fold_cv_nll_s42": {
+        "uncalibrated": 0.5856,
+        "temp_pooled": 0.5587,
+        "temp_bias_pooled": 0.5492,
+        "vector_pooled": 0.5479
+      },
+      "shift_sensitivity_nat_cal_temp_s42_ece_nll_brier": {
+        "nat_test": [
+          0.0278,
+          0.4192,
+          0.1752
+        ],
+        "unseen_org": [
+          0.1092,
+          0.7279,
+          0.3031
+        ],
+        "future_time": [
+          0.1105,
+          0.7152,
+          0.2935
+        ],
+        "ml_test": [
+          0.0791,
+          0.555,
+          0.2509
+        ]
+      },
+      "methods": {
+        "uncalibrated_blend": {
+          "ml_f1": {
+            "mean": 0.8076,
+            "std_sample": 0.0127
+          },
+          "ml_ece_15": {
+            "mean": 0.1503,
+            "std_sample": 0.0067
+          },
+          "ml_ece_adap10": {
+            "mean": 0.1478,
+            "std_sample": 0.0073
+          },
+          "ml_classwise_ece": {
+            "mean": 0.033,
+            "std_sample": 0.0013
+          },
+          "ml_brier": {
+            "mean": 0.2735,
+            "std_sample": 0.0073
+          },
+          "ml_nll": {
+            "mean": 0.6462,
+            "std_sample": 0.014
+          },
+          "ml_aurc": {
+            "mean": 0.0457,
+            "std_sample": 0.0037
+          },
+          "nat_ece_15": {
+            "mean": 0.0282,
+            "std_sample": 0.0045
+          },
+          "per_language_ece10_mean": {
+            "english": 0.2554,
+            "hindi": 0.1781,
+            "hinglish": 0.1195
+          },
+          "risk_coverage_s42": {
+            "100pct": {
+              "coverage_actual": 1.0,
+              "threshold_min_conf": 0.1976,
+              "accuracy": 0.8263,
+              "risk": 0.1737
+            },
+            "90pct": {
+              "coverage_actual": 0.9,
+              "threshold_min_conf": 0.3779,
+              "accuracy": 0.8655,
+              "risk": 0.1345
+            },
+            "80pct": {
+              "coverage_actual": 0.8,
+              "threshold_min_conf": 0.4542,
+              "accuracy": 0.9079,
+              "risk": 0.0921
+            },
+            "70pct": {
+              "coverage_actual": 0.7,
+              "threshold_min_conf": 0.5588,
+              "accuracy": 0.9398,
+              "risk": 0.0602
+            },
+            "60pct": {
+              "coverage_actual": 0.6,
+              "threshold_min_conf": 0.635,
+              "accuracy": 0.9649,
+              "risk": 0.0351
+            },
+            "50pct": {
+              "coverage_actual": 0.5,
+              "threshold_min_conf": 0.7125,
+              "accuracy": 0.9895,
+              "risk": 0.0105
+            }
+          },
+          "passes_g4_ml_ece_005": false
+        },
+        "temp_ml_cal_mle": {
+          "ml_f1": {
+            "mean": 0.8076,
+            "std_sample": 0.0127
+          },
+          "ml_ece_15": {
+            "mean": 0.0741,
+            "std_sample": 0.0124
+          },
+          "ml_ece_adap10": {
+            "mean": 0.0582,
+            "std_sample": 0.0105
+          },
+          "ml_classwise_ece": {
+            "mean": 0.0247,
+            "std_sample": 0.0016
+          },
+          "ml_brier": {
+            "mean": 0.2496,
+            "std_sample": 0.0076
+          },
+          "ml_nll": {
+            "mean": 0.5563,
+            "std_sample": 0.0117
+          },
+          "ml_aurc": {
+            "mean": 0.0444,
+            "std_sample": 0.0034
+          },
+          "nat_ece_15": {
+            "mean": 0.0282,
+            "std_sample": 0.0045
+          },
+          "per_language_ece10_mean": {
+            "english": 0.1908,
+            "hindi": 0.1001,
+            "hinglish": 0.0722
+          },
+          "risk_coverage_s42": {
+            "100pct": {
+              "coverage_actual": 1.0,
+              "threshold_min_conf": 0.2358,
+              "accuracy": 0.8263,
+              "risk": 0.1737
+            },
+            "90pct": {
+              "coverage_actual": 0.9,
+              "threshold_min_conf": 0.4595,
+              "accuracy": 0.8655,
+              "risk": 0.1345
+            },
+            "80pct": {
+              "coverage_actual": 0.8,
+              "threshold_min_conf": 0.5708,
+              "accuracy": 0.9079,
+              "risk": 0.0921
+            },
+            "70pct": {
+              "coverage_actual": 0.7,
+              "threshold_min_conf": 0.694,
+              "accuracy": 0.9398,
+              "risk": 0.0602
+            },
+            "60pct": {
+              "coverage_actual": 0.6,
+              "threshold_min_conf": 0.7791,
+              "accuracy": 0.9561,
+              "risk": 0.0439
+            },
+            "50pct": {
+              "coverage_actual": 0.5,
+              "threshold_min_conf": 0.8423,
+              "accuracy": 0.9895,
+              "risk": 0.0105
+            }
+          },
+          "passes_g4_ml_ece_005": false
+        },
+        "temp_ml_cal_l2": {
+          "ml_f1": {
+            "mean": 0.8076,
+            "std_sample": 0.0127
+          },
+          "ml_ece_15": {
+            "mean": 0.0778,
+            "std_sample": 0.0106
+          },
+          "ml_ece_adap10": {
+            "mean": 0.0612,
+            "std_sample": 0.0111
+          },
+          "ml_classwise_ece": {
+            "mean": 0.0252,
+            "std_sample": 0.0016
+          },
+          "ml_brier": {
+            "mean": 0.2505,
+            "std_sample": 0.0075
+          },
+          "ml_nll": {
+            "mean": 0.5603,
+            "std_sample": 0.0116
+          },
+          "ml_aurc": {
+            "mean": 0.0446,
+            "std_sample": 0.0033
+          },
+          "nat_ece_15": {
+            "mean": 0.0282,
+            "std_sample": 0.0045
+          },
+          "per_language_ece10_mean": {
+            "english": 0.1936,
+            "hindi": 0.1031,
+            "hinglish": 0.0718
+          },
+          "risk_coverage_s42": {
+            "100pct": {
+              "coverage_actual": 1.0,
+              "threshold_min_conf": 0.233,
+              "accuracy": 0.8263,
+              "risk": 0.1737
+            },
+            "90pct": {
+              "coverage_actual": 0.9,
+              "threshold_min_conf": 0.455,
+              "accuracy": 0.8655,
+              "risk": 0.1345
+            },
+            "80pct": {
+              "coverage_actual": 0.8,
+              "threshold_min_conf": 0.5659,
+              "accuracy": 0.9079,
+              "risk": 0.0921
+            },
+            "70pct": {
+              "coverage_actual": 0.7,
+              "threshold_min_conf": 0.6844,
+              "accuracy": 0.9398,
+              "risk": 0.0602
+            },
+            "60pct": {
+              "coverage_actual": 0.6,
+              "threshold_min_conf": 0.7708,
+              "accuracy": 0.9561,
+              "risk": 0.0439
+            },
+            "50pct": {
+              "coverage_actual": 0.5,
+              "threshold_min_conf": 0.8335,
+              "accuracy": 0.9895,
+              "risk": 0.0105
+            }
+          },
+          "passes_g4_ml_ece_005": false
+        },
+        "temp_nat_cal_only_shift": {
+          "ml_f1": {
+            "mean": 0.8076,
+            "std_sample": 0.0127
+          },
+          "ml_ece_15": {
+            "mean": 0.0757,
+            "std_sample": 0.0076
+          },
+          "ml_ece_adap10": {
+            "mean": 0.0634,
+            "std_sample": 0.0139
+          },
+          "ml_classwise_ece": {
+            "mean": 0.0248,
+            "std_sample": 0.0016
+          },
+          "ml_brier": {
+            "mean": 0.2503,
+            "std_sample": 0.0081
+          },
+          "ml_nll": {
+            "mean": 0.5595,
+            "std_sample": 0.0147
+          },
+          "ml_aurc": {
+            "mean": 0.0445,
+            "std_sample": 0.0034
+          },
+          "nat_ece_15": {
+            "mean": 0.0265,
+            "std_sample": 0.0054
+          },
+          "per_language_ece10_mean": {
+            "english": 0.1962,
+            "hindi": 0.1021,
+            "hinglish": 0.0669
+          },
+          "risk_coverage_s42": {
+            "100pct": {
+              "coverage_actual": 1.0,
+              "threshold_min_conf": 0.2346,
+              "accuracy": 0.8263,
+              "risk": 0.1737
+            },
+            "90pct": {
+              "coverage_actual": 0.9,
+              "threshold_min_conf": 0.4575,
+              "accuracy": 0.8655,
+              "risk": 0.1345
+            },
+            "80pct": {
+              "coverage_actual": 0.8,
+              "threshold_min_conf": 0.5686,
+              "accuracy": 0.9079,
+              "risk": 0.0921
+            },
+            "70pct": {
+              "coverage_actual": 0.7,
+              "threshold_min_conf": 0.6897,
+              "accuracy": 0.9398,
+              "risk": 0.0602
+            },
+            "60pct": {
+              "coverage_actual": 0.6,
+              "threshold_min_conf": 0.7754,
+              "accuracy": 0.9561,
+              "risk": 0.0439
+            },
+            "50pct": {
+              "coverage_actual": 0.5,
+              "threshold_min_conf": 0.8383,
+              "accuracy": 0.9895,
+              "risk": 0.0105
+            }
+          },
+          "passes_g4_ml_ece_005": false
+        },
+        "temp_pooled_nat_ml_cal": {
+          "ml_f1": {
+            "mean": 0.8076,
+            "std_sample": 0.0127
+          },
+          "ml_ece_15": {
+            "mean": 0.0713,
+            "std_sample": 0.0043
+          },
+          "ml_ece_adap10": {
+            "mean": 0.0627,
+            "std_sample": 0.014
+          },
+          "ml_classwise_ece": {
+            "mean": 0.0249,
+            "std_sample": 0.0017
+          },
+          "ml_brier": {
+            "mean": 0.2502,
+            "std_sample": 0.008
+          },
+          "ml_nll": {
+            "mean": 0.5588,
+            "std_sample": 0.0139
+          },
+          "ml_aurc": {
+            "mean": 0.0445,
+            "std_sample": 0.0033
+          },
+          "nat_ece_15": {
+            "mean": 0.0274,
+            "std_sample": 0.0043
+          },
+          "per_language_ece10_mean": {
+            "english": 0.1959,
+            "hindi": 0.1037,
+            "hinglish": 0.0679
+          },
+          "risk_coverage_s42": {
+            "100pct": {
+              "coverage_actual": 1.0,
+              "threshold_min_conf": 0.2348,
+              "accuracy": 0.8263,
+              "risk": 0.1737
+            },
+            "90pct": {
+              "coverage_actual": 0.9,
+              "threshold_min_conf": 0.4579,
+              "accuracy": 0.8655,
+              "risk": 0.1345
+            },
+            "80pct": {
+              "coverage_actual": 0.8,
+              "threshold_min_conf": 0.5691,
+              "accuracy": 0.9079,
+              "risk": 0.0921
+            },
+            "70pct": {
+              "coverage_actual": 0.7,
+              "threshold_min_conf": 0.6906,
+              "accuracy": 0.9398,
+              "risk": 0.0602
+            },
+            "60pct": {
+              "coverage_actual": 0.6,
+              "threshold_min_conf": 0.7762,
+              "accuracy": 0.9561,
+              "risk": 0.0439
+            },
+            "50pct": {
+              "coverage_actual": 0.5,
+              "threshold_min_conf": 0.8391,
+              "accuracy": 0.9895,
+              "risk": 0.0105
+            }
+          },
+          "passes_g4_ml_ece_005": false
+        },
+        "temp_shrink_ml_to_nat": {
+          "ml_f1": {
+            "mean": 0.8076,
+            "std_sample": 0.0127
+          },
+          "ml_ece_15": {
+            "mean": 0.0748,
+            "std_sample": 0.0103
+          },
+          "ml_ece_adap10": {
+            "mean": 0.0585,
+            "std_sample": 0.0105
+          },
+          "ml_classwise_ece": {
+            "mean": 0.0248,
+            "std_sample": 0.0018
+          },
+          "ml_brier": {
+            "mean": 0.2497,
+            "std_sample": 0.0076
+          },
+          "ml_nll": {
+            "mean": 0.5566,
+            "std_sample": 0.0119
+          },
+          "ml_aurc": {
+            "mean": 0.0445,
+            "std_sample": 0.0034
+          },
+          "nat_ece_15": {
+            "mean": 0.0265,
+            "std_sample": 0.0054
+          },
+          "per_language_ece10_mean": {
+            "english": 0.189,
+            "hindi": 0.1009,
+            "hinglish": 0.0738
+          },
+          "risk_coverage_s42": {
+            "100pct": {
+              "coverage_actual": 1.0,
+              "threshold_min_conf": 0.2357,
+              "accuracy": 0.8263,
+              "risk": 0.1737
+            },
+            "90pct": {
+              "coverage_actual": 0.9,
+              "threshold_min_conf": 0.4593,
+              "accuracy": 0.8655,
+              "risk": 0.1345
+            },
+            "80pct": {
+              "coverage_actual": 0.8,
+              "threshold_min_conf": 0.5705,
+              "accuracy": 0.9079,
+              "risk": 0.0921
+            },
+            "70pct": {
+              "coverage_actual": 0.7,
+              "threshold_min_conf": 0.6934,
+              "accuracy": 0.9398,
+              "risk": 0.0602
+            },
+            "60pct": {
+              "coverage_actual": 0.6,
+              "threshold_min_conf": 0.7786,
+              "accuracy": 0.9561,
+              "risk": 0.0439
+            },
+            "50pct": {
+              "coverage_actual": 0.5,
+              "threshold_min_conf": 0.8418,
+              "accuracy": 0.9895,
+              "risk": 0.0105
+            }
+          },
+          "passes_g4_ml_ece_005": false
+        },
+        "temp_bias_pooled_cal": {
+          "ml_f1": {
+            "mean": 0.8044,
+            "std_sample": 0.0171
+          },
+          "ml_ece_15": {
+            "mean": 0.0797,
+            "std_sample": 0.0073
+          },
+          "ml_ece_adap10": {
+            "mean": 0.0731,
+            "std_sample": 0.0044
+          },
+          "ml_classwise_ece": {
+            "mean": 0.0258,
+            "std_sample": 0.0013
+          },
+          "ml_brier": {
+            "mean": 0.2538,
+            "std_sample": 0.008
+          },
+          "ml_nll": {
+            "mean": 0.5724,
+            "std_sample": 0.014
+          },
+          "ml_aurc": {
+            "mean": 0.0453,
+            "std_sample": 0.0038
+          },
+          "nat_ece_15": {
+            "mean": 0.0274,
+            "std_sample": 0.0043
+          },
+          "per_language_ece10_mean": {
+            "english": 0.1858,
+            "hindi": 0.1067,
+            "hinglish": 0.0807
+          },
+          "risk_coverage_s42": {
+            "100pct": {
+              "coverage_actual": 1.0,
+              "threshold_min_conf": 0.2307,
+              "accuracy": 0.8263,
+              "risk": 0.1737
+            },
+            "90pct": {
+              "coverage_actual": 0.9,
+              "threshold_min_conf": 0.4305,
+              "accuracy": 0.8655,
+              "risk": 0.1345
+            },
+            "80pct": {
+              "coverage_actual": 0.8,
+              "threshold_min_conf": 0.5409,
+              "accuracy": 0.9145,
+              "risk": 0.0855
+            },
+            "70pct": {
+              "coverage_actual": 0.7,
+              "threshold_min_conf": 0.6637,
+              "accuracy": 0.9323,
+              "risk": 0.0677
+            },
+            "60pct": {
+              "coverage_actual": 0.6,
+              "threshold_min_conf": 0.7497,
+              "accuracy": 0.9649,
+              "risk": 0.0351
+            },
+            "50pct": {
+              "coverage_actual": 0.5,
+              "threshold_min_conf": 0.8226,
+              "accuracy": 0.9895,
+              "risk": 0.0105
+            }
+          },
+          "passes_g4_ml_ece_005": false
+        },
+        "vector_scaling_pooled_cal": {
+          "ml_f1": {
+            "mean": 0.8021,
+            "std_sample": 0.0121
+          },
+          "ml_ece_15": {
+            "mean": 0.1169,
+            "std_sample": 0.004
+          },
+          "ml_ece_adap10": {
+            "mean": 0.1069,
+            "std_sample": 0.007
+          },
+          "ml_classwise_ece": {
+            "mean": 0.0305,
+            "std_sample": 0.0015
+          },
+          "ml_brier": {
+            "mean": 0.2677,
+            "std_sample": 0.0075
+          },
+          "ml_nll": {
+            "mean": 0.6249,
+            "std_sample": 0.014
+          },
+          "ml_aurc": {
+            "mean": 0.0468,
+            "std_sample": 0.0038
+          },
+          "nat_ece_15": {
+            "mean": 0.0274,
+            "std_sample": 0.0043
+          },
+          "per_language_ece10_mean": {
+            "english": 0.2174,
+            "hindi": 0.145,
+            "hinglish": 0.0969
+          },
+          "risk_coverage_s42": {
+            "100pct": {
+              "coverage_actual": 1.0,
+              "threshold_min_conf": 0.2117,
+              "accuracy": 0.8158,
+              "risk": 0.1842
+            },
+            "90pct": {
+              "coverage_actual": 0.9,
+              "threshold_min_conf": 0.3995,
+              "accuracy": 0.8655,
+              "risk": 0.1345
+            },
+            "80pct": {
+              "coverage_actual": 0.8,
+              "threshold_min_conf": 0.4999,
+              "accuracy": 0.9079,
+              "risk": 0.0921
+            },
+            "70pct": {
+              "coverage_actual": 0.7,
+              "threshold_min_conf": 0.6031,
+              "accuracy": 0.9323,
+              "risk": 0.0677
+            },
+            "60pct": {
+              "coverage_actual": 0.6,
+              "threshold_min_conf": 0.6767,
+              "accuracy": 0.9649,
+              "risk": 0.0351
+            },
+            "50pct": {
+              "coverage_actual": 0.5,
+              "threshold_min_conf": 0.761,
+              "accuracy": 0.9895,
+              "risk": 0.0105
+            }
+          },
+          "passes_g4_ml_ece_005": false
+        },
+        "isotonic_top_pooled_cal": {
+          "ml_f1": {
+            "mean": 0.8044,
+            "std_sample": 0.0169
+          },
+          "ml_ece_15": {
+            "mean": 0.0727,
+            "std_sample": 0.0125
+          },
+          "ml_ece_adap10": {
+            "mean": 0.0683,
+            "std_sample": 0.0158
+          },
+          "ml_classwise_ece": {
+            "mean": 0.0241,
+            "std_sample": 0.0021
+          },
+          "ml_brier": {
+            "mean": 0.2575,
+            "std_sample": 0.0113
+          },
+          "ml_nll": {
+            "mean": 0.683,
+            "std_sample": 0.1872
+          },
+          "ml_aurc": {
+            "mean": 0.0488,
+            "std_sample": 0.0051
+          },
+          "nat_ece_15": {
+            "mean": 0.0274,
+            "std_sample": 0.0043
+          },
+          "per_language_ece10_mean": {
+            "english": 0.181,
+            "hindi": 0.1061,
+            "hinglish": 0.0744
+          },
+          "risk_coverage_s42": {
+            "100pct": {
+              "coverage_actual": 1.0,
+              "threshold_min_conf": 0.2264,
+              "accuracy": 0.8211,
+              "risk": 0.1789
+            },
+            "90pct": {
+              "coverage_actual": 0.9,
+              "threshold_min_conf": 0.3666,
+              "accuracy": 0.8596,
+              "risk": 0.1404
+            },
+            "80pct": {
+              "coverage_actual": 0.8,
+              "threshold_min_conf": 0.5,
+              "accuracy": 0.9079,
+              "risk": 0.0921
+            },
+            "70pct": {
+              "coverage_actual": 0.7,
+              "threshold_min_conf": 0.6667,
+              "accuracy": 0.9323,
+              "risk": 0.0677
+            },
+            "60pct": {
+              "coverage_actual": 0.6,
+              "threshold_min_conf": 0.8571,
+              "accuracy": 0.9561,
+              "risk": 0.0439
+            },
+            "50pct": {
+              "coverage_actual": 0.5,
+              "threshold_min_conf": 0.9189,
+              "accuracy": 1.0,
+              "risk": 0.0
+            }
+          },
+          "passes_g4_ml_ece_005": false
+        }
+      }
+    },
+    "ens_v3_40_muril_40_tfidf_20": {
+      "n_seeds": 5,
+      "s42_fitted_temperatures": {
+        "t_nat_mle": 0.7896,
+        "t_ml_mle": 0.7805,
+        "t_ml_l2": 0.7943,
+        "t_pool": 0.7876,
+        "t_shrink": 0.7817,
+        "t_tb": 0.82
+      },
+      "pooled_cal_5fold_cv_nll_s42": {
+        "uncalibrated": 0.5947,
+        "temp_pooled": 0.5711,
+        "temp_bias_pooled": 0.559,
+        "vector_pooled": 0.5543
+      },
+      "shift_sensitivity_nat_cal_temp_s42_ece_nll_brier": {
+        "nat_test": [
+          0.0342,
+          0.4387,
+          0.1808
+        ],
+        "unseen_org": [
+          0.1102,
+          0.7485,
+          0.3066
+        ],
+        "future_time": [
+          0.1262,
+          0.7334,
+          0.3064
+        ],
+        "ml_test": [
+          0.09,
+          0.5805,
+          0.2624
+        ]
+      },
+      "methods": {
+        "uncalibrated_blend": {
+          "ml_f1": {
+            "mean": 0.8118,
+            "std_sample": 0.024
+          },
+          "ml_ece_15": {
+            "mean": 0.1648,
+            "std_sample": 0.0218
+          },
+          "ml_ece_adap10": {
+            "mean": 0.1608,
+            "std_sample": 0.0224
+          },
+          "ml_classwise_ece": {
+            "mean": 0.0337,
+            "std_sample": 0.0016
+          },
+          "ml_brier": {
+            "mean": 0.2874,
+            "std_sample": 0.0139
+          },
+          "ml_nll": {
+            "mean": 0.6712,
+            "std_sample": 0.0263
+          },
+          "ml_aurc": {
+            "mean": 0.0505,
+            "std_sample": 0.0057
+          },
+          "nat_ece_15": {
+            "mean": 0.0298,
+            "std_sample": 0.0055
+          },
+          "per_language_ece10_mean": {
+            "english": 0.2621,
+            "hindi": 0.1927,
+            "hinglish": 0.1226
+          },
+          "risk_coverage_s42": {
+            "100pct": {
+              "coverage_actual": 1.0,
+              "threshold_min_conf": 0.2093,
+              "accuracy": 0.8211,
+              "risk": 0.1789
+            },
+            "90pct": {
+              "coverage_actual": 0.9,
+              "threshold_min_conf": 0.3672,
+              "accuracy": 0.8655,
+              "risk": 0.1345
+            },
+            "80pct": {
+              "coverage_actual": 0.8,
+              "threshold_min_conf": 0.4342,
+              "accuracy": 0.8816,
+              "risk": 0.1184
+            },
+            "70pct": {
+              "coverage_actual": 0.7,
+              "threshold_min_conf": 0.4866,
+              "accuracy": 0.9248,
+              "risk": 0.0752
+            },
+            "60pct": {
+              "coverage_actual": 0.6,
+              "threshold_min_conf": 0.5886,
+              "accuracy": 0.9474,
+              "risk": 0.0526
+            },
+            "50pct": {
+              "coverage_actual": 0.5,
+              "threshold_min_conf": 0.6878,
+              "accuracy": 0.9789,
+              "risk": 0.0211
+            }
+          },
+          "passes_g4_ml_ece_005": false
+        },
+        "temp_ml_cal_mle": {
+          "ml_f1": {
+            "mean": 0.8118,
+            "std_sample": 0.024
+          },
+          "ml_ece_15": {
+            "mean": 0.0895,
+            "std_sample": 0.0237
+          },
+          "ml_ece_adap10": {
+            "mean": 0.081,
+            "std_sample": 0.0188
+          },
+          "ml_classwise_ece": {
+            "mean": 0.0248,
+            "std_sample": 0.0017
+          },
+          "ml_brier": {
+            "mean": 0.2613,
+            "std_sample": 0.0168
+          },
+          "ml_nll": {
+            "mean": 0.5816,
+            "std_sample": 0.0264
+          },
+          "ml_aurc": {
+            "mean": 0.0492,
+            "std_sample": 0.0054
+          },
+          "nat_ece_15": {
+            "mean": 0.0298,
+            "std_sample": 0.0055
+          },
+          "per_language_ece10_mean": {
+            "english": 0.2056,
+            "hindi": 0.1173,
+            "hinglish": 0.0647
+          },
+          "risk_coverage_s42": {
+            "100pct": {
+              "coverage_actual": 1.0,
+              "threshold_min_conf": 0.2495,
+              "accuracy": 0.8211,
+              "risk": 0.1789
+            },
+            "90pct": {
+              "coverage_actual": 0.9,
+              "threshold_min_conf": 0.4437,
+              "accuracy": 0.8596,
+              "risk": 0.1404
+            },
+            "80pct": {
+              "coverage_actual": 0.8,
+              "threshold_min_conf": 0.5187,
+              "accuracy": 0.8947,
+              "risk": 0.1053
+            },
+            "70pct": {
+              "coverage_actual": 0.7,
+              "threshold_min_conf": 0.611,
+              "accuracy": 0.9248,
+              "risk": 0.0752
+            },
+            "60pct": {
+              "coverage_actual": 0.6,
+              "threshold_min_conf": 0.736,
+              "accuracy": 0.9561,
+              "risk": 0.0439
+            },
+            "50pct": {
+              "coverage_actual": 0.5,
+              "threshold_min_conf": 0.8221,
+              "accuracy": 0.9895,
+              "risk": 0.0105
+            }
+          },
+          "passes_g4_ml_ece_005": false
+        },
+        "temp_ml_cal_l2": {
+          "ml_f1": {
+            "mean": 0.8118,
+            "std_sample": 0.024
+          },
+          "ml_ece_15": {
+            "mean": 0.0922,
+            "std_sample": 0.0187
+          },
+          "ml_ece_adap10": {
+            "mean": 0.0846,
+            "std_sample": 0.0191
+          },
+          "ml_classwise_ece": {
+            "mean": 0.0252,
+            "std_sample": 0.0022
+          },
+          "ml_brier": {
+            "mean": 0.2624,
+            "std_sample": 0.0165
+          },
+          "ml_nll": {
+            "mean": 0.5858,
+            "std_sample": 0.0261
+          },
+          "ml_aurc": {
+            "mean": 0.0493,
+            "std_sample": 0.0055
+          },
+          "nat_ece_15": {
+            "mean": 0.0298,
+            "std_sample": 0.0055
+          },
+          "per_language_ece10_mean": {
+            "english": 0.2142,
+            "hindi": 0.1204,
+            "hinglish": 0.0667
+          },
+          "risk_coverage_s42": {
+            "100pct": {
+              "coverage_actual": 1.0,
+              "threshold_min_conf": 0.2464,
+              "accuracy": 0.8211,
+              "risk": 0.1789
+            },
+            "90pct": {
+              "coverage_actual": 0.9,
+              "threshold_min_conf": 0.439,
+              "accuracy": 0.8596,
+              "risk": 0.1404
+            },
+            "80pct": {
+              "coverage_actual": 0.8,
+              "threshold_min_conf": 0.5116,
+              "accuracy": 0.8882,
+              "risk": 0.1118
+            },
+            "70pct": {
+              "coverage_actual": 0.7,
+              "threshold_min_conf": 0.6003,
+              "accuracy": 0.9248,
+              "risk": 0.0752
+            },
+            "60pct": {
+              "coverage_actual": 0.6,
+              "threshold_min_conf": 0.727,
+              "accuracy": 0.9561,
+              "risk": 0.0439
+            },
+            "50pct": {
+              "coverage_actual": 0.5,
+              "threshold_min_conf": 0.8137,
+              "accuracy": 0.9895,
+              "risk": 0.0105
+            }
+          },
+          "passes_g4_ml_ece_005": false
+        },
+        "temp_nat_cal_only_shift": {
+          "ml_f1": {
+            "mean": 0.8118,
+            "std_sample": 0.024
+          },
+          "ml_ece_15": {
+            "mean": 0.0953,
+            "std_sample": 0.0194
+          },
+          "ml_ece_adap10": {
+            "mean": 0.0873,
+            "std_sample": 0.0223
+          },
+          "ml_classwise_ece": {
+            "mean": 0.0255,
+            "std_sample": 0.0017
+          },
+          "ml_brier": {
+            "mean": 0.2624,
+            "std_sample": 0.0173
+          },
+          "ml_nll": {
+            "mean": 0.5861,
+            "std_sample": 0.0303
+          },
+          "ml_aurc": {
+            "mean": 0.0493,
+            "std_sample": 0.0055
+          },
+          "nat_ece_15": {
+            "mean": 0.0293,
+            "std_sample": 0.0069
+          },
+          "per_language_ece10_mean": {
+            "english": 0.2065,
+            "hindi": 0.119,
+            "hinglish": 0.0683
+          },
+          "risk_coverage_s42": {
+            "100pct": {
+              "coverage_actual": 1.0,
+              "threshold_min_conf": 0.2474,
+              "accuracy": 0.8211,
+              "risk": 0.1789
+            },
+            "90pct": {
+              "coverage_actual": 0.9,
+              "threshold_min_conf": 0.4406,
+              "accuracy": 0.8596,
+              "risk": 0.1404
+            },
+            "80pct": {
+              "coverage_actual": 0.8,
+              "threshold_min_conf": 0.5138,
+              "accuracy": 0.8947,
+              "risk": 0.1053
+            },
+            "70pct": {
+              "coverage_actual": 0.7,
+              "threshold_min_conf": 0.6039,
+              "accuracy": 0.9248,
+              "risk": 0.0752
+            },
+            "60pct": {
+              "coverage_actual": 0.6,
+              "threshold_min_conf": 0.7301,
+              "accuracy": 0.9561,
+              "risk": 0.0439
+            },
+            "50pct": {
+              "coverage_actual": 0.5,
+              "threshold_min_conf": 0.8165,
+              "accuracy": 0.9895,
+              "risk": 0.0105
+            }
+          },
+          "passes_g4_ml_ece_005": false
+        },
+        "temp_pooled_nat_ml_cal": {
+          "ml_f1": {
+            "mean": 0.8118,
+            "std_sample": 0.024
+          },
+          "ml_ece_15": {
+            "mean": 0.0905,
+            "std_sample": 0.0178
+          },
+          "ml_ece_adap10": {
+            "mean": 0.0864,
+            "std_sample": 0.022
+          },
+          "ml_classwise_ece": {
+            "mean": 0.0254,
+            "std_sample": 0.0018
+          },
+          "ml_brier": {
+            "mean": 0.2621,
+            "std_sample": 0.0172
+          },
+          "ml_nll": {
+            "mean": 0.5851,
+            "std_sample": 0.0295
+          },
+          "ml_aurc": {
+            "mean": 0.0493,
+            "std_sample": 0.0055
+          },
+          "nat_ece_15": {
+            "mean": 0.0306,
+            "std_sample": 0.0065
+          },
+          "per_language_ece10_mean": {
+            "english": 0.2055,
+            "hindi": 0.118,
+            "hinglish": 0.0639
+          },
+          "risk_coverage_s42": {
+            "100pct": {
+              "coverage_actual": 1.0,
+              "threshold_min_conf": 0.2479,
+              "accuracy": 0.8211,
+              "risk": 0.1789
+            },
+            "90pct": {
+              "coverage_actual": 0.9,
+              "threshold_min_conf": 0.4413,
+              "accuracy": 0.8596,
+              "risk": 0.1404
+            },
+            "80pct": {
+              "coverage_actual": 0.8,
+              "threshold_min_conf": 0.5148,
+              "accuracy": 0.8947,
+              "risk": 0.1053
+            },
+            "70pct": {
+              "coverage_actual": 0.7,
+              "threshold_min_conf": 0.6055,
+              "accuracy": 0.9248,
+              "risk": 0.0752
+            },
+            "60pct": {
+              "coverage_actual": 0.6,
+              "threshold_min_conf": 0.7314,
+              "accuracy": 0.9561,
+              "risk": 0.0439
+            },
+            "50pct": {
+              "coverage_actual": 0.5,
+              "threshold_min_conf": 0.8178,
+              "accuracy": 0.9895,
+              "risk": 0.0105
+            }
+          },
+          "passes_g4_ml_ece_005": false
+        },
+        "temp_shrink_ml_to_nat": {
+          "ml_f1": {
+            "mean": 0.8118,
+            "std_sample": 0.024
+          },
+          "ml_ece_15": {
+            "mean": 0.0915,
+            "std_sample": 0.0192
+          },
+          "ml_ece_adap10": {
+            "mean": 0.0815,
+            "std_sample": 0.0189
+          },
+          "ml_classwise_ece": {
+            "mean": 0.0249,
+            "std_sample": 0.0017
+          },
+          "ml_brier": {
+            "mean": 0.2614,
+            "std_sample": 0.0169
+          },
+          "ml_nll": {
+            "mean": 0.5821,
+            "std_sample": 0.0269
+          },
+          "ml_aurc": {
+            "mean": 0.0493,
+            "std_sample": 0.0055
+          },
+          "nat_ece_15": {
+            "mean": 0.0293,
+            "std_sample": 0.0069
+          },
+          "per_language_ece10_mean": {
+            "english": 0.206,
+            "hindi": 0.118,
+            "hinglish": 0.068
+          },
+          "risk_coverage_s42": {
+            "100pct": {
+              "coverage_actual": 1.0,
+              "threshold_min_conf": 0.2492,
+              "accuracy": 0.8211,
+              "risk": 0.1789
+            },
+            "90pct": {
+              "coverage_actual": 0.9,
+              "threshold_min_conf": 0.4433,
+              "accuracy": 0.8596,
+              "risk": 0.1404
+            },
+            "80pct": {
+              "coverage_actual": 0.8,
+              "threshold_min_conf": 0.518,
+              "accuracy": 0.8947,
+              "risk": 0.1053
+            },
+            "70pct": {
+              "coverage_actual": 0.7,
+              "threshold_min_conf": 0.6101,
+              "accuracy": 0.9248,
+              "risk": 0.0752
+            },
+            "60pct": {
+              "coverage_actual": 0.6,
+              "threshold_min_conf": 0.7353,
+              "accuracy": 0.9561,
+              "risk": 0.0439
+            },
+            "50pct": {
+              "coverage_actual": 0.5,
+              "threshold_min_conf": 0.8213,
+              "accuracy": 0.9895,
+              "risk": 0.0105
+            }
+          },
+          "passes_g4_ml_ece_005": false
+        },
+        "temp_bias_pooled_cal": {
+          "ml_f1": {
+            "mean": 0.8145,
+            "std_sample": 0.0232
+          },
+          "ml_ece_15": {
+            "mean": 0.1018,
+            "std_sample": 0.0182
+          },
+          "ml_ece_adap10": {
+            "mean": 0.089,
+            "std_sample": 0.0224
+          },
+          "ml_classwise_ece": {
+            "mean": 0.0274,
+            "std_sample": 0.0019
+          },
+          "ml_brier": {
+            "mean": 0.2659,
+            "std_sample": 0.0165
+          },
+          "ml_nll": {
+            "mean": 0.5988,
+            "std_sample": 0.0287
+          },
+          "ml_aurc": {
+            "mean": 0.0495,
+            "std_sample": 0.006
+          },
+          "nat_ece_15": {
+            "mean": 0.0306,
+            "std_sample": 0.0065
+          },
+          "per_language_ece10_mean": {
+            "english": 0.2109,
+            "hindi": 0.1318,
+            "hinglish": 0.074
+          },
+          "risk_coverage_s42": {
+            "100pct": {
+              "coverage_actual": 1.0,
+              "threshold_min_conf": 0.2323,
+              "accuracy": 0.8368,
+              "risk": 0.1632
+            },
+            "90pct": {
+              "coverage_actual": 0.9,
+              "threshold_min_conf": 0.4162,
+              "accuracy": 0.8772,
+              "risk": 0.1228
+            },
+            "80pct": {
+              "coverage_actual": 0.8,
+              "threshold_min_conf": 0.5099,
+              "accuracy": 0.9013,
+              "risk": 0.0987
+            },
+            "70pct": {
+              "coverage_actual": 0.7,
+              "threshold_min_conf": 0.5835,
+              "accuracy": 0.9173,
+              "risk": 0.0827
+            },
+            "60pct": {
+              "coverage_actual": 0.6,
+              "threshold_min_conf": 0.7024,
+              "accuracy": 0.9561,
+              "risk": 0.0439
+            },
+            "50pct": {
+              "coverage_actual": 0.5,
+              "threshold_min_conf": 0.8063,
+              "accuracy": 0.9789,
+              "risk": 0.0211
+            }
+          },
+          "passes_g4_ml_ece_005": false
+        },
+        "vector_scaling_pooled_cal": {
+          "ml_f1": {
+            "mean": 0.8082,
+            "std_sample": 0.0261
+          },
+          "ml_ece_15": {
+            "mean": 0.1347,
+            "std_sample": 0.0256
+          },
+          "ml_ece_adap10": {
+            "mean": 0.1288,
+            "std_sample": 0.0222
+          },
+          "ml_classwise_ece": {
+            "mean": 0.0314,
+            "std_sample": 0.0012
+          },
+          "ml_brier": {
+            "mean": 0.2807,
+            "std_sample": 0.0148
+          },
+          "ml_nll": {
+            "mean": 0.6509,
+            "std_sample": 0.0277
+          },
+          "ml_aurc": {
+            "mean": 0.0513,
+            "std_sample": 0.0066
+          },
+          "nat_ece_15": {
+            "mean": 0.0306,
+            "std_sample": 0.0065
+          },
+          "per_language_ece10_mean": {
+            "english": 0.2447,
+            "hindi": 0.1778,
+            "hinglish": 0.0971
+          },
+          "risk_coverage_s42": {
+            "100pct": {
+              "coverage_actual": 1.0,
+              "threshold_min_conf": 0.2062,
+              "accuracy": 0.8316,
+              "risk": 0.1684
+            },
+            "90pct": {
+              "coverage_actual": 0.9,
+              "threshold_min_conf": 0.3889,
+              "accuracy": 0.8713,
+              "risk": 0.1287
+            },
+            "80pct": {
+              "coverage_actual": 0.8,
+              "threshold_min_conf": 0.4663,
+              "accuracy": 0.9079,
+              "risk": 0.0921
+            },
+            "70pct": {
+              "coverage_actual": 0.7,
+              "threshold_min_conf": 0.5274,
+              "accuracy": 0.9098,
+              "risk": 0.0902
+            },
+            "60pct": {
+              "coverage_actual": 0.6,
+              "threshold_min_conf": 0.6248,
+              "accuracy": 0.9474,
+              "risk": 0.0526
+            },
+            "50pct": {
+              "coverage_actual": 0.5,
+              "threshold_min_conf": 0.7408,
+              "accuracy": 0.9684,
+              "risk": 0.0316
+            }
+          },
+          "passes_g4_ml_ece_005": false
+        },
+        "isotonic_top_pooled_cal": {
+          "ml_f1": {
+            "mean": 0.7915,
+            "std_sample": 0.0328
+          },
+          "ml_ece_15": {
+            "mean": 0.0798,
+            "std_sample": 0.0195
+          },
+          "ml_ece_adap10": {
+            "mean": 0.0765,
+            "std_sample": 0.0262
+          },
+          "ml_classwise_ece": {
+            "mean": 0.0244,
+            "std_sample": 0.0009
+          },
+          "ml_brier": {
+            "mean": 0.2722,
+            "std_sample": 0.0193
+          },
+          "ml_nll": {
+            "mean": 0.6885,
+            "std_sample": 0.1418
+          },
+          "ml_aurc": {
+            "mean": 0.0546,
+            "std_sample": 0.0038
+          },
+          "nat_ece_15": {
+            "mean": 0.0306,
+            "std_sample": 0.0065
+          },
+          "per_language_ece10_mean": {
+            "english": 0.1711,
+            "hindi": 0.1052,
+            "hinglish": 0.0596
+          },
+          "risk_coverage_s42": {
+            "100pct": {
+              "coverage_actual": 1.0,
+              "threshold_min_conf": 0.2157,
+              "accuracy": 0.8105,
+              "risk": 0.1895
+            },
+            "90pct": {
+              "coverage_actual": 0.9,
+              "threshold_min_conf": 0.4187,
+              "accuracy": 0.8596,
+              "risk": 0.1404
+            },
+            "80pct": {
+              "coverage_actual": 0.8,
+              "threshold_min_conf": 0.6667,
+              "accuracy": 0.8816,
+              "risk": 0.1184
+            },
+            "70pct": {
+              "coverage_actual": 0.7,
+              "threshold_min_conf": 0.6667,
+              "accuracy": 0.9023,
+              "risk": 0.0977
+            },
+            "60pct": {
+              "coverage_actual": 0.6,
+              "threshold_min_conf": 0.6667,
+              "accuracy": 0.9474,
+              "risk": 0.0526
+            },
+            "50pct": {
+              "coverage_actual": 0.5,
+              "threshold_min_conf": 0.9189,
+              "accuracy": 0.9579,
+              "risk": 0.0421
+            }
+          },
+          "passes_g4_ml_ece_005": false
+        }
+      }
+    }
+  }
+}

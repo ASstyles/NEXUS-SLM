@@ -105,3 +105,19 @@ def test_detects_missing_evidence_bad_sha_and_staleness(tmp_path: Path) -> None:
     assert any("SHA-256 mismatch" in e for e in res["errors"])
     assert any("not found" in e for e in res["errors"])
     assert len(res["warnings"]) == 9
+
+
+@pytest.mark.unit
+def test_safety_gate_follows_configured_evidence_path_dynamically(tmp_path: Path) -> None:
+    mp = _make_repo(tmp_path, status="COMPLETE_VERIFIED")
+    # Remove legacy v2 file and place a newer v4 report at configured evidence_path
+    (tmp_path / "evidence" / "safety_eval" / "safety_tier_eval_report_v2.json").unlink()
+    v4 = tmp_path / "evidence" / "safety_eval" / "safety_tier_eval_report_v4.json"
+    v4.write_text(json.dumps({"blind_independent_evaluation_completed": False}), encoding="utf-8")
+    d = json.loads(mp.read_text(encoding="utf-8"))
+    d["gates"]["safety_and_security"]["evidence_path"] = "evidence/safety_eval/safety_tier_eval_report_v4.json"
+    d["gates"]["safety_and_security"]["expected_sha256_lf"] = _sha_lf(v4)
+    mp.write_text(json.dumps(d), encoding="utf-8")
+    res = validate_final_readiness(mp, repo_root=tmp_path, strict=True, now_utc=datetime(2026, 12, 27, 19, 0, tzinfo=timezone.utc))
+    assert res["valid"] is False
+    assert any("safety_tier_eval_report_v4.json" in e for e in res["errors"])

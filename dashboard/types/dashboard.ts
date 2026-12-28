@@ -406,6 +406,54 @@ export interface PilotMetricsSummary {
   };
 }
 
+export interface CalibratedEnsembleV3Summary {
+  exposure_disclosure?: string;
+  target_multilingual_macro_f1?: number;
+  val_selected_multiseed_winner?: string;
+  candidates?: Record<string, {
+    n_seeds?: number;
+    ml_test_macro_f1?: { mean?: number; std_sample?: number };
+    ml_test_ece?: { mean?: number; std_sample?: number };
+    nat_test_macro_f1?: { mean?: number; std_sample?: number };
+  }>;
+}
+
+export interface Onnx3WayLatencyV4Summary {
+  ensembles_end_to_end_with_policy_and_json?: Record<string, {
+    p50_ms?: number;
+    p95_ms?: number;
+    p99_ms?: number;
+    passes_g6_cpu_150ms?: boolean;
+    ml_test_macro_f1_s42?: number;
+  }>;
+}
+
+export interface CommercialRightsLedgerSummary {
+  overall_commercial_status?: string;
+  legal_review_completed?: boolean;
+  real_public_hi_hg_in_commercial_subset?: number;
+  totals?: {
+    excluded_non_commercial_sharealike?: number;
+    excluded_license_unverified?: number;
+  };
+}
+
+export interface SafetyTierEvalV3Summary {
+  blind_independent_evaluation_completed?: boolean;
+  tiers?: Array<{
+    tier?: string;
+    total_cases?: number;
+    summary?: {
+      tp?: number;
+      fn?: number;
+      fp?: number;
+      tn?: number;
+      critical_risk_recall?: number;
+      false_positive_rate?: number | null;
+    };
+  }>;
+}
+
 export interface EvalSummary {
   canonical_v4_heuristic?: HeuristicCanonicalReport | null;
   canonical_v3_heuristic?: HeuristicCanonicalReport | null;
@@ -475,6 +523,10 @@ export interface EvalSummary {
     ladder_summary?: Record<string, ResearchV5LadderRow>;
   } | null;
   safety_red_team_v5?: SafetyRedTeamV5Summary | null;
+  calibrated_ensemble_v3?: CalibratedEnsembleV3Summary | null;
+  safety_tier_eval_v3?: SafetyTierEvalV3Summary | null;
+  onnx_3way_ensemble_latency_v4?: Onnx3WayLatencyV4Summary | null;
+  commercial_rights_ledger?: CommercialRightsLedgerSummary | null;
   pilot_metrics?: PilotMetricsSummary | null;
   manifest_integrity?: {
     verified?: boolean;

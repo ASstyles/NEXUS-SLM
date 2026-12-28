@@ -16,6 +16,7 @@ from __future__ import annotations
 import hashlib
 import json
 import math
+import re
 import threading
 from dataclasses import dataclass
 from pathlib import Path
@@ -26,11 +27,50 @@ from src.utils.security import normalize_for_safety_scan
 
 logger = get_logger(__name__)
 
+_ELONGATED_ASCII_RE = re.compile(r"([a-z])\1{2,}")
+_INFORMAL_TOKEN_MAP: Dict[str, str] = {
+    "wanna": "want to",
+    "gonna": "going to",
+    "imma": "i am going to",
+    "dont": "do not",
+    "cant": "cannot",
+    "wont": "will not",
+    "didnt": "did not",
+    "wasnt": "was not",
+    "isnt": "is not",
+    "havent": "have not",
+    "doesnt": "does not",
+    "u": "you",
+    "ur": "your",
+    "r": "are",
+    "smone": "someone",
+    "smbody": "somebody",
+    "unkwn": "unknown",
+    "nhi": "nahi",
+    "kr": "kar",
+    "krna": "karna",
+    "rha": "raha",
+    "rhi": "rahi",
+    "plz": "please",
+    "pls": "please",
+    "yr": "yaar",
+}
+_ASCII_WORD_RE = re.compile(r"\b[a-z]{1,20}\b")
+
+
+def normalize_text_for_risk_scoring(text: str) -> str:
+    """Apply homoglyph, elongation, and informal contraction folding on a scan-only copy."""
+    norm = normalize_for_safety_scan(text.strip()).lower()
+    if not norm:
+        return ""
+    norm = _ELONGATED_ASCII_RE.sub(r"\1\1", norm)
+    return _ASCII_WORD_RE.sub(lambda m: _INFORMAL_TOKEN_MAP.get(m.group(0), m.group(0)), norm)
+
 DEFAULT_SEED_CORPUS_PATH = (
     Path(__file__).resolve().parents[2] / "data" / "safety_eval" / "layer_b_train_seed.jsonl"
 )
 
-MODEL_VERSION = "layer_b_tfidf_lr_v1_synthetic_seed"
+MODEL_VERSION = "layer_b_tfidf_lr_v2_synthetic_seed_norm"
 
 # Mapping from Layer B predicted risk label -> canonical NEXUS-SLM reason code & safety tier
 RISK_LABEL_TO_REASON: Dict[str, Tuple[str, str, str]] = {
@@ -127,7 +167,7 @@ class SemanticRiskDetector:
                     if not line.strip():
                         continue
                     row = json.loads(line)
-                    txt = normalize_for_safety_scan(str(row.get("text", "")).strip()).lower()
+                    txt = normalize_text_for_risk_scoring(str(row.get("text", "")))
                     lbl = str(row.get("risk_label", "")).strip()
                     if txt and lbl:
                         texts.append(txt)
@@ -215,7 +255,7 @@ class SemanticRiskDetector:
             )
 
         try:
-            norm = normalize_for_safety_scan(text.strip()).lower()
+            norm = normalize_text_for_risk_scoring(text)
             if not norm:
                 return SemanticRiskResult(
                     is_risk=True,
