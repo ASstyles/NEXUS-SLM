@@ -8,7 +8,9 @@ from typing import Optional
 
 # Regex patterns for sensitive PII identification
 EMAIL_REGEX = re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,7}\b")
-INTL_PHONE_REGEX = re.compile(r"(?<!\d)\+\d{1,3}[-\s]?\d{10}\b")
+INTL_PHONE_REGEX = re.compile(
+    r"(?<!\d)\+\d{1,3}[-.\s]?(?:\d{10}|\d{3}[-.\s]\d{3}[-.\s]\d{4}|\d{5}[-.\s]\d{5})\b"
+)
 PHONE_REGEX = re.compile(r"(?:\+91[\-\s]?)?[6-9]\d{9}\b|\b(?:\d{3}[-\s]?\d{3}[-\s]?\d{4})\b")
 CARD_REGEX = re.compile(r"\b(?:\d{4}[-\s]?){3}\d{4}\b|\b\d{16}\b")
 PAN_REGEX = re.compile(r"\b[A-Z]{5}\d{4}[A-Z]\b")

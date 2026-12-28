@@ -726,6 +726,46 @@ export default function Dashboard() {
                   {evalSummary?.pilot_metrics?.live_pilot_observations?.production_tickets_ingested ?? 0} live tickets • {evalSummary?.pilot_metrics?.live_pilot_observations?.observation_days_elapsed ?? 0} observation days
                 </div>
               </div>
+
+              <div className="glass-panel" style={{ padding: '18px' }}>
+                <div style={{ fontSize: '0.72rem', textTransform: 'uppercase', color: '#a78bfa', fontWeight: 700, marginBottom: '6px' }}>
+                  Benchmark (Not Blind) • 5-Seed Ensemble
+                </div>
+                <div style={{ fontSize: '1.35rem', fontWeight: 700, color: '#f8fafc' }}>
+                  {evalSummary?.calibrated_ensemble_v3?.candidates?.ens_v3_40_muril_40_tfidf_20?.ml_test_macro_f1?.mean != null
+                    ? `${Number(evalSummary.calibrated_ensemble_v3.candidates.ens_v3_40_muril_40_tfidf_20.ml_test_macro_f1.mean).toFixed(4)} ± ${Number(evalSummary.calibrated_ensemble_v3.candidates.ens_v3_40_muril_40_tfidf_20.ml_test_macro_f1.std_sample ?? 0).toFixed(4)}`
+                    : 'Unavailable'}
+                </div>
+                <div style={{ fontSize: '0.76rem', color: 'var(--text-muted)', marginTop: '4px' }}>
+                  Target &gt;= {Number(evalSummary?.calibrated_ensemble_v3?.target_multilingual_macro_f1 ?? 0.85).toFixed(2)} • ECE {evalSummary?.calibrated_ensemble_v3?.candidates?.ens_v3_40_muril_40_tfidf_20?.ml_test_ece?.mean != null ? Number(evalSummary.calibrated_ensemble_v3.candidates.ens_v3_40_muril_40_tfidf_20.ml_test_ece.mean).toFixed(4) : '—'} (&lt;=0.05)
+                </div>
+              </div>
+
+              <div className="glass-panel" style={{ padding: '18px' }}>
+                <div style={{ fontSize: '0.72rem', textTransform: 'uppercase', color: '#fb923c', fontWeight: 700, marginBottom: '6px' }}>
+                  Measured CPU • 3-Way ONNX FP32
+                </div>
+                <div style={{ fontSize: '1.35rem', fontWeight: 700, color: '#f8fafc' }}>
+                  {evalSummary?.onnx_3way_ensemble_latency_v4?.ensembles_end_to_end_with_policy_and_json?.['v3_40_muril_40_tfidf_20__fp32__sequential']?.p95_ms != null
+                    ? `${Number(evalSummary.onnx_3way_ensemble_latency_v4.ensembles_end_to_end_with_policy_and_json['v3_40_muril_40_tfidf_20__fp32__sequential'].p95_ms).toFixed(1)} ms P95`
+                    : 'Unavailable'}
+                </div>
+                <div style={{ fontSize: '0.76rem', color: 'var(--text-muted)', marginTop: '4px' }}>
+                  G6 target &lt;= 150 ms • {evalSummary?.onnx_3way_ensemble_latency_v4?.ensembles_end_to_end_with_policy_and_json?.['v3_40_muril_40_tfidf_20__fp32__sequential']?.passes_g6_cpu_150ms ? 'PASS' : 'FAIL / Pending'}
+                </div>
+              </div>
+
+              <div className="glass-panel" style={{ padding: '18px' }}>
+                <div style={{ fontSize: '0.72rem', textTransform: 'uppercase', color: '#f472b6', fontWeight: 700, marginBottom: '6px' }}>
+                  Commercial Rights • Legal Pending
+                </div>
+                <div style={{ fontSize: '1.35rem', fontWeight: 700, color: '#f8fafc' }}>
+                  {evalSummary?.commercial_rights_ledger?.overall_commercial_status ?? 'RESEARCH_ONLY'}
+                </div>
+                <div style={{ fontSize: '0.76rem', color: 'var(--text-muted)', marginTop: '4px' }}>
+                  Legal sign-off: {evalSummary?.commercial_rights_ledger?.legal_review_completed ? 'COMPLETE' : 'PENDING'} • HI/HG commercial: {evalSummary?.commercial_rights_ledger?.real_public_hi_hg_in_commercial_subset ?? 0}
+                </div>
+              </div>
             </div>
           </div>
         )}

@@ -281,3 +281,19 @@ def test_models_fetch_rejects_non_https_urls(tmp_path):
     for bad_url in ("file:///etc/passwd", "http://example.com/weights.bin"):
         with pytest.raises(ValueError, match="Blocked non-HTTPS"):
             download_and_verify_url(bad_url, tmp_path / "out.bin", "0" * 64)
+
+
+def test_sanitize_pii_handles_spaced_and_dashed_intl_phones():
+    """International phones must redact as PHONE_REDACTED (never mis-tagged as Aadhaar)."""
+    from src.utils.security import sanitize_pii
+
+    for sample in (
+        "Call me on +91 98765 43210 right away",
+        "Reach us at +91-98765-43210 for refund",
+        "US number is +1-555-123-4567 please",
+        "Compact +919876543210 works",
+    ):
+        red = sanitize_pii(sample)
+        assert "[PHONE_REDACTED]" in red, f"Missed phone in: {sample!r} -> {red!r}"
+        assert "[AADHAAR_REDACTED]" not in red, f"Mis-tagged Aadhaar in: {sample!r} -> {red!r}"
+        assert "98765" not in red and "555-123-4567" not in red

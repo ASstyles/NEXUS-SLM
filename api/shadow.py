@@ -114,6 +114,11 @@ class ShadowQARosterRegisterRequest(BaseModel):
     review_sla_hours: int = Field(default=24, ge=1, le=168)
 
 
+class ShadowQARosterRevokeRequest(BaseModel):
+    reviewer_id: str = Field(..., min_length=3, max_length=64)
+    reason: str = Field(default="access_revoked", max_length=240)
+
+
 class ShadowPurgeRequest(BaseModel):
     retention_days: int = Field(default=30, ge=1, le=3650)
 
@@ -320,6 +325,20 @@ async def shadow_roster_status():
     pipeline = get_shadow_pipeline()
     roster = ShadowQARoster(pipeline.db_path.parent / "qa_roster.sqlite3")
     return roster.get_roster_summary()
+
+
+@router.post(
+    "/roster/revoke",
+    summary="Revoke an operational QA reviewer token (admin protected)",
+    dependencies=[Depends(verify_admin_access)],
+)
+async def shadow_roster_revoke(req: ShadowQARosterRevokeRequest):
+    pipeline = get_shadow_pipeline()
+    roster = ShadowQARoster(pipeline.db_path.parent / "qa_roster.sqlite3")
+    try:
+        return roster.revoke_reviewer(reviewer_id=req.reviewer_id, reason=req.reason)
+    except ValueError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
 
 
 @router.get(

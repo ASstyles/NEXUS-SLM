@@ -219,11 +219,26 @@ def validate_final_readiness(
         if gates["model_promotion"].get("status") == "COMPLETE_VERIFIED" and not promoted_neural:
             errors.append("model_promotion: CANNOT be COMPLETE_VERIFIED with 0 promoted neural models")
 
-    safety_p = repo_root / "evidence" / "safety_eval" / "safety_tier_eval_report_v2.json"
-    if "safety_and_security" in gates and safety_p.is_file():
-        srep = json.loads(safety_p.read_text(encoding="utf-8"))
-        if gates["safety_and_security"].get("status") == "COMPLETE_VERIFIED" and not bool(srep.get("blind_independent_evaluation_completed", False)):
-            errors.append("safety_and_security: CANNOT be COMPLETE_VERIFIED before blind_independent_evaluation_completed=true")
+    if "safety_and_security" in gates:
+        ev_rel_safety = str(gates["safety_and_security"].get("evidence_path", "")).strip()
+        safety_candidates: List[Path] = []
+        if ev_rel_safety.endswith(".json"):
+            safety_candidates.append(repo_root / ev_rel_safety)
+        safety_dir = repo_root / "evidence" / "safety_eval"
+        if safety_dir.is_dir():
+            safety_candidates.extend(sorted(safety_dir.glob("safety_tier_eval_report_v*.json"), reverse=True))
+        for safety_p in safety_candidates:
+            if not safety_p.is_file():
+                continue
+            srep = json.loads(safety_p.read_text(encoding="utf-8"))
+            if "blind_independent_evaluation_completed" in srep:
+                if gates["safety_and_security"].get("status") == "COMPLETE_VERIFIED" and not bool(
+                    srep.get("blind_independent_evaluation_completed", False)
+                ):
+                    errors.append(
+                        f"safety_and_security: CANNOT be COMPLETE_VERIFIED before blind_independent_evaluation_completed=true ({safety_p.name})"
+                    )
+                break
 
     release_ready = (len(errors) == 0) and (len(incomplete) == 0)
     if strict and incomplete:

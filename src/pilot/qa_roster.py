@@ -194,6 +194,45 @@ class ShadowQARoster:
                 }
         raise PermissionError("Invalid or deactivated QA reviewer token.")
 
+    def revoke_reviewer(
+        self,
+        *,
+        reviewer_id: str,
+        authorized_by: str = "ops_admin",
+        reason: str = "access_revoked",
+    ) -> Dict[str, Any]:
+        """Deactivate a QA reviewer and record an immutable audit entry."""
+        rid = (reviewer_id or "").strip()
+        if not rid:
+            raise ValueError("reviewer_id is required for revocation.")
+        now = _utc_now_iso()
+        with self._connect() as conn:
+            row = conn.execute(
+                "SELECT reviewer_id, active FROM qa_roster WHERE reviewer_id = ?",
+                (rid,),
+            ).fetchone()
+            if row is None:
+                raise ValueError(f"QA reviewer '{rid}' not found.")
+            already_inactive = not bool(row["active"])
+            if not already_inactive:
+                conn.execute("UPDATE qa_roster SET active = 0 WHERE reviewer_id = ?", (rid,))
+            conn.execute(
+                "INSERT INTO qa_roster_audit (timestamp_utc, actor_id, action, details_json) VALUES (?, ?, ?, ?)",
+                (
+                    now,
+                    authorized_by,
+                    "REVOKE_QA_REVIEWER",
+                    json.dumps({"reviewer_id": rid, "reason": str(reason)[:240], "already_inactive": already_inactive}),
+                ),
+            )
+        return {
+            "reviewer_id": rid,
+            "active": False,
+            "already_inactive": already_inactive,
+            "revoked_at": now,
+            "reason": str(reason)[:240],
+        }
+
     def get_roster_summary(self) -> Dict[str, Any]:
         with self._connect() as conn:
             rows = conn.execute(

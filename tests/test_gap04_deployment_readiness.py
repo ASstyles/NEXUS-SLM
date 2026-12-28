@@ -332,5 +332,27 @@ def test_gap04_qa_roster_sanitized_queue_hmac_rotation_and_env_isolation(tmp_pat
             assert b_res["valid"] is True
             assert b_res["predictions"] == 1
             assert b_res["reviews"] == 1
+
+            # Revoke QA reviewer token and confirm fail-closed rejection (HTTP 403)
+            r_revoke = client.post(
+                "/shadow/roster/revoke",
+                headers=hdr,
+                json={"reviewer_id": "qa_staging_01", "reason": "shift_ended"},
+            )
+            assert r_revoke.status_code == 200
+            assert r_revoke.json()["active"] is False
+
+            r_rev_after = client.post(
+                "/shadow/review",
+                headers={**hdr, "X-Nexus-QA-Token": r_reg.json()["api_token"]},
+                json={
+                    "ticket_id": "SYN-STG-01",
+                    "reviewer_id": "qa_staging_01",
+                    "agreed_with_prediction": True,
+                },
+            )
+            assert r_rev_after.status_code == 403
+            r_status = client.get("/shadow/roster/status", headers=hdr).json()
+            assert r_status["active_reviewer_count"] == 0
     finally:
         reset_shadow_pipeline()
