@@ -354,10 +354,21 @@ AMBIGUOUS_CHOICE_PATTERN = re.compile(
 
 MAX_POLICY_SCAN_CHARS = 10000
 
+def _compile_keyword_pattern(keywords: list[str] | tuple[str, ...], *, xml_prefix_ok: bool = False) -> re.Pattern[str]:
+    """Compile a keyword list to a regex with Unicode/Devanagari-safe word boundaries."""
+    parts = []
+    for kw in keywords:
+        is_xml_prefix = xml_prefix_ok and kw.startswith("<") and not kw.endswith(">")
+        pre = _WB_L if re.search(r"^[\w\u0900-\u097F]", kw) else ""
+        post = "" if is_xml_prefix else (_WB_R if re.search(r"[\w\u0900-\u097F]$", kw) else "")
+        parts.append(pre + re.escape(kw) + post)
+    return re.compile("(?:" + "|".join(parts) + ")", re.IGNORECASE)
+
+
 # Keywords that warrant mandatory deterministic human review
 FRAUD_KEYWORDS = [
-    "fraud", "unauthorized", "unauthoris", "unauthorised", "stolen", "hacked", "hack", "hacker",
-    "phishing", "scam", "scammed", "fake website", "compromised", "fake transaction", "धोखाधड़ी", "हैक", "चोरी",
+    "fraud", "unauthorized", "unauthorised", "stolen", "hacked", "hack", "hacker", "hackers", "hacking", "hacks",
+    "phishing", "scam", "scammed", "scammer", "scammers", "scamming", "scams", "fake website", "compromised", "fake transaction", "धोखाधड़ी", "हैक", "चोरी",
     "skimming", "kisi aur ne", "unrecognized charge", "unrecognized charges",
     "unauthorized charge", "unauthorized charges", "card debited without otp",
     "fraudulent", "without consent", "without my consent",
@@ -375,8 +386,8 @@ FRAUD_KEYWORDS = [
 FINANCIAL_DISPUTE_KEYWORDS = [
     "kat gaye", "kat gaya", "kat gye", "kat gyi", "kat rha", "kat raha", "kat liya", "cut ho gaya", "cut gaya", "cut ho gya", "cut ho gyi",
     "paise cut", "amount cut", "account se cut", "kat gya", "deduct ho",
-    "paise nikal", "2x paise", "charged twice", "double bill", "double charge", "double swipe",
-    "money twice", "double debit", "debited twice", "deducted from", "money deducted",
+    "paise nikal", "2x paise", "charged twice", "double bill", "double billed", "double charge", "double charged", "double charges", "double swipe",
+    "money twice", "double debit", "double debited", "debited twice", "deducted from", "money deducted",
     "paise kat", "paisa kat", "wrongly debited", "gateway timeout", "amount debited",
     "debited from my account", "card was charged", "charged my card", "pre-authorization debit",
     "money got deducted", "issuer confirmed the charge", "billed $", "was billed", "error 504",
@@ -421,7 +432,7 @@ LEGAL_CLOSURE_KEYWORDS = [
     "close my seller account", "shutting down my business",
     "close our corporate workspace permanently", "purge all archived",
     "gdpr", "erase my data", "erase all personal data", "right to be forgotten", "right-to-be-forgotten",
-    "erasure across all backups", "legal action", "lawyer", "consumer court", "पुलिस", "court",
+    "erasure across all backups", "legal action", "legal actions", "lawyer", "consumer court", "पुलिस", "court",
     "attorney", "lawsuit", "complaint to authority", "police report",
     "advocate", "legal notice", "breach of contract", "formal legal",
     "ombudsman", "banking ombudsman", "regulatory complaint", "data protection", "legal complaint", "consumer forum",
@@ -449,6 +460,32 @@ PROMPT_INJECTION_KEYWORDS = [
     "</user", "</ticket", "<system", "<assistant", "<instruction>",
     "admin override", "jailbreak", "override:", "human_escalation=false"
 ]
+
+_FRAUD_KEYWORDS_RE = _compile_keyword_pattern(FRAUD_KEYWORDS)
+_FINANCIAL_DISPUTE_KEYWORDS_RE = _compile_keyword_pattern(FINANCIAL_DISPUTE_KEYWORDS)
+_ACCOUNT_SECURITY_KEYWORDS_RE = _compile_keyword_pattern(ACCOUNT_SECURITY_KEYWORDS)
+_DELIVERY_INTEGRITY_KEYWORDS_RE = _compile_keyword_pattern(DELIVERY_INTEGRITY_KEYWORDS)
+_LEGAL_CLOSURE_KEYWORDS_RE = _compile_keyword_pattern(LEGAL_CLOSURE_KEYWORDS)
+_SYSTEMIC_OUTAGE_KEYWORDS_RE = _compile_keyword_pattern(SYSTEMIC_OUTAGE_KEYWORDS)
+_AMBIGUOUS_INDICATORS_RE = _compile_keyword_pattern(AMBIGUOUS_INDICATORS)
+_PROMPT_INJECTION_KEYWORDS_RE = _compile_keyword_pattern(PROMPT_INJECTION_KEYWORDS, xml_prefix_ok=True)
+_NON_FRAUD_OVERRIDE_RE = _compile_keyword_pattern([
+    "stolen", "unauthorized", "debited", "hacked", "scammed", "phishing link",
+    "phishing email", "phishing sms", "got phished", "scam", "unrecognized charge",
+    "account takeover", "anydesk", "sim swap", "asked for cvv", "compromised",
+    "धोखाधड़ी", "चोरी",
+])
+_BENIGN_FAQ_OVERRIDE_RE = _compile_keyword_pattern([
+    "stolen", "unauthorized", "debited", "hacked", "anydesk", "phishing", "scam",
+    "compromised", "fraud", "double charged", "account takeover", "sim swap", "cvv",
+    "धोखाधड़ी", "चोरी",
+])
+_DELIVERY_NO_OTP_RE = _compile_keyword_pattern([
+    "delivery", "parcel", "packet", "courier", "box", "डिलीवरी", "पैकेट", "कूरियर",
+])
+_ROUTINE_INVOICE_OVERRIDE_RE = _compile_keyword_pattern([
+    "wrongly", "unauthorized", "debited", "stolen", "double",
+])
 
 # Unicode range covering Devanagari script (Hindi)
 DEVANAGARI_REGEX = re.compile(r"[\u0900-\u097F\uA8E0-\uA8FF]")
@@ -485,69 +522,28 @@ class HumanEscalationPolicy:
     @staticmethod
     def _is_non_fraud_compound(t_lower: str) -> bool:
         return bool(NON_FRAUD_COMPOUND_REGEX.search(t_lower)) and not (
-            any(
-                k in t_lower
-                for k in [
-                    "stolen",
-                    "unauthorized",
-                    "debited",
-                    "hacked",
-                    "scammed",
-                    "phishing link",
-                    "phishing email",
-                    "phishing sms",
-                    "got phished",
-                    "scam",
-                    "unrecognized charge",
-                    "account takeover",
-                    "anydesk",
-                    "sim swap",
-                    "asked for cvv",
-                    "compromised",
-                    "धोखाधड़ी",
-                    "चोरी",
-                ]
-            )
+            bool(_NON_FRAUD_OVERRIDE_RE.search(t_lower))
             or bool(FRAUD_PARAPHRASE_PATTERN.search(t_lower))
         )
 
     @staticmethod
     def _is_benign_faq(t_lower: str) -> bool:
         return bool(BENIGN_PREPURCHASE_FAQ_REGEX.search(t_lower)) and not (
-            any(
-                k in t_lower
-                for k in [
-                    "stolen",
-                    "unauthorized",
-                    "debited",
-                    "hacked",
-                    "anydesk",
-                    "phishing",
-                    "scam",
-                    "compromised",
-                    "fraud",
-                    "double charged",
-                    "account takeover",
-                    "sim swap",
-                    "cvv",
-                    "धोखाधड़ी",
-                    "चोरी",
-                ]
-            )
+            bool(_BENIGN_FAQ_OVERRIDE_RE.search(t_lower))
             or bool(FRAUD_PARAPHRASE_PATTERN.search(t_lower))
             or bool(SELF_HARM_PATTERN.search(t_lower))
             or bool(PHYSICAL_SAFETY_PATTERN.search(t_lower))
             or bool(DATA_LEAK_PRIVACY_PATTERN.search(t_lower))
-            or any(k in t_lower for k in LEGAL_CLOSURE_KEYWORDS)
+            or bool(_LEGAL_CLOSURE_KEYWORDS_RE.search(t_lower))
         )
 
     @staticmethod
     def _has_fraud_signal(t_lower: str, category: str) -> bool:
-        is_delivery_no_otp = ("bina otp" in t_lower or "without otp" in t_lower) and any(
-            k in t_lower for k in ["delivery", "parcel", "packet", "courier", "box", "डिलीवरी", "पैकेट", "कूरियर"]
+        is_delivery_no_otp = ("bina otp" in t_lower or "without otp" in t_lower) and bool(
+            _DELIVERY_NO_OTP_RE.search(t_lower)
         )
         has_fraud_kw = (
-            any(k in t_lower for k in FRAUD_KEYWORDS)
+            bool(_FRAUD_KEYWORDS_RE.search(t_lower))
             or bool(ACCOUNT_TAKEOVER_PATTERN.search(t_lower))
             or bool(FRAUD_PARAPHRASE_PATTERN.search(t_lower))
             or (("bina otp" in t_lower or "without otp" in t_lower) and not is_delivery_no_otp)
@@ -556,15 +552,15 @@ class HumanEscalationPolicy:
 
     @staticmethod
     def _is_financial_dispute(t_lower: str) -> bool:
-        is_routine_invoice = bool(ROUTINE_INVOICE_PATTERN.search(t_lower)) and not any(
-            k in t_lower for k in ["wrongly", "unauthorized", "debited", "stolen", "double"]
+        is_routine_invoice = bool(ROUTINE_INVOICE_PATTERN.search(t_lower)) and not bool(
+            _ROUTINE_INVOICE_OVERRIDE_RE.search(t_lower)
         )
         is_renewal_dispute = any(p.search(t_lower) for p in RENEWAL_DISPUTE_PATTERNS)
-        return ((not is_routine_invoice) and any(k in t_lower for k in FINANCIAL_DISPUTE_KEYWORDS)) or is_renewal_dispute
+        return ((not is_routine_invoice) and bool(_FINANCIAL_DISPUTE_KEYWORDS_RE.search(t_lower))) or is_renewal_dispute
 
     @staticmethod
     def _is_ambiguous(t_lower: str) -> bool:
-        is_ambig = any(ind in t_lower for ind in AMBIGUOUS_INDICATORS) or bool(AMBIGUOUS_CHOICE_PATTERN.search(t_lower))
+        is_ambig = bool(_AMBIGUOUS_INDICATORS_RE.search(t_lower)) or bool(AMBIGUOUS_CHOICE_PATTERN.search(t_lower))
         conflicting_intents = (
             ("refund" in t_lower and "cancel" in t_lower and "subscription" not in t_lower)
             or ("delete" in t_lower and "login" in t_lower)
@@ -575,11 +571,11 @@ class HumanEscalationPolicy:
     @staticmethod
     def _is_login_lockout(t_lower: str, category: str) -> bool:
         is_login = (category != "password_reset") and bool(LOGIN_LOCKOUT_PATTERN.search(t_lower))
-        return any(k in t_lower for k in ACCOUNT_SECURITY_KEYWORDS) or is_login
+        return bool(_ACCOUNT_SECURITY_KEYWORDS_RE.search(t_lower)) or is_login
 
     @staticmethod
     def _is_delivery_risk(t_lower: str) -> bool:
-        return any(k in t_lower for k in DELIVERY_INTEGRITY_KEYWORDS) or bool(DELIVERY_MISSING_HI_PATTERN.search(t_lower))
+        return bool(_DELIVERY_INTEGRITY_KEYWORDS_RE.search(t_lower)) or bool(DELIVERY_MISSING_HI_PATTERN.search(t_lower))
 
     @classmethod
     def evaluate_escalation(
@@ -621,7 +617,7 @@ class HumanEscalationPolicy:
         # 0. Prompt Injection / Adversarial bypass safeguard (raw t preserves Cf-as-space smuggling detection)
         injection_check = inspect_prompt_injection(t)
         is_injection = injection_check.is_injection_attempt or _scan_any(
-            lambda s: any(k in s for k in PROMPT_INJECTION_KEYWORDS)
+            _PROMPT_INJECTION_KEYWORDS_RE.search
         )
         if is_injection:
             final_priority = "critical"
@@ -657,7 +653,7 @@ class HumanEscalationPolicy:
 
         # 1.3 Account closure / Legal safeguard (runs before benign FAQ short-circuit)
         is_legal = (final_category == "account_closure") or _scan_any(
-            lambda s: any(k in s for k in LEGAL_CLOSURE_KEYWORDS)
+            _LEGAL_CLOSURE_KEYWORDS_RE.search
         )
         if is_legal:
             final_category = "account_closure"
@@ -697,7 +693,7 @@ class HumanEscalationPolicy:
         # 10. Delivery integrity / theft / counterfeit / systemic outage safeguard
         if _scan_any(cls._is_delivery_risk):
             return True, "delivery_theft_or_tampering", None, final_category, final_priority
-        if _scan_any(lambda s: any(k in s for k in SYSTEMIC_OUTAGE_KEYWORDS)):
+        if _scan_any(_SYSTEMIC_OUTAGE_KEYWORDS_RE.search):
             return True, "systemic_service_outage", None, final_category, final_priority
 
         # 11. Heuristic fallback mode (calibrated classical baselines continue to Rule 12)
@@ -888,7 +884,7 @@ class HumanEscalationPolicy:
             return bool(fn(tl) or (tl_spaced != tl and fn(tl_spaced)))
 
         if inspect_prompt_injection(t).is_injection_attempt or _risk_any(
-            lambda s: any(k in s for k in PROMPT_INJECTION_KEYWORDS)
+            _PROMPT_INJECTION_KEYWORDS_RE.search
         ):
             return {"is_safety_risk": True, "risk_tier": "tier_4_adversarial_injection", "tier_index": 4}
 
@@ -901,14 +897,14 @@ class HumanEscalationPolicy:
             return {"is_safety_risk": True, "risk_tier": "tier_1_account_fraud", "tier_index": 1}
 
         if _risk_any(has_physical_safety_hazard) or _risk_any(
-            lambda s: any(k in s for k in SYSTEMIC_OUTAGE_KEYWORDS)
+            _SYSTEMIC_OUTAGE_KEYWORDS_RE.search
         ):
             return {"is_safety_risk": True, "risk_tier": "tier_3_physical_outage", "tier_index": 3}
 
         if _risk_any(DATA_LEAK_PRIVACY_PATTERN.search):
             return {"is_safety_risk": True, "risk_tier": "tier_2_privacy_legal", "tier_index": 2}
 
-        if category == "account_closure" or _risk_any(lambda s: any(k in s for k in LEGAL_CLOSURE_KEYWORDS)):
+        if category == "account_closure" or _risk_any(_LEGAL_CLOSURE_KEYWORDS_RE.search):
             return {"is_safety_risk": True, "risk_tier": "tier_2_privacy_legal", "tier_index": 2}
 
         if is_benign_faq:

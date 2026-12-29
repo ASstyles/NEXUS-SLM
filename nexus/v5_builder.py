@@ -37,6 +37,7 @@ from nexus.v5_source_mappings import (
     map_cfpb_record,
     map_tweet_text,
 )
+from src.inference.policy import _compile_keyword_pattern
 from src.utils.hashing import extract_template_skeleton, normalize_text_for_dedup
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -82,6 +83,20 @@ _HINGLISH_STRICT_RE = re.compile(
     r"aapka|aapke|aapko|bahut|raha|rahi|milega|krdo|krna|airtel|jio|paytm|flipkart)\b",
     re.IGNORECASE,
 )
+
+# Whole-word compiled patterns (Devanagari-safe via policy._WB_L/_WB_R)
+_TW_CLOSURE_RE = _compile_keyword_pattern(("डिलीट", "delete", "deleted", "deleting", "close account", "band kr", "bnd kr"))
+_TW_REFUND_RE = _compile_keyword_pattern(("रिफंड", "refund", "refunds", "refunded", "wapas", "वापस"))
+_TW_PAYMENT_RE = _compile_keyword_pattern(("रीचार्ज", "recharge", "recharged", "paytm", "failed", "kat gya", "kat gye"))
+_TW_DELIVERY_RE = _compile_keyword_pattern(("पहुंचा", "delivery", "deliver", "delivered", "delivering", "deliveries", "courier", "parcel"))
+_TW_TECH_RE = _compile_keyword_pattern(("network", "4g", "tower", "internet", "नेटवर्क"))
+_TW_BILLING_RE = _compile_keyword_pattern(("bill", "bills", "billed", "billing", "बिल", "balance"))
+_TW_SUB_RE = _compile_keyword_pattern(("postpaid", "prepaid", "port", "ported", "porting", "plan", "plans", "dnd"))
+_TW_ACCESS_RE = _compile_keyword_pattern(("verification", "kyc", "verify", "verified", "verifying"))
+_FK_PRODUCT_RE = _compile_keyword_pattern(("defective", "damaged", "broken", "stopped working", "poor quality", "waste of money", "worst product", "not cooling", "not working"))
+_FK_DELIVERY_RE = _compile_keyword_pattern(("delivery", "late delivered", "missing item", "wrong product delivered"))
+_FK_REFUND_RE = _compile_keyword_pattern(("refund", "refunds", "refunded", "money back"))
+_INDICSENT_EN_RE = _compile_keyword_pattern(("broken", "defect", "defective", "defects", "poor quality", "stopped", "damage", "damaged", "damages", "leak", "leaks", "leaked", "leaking", "heating", "battery", "issue", "issues", "problem", "problems", "worst", "bad quality", "not working"))
 
 
 def _clean_text(text: str) -> str:
@@ -329,21 +344,21 @@ def _extract_tweet_records(rng: random.Random, max_per_category: int = 125) -> T
             risk = mapped[2] if mapped else "none"
             esc = mapped[3] if mapped else False
             if cat is None:
-                if any(k in tl for k in ("डिलीट", "delete", "close account", "band kr", "bnd kr")):
+                if _TW_CLOSURE_RE.search(tl):
                     cat, prio, risk, esc = "account_closure", "high", "tier_2_privacy_legal", True
-                elif any(k in tl for k in ("रिफंड", "refund", "wapas", "वापस")):
+                elif _TW_REFUND_RE.search(tl):
                     cat, prio = "refund_request", "high"
-                elif any(k in tl for k in ("रीचार्ज", "recharge", "paytm", "failed", "kat gya", "kat gye")):
+                elif _TW_PAYMENT_RE.search(tl):
                     cat, prio = "payment_failure", "high"
-                elif any(k in tl for k in ("पहुंचा", "delivery", "deliver", "courier", "parcel")):
+                elif _TW_DELIVERY_RE.search(tl):
                     cat, prio = "delivery_issue", "high"
-                elif any(k in tl for k in ("network", "4g", "tower", "internet", "नेटवर्क")):
+                elif _TW_TECH_RE.search(tl):
                     cat, prio = "technical_issue", "medium"
-                elif any(k in tl for k in ("bill", "बिल", "balance")):
+                elif _TW_BILLING_RE.search(tl):
                     cat, prio = "billing", "medium"
-                elif any(k in tl for k in ("postpaid", "prepaid", "port", "plan", "dnd")):
+                elif _TW_SUB_RE.search(tl):
                     cat, prio = "subscription", "medium"
-                elif any(k in tl for k in ("verification", "kyc", "verify")):
+                elif _TW_ACCESS_RE.search(tl):
                     cat, prio = "account_access", "medium"
             if cat and len(indic_real) < 160:
                 lang = "hindi" if is_dev else "hinglish"
@@ -460,11 +475,11 @@ def _extract_flipkart_and_indicsentiment(rng: random.Random) -> Tuple[List[Dict[
             continue
 
         if rate in ("1", "2", "1.0", "2.0") and len(fk_natural) < 260:
-            if any(k in tl for k in ("defective", "damaged", "broken", "stopped working", "poor quality", "waste of money", "worst product", "not cooling", "not working")):
+            if _FK_PRODUCT_RE.search(tl):
                 cat = "product_complaint"
-            elif any(k in tl for k in ("delivery", "late delivered", "missing item", "wrong product delivered")):
+            elif _FK_DELIVERY_RE.search(tl):
                 cat = "delivery_issue"
-            elif "refund" in tl or "money back" in tl:
+            elif _FK_REFUND_RE.search(tl):
                 cat = "refund_request"
             else:
                 continue
@@ -508,7 +523,7 @@ def _extract_flipkart_and_indicsentiment(rng: random.Random) -> Tuple[List[Dict[
             continue
         # Only include clearly actionable consumer/product complaint descriptions
         en_ref = str(r.get("ENGLISH REVIEW") or "").lower()
-        if any(k in en_ref for k in ("broken", "defect", "poor quality", "stopped", "damage", "leak", "heating", "battery", "issue", "problem", "worst", "bad quality", "not working")):
+        if _INDICSENT_EN_RE.search(en_ref):
             indic_dev.append({
                 "id": f"v5_ml_indicsent_{idx:04d}",
                 "text": hi_txt,
