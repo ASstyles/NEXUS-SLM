@@ -29,7 +29,7 @@
     "eslint": "^10.17.0",
     "eslint-config-next": "^16.5.3",
     "happy-dom": "^21.0.4",
-    "tsx": "^4.23.16",
+    "tsx": "^4.23.18",
     "typescript": "npm:@typescript/typescript6@^6.0.2",
     "typescript-eslint": "~8.77.0"
   },
